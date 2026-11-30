@@ -1,4 +1,12 @@
-"""Mirror the private Fotoshi candidate snapshot into the public regional layer."""
+"""Candidati di Fotoshi (issue #21): alberi fotografati su Fotoshi che non sono su OSM.
+
+Fotoshi pubblica un elenco con chiave (FOTOSHI_DENDROSM_URL, token nel segreto FOTOSHI_DENDROSM_TOKEN dell'Action
+«Update tree data»), già diviso per regione e senza gli alberi che hanno un albero OSM entro 15 m. Da qui si scrive
+data/fotoshi-candidates/<regione>.geojson.gz, il livello dei candidati nella mappa. Si tolgono i candidati che un
+albero OSM collega già (tag di Fotoshi in data/fotoshi-references/, scritti da fetch_trees.py a ogni aggiornamento
+di una regione) e si aggiungono la foto e il suo credito (autore e licenza, dalla cache di fetch_trees.py).
+Se qualcosa non va, il passo dell'Action fallisce e restano i file di prima.
+"""
 import gzip
 import hashlib
 import json
@@ -11,47 +19,54 @@ from urllib.parse import parse_qs, urlsplit
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
-MAX_BYTES = 5 * 1024 * 1024
+MAX_BYTES = 5 * 1024 * 1024    # risposta di Fotoshi più grande: si ferma
+# tag che collegano un albero OSM a Fotoshi: il luogo (l'id del candidato) e la foto
 PLACE_KEYS = ("fotoshi:feature", "fotoshi:place", "ref:fotoshi")
-PHOTO_KEYS = ("fotoshi:photo", "image:fotoshi", "fotoshi")
-REFERENCE_DIR = ROOT / "data/fotoshi-references"
+PHOTO_KEYS = ("fotoshi:photo", "image:fotoshi", "fotoshi")   # come FOTOSHI_KEYS in fetch_trees.py
+REFERENCE_DIR = ROOT / "data" / "fotoshi-references"
+CANDIDATE_DIR = ROOT / "data" / "fotoshi-candidates"
+PHOTO_ID = re.compile(r"^[A-Za-z0-9_-]{10,}$")              # come FOTOSHI_ID in fetch_trees.py
 
 
 def photo_hash(oid):
+    """Le foto si confrontano per hash: l'elenco di Fotoshi dà solo l'hash delle foto di ogni candidato."""
     return hashlib.sha256(oid.encode()).hexdigest()
 
 
 def save_osm_references(slug, nodes):
-    """Record exact references from the OSM data accepted by a regional update."""
+    """Scrive data/fotoshi-references/<regione>.json con i luoghi e le foto di Fotoshi collegati dagli alberi OSM
+    della regione (anche più valori separati da ;). Lo chiama fetch_trees.py a ogni aggiornamento della regione."""
     refs = {"fids": set(), "photo_hashes": set()}
     for node in nodes:
         tags = node.get("tags", {})
         if tags.get("natural") != "tree":
             continue
         for key in PLACE_KEYS:
-            refs["fids"].update(value.strip() for value in tags.get(key, "").split(";") if value.strip())
+            refs["fids"].update(v.strip() for v in tags.get(key, "").split(";") if v.strip())
         for key in PHOTO_KEYS:
-            refs["photo_hashes"].update(photo_hash(value.strip()) for value in tags.get(key, "").split(";") if value.strip())
+            refs["photo_hashes"].update(photo_hash(v.strip()) for v in tags.get(key, "").split(";") if v.strip())
     REFERENCE_DIR.mkdir(exist_ok=True)
     target = REFERENCE_DIR / f"{slug}.json"
     data = json.dumps({key: sorted(values) for key, values in refs.items()}, separators=(",", ":")) + "\n"
-    if target.exists() and target.read_text() == data:
+    if target.exists() and target.read_text(encoding="utf-8") == data:
         return
     temp = target.with_suffix(".tmp")
-    temp.write_text(data)
+    temp.write_text(data, encoding="utf-8")
     temp.replace(target)
 
 
 def load_osm_references(slug):
+    """(luoghi, hash delle foto) collegati dagli alberi OSM della regione; vuoti se la regione non è ancora stata
+    aggiornata con questo script."""
     path = REFERENCE_DIR / f"{slug}.json"
     if not path.exists():
         return set(), set()
-    refs = json.loads(path.read_text())
+    refs = json.loads(path.read_text(encoding="utf-8"))
     return set(refs["fids"]), set(refs["photo_hashes"])
 
 
-
 def validate_feature(feature):
+    """Controlla un candidato dell'elenco di Fotoshi: solo i campi attesi, un punto valido e il link al loro editor."""
     fid = feature["id"]
     if set(feature) != {"type", "id", "geometry", "properties"} or feature["type"] != "Feature":
         raise ValueError("Unexpected feature fields")
@@ -72,38 +87,62 @@ def validate_feature(feature):
         raise ValueError("Invalid Fotoshi review link")
 
 
+def candidate_photo(feature):
+    """Id della foto del candidato, dal link all'editor (…&photo=fotoshi/<id>&…), o None."""
+    value = (parse_qs(urlsplit(feature["properties"]["review_url"]).fragment).get("photo") or [""])[0]
+    pid = value.removeprefix("fotoshi/")
+    return pid if value.startswith("fotoshi/") and PHOTO_ID.match(pid) else None
+
+
 def prepare(snapshot, slugs):
+    """{regione: [candidati]} dall'elenco di Fotoshi, senza quelli già collegati da un albero OSM di una regione
+    qualsiasi (un albero può essere stato aggiunto oltre il confine). L'elenco deve avere tutte le regioni."""
     if snapshot["version"] != 1 or snapshot["license"] != "ODbL-1.0":
         raise ValueError("Unsupported snapshot schema or licence")
     regions = snapshot["regions"]
     if set(regions) != slugs:
         raise ValueError("Snapshot must explicitly include every indexed region")
-    outputs = {}
     photo_refs = snapshot["photo_ref_hashes"]
     matched_fids, matched_photos = set(), set()
     for slug in slugs:
         fids, photos = load_osm_references(slug)
         matched_fids.update(fids)
         matched_photos.update(photos)
+    outputs = {}
     for slug, features in regions.items():
         if not re.fullmatch(r"[a-z0-9-]+", slug) or not isinstance(features, list):
             raise ValueError("Invalid region entry")
-        seen = set()
-        remaining = []
+        seen, remaining = set(), []
         for feature in features:
             validate_feature(feature)
-            if feature["id"] in seen:
-                raise ValueError("Duplicate candidate ID")
             fid = feature["id"]
+            if fid in seen:
+                raise ValueError("Duplicate candidate ID")
             seen.add(fid)
             hashes = photo_refs[fid]
-            if not isinstance(hashes, list) or not all(isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value) for value in hashes):
+            if not isinstance(hashes, list) or not all(isinstance(v, str) and re.fullmatch(r"[a-f0-9]{64}", v) for v in hashes):
                 raise ValueError("Invalid photo reference hashes")
             if fid not in matched_fids and not matched_photos.intersection(hashes):
                 remaining.append(feature)
-        regional = {"type": "FeatureCollection", "features": sorted(remaining, key=lambda f: f["id"])}
-        outputs[slug] = gzip.compress((json.dumps(regional, separators=(",", ":")) + "\n").encode(), mtime=0)
+        outputs[slug] = sorted(remaining, key=lambda f: f["id"])
     return outputs
+
+
+def add_photos(outputs, credits):
+    """Aggiunge ai candidati la foto (photo) con autore e licenza (fs_author, fs_license, come per gli alberi OSM).
+    credits: {id della foto: {"author": …, "license": …}}. Senza autore la foto non si mostra (la licenza lo chiede)."""
+    for features in outputs.values():
+        for feature in features:
+            pid = candidate_photo(feature)
+            credit = credits.get(pid) or {} if pid else {}
+            if credit.get("author"):
+                feature["properties"].update({"photo": pid, "fs_author": credit["author"],
+                                              "fs_license": credit.get("license", "")})
+
+
+def encode(features):
+    return gzip.compress((json.dumps({"type": "FeatureCollection", "features": features},
+                                     separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8"), mtime=0)
 
 
 def main():
@@ -111,13 +150,10 @@ def main():
     url = urlsplit(endpoint)
     if url.scheme != "https" or url.netloc != "api.fotoshi.com" or url.query or url.fragment:
         raise ValueError("Expected a Fotoshi HTTPS API endpoint")
-    # Never follow a redirect with the integration credential.
-    headers = {
-        "Authorization": f"Bearer {os.environ['FOTOSHI_DENDROSM_TOKEN']}",
-        "User-Agent": "DendrOSM refresh (github.com/ivanbranco/tree-osm-qa)",
-    }
-    with requests.get(endpoint, headers=headers,
-                      timeout=(10, 60), stream=True, allow_redirects=False) as response:
+    # niente reindirizzamenti: il token va solo ad api.fotoshi.com
+    headers = {"Authorization": f"Bearer {os.environ['FOTOSHI_DENDROSM_TOKEN']}",
+               "User-Agent": "DendrOSM refresh (github.com/ivanbranco/tree-osm-qa)"}
+    with requests.get(endpoint, headers=headers, timeout=(10, 60), stream=True, allow_redirects=False) as response:
         if response.status_code != 200:
             raise RuntimeError(f"Fotoshi snapshot request failed ({response.status_code})")
         payload = bytearray()
@@ -125,19 +161,25 @@ def main():
             payload.extend(chunk)
             if len(payload) > MAX_BYTES:
                 raise ValueError("Fotoshi snapshot exceeds size limit")
-    slugs = set(json.loads((ROOT / "data/index.json").read_text())["regions"])
+    slugs = set(json.loads((ROOT / "data" / "index.json").read_text(encoding="utf-8"))["regions"])
     outputs = prepare(json.loads(payload), slugs)
-    directory = ROOT / "data/fotoshi-candidates"
-    for slug, data in outputs.items():
-        target = directory / f"{slug}.geojson.gz"
+    # crediti delle foto: la stessa cache delle foto degli alberi OSM (data/fotoshi.json), letta da fetch_trees.py
+    # (importato qui e non in cima: fetch_trees.py importa questo file)
+    import fetch_trees as ft
+    photos = {pid for features in outputs.values() for f in features if (pid := candidate_photo(f))}
+    ft.update_fotoshi_cache([{"tags": {"fotoshi:photo": pid}} for pid in sorted(photos)])
+    add_photos(outputs, ft.FOTOSHI)
+    for slug, features in outputs.items():
+        data, target = encode(features), CANDIDATE_DIR / f"{slug}.geojson.gz"
         if target.exists() and target.read_bytes() == data:
             continue
         temp = target.with_suffix(".tmp")
         temp.write_bytes(data)
         temp.replace(target)
-    for path in directory.glob("*.geojson.gz"):
+    for path in CANDIDATE_DIR.glob("*.geojson.gz"):   # regioni tolte da data/index.json
         if path.name.removesuffix(".geojson.gz") not in outputs:
             path.unlink()
+    print(f"Candidati Fotoshi: {sum(map(len, outputs.values()))} in {sum(1 for v in outputs.values() if v)} regioni")
 
 
 if __name__ == "__main__":

@@ -868,6 +868,12 @@ const I18N = {
     },
     masafNote: (l, code) => `Dall’${l("elenco degli alberi monumentali d’Italia")} del MASAF (${code}): non ancora su OpenStreetMap.`,
     masafSource: "Fonte: Masaf - Direzione generale dell'economia montana e delle foreste - Difor4 - \"dataset AMI - Censimento alberi monumentali d'Italia vs. 11_2024\" (CC BY 4.0)",
+    // alberi fotografati su Fotoshi e non su OSM (issue #21): voce del menu errori, conteggio e riquadro
+    notOnOsmGroup: "Alberi non su OSM", fotoshiIssues: "Fotografati su Fotoshi",
+    countFotoshi: n => `Alberi Fotoshi non su OSM in vista: ${n}`,
+    fsTitle: "Albero fotografato su Fotoshi",
+    fsNote: "Su OpenStreetMap non c'è un albero entro 15 m da questo punto. Prima di aggiungerlo conviene controllare la posizione e gli alberi vicini.",
+    fsReview: "Verifica e aggiungi a OSM",
     tipTrees: (name, n) => `${name} · ${fmtN(n)} alberi`, tipNoData: name => `${name} · dati non ancora disponibili`,
     issueOpts: {
       circumference: "Circonferenza > 43 m", height: "Altezza > 116,22 m", crown: "Diametro chioma > 60,4 m",
@@ -1652,6 +1658,11 @@ const I18N = {
     },
     masafNote: (l, code) => `From the MASAF ${l("list of monumental trees of Italy")} (${code}): not on OpenStreetMap yet.`,
     masafSource: "Source: Masaf - Direzione generale dell'economia montana e delle foreste - Difor4 - \"dataset AMI - Censimento alberi monumentali d'Italia vs. 11_2024\" (CC BY 4.0)",
+    notOnOsmGroup: "Trees not on OSM", fotoshiIssues: "Photographed on Fotoshi",
+    countFotoshi: n => `Fotoshi trees not on OSM in view: ${n}`,
+    fsTitle: "Tree photographed on Fotoshi",
+    fsNote: "There is no tree on OpenStreetMap within 15 m of this point. Check the location and the nearby trees before adding it.",
+    fsReview: "Review and add to OSM",
     tipTrees: (name, n) => `${name} · ${fmtN(n)} trees`, tipNoData: name => `${name} · no data yet`,
     issueOpts: {
       circumference: "Circumference > 43 m", height: "Height > 116.22 m", crown: "Crown diameter > 60.4 m",
@@ -3624,6 +3635,34 @@ map.on("load", async () => {
   // mappe mondiali e osservazioni di iNaturalist: niente livelli degli errori
   if (WORLD || INAT_SP) for (const id of ["crown-issues", "crown-issues-mid"]) map.setLayoutProperty(id, "visibility", "none");
 
+  // Alberi fotografati su Fotoshi e non su OSM (issue #21; data/fotoshi-candidates, un file per regione): un punto
+  // senza misure, come un albero OSM senza diameter_crown, quindi della stessa grandezza a ogni zoom; a ogni zoom come
+  // gli alberi con errori. L'anello tratteggiato arancio (il colore di Fotoshi) è un'immagine disegnata al volo, come
+  // la X dei ceppi. Disegnati sopra gli alberi, vincono il clic. Non sono alberi OSM: restano fuori da ALL, dai
+  // conteggi degli errori, dalle statistiche e dalle schede; nel menu errori hanno la loro voce ("fotoshi").
+  let CANDS = [];   // candidati della regione caricata
+  if (!WORLD && !INAT_SP) {
+    const c = document.createElement("canvas"); c.width = c.height = 32;
+    const g = c.getContext("2d");
+    g.beginPath(); g.arc(16, 16, 11, 0, 2 * Math.PI);
+    g.fillStyle = "#fff"; g.fill();
+    g.setLineDash([6, 4]); g.lineWidth = 5; g.strokeStyle = "#f05b24"; g.stroke();
+    map.addImage("fotoshi-ring", g.getImageData(0, 0, 32, 32), { pixelRatio: 2 });   // 16 px sulla mappa
+    map.addSource("fotoshi", { type: "geojson", data: EMPTY });
+    map.addLayer({ id: "fotoshi", type: "symbol", source: "fotoshi",
+      layout: { "icon-image": "fotoshi-ring", "icon-allow-overlap": true, "icon-ignore-placement": true } });
+  }
+  const setCands = list => {
+    CANDS = list;
+    map.getSource("fotoshi").setData({ type: "FeatureCollection", features: list });
+    updateTaxa(); update();
+  };
+  const fsInView = () => {
+    const b = map.getBounds();
+    return CANDS.filter(f => { const [x, y] = f.geometry.coordinates;
+      return x >= b.getWest() && x <= b.getEast() && y >= b.getSouth() && y <= b.getNorth(); }).length;
+  };
+
   const apply = () => {
     const f = ["all"];
     const tx = document.getElementById("taxon").value;
@@ -3640,13 +3679,18 @@ map.on("load", async () => {
       if (map.getLayer(id)) map.setFilter(id, rest.length ? ["all", ...rest] : null);
     if (map.getLayer("masaf-palm")) map.setFilter("masaf-palm", ["all", PALM, ...rest]);
     if (map.getLayer("masaf-trunk")) map.setFilter("masaf-trunk", ["all", ["has", "tr"], ...rest]);
-    REST = rest; applyHl();                           // evidenziazione della scheda Completezza: stessi filtri
+    // candidati di Fotoshi: con «Tutti gli errori» e con la loro voce; non con un altro errore né con un genere o una
+    // specie (non ne hanno)
+    if (map.getLayer("fotoshi")) map.setLayoutProperty("fotoshi", "visibility", (!is || is === "fotoshi") && !tx ? "visible" : "none");
+    REST = rest; applyHl();                          // evidenziazione della scheda Completezza: stessi filtri
     update();
   };
   const update = () => {
     renderComp();                                     // scheda Completezza, se aperta
     renderRec();                                      // scheda Alberi da record, se aperta
     if (!current) { document.getElementById("count").textContent = L.pickRegion; return; }
+    if (document.getElementById("issue").value === "fotoshi") {
+      document.getElementById("count").textContent = L.countFotoshi(fmtN(fsInView())); return; }
     const z = map.getZoom(), n = inViewCount();
     if (WORLD) {                                      // sotto FULL_Z si vede solo una parte degli alberi
       document.getElementById("count").textContent = (z < FULL_Z ? L.countWorldLow : L.countAll)(fmtN(n));
@@ -3697,7 +3741,8 @@ map.on("load", async () => {
   // "only" (Solo gli errori): ogni albero con almeno un errore; nasconde gli altri, monumentali e alberi MASAF compresi
   // "recent": alberi con almeno un errore il cui nodo è stato modificato negli ultimi RECENT_DAYS giorni rispetto a
   // oggi ("ts" = giorno dell'ultima modifica, da fetch_trees.py; le regioni scaricate prima non ce l'hanno)
-  const issueFilter = v => v === "only" ? ["all", ["has", "issues"], ["!=", ["get", "issues"], "|"]]
+  // "fotoshi": solo i candidati di Fotoshi (livello a parte), nessun albero OSM
+  const issueFilter = v => v === "fotoshi" ? ["has", "__nessuno"] : v === "only" ? ["all", ["has", "issues"], ["!=", ["get", "issues"], "|"]]
     : v === "recent" ? ["all", ["has", "issues"], ["!=", ["get", "issues"], "|"], [">=", ["coalesce", ["get", "ts"], ""], RECENT_CUT]]
     : !v.startsWith("g:") ? ["in", `|${v}|`, ["get", "issues"]]
     : ["any", ...Object.keys(L.issueOpts).filter(c => issueGroupOf(c) === v.slice(2)).map(c => ["in", `|${c}|`, ["get", "issues"]])];
@@ -3711,10 +3756,11 @@ map.on("load", async () => {
     taxSel.disabled = !ALL.length;
     // regione senza errori (in tutta la regione, non solo in vista): il menu degli errori dice "Nessun errore" ed è
     // grigio e il tasto ⤓ per scaricarli si nasconde; un errore scelto in un'altra regione si toglie
+    // Con candidati di Fotoshi il menu resta attivo per la loro voce
     const noIss = ALL.length > 0 && !ALL.some(ft => ft.properties.issues !== "|");
-    issSel.disabled = !ALL.length || noIss;
-    document.getElementById("dl").hidden = !current || noIss;
-    if (noIss && issSel.value) { issSel.value = ""; apply(); }
+    issSel.disabled = !ALL.length || (noIss && !CANDS.length && issSel.value !== "fotoshi");
+    document.getElementById("dl").hidden = !current || (noIss && !CANDS.length);
+    if (noIss && issSel.value && issSel.value !== "fotoshi") { issSel.value = ""; apply(); }
     const b = map.getBounds(), z = map.getZoom();
     const west = b.getWest(), east = b.getEast(), south = b.getSouth(), north = b.getNorth();
     const G = new Map(), S = new Map(), I = new Map(), GI = new Map();   // GI: alberi con errori per gruppo
@@ -3744,13 +3790,15 @@ map.on("load", async () => {
     // errori: solo quelli presenti in vista, nell'ordine del menu; il selezionato resta anche se fuori vista
     const curI = issSel.value;
     if (curI.startsWith("g:") && !GI.has(curI.slice(2))) GI.set(curI.slice(2), 0);
-    else if (curI && curI !== "only" && curI !== "recent" && !curI.startsWith("g:") && !I.has(curI)) I.set(curI, 0);
+    else if (curI && curI !== "only" && curI !== "recent" && curI !== "fotoshi" && !curI.startsWith("g:") && !I.has(curI)) I.set(curI, 0);
     const iList = ISSUE_OPTS.filter(([k]) => I.has(k));
     // "Solo gli errori" serve solo da ALL_Z, quando compaiono anche gli alberi senza errori (resta se è quella scelta)
     const showOnly = !WORLD && (z >= ALL_Z || curI === "only");
     // "Modificati di recente": a ogni zoom, se in vista ce n'è almeno uno (resta se è quella scelta)
     const showRecent = !WORLD && (R > 0 || curI === "recent");
-    const iSig = JSON.stringify([iList.map(([k]) => [k, I.get(k)]), [...GI], showOnly, noIss, showRecent && R]);
+    // "Alberi non su OSM › Fotografati su Fotoshi": a ogni zoom, se in vista ce n'è almeno uno (resta se è quella scelta)
+    const FS = CANDS.length ? fsInView() : 0, showFs = FS > 0 || curI === "fotoshi";
+    const iSig = JSON.stringify([iList.map(([k]) => [k, I.get(k)]), [...GI], showOnly, noIss, showRecent && R, showFs && FS]);
     if (iSig !== issSig) {
       issSig = iSig;
       // voci raggruppate per tema (ISSUE_GROUPS), ognuna con in testa "tutti gli errori del gruppo" (g:<gruppo>);
@@ -3766,6 +3814,12 @@ map.on("load", async () => {
         l.forEach(([k, t]) => og.appendChild(opt(k, `${t} (${fmtN(I.get(k))})`)));
         return og;
       }));
+      // in fondo, dopo i gruppi degli errori: gli alberi non su OSM (candidati di Fotoshi), un gruppo a parte
+      if (showFs) {
+        const og = document.createElement("optgroup"); og.label = L.notOnOsmGroup;
+        og.appendChild(opt("fotoshi", `${L.fotoshiIssues} (${fmtN(FS)})`));
+        issSel.appendChild(og);
+      }
       issSel.value = curI;
     }
     const cur = taxSel.value;   // la voce selezionata resta in elenco anche se fuori vista
@@ -3801,7 +3855,7 @@ map.on("load", async () => {
   const dlBtn = document.getElementById("dl");
   dlBtn.title = L.download;
   const matchIssue = (v, p) => {
-    if (p.issues === "|") return false;              // nessun errore: il caso più comune, senza dividere la stringa
+    if (p.issues === "|" || v === "fotoshi") return false;   // nessun errore (il caso più comune); candidati Fotoshi: nessun albero OSM
     const codes = p.issues.split("|").filter(Boolean);
     if (!v || v === "only") return codes.length > 0; // "Tutti/Solo gli errori": ogni albero con almeno un errore
     if (v === "recent") return codes.length > 0 && isRecent(p);
@@ -3837,7 +3891,10 @@ map.on("load", async () => {
   dlBtn.onclick = () => {
     const is = issSel.value, tx = taxSel.value;
     if (!current) return;
-    const feats = ALL.filter(f => matchIssue(is, f.properties) && matchTaxon(tx, f.properties)).map(f => {
+    // candidati di Fotoshi: tutti quelli della regione, con il luogo di Fotoshi, il link al loro editor e la foto
+    const fsFeats = () => CANDS.map(f => ({ type: "Feature", geometry: f.geometry, properties: { fotoshi_place: f.id,
+      review_url: f.properties.review_url, ...(f.properties.photo ? { photo: `https://www.fotoshi.com/photo/${f.properties.photo}` } : {}) } }));
+    const feats = is === "fotoshi" ? fsFeats() : ALL.filter(f => matchIssue(is, f.properties) && matchTaxon(tx, f.properties)).map(f => {
       const p = f.properties, codes = p.issues.split("|").filter(Boolean);
       const out = { osm: `https://www.openstreetmap.org/node/${p.id}`, id: p.id,
         errors: codes.join(";"), description: codes.map(c => plain(issueText(c, p))).join(" | ") };
@@ -4477,6 +4534,8 @@ map.on("load", async () => {
     // della tessera (a zoom basso anche di qualche metro), e per le sagome (poligoni) è il punto del clic. Scheda, link
     // e tasto Z usano il punto della scheda. Se l'albero non è in ALL (alberi di Natale) resta il punto della tessera
     map.on("click", id, e => {
+      // un candidato di Fotoshi è disegnato sopra: vale il suo riquadro
+      if (map.getLayer("fotoshi") && map.queryRenderedFeatures(e.point, { layers: ["fotoshi"] }).length) return;
       const f = e.features[0], g = f.geometry, node = f.properties.id;
       const pos = ALL.find(x => x.properties.id === node)?.geometry.coordinates
         || (g.type === "Point" ? g.coordinates : [e.lngLat.lng, e.lngLat.lat]);
@@ -4598,57 +4657,28 @@ map.on("load", async () => {
   request.value = "__request"; request.textContent = L.requestRegion;
   regSel.replaceChildren(placeholder, request, ...items.map(i => i.node));
 
-  // I candidati Fotoshi sono separati dagli alberi OSM e dai conteggi QA.
-  if (!WORLD) {
-    const icon = document.createElement("canvas");
-    icon.width = icon.height = 28;
-    const ctx = icon.getContext("2d");
-    ctx.strokeStyle = "#f05b24";
-    ctx.fillStyle = "#fff";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([4, 3]);
-    ctx.beginPath();
-    ctx.arc(14, 14, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    map.addImage("fotoshi-candidate-ring", ctx.getImageData(0, 0, 28, 28));
-    map.addSource("fotoshi-candidates", { type: "geojson", data: EMPTY });
-    map.addLayer({ id: "fotoshi-candidates", type: "symbol", source: "fotoshi-candidates", minzoom: 11,
-      layout: { "icon-image": "fotoshi-candidate-ring", "icon-allow-overlap": true, "icon-ignore-placement": true } });
-    map.on("click", "fotoshi-candidates", e => {
-      const feature = e.features[0];
-      let url;
-      try { url = new URL(feature.properties.review_url); } catch { return; }
-      if (url.origin !== "https://osm.fotoshi.com") return;
+  // candidati di Fotoshi: clic sull'anello (vince sull'albero OSM sotto, vedi i livelli degli alberi)
+  if (map.getLayer("fotoshi")) {
+    map.on("click", "fotoshi", e => {
+      const f = e.features[0];
+      if (!/^https:\/\/osm\.fotoshi\.com\//.test(f.properties.review_url || "")) return;   // solo il loro editor
       closeCard();
-      const card = document.createElement("div");
-      card.className = "card";
-      const title = document.createElement("strong");
-      title.textContent = LANG === "it" ? "Albero da verificare · Fotoshi" : "Tree candidate · Fotoshi";
-      const row = document.createElement("p");
-      const action = document.createElement("a");
-      action.href = url.href;
-      action.target = "_blank";
-      action.rel = "noopener";
-      action.textContent = LANG === "it" ? "Verifica e aggiungi a OSM" : "Review and add to OSM";
-      row.append(action);
-      card.append(title, row);
       cardPopup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false })
-        .setLngLat(feature.geometry.coordinates).setDOMContent(card).addTo(map);
+        .setLngLat(f.geometry.coordinates).setHTML(fotoshiCard(f.properties)).addTo(map);
     });
-    map.on("mouseenter", "fotoshi-candidates", () => { map.getCanvas().style.cursor = "pointer"; });
-    map.on("mouseleave", "fotoshi-candidates", () => { map.getCanvas().style.cursor = ""; });
+    map.on("mouseenter", "fotoshi", () => map.getCanvas().style.cursor = "pointer");
+    map.on("mouseleave", "fotoshi", () => map.getCanvas().style.cursor = "");
   }
 
   let loadSeq = 0;
   const loadRegion = async (slug, fit) => {
     const seq = ++loadSeq, r = idx[slug];
-    if (!WORLD) {
-      const source = map.getSource("fotoshi-candidates");
-      source.setData(EMPTY);
-      getGz(`data/fotoshi-candidates/${encodeURIComponent(slug)}.geojson.gz`)
-        .then(fc => { if (seq === loadSeq) source.setData(fc); })
-        .catch(() => {});
+    // candidati di Fotoshi della regione (data/fotoshi-candidates, da update_fotoshi_candidates.py): a parte, non
+    // aspettano gli alberi; una regione senza file (aggiunta dopo l'ultimo elenco di Fotoshi) resta senza
+    if (map.getLayer("fotoshi")) {
+      setCands([]);
+      getGz(`${BASE}data/fotoshi-candidates/${encodeURIComponent(slug)}.geojson.gz`)
+        .then(fc => { if (seq === loadSeq) setCands(fc.features || []); }).catch(() => {});
     }
     zoomBack = null;                                  // il ritorno del tasto Z vale solo nella regione in cui si è zoomato
     setCurrent(slug); regSel.value = slug; overviewBtn.hidden = false;
@@ -4724,7 +4754,7 @@ map.on("load", async () => {
   const clearRegion = () => {
     closeCard();
     loadSeq++;
-    map.getSource("fotoshi-candidates")?.setData(EMPTY);
+    if (map.getLayer("fotoshi")) setCands([]);
     partial = false;
     setWait(false);
     ALL = []; SHAPED = []; DECO = []; setRows([], null);
@@ -6858,6 +6888,16 @@ function masafCard(p, pos) {
     <div class="rec off">${L.masafNote(t => link(MASAF_URL, t), esc(p.masaf))}</div>
     <div class="note">${esc(L.masafSource)}</div>
     <div>${link(osmAt(pos), L.openOnOsm)}</div></div>`;
+}
+// Riquadro di un albero fotografato su Fotoshi e non su OSM (livello "fotoshi"): la foto con il credito, se
+// update_fotoshi_candidates.py ne ha letto autore e licenza (photo, fs_author, fs_license), e il link al loro editor
+// per controllarlo e aggiungerlo a OSM
+function fotoshiCard(p) {
+  const img = p.photo ? imageInfo({ "fotoshi:photo": p.photo, fs_author: p.fs_author, fs_license: p.fs_license }) : null;
+  const photo = img ? `<div class="photo"><img src="${esc(img.src)}" alt="" loading="lazy" onerror="this.parentNode.remove()" onload="this.parentNode.classList.add('loaded')">
+      <a class="credit" target="_blank" rel="noopener" href="${esc(img.href)}" title="${esc(creditText(img.author, img.lic))}">${FOTOSHI_ICON}${creditHtml(img.author, img.lic)}</a></div>` : "";
+  return `<div class="card"><h3>${esc(L.fsTitle)}</h3>${photo}<div class="note">${esc(L.fsNote)}</div>
+    <div>${link(p.review_url, L.fsReview)}</div></div>`;
 }
 // openstreetmap.org a zoom 19 su un punto ([lon, lat]), con il segnaposto
 const osmAt = ([lon, lat]) => { const a = Number(lat).toFixed(6), o = Number(lon).toFixed(6);

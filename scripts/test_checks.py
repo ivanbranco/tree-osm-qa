@@ -13,7 +13,8 @@ inventati. Le soglie fisse dei check (MAX_HEIGHT, SLENDER_MAX, …) sono invece 
 dalle soglie, ma se una soglia cambia molto vanno riguardati.
 
 HINT_CASES prova i consigli di hint_props (hint_ms, hint_mf, hint_wg, hint_hx, hint_nl…); GROUP_ELEMENTS e feature_failures la lettura delle relazioni con ref:masaf
-(insiemi omogenei, issue #9) e i loro membri nelle feature.
+(insiemi omogenei, issue #9) e i loro membri nelle feature. fotoshi_failures prova update_fotoshi_candidates.py con un
+elenco di Fotoshi finto (candidati già collegati da un albero OSM, foto e crediti), senza rete né file.
 
 Quando si aggiunge o si cambia un check: aggiornare CASES. Un codice che checks() può segnalare e che nessun caso
 si aspetta fa fallire il test.
@@ -26,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_trees as ft   # noqa: E402
+import update_fotoshi_candidates as ufc   # noqa: E402
 
 POS = [12.0, 42.0]          # posizione degli alberi finti ([lon, lat])
 FAR = [13.0, 43.0]          # un punto a più di 100 km
@@ -1865,7 +1867,8 @@ def photo_shared_cases(build, has):
                 at(9225, 0, tree(**{"ref:inaturalist.org": "12345"})),
                 at(9226, 0.01, tree(**{"ref:inaturalist.org": "777;12345"})),
                 at(9227, 0, tree(wikidata="Q999902")), at(9228, 0.003, tree(wikidata="Q999902"))])
-    ff = build([at(9214, 0, tree(fotoshi="xyz")), at(9215, 0.01, tree(image__fotoshi="xyz"))])
+    ff = build([at(9214, 0, tree(fotoshi="xyz")), at(9215, 0.01, tree(image__fotoshi="xyz")),
+                at(9216, 0, tree(fotoshi__photo="pqr")), at(9217, 0.01, tree(image__fotoshi="pqr"))])
     saved, ft.PHOTO_SHARED_LIST = ft.PHOTO_SHARED_LIST, 1
     try:
         fb_cap = build([at(9209, 0, tree(image__fotoshi="abc")), at(9210, 0.01, tree(image__fotoshi="abc")),
@@ -1886,12 +1889,50 @@ def photo_shared_cases(build, has):
              fb_cap[9209].get("phs") == "2|9211:2780|image:fotoshi=abc" and fb_cap[9210].get("phs") == "2|9211:1668|image:fotoshi=abc"),
             ("photo_shared: fotoshi=* vale come image:fotoshi=*",
              ff[9214].get("phs") == "1|9215:1112|fotoshi=xyz" and ff[9215].get("phs") == "1|9214:1112|image:fotoshi=xyz"),
+            ("photo_shared: fotoshi:photo=* vale come image:fotoshi=*",
+             ff[9216].get("phs") == "1|9217:1112|fotoshi:photo=pqr" and ff[9217].get("phs") == "1|9216:1112|image:fotoshi=pqr"),
             ("ref_shared: stesso wikidata, anche su un ceppo", fr[9221].get("rsh") == "1|9222:1112|wikidata=Q999901"
              and fr[9222].get("rsh") == "1|9221:1112|wikidata=Q999901" and not has(fr[9221], "photo_shared")),
             ("ref_shared: non per un elemento che è un taxon", not has(fr[9223], "ref_shared") and not has(fr[9224], "ref_shared")),
             ("ref_shared: stessa osservazione di iNaturalist tra più valori",
              fr[9226].get("rsh") == "1|9225:1112|ref:inaturalist.org=12345"),
             ("ref_shared: non entro 500 m", not has(fr[9227], "ref_shared") and not has(fr[9228], "ref_shared"))]
+
+
+def fotoshi_failures():
+    """Candidati di Fotoshi (update_fotoshi_candidates.py): i riferimenti degli alberi OSM al posto dei file in
+    data/fotoshi-references. Il candidato Aaa1 è collegato da fotoshi:place, Bbb2 dalla foto (in una regione vicina),
+    Ccc3 resta con la foto e il credito, Ddd4 resta senza foto (credito non letto)."""
+    def cand(fid, photo):
+        url = f"https://osm.fotoshi.com/#map=19/42/12&photo=fotoshi/{photo}&fotoshi_place={fid}"
+        return {"type": "Feature", "id": fid, "geometry": {"type": "Point", "coordinates": [12.0, 42.0]},
+                "properties": {"review_url": url}}
+    photos = {"Aaa1": "PhotoAaaa111", "Bbb2": "PhotoBbbb222", "Ccc3": "PhotoCccc333", "Ddd4": "PhotoDddd444"}
+    snapshot = {"version": 1, "license": "ODbL-1.0",
+                "regions": {"r-uno": [cand(f, photos[f]) for f in ("Aaa1", "Bbb2", "Ccc3")], "r-due": [cand("Ddd4", photos["Ddd4"])]},
+                "photo_ref_hashes": {f: [ufc.photo_hash(p)] for f, p in photos.items()}}
+    refs = {"r-uno": ({"Aaa1"}, set()), "r-due": (set(), {ufc.photo_hash("PhotoBbbb222")})}
+    saved = ufc.load_osm_references
+    ufc.load_osm_references = lambda slug: refs.get(slug, (set(), set()))
+    failures = []
+    try:
+        out = ufc.prepare(snapshot, {"r-uno", "r-due"})
+        ufc.add_photos(out, {"PhotoCccc333": {"author": "@autore", "license": "CC BY 4.0"}, "PhotoDddd444": {}})
+        got = {slug: [(f["id"], f["properties"].get("photo"), f["properties"].get("fs_author")) for f in fs] for slug, fs in out.items()}
+        want = {"r-uno": [("Ccc3", "PhotoCccc333", "@autore")], "r-due": [("Ddd4", None, None)]}
+        if got != want:
+            failures.append(f"FALLITO: candidati Fotoshi\n  atteso:  {want}\n  uscito:  {got}")
+        for name, bad in (("una regione mancante", {**snapshot, "regions": {"r-uno": []}}),
+                          ("un link fuori da osm.fotoshi.com", {**snapshot, "regions": {"r-uno": [], "r-due": [
+                              {**cand("Ddd4", "PhotoDddd444"), "properties": {"review_url": "https://example.org/#fotoshi_place=Ddd4"}}]}})):
+            try:
+                ufc.prepare(bad, {"r-uno", "r-due"})
+                failures.append(f"FALLITO: candidati Fotoshi\n  {name}: l'elenco doveva essere rifiutato")
+            except (ValueError, KeyError):
+                pass
+    finally:
+        ufc.load_osm_references = saved
+    return failures
 
 
 def known_codes():
@@ -1942,6 +1983,7 @@ def main():
                 lines.append("  un codice è uscito due volte")
             failures.append("\n".join(lines))
     failures += feature_failures()
+    failures += fotoshi_failures()
     # data dei dati di una risposta di Overpass (osm_base): solo nella forma attesa, altrimenti ""
     for data, want in (({"osm3s": {"timestamp_osm_base": "2026-11-15T10:00:00Z"}}, "2026-11-15T10:00:00Z"),
                        ({"osm3s": {"timestamp_osm_base": "15/11/2026"}}, ""), ({"elements": []}, "")):
