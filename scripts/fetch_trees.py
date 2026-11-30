@@ -3125,6 +3125,24 @@ def genus_words(g):
     return words
 
 
+def genus_species(g):
+    """Specie della lista wiki (con il nome scritto come nella lista) che un genus di più parole nomina: genere ed
+    epiteto, con l'epiteto anche maiuscolo, seguiti da niente o dal solo autore del nome (genus=Cedrus Libani A. Rich.
+    -> Cedrus libani, genus=Quercus robur -> Quercus robur). None con più valori, con altro dopo l'epiteto (cultivar,
+    varietà) o se genere ed epiteto non sono una specie della lista."""
+    if not g or ";" in g:
+        return None
+    w = name_words(g)   # senza il segno di ibrido (Platanus × hispanica)
+    if len(w) < 2 or w[1].casefold() in NOT_EPITHETS or not (name := SPECIES_BIN.get(binomial(" ".join(w[:2])))):
+        return None
+    if len(w) > 2:
+        # il resto deve essere solo l'autore: si guarda con l'epiteto minuscolo, come lo vuole split_author
+        full = f"{w[0]} {w[1].casefold()} {' '.join(w[2:])}"
+        if (species_without_author(full) or "").split() != [w[0], w[1].casefold()] or species_author_uncertain(full):
+            return None
+    return name
+
+
 # genus scritto male (genus_typo, voce 3.14): una lettera di differenza da un genere noto, due per i nomi di almeno 9
 # lettere (Styphlonobium -> Styphnolobium); mai per i nomi sotto 4 lettere (Acca, a due lettere da Acer e Acacia, è un
 # genere vero)
@@ -3495,8 +3513,10 @@ def name_taxon(t):
     # anche il nome scientifico di una specie della lista wiki, solo genere ed epiteto (name=Ceratonia siliqua): sci
     sci = not s and len(name_words(nm)) == 2 and (s := SPECIES_BIN.get(binomial(nm))) is not None
     kind, val = ("species", s) if s else ("genus", common_name_genus_lang(nm)[0])
-    # e il nome scientifico di un genere della lista wiki (name=Quercus), se non è già il nome comune di un genere
-    if not val and len(name_words(nm)) == 1 and (gr := GENUS_REF.get(nm.lstrip("× ").casefold())):
+    # e il nome scientifico di un genere della lista wiki (name=Quercus), se non è già il nome comune di un genere,
+    # anche con «sp.» o «spp.» in fondo (name=Magnolia spp.: specie non identificata, il genere è certo)
+    gn = SP_END.sub("", nm)
+    if not val and len(name_words(gn)) == 1 and (gr := GENUS_REF.get(gn.lstrip("× ").casefold())):
         val, sci = gr[0], True
     if not val:
         return None
@@ -4037,7 +4057,15 @@ def checks(t, pos, osm_id=None):
     gf = None if "genus" in eq or "genus" in nl or "genus" in ph else g   # genus per i check sulla forma del nome
     gw = genus_words(gf) if gf is not None else None    # senza il segno di ibrido (× Sycoparrotia)
     if gw is not None and len(gw) > 1:
-        flag("genus")
+        # g_sp: la specie della lista wiki che genus nomina (genus=Cedrus Libani A. Rich. -> Cedrus libani), se species
+        # manca o dice la stessa specie: la correzione con JOSM toglie genus e, se manca, aggiunge species (con
+        # species:wikidata, leaf_type e leaf_cycle che mancano: gs_wd, gs_lt, gs_lc)
+        gsp, sp0 = genus_species(gf), str(sp or "").strip()
+        if gsp and sp0 and binomial(sp0) != binomial(gsp):
+            gsp = None
+        flag("genus", **({"g_sp": gsp} if gsp else {}))
+        if gsp and not sp0:
+            props.update(species_lang_extras(t, gsp, "gs_"))
     # genus di una parola che è il nome di una famiglia (genus=Cupressaceae) o di un ordine (genus=Arecales): la famiglia
     # va in taxon:family. g_rank: "family" o "order"; g_fam: il nome con l'iniziale maiuscola; g_fam_kv: "taxon:family=…"
     # se taxon:family manca, g_fam_same: 1 se c'è già con lo stesso nome (la correzione con JOSM toglie solo genus).
