@@ -3636,21 +3636,27 @@ map.on("load", async () => {
   if (WORLD || INAT_SP) for (const id of ["crown-issues", "crown-issues-mid"]) map.setLayoutProperty(id, "visibility", "none");
 
   // Alberi fotografati su Fotoshi e non su OSM (issue #21; data/fotoshi-candidates, un file per regione): un punto
-  // senza misure, come un albero OSM senza diameter_crown, quindi della stessa grandezza a ogni zoom; a ogni zoom come
+  // senza misure, grande come la chioma di ripiego di un albero OSM senza diameter_crown; visibili a ogni zoom come
   // gli alberi con errori. L'anello tratteggiato arancio (il colore di Fotoshi) è un'immagine disegnata al volo, come
   // la X dei ceppi. Disegnati sopra gli alberi, vincono il clic. Non sono alberi OSM: restano fuori da ALL, dai
   // conteggi degli errori, dalle statistiche e dalle schede; nel menu errori hanno la loro voce ("fotoshi").
   let CANDS = [];   // candidati della regione caricata
   if (!WORLD && !INAT_SP) {
-    const c = document.createElement("canvas"); c.width = c.height = 32;
+    const c = document.createElement("canvas"); c.width = c.height = 64;
     const g = c.getContext("2d");
-    g.beginPath(); g.arc(16, 16, 11, 0, 2 * Math.PI);
+    g.beginPath(); g.arc(32, 32, 27, 0, 2 * Math.PI);
     g.fillStyle = "#fff"; g.fill();
-    g.setLineDash([6, 4]); g.lineWidth = 5; g.strokeStyle = "#f05b24"; g.stroke();
-    map.addImage("fotoshi-ring", g.getImageData(0, 0, 32, 32), { pixelRatio: 2 });   // 16 px sulla mappa
+    g.setLineDash([12, 8]); g.lineWidth = 8; g.strokeStyle = "#f05b24"; g.stroke();
+    // pixelRatio 2: bordo esterno dell'anello a 15,5 px dal centro con icon-size 1
+    map.addImage("fotoshi-ring", g.getImageData(0, 0, 64, 64), { pixelRatio: 2 });
     map.addSource("fotoshi", { type: "geojson", data: EMPTY });
+    // grandezza: la chioma di ripiego di un albero OSM senza diameter_crown (CROWN_R, 3 m di raggio), mai sotto gli
+    // 8 px di raggio; uno stop per zoom intero, come radius()
     map.addLayer({ id: "fotoshi", type: "symbol", source: "fotoshi",
-      layout: { "icon-image": "fotoshi-ring", "icon-allow-overlap": true, "icon-ignore-placement": true } });
+      layout: { "icon-image": "fotoshi-ring", "icon-allow-overlap": true, "icon-ignore-placement": true,
+        "icon-pitch-alignment": "map", "icon-rotation-alignment": "map",
+        "icon-size": ["interpolate", ["exponential", 2], ["zoom"],
+          ...Array.from({ length: 23 }, (_, z) => [z, ["/", ["max", 8, metersPx(CROWN_R, z)], 15.5]]).flat()] } });
   }
   const setCands = list => {
     CANDS = list;

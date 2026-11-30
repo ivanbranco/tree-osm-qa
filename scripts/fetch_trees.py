@@ -1497,7 +1497,8 @@ def update_gphotos_cache(elements):
 
 # Osservazioni di iNaturalist (issue #104), per la foto della scheda e per «Foto» in Completezza. Vengono da
 # ref:inaturalist.org e dal campo «OpenStreetMap (OSM)» di iNaturalist (INAT_FIELD: l'indirizzo del nodo, messo da chi
-# ha fatto l'osservazione), che si cerca tutto una volta per esecuzione. Restano in data/inaturalist.json:
+# ha fatto l'osservazione), che si cerca tutto una volta per esecuzione, se l'ultima ricerca ha almeno
+# INAT_SEARCH_DAYS giorni (o ha voci di una versione precedente). Restano in data/inaturalist.json:
 # {"obs": {"<id>": {"k": regno, "o": foto, "n": foto, "d": "AAAA-MM-GG"}}, "osm": {"<nodo>": [id, …]}, "bare":
 # {"<nodo>": [id, …]} (le osservazioni con il solo numero del nodo nel campo), "d": data dell'ultima ricerca sul campo}. "o" = la prima foto dell'osservazione con una licenza aperta (INAT_OPEN), "n" = la
 # prima con un'altra licenza Creative Commons; foto = ["<id della foto>.<estensione>", licenza, autore] (le foto sono
@@ -1529,7 +1530,8 @@ INAT_PAUSE = 1.0       # s tra due richieste: iNaturalist chiede di non superare
 INAT_PHOTO = re.compile(r"/photos/(\d+)/[a-z]+\.(\w+)$")
 INAT_NODE = re.compile(r"(?:openstreetmap|osm)\.org/node/(\d+)")
 INAT_RIGHTS = re.compile(r"\s*,?\s*(?:(?:some|all|no) rights reserved|no known copyright restrictions).*$", re.I)
-INAT_SEARCHED = []     # non vuota dopo la ricerca sul campo di questa esecuzione
+INAT_SEARCHED = []     # non vuota dopo la ricerca sul campo di questa esecuzione (o dopo averla saltata)
+INAT_SEARCH_DAYS = 3   # la ricerca sul campo (circa 50 s) si rifà solo se l'ultima ha almeno questi giorni
 
 
 def inat_ids(t):
@@ -1611,12 +1613,22 @@ def inat_field_search():
 
 
 def update_inat_cache(elements):
-    """Cerca le osservazioni collegate con il campo (una volta per esecuzione) e legge quelle di ref:inaturalist.org
-    non ancora in cache o lette da più di URL_RECHECK_DAYS giorni; aggiorna e salva data/inaturalist.json."""
+    """Cerca le osservazioni collegate con il campo (una volta per esecuzione, se l'ultima ricerca ha almeno
+    INAT_SEARCH_DAYS giorni) e legge quelle di ref:inaturalist.org non ancora in cache o lette da più di
+    URL_RECHECK_DAYS giorni; aggiorna e salva data/inaturalist.json."""
     today = datetime.date.today()
     obs, changed = INAT.setdefault("obs", {}), False
     if not INAT_SEARCHED:
         INAT_SEARCHED.append(1)
+        last = INAT.get("d")
+        # ricerca recente e con le voci della versione attuale: si tengono i risultati dell'ultima
+        recent = (last and (today - datetime.date.fromisoformat(last)).days < INAT_SEARCH_DAYS
+                  and all(v.get("v") == INAT_V for v in obs.values() if "d" not in v))
+        if recent:
+            print(f" iNaturalist: ricerca sul campo «{INAT_FIELD}» saltata, l'ultima è del {last}")
+    else:
+        recent = True
+    if not recent:
         try:
             osm, found, bare = inat_field_search()
             # le voci senza "d" vengono dalla ricerca precedente: tolte se l'osservazione non ha più il campo
