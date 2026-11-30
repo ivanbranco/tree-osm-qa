@@ -145,13 +145,13 @@
    "updated": "2026-11-27T00:05:17Z"
   },
   "bulgaria": {
-   "count": 29929,
+   "count": 30323,
    "errors": 55,
    "name": "Bulgaria",
-   "osm_base": "2026-11-29T15:10:00Z",
-   "sha1": "f90a2244504b036a3ae3e5f6eeaf8ce1724564c0",
-   "tried": "2026-11-29",
-   "updated": "2026-11-29T15:12:07Z"
+   "osm_base": "2026-11-30T22:58:06Z",
+   "sha1": "0aab1e7d6490b64079f893ed42dda93bb53bfea7",
+   "tried": "2026-11-30",
+   "updated": "2026-11-30T22:59:45Z"
   },
   "burgenland": {
    "count": 15021,
@@ -568,13 +568,13 @@
    "updated": "2026-11-27T00:20:57Z"
   },
   "lombardia": {
-   "count": 388375,
+   "count": 388541,
    "errors": 1280,
    "name": "Lombardia",
-   "osm_base": "2026-11-28T15:35:36Z",
-   "sha1": "5aefcc3bb8071a2d580d3d0ae2b176c268bbb4d6",
-   "tried": "2026-11-28",
-   "updated": "2026-11-28T15:37:35Z"
+   "osm_base": "2026-11-30T22:59:06Z",
+   "sha1": "09653cc638080f8506b27f452ed7429121146ca4",
+   "tried": "2026-11-30",
+   "updated": "2026-11-30T23:00:53Z"
   },
   "londra": {
    "count": 213557,
@@ -839,12 +839,12 @@
   },
   "piemonte": {
    "count": 73687,
-   "errors": 181,
+   "errors": 182,
    "name": "Piemonte",
-   "osm_base": "2026-11-30T16:20:35Z",
-   "sha1": "764971afaa08fcfc55c138c6f5ccdffa8a2b754c",
+   "osm_base": "2026-11-30T22:57:02Z",
+   "sha1": "dfd56ed1ae92e5ecc69f54e448e3672c3f5a22ee",
    "tried": "2026-11-30",
-   "updated": "2026-11-30T16:23:47Z"
+   "updated": "2026-11-30T22:59:26Z"
   },
   "podkarpackie": {
    "count": 90967,
@@ -874,19 +874,19 @@
    "updated": "2026-11-27T00:27:48Z"
   },
   "portogallo": {
-   "count": 257790,
-   "errors": 726,
+   "count": 260193,
+   "errors": 742,
    "name": "Portogallo",
-   "osm_base": "2026-11-26T23:47:33Z",
-   "sha1": "345e0687f60a308a3c4d4a47eadb8efabfba5e09",
-   "tried": "2026-11-26",
-   "updated": "2026-11-26T23:50:09Z"
+   "osm_base": "2026-11-30T23:00:06Z",
+   "sha1": "60c23d1ca0e615098912c36a9616ebbc85822dda",
+   "tried": "2026-11-30",
+   "updated": "2026-11-30T23:01:48Z"
   },
   "provenza-alpi-costa-azzurra": {
    "count": 186000,
    "errors": 1073,
    "name": "Provenza-Alpi-Costa Azzurra",
-   "osm_base": "2026-11-30T22:17:12Z",
+   "osm_base": "2026-11-30T22:54:58Z",
    "sha1": "9df55d0a37000393587a7eda82344eca17821777",
    "tried": "2026-11-30",
    "updated": "2026-11-30T22:19:49Z"
@@ -1027,13 +1027,13 @@
    "updated": "2026-11-28T00:16:38Z"
   },
   "svizzera-centrale": {
-   "count": 57061,
+   "count": 57063,
    "errors": 120,
    "name": "Svizzera centrale",
-   "osm_base": "2026-11-30T11:22:35Z",
-   "sha1": "b5ddac6b9fa58197ae7665e0390ada8c340fb728",
+   "osm_base": "2026-11-30T22:57:02Z",
+   "sha1": "5d9b3d3401cd6727abacfeb2090dc36b986d5afd",
    "tried": "2026-11-30",
-   "updated": "2026-11-30T11:24:07Z"
+   "updated": "2026-11-30T22:58:37Z"
   },
   "svizzera-nordoccidentale": {
    "count": 65904,
@@ -1045,13 +1045,13 @@
    "updated": "2026-11-30T11:20:27Z"
   },
   "svizzera-orientale": {
-   "count": 123655,
+   "count": 123711,
    "errors": 701,
    "name": "Svizzera orientale",
-   "osm_base": "2026-11-30T11:21:35Z",
-   "sha1": "28978acfea80ac10a484eca7344577b89e341301",
+   "osm_base": "2026-11-30T23:01:05Z",
+   "sha1": "8521ea427b4366929f0f8f76643edfe4711f070d",
    "tried": "2026-11-30",
-   "updated": "2026-11-30T11:23:39Z"
+   "updated": "2026-11-30T23:02:34Z"
   },
   "swietokrzyskie": {
    "count": 39959,
@@ -1073,12 +1073,12 @@
   },
   "ticino": {
    "count": 10955,
-   "errors": 7,
+   "errors": 6,
    "name": "Ticino",
-   "osm_base": "2026-11-30T11:22:35Z",
-   "sha1": "61c04e430864a92cc58a62572538ae158534ca61",
+   "osm_base": "2026-11-30T23:01:05Z",
+   "sha1": "5e3759a2ddc7785b868f8d87b0768ca5220b2f2d",
    "tried": "2026-11-30",
-   "updated": "2026-11-30T11:24:21Z"
+   "updated": "2026-11-30T23:02:44Z"
   },
   "tirolo": {
    "count": 48449,
