@@ -505,7 +505,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 88 };
+const LANG_DONE = { fr: 85 };
 const LANG_MIN = 70, LANGS_HIDDEN = ["fr"];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -908,6 +908,7 @@ const I18N = {
       wikipedia_is_taxon: "wikipedia è un taxon",
       undocumented_tag: "Tag non documentato (tree, type)", key_typo: "Chiave scritta male (heigth, Species, year_planted…)", fixme: "Tag fixme",
       in_building: "Dentro un edificio, senza covered, indoor o location",
+      access_value: "access raro o non valido", access_conflict: "access diverso da quello dell'area",
       circumference_species: "Circonferenza > limite della specie",
       height_species: "Altezza > limite della specie", species_typo: "Species forse scritta male",
       species_epithet_case: "Species con maiuscole sbagliate", species_common_name: "Species non scientifica (nome comune?)",
@@ -934,7 +935,17 @@ const I18N = {
     leafCycle: { deciduous: "Caducifoglia", semi_deciduous: "Semi-caducifoglia", evergreen: "Sempreverde", semi_evergreen: "Semi-sempreverde" },
     rows: { species: "Specie", iv_ssp: "Sottospecie", iv_var: "Varietà", iv_cv: "Cultivar", sp_common: "Nome comune", genus: "Genere", taxon: "Taxon", denotation: "Categoria", leaf_type: "Tipo di foglie",
       lt: "Tipo di foglie (stimato)", leaf_cycle: "Ciclo fogliare", lc: "Ciclo fogliare (stimato)", circumference: "Circonferenza", diameter: "Diametro tronco",
-      height: "Altezza", diameter_crown: "Diametro chioma", start_date: "Messa a dimora", planted_date: "Messa a dimora", multi_stemmed: "Policormico" },
+      height: "Altezza", diameter_crown: "Diametro chioma", start_date: "Messa a dimora", planted_date: "Messa a dimora", multi_stemmed: "Policormico",
+      access: "Accesso" },
+    // riga «Accesso» della scheda (issue #114): valori di access=* (o foot=* dell'area) e nota quando il valore è
+    // quello dell'area che contiene l'albero; i valori non elencati si mostrano come sono, senza simbolo
+    access: { yes: "aperto", permissive: "aperto con il permesso del proprietario", public: "pubblico", designated: "aperto",
+      private: "privato", no: "vietato", customers: "solo clienti", permit: "con permesso", destination: "solo a destinazione",
+      delivery: "solo consegne", residents: "solo residenti", members: "solo soci", employees: "solo dipendenti",
+      students: "solo studenti", children: "solo bambini", visitors: "solo visitatori", guests: "solo ospiti",
+      military: "militare", restricted: "limitato", discouraged: "sconsigliato", agricultural: "solo mezzi agricoli",
+      forestry: "solo mezzi forestali" },
+    accessArea: el => `dall'area ${el}`, accessAreaTip: (kv, el) => `${kv} sull'area ${el}, che contiene l'albero (l'albero non ha access=*)`,
     // valore di multi_stemmed=* nella scheda (issue #46): yes/no, numero di tronchi, circonferenze dei tronchi
     stems: { yes: "sì", no: "no", n: n => n === 1 ? "1 tronco" : `${n} tronchi`, circ: (n, c) => `${n} tronchi con circonferenza ${c}` },
     sex: { male: "Esemplare maschile", female: "Esemplare femminile" },
@@ -1177,6 +1188,8 @@ const I18N = {
       key_typo: "La chiave non è tra quelle usate per gli alberi, ma differisce da una di esse solo per le maiuscole, per una lettera (due nelle chiavi di almeno 12 lettere) o per due lettere vicine scambiate. Sono segnalati anche i sinonimi di planted_date: year_planted, date:planted, date_planted, planted:date e planted (tranne planted=yes e planted=no), e le chiavi diverse dei registri degli alberi monumentali: ref:mipaaf (ref:masaf), ref:drusop e ref:drusop:tree (ref:usop). Le chiavi in OSM sono minuscole. Il valore non è usato per disegnare l'albero.",
       fixme: "fixme=* (o FIXME=*) descrive qualcosa da verificare o correggere nei dati dell'albero (wiki OSM, Key:fixme). Una volta risolto, il tag va tolto.",
       in_building: "Il nodo è dentro un edificio (una way o una relazione con building=*), ad almeno 1 m dal muro, e l'albero non ha covered=*, indoor=* o location=*. Un albero sotto una copertura ha covered=yes, uno all'interno (una serra, un atrio) indoor=yes, uno su un tetto location=roof. Non contano building=no e gli edifici mappati come nodi. Il confronto con gli edifici si calcola a parte e può essere indietro di qualche settimana: un albero spostato da allora non è segnalato.",
+      access_value: "Confronto con gli usi di access=* sui nodi su Taginfo: segnalati i valori usati al massimo 10 volte, quelli con un formato non valido e quelli con spazi intorno al \";\" che separa più valori.",
+      access_conflict: "L'albero ha un access=* aperto a tutti (yes, permissive, public, designated) e l'area che lo contiene uno chiuso (private, no), o il contrario. Dell'area vale foot=* se c'è, altrimenti access=*; con più aree, la più piccola. Non contano strade, edifici e parcheggi. Il confronto con le aree si calcola a parte e può essere indietro di qualche settimana.",
       wikidata_mismatch: "Confronto con il QID che la lista delle specie della wiki OSM associa a species=*.",
       wikidata_not_taxon: "Un taxon su Wikidata ha un nome scientifico (P225): questo elemento non ce l'ha.",
       wikidata_redirect: "Su Wikidata l'elemento è stato unito a un altro e il suo QID rimanda a quello (redirect). Vale per wikidata=* e per tutte le chiavi *:wikidata (species:wikidata, genus:wikidata, taxon:cultivar:wikidata…). «Sistema con JOSM» scrive il QID di destinazione.",
@@ -1317,6 +1330,11 @@ const I18N = {
       den_glued: (v, pre) => `denotation=${v}: sembra "${pre}" con altro testo attaccato`,
       den_rare: (v, n) => n == 0 ? `denotation=${v} non risulta su Taginfo` : n == 1 ? `denotation=${v} usato una sola volta in OSM`
         : `denotation=${v} usato solo ${n} volte in OSM`,
+      acc_format: v => `access=${v}: formato non valido`,
+      acc_space: v => `access: spazio prima o dopo "${v}" (più valori si separano con ";" senza spazi)`,
+      acc_rare: (v, n) => n == 0 ? `access=${v} non risulta su Taginfo` : n == 1 ? `access=${v} usato una sola volta in OSM`
+        : `access=${v} usato solo ${n} volte in OSM`,
+      access_conflict: (v, el, kv) => `access=${v}, ma l'area che contiene l'albero (${el}) ha ${kv}`,
       wikidata_other: (wd, exp, sp) => `species:wikidata=${wd} corrisponde a ${exp}, non a ${sp}`,
       wikidata_expected: (wd, sp, exp) => `species:wikidata=${wd} non corrisponde a ${sp} (atteso ${exp})`,
       leaf_type_mismatch: (v, f, e) => `leaf_type=${v}, ma per ${f} la lista wiki indica ${e}`,
@@ -1697,6 +1715,7 @@ const I18N = {
       wikipedia_is_taxon: "wikipedia is a taxon",
       undocumented_tag: "Undocumented tag (tree, type)", key_typo: "Misspelled key (heigth, Species, year_planted…)", fixme: "fixme tag",
       in_building: "Inside a building, without covered, indoor or location",
+      access_value: "Rare or invalid access", access_conflict: "access different from the area's",
       circumference_species: "Circumference > species limit",
       height_species: "Height > species limit", species_typo: "Possibly misspelled species",
       species_epithet_case: "Species with wrong capitalisation", species_common_name: "Non-scientific species (common name?)",
@@ -1724,7 +1743,15 @@ const I18N = {
     leafCycle: { deciduous: "Deciduous", semi_deciduous: "Semi-deciduous", evergreen: "Evergreen", semi_evergreen: "Semi-evergreen" },
     rows: { species: "Species", iv_ssp: "Subspecies", iv_var: "Variety", iv_cv: "Cultivar", sp_common: "Common name", genus: "Genus", taxon: "Taxon", denotation: "Category", leaf_type: "Leaf type",
       lt: "Leaf type (estimated)", leaf_cycle: "Leaf cycle", lc: "Leaf cycle (estimated)", circumference: "Circumference", diameter: "Trunk diameter",
-      height: "Height", diameter_crown: "Crown diameter", start_date: "Planting date", planted_date: "Planting date", multi_stemmed: "Multi-stemmed" },
+      height: "Height", diameter_crown: "Crown diameter", start_date: "Planting date", planted_date: "Planting date", multi_stemmed: "Multi-stemmed",
+      access: "Access" },
+    access: { yes: "open", permissive: "open with the owner's permission", public: "public", designated: "open",
+      private: "private", no: "forbidden", customers: "customers only", permit: "with a permit", destination: "destination only",
+      delivery: "deliveries only", residents: "residents only", members: "members only", employees: "employees only",
+      students: "students only", children: "children only", visitors: "visitors only", guests: "guests only",
+      military: "military", restricted: "restricted", discouraged: "discouraged", agricultural: "agricultural vehicles only",
+      forestry: "forestry vehicles only" },
+    accessArea: el => `from area ${el}`, accessAreaTip: (kv, el) => `${kv} on area ${el}, which contains the tree (the tree has no access=*)`,
     stems: { yes: "yes", no: "no", n: n => n === 1 ? "1 trunk" : `${n} trunks`, circ: (n, c) => `${n} trunks with circumference ${c}` },
     sex: { male: "Male specimen", female: "Female specimen" },
     sexUnknown: "Unknown sex", sexUnknownText: "Dioecious species: each tree is male or female, but the sex of this one is not given (sex=*).",
@@ -1954,6 +1981,8 @@ const I18N = {
       key_typo: "The key is not one of those used for trees, but differs from one of them only in capitalisation, by one letter (two in keys of at least 12 letters) or by two adjacent letters swapped. Synonyms of planted_date are reported too: year_planted, date:planted, date_planted, planted:date and planted (except planted=yes and planted=no), and other keys of the registers of monumental trees: ref:mipaaf (ref:masaf), ref:drusop and ref:drusop:tree (ref:usop). OSM keys are lowercase. The value is not used to draw the tree.",
       fixme: "fixme=* (or FIXME=*) describes something to check or correct in the tree's data (OSM wiki, Key:fixme). Once it is resolved, the tag should be removed.",
       in_building: "The node is inside a building (a way or relation with building=*), at least 1 m from the wall, and the tree has no covered=*, indoor=* or location=*. A tree under a roof has covered=yes, one inside (a greenhouse, an atrium) indoor=yes, one on a roof location=roof. building=no and buildings mapped as nodes do not count. The comparison with buildings is computed separately and can be a few weeks behind: a tree moved since then is not flagged.",
+      access_value: "Compared with the usage of access=* on nodes on Taginfo: reported are values used at most 10 times, values with an invalid format and values with spaces around the \";\" that separates multiple values.",
+      access_conflict: "The tree has an access=* open to everyone (yes, permissive, public, designated) and the area containing it a closed one (private, no), or the other way round. For the area foot=* counts if present, otherwise access=*; with several areas, the smallest one. Roads, buildings and parking lots do not count. The comparison with areas is computed separately and can be a few weeks behind.",
       wikidata_mismatch: "Compared with the QID that the OSM wiki species list gives for species=*.",
       wikidata_not_taxon: "A taxon on Wikidata has a scientific name (P225): this item does not.",
       wikidata_redirect: "On Wikidata the item was merged into another one and its QID now points to it (redirect). Applies to wikidata=* and to every *:wikidata key (species:wikidata, genus:wikidata, taxon:cultivar:wikidata…). \"Fix with JOSM\" writes the target QID.",
@@ -2082,6 +2111,11 @@ const I18N = {
       den_glued: (v, pre) => `denotation=${v}: looks like "${pre}" with extra text attached`,
       den_rare: (v, n) => n == 0 ? `denotation=${v} not found on Taginfo` : n == 1 ? `denotation=${v} used only once in OSM`
         : `denotation=${v} used only ${n} times in OSM`,
+      acc_format: v => `access=${v}: invalid format`,
+      acc_space: v => `access: space before or after "${v}" (multiple values are separated by ";" without spaces)`,
+      acc_rare: (v, n) => n == 0 ? `access=${v} not found on Taginfo` : n == 1 ? `access=${v} used only once in OSM`
+        : `access=${v} used only ${n} times in OSM`,
+      access_conflict: (v, el, kv) => `access=${v}, but the area containing the tree (${el}) has ${kv}`,
       wikidata_other: (wd, exp, sp) => `species:wikidata=${wd} belongs to ${exp}, not to ${sp}`,
       wikidata_expected: (wd, sp, exp) => `species:wikidata=${wd} does not match ${sp} (expected ${exp})`,
       leaf_type_mismatch: (v, f, e) => `leaf_type=${v}, but the wiki list gives ${e} for ${f}`,
@@ -5878,6 +5912,23 @@ const sexMark = p => { const s = SEX_SVG[p.sex];
   const photo = pk ? popPhoto(SEX_PHOTO[pk][p.sex], L.sexPhotoAlt[pk]?.[p.sex] || sp) : "";
   return box("sex", L.sex[p.sex], s, esc(text) + photo); };
 const ROWS = ROW_KEYS.map(k => [k, L.rows[k === "iv_gen" ? "genus" : k], ROW_FMT[k]]);
+// Riga «Accesso» della scheda (issue #114): access=* dell'albero o, se manca, quello dell'area che lo contiene (ar_el,
+// ar_k, ar_v da fetch_trees.py: foot=* dell'area se c'è). ✅ aperto a tutti, ⛔ chiuso, 🔑 aperto solo ad alcuni (gli
+// altri valori di L.access); un valore sconosciuto si mostra com'è, senza simbolo. Con più valori (private;customers)
+// il simbolo c'è solo se è lo stesso per tutti. ACCESS_OPEN e ACCESS_CLOSED come in fetch_trees.py
+const ACCESS_OPEN = ["yes", "permissive", "public", "designated"], ACCESS_CLOSED = ["private", "no"];
+const accessRow = p => {
+  const own = p.access != null && String(p.access).trim() !== "";
+  const v = own ? String(p.access) : p.ar_v != null ? String(p.ar_v) : "";
+  if (!v) return "";
+  const parts = v.split(";").map(x => x.trim()).filter(Boolean);
+  const icons = new Set(parts.map(x => ACCESS_OPEN.includes(x) ? "✅" : ACCESS_CLOSED.includes(x) ? "⛔" : L.access[x] ? "🔑" : ""));
+  const icon = icons.size === 1 ? [...icons][0] : "";
+  const kv = own ? `access=${v}` : `${p.ar_k || "access"}=${v}`;
+  const text = parts.map(x => L.access[x] || x).join(", ");
+  const area = own ? "" : ` <span class="mdate">(${L.accessArea(link(`https://www.openstreetmap.org/${p.ar_el}`, p.ar_el))})</span>`;
+  return `<dt>${esc(L.rows.access)}</dt><dd><span title="${esc(own ? kv : L.accessAreaTip(kv, p.ar_el))}">${icon ? icon + " " : ""}${esc(text)}</span>${area}</dd>`;
+};
 // IMPERIAL: sito in inglese e «ft» scelto (senza scelta: browser in en-US o en-LR): nella scheda altezza, circonferenza e chioma sono in piedi e pollici
 // (65 ft 7 in), con il valore in metri nel suggerimento; i messaggi dei check restano in metri
 // (issue #93) m · ft accanto a IT · EN cambia la scelta e la salva nel browser. Compare solo con il sito in inglese e il
@@ -6144,6 +6195,12 @@ const issueBase = (i, p) => {
         return w === "format" ? T.den_format(v) : w === "space" ? T.den_space(v) : w.startsWith("glued:") ? T.den_glued(v, w.slice(6)) : T.den_rare(v, fmtN(ns[k] || 0));
       }).join("\n");
     }
+    case "access_value": {        // acc_bad, acc_why, acc_n: come per denotation_value (fetch_trees.py)
+      const ws = String(p.acc_why || "").split(";"), ns = String(p.acc_n || "").split(";");
+      return String(p.acc_bad || "").split(";").map((v, k) =>
+        ws[k] === "format" ? T.acc_format(v) : ws[k] === "space" ? T.acc_space(v) : T.acc_rare(v, fmtN(ns[k] || 0))).join("\n");
+    }
+    case "access_conflict": return T[i](p.access ?? "", p.ar_el, `${p.ar_k}=${p.ar_v}`);   // ar_el, ar_k, ar_v: fetch_trees.py
     case "wikidata_mismatch": return p.exp_sp ? T.wikidata_other(p.sp_wd, p.exp_sp, p.species) : T.wikidata_expected(p.sp_wd, p.species, p.exp_wd);
     case "leaf_type_mismatch": return T[i](p.leaf_type, expFor(p), p.exp_lt);
     case "leaf_cycle_mismatch": return T[i](p.leaf_cycle, expFor(p), expLc(p));
@@ -6979,7 +7036,7 @@ function card(p, pos) {
   if (fotoshiId(p) && !img?.href?.includes(fotoshiId(p))) links.push(link(`https://www.fotoshi.com/photo/${fotoshiId(p)}`, "Fotoshi"));
   return `<div class="card"><h3>${titleHtml}${refHtml}${sexMark(p)}</h3>
     ${photo}
-    <dl>${rows}</dl>
+    <dl>${rows}${accessRow(p)}</dl>
     ${rec.map(([c, x]) => `<div class="rec${c ? " " + c : ""}">${x}</div>`).join("")}
     ${WORLD ? (issues.length && p.qa   // mappa mondiale: solo un link al tool QA, se l'albero è in una regione coperta
       ? `<div class="bad">⚠ <a href="${esc(`${BASE}#region=${p.qa}&node=${p.id}`)}">${esc(L.seeInQa)}</a></div>` : "")

@@ -5,7 +5,7 @@ calcola i check QA e scrive data/regions/<regione>.geojson.gz e data/index.json.
 Uso: python scripts/fetch_trees.py [all | gruppo | regione ...]   (es. "liguria veneto", "italia", "liguria,bulgaria")
 Le regioni (nome, codice ISO, bbox) sono in scripts/regions.json.
 """
-import calendar, collections, concurrent.futures, datetime, functools, gzip, hashlib, json, math, os, re, sys, time, unicodedata
+import calendar, collections, concurrent.futures, datetime, functools, gzip, hashlib, itertools, json, math, os, re, sys, time, unicodedata
 from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
 
@@ -508,6 +508,42 @@ def denotation_problems(t):
         elif n <= DEN_RARE_MAX:
             out.append((v, "rare", n))
     return out
+
+
+# Valori di access sui nodi con il numero di usi, da Taginfo (scripts/update_reference_lists.py), per il check
+# access_value come per denotation: formato (DEN_FORMAT), spazi intorno a ";" e valori rari (al massimo
+# ACCESS_RARE_MAX usi). La scheda mostra la riga «Accesso» (issue #114) con access=* dell'albero o, se manca, quello
+# dell'area che lo contiene (AREA_ACCESS)
+ACCESS_COUNTS = load_json(HERE / "access_values.json", "values")
+ACCESS_RARE_MAX = 10
+# valori che dicono se si entra: aperto o chiuso a tutti (gli altri, come customers o permit, aprono solo ad alcuni).
+# Le stesse liste di ACCESS_OPEN e ACCESS_CLOSED in index.html
+ACCESS_OPEN = {"yes", "permissive", "public", "designated"}
+ACCESS_CLOSED = {"private", "no"}
+
+
+def access_problems(t):
+    """Valori di access sospetti (ogni parte di un valore multiplo separatamente): (valore, motivo, usi), con i motivi
+    format, space e rare di denotation_problems. rare richiede access_values.json."""
+    out = []
+    for raw in str(t.get("access", "")).split(";") if "access" in t else []:
+        v = raw.strip()
+        if not v:
+            continue
+        n = ACCESS_COUNTS.get(v, 0)
+        if not DEN_FORMAT.match(v):
+            out.append((v, "format", n))
+        elif raw != v:
+            out.append((v, "space", n))
+        elif ACCESS_COUNTS and n <= ACCESS_RARE_MAX:
+            out.append((v, "rare", n))
+    return out
+
+
+def access_class(v):
+    """"open", "closed" o None (valore assente, multiplo o che apre solo ad alcuni)."""
+    v = str(v or "").strip()
+    return "open" if v in ACCESS_OPEN else "closed" if v in ACCESS_CLOSED else None
 
 
 # --- Wikidata: due cache, a ogni aggiornamento si interrogano solo i QID nuovi; se Wikidata non risponde i QID
@@ -4274,6 +4310,13 @@ def checks(t, pos, osm_id=None):
     if den := denotation_problems(t):   # valori, motivi e usi, nello stesso ordine
         flag("denotation_value", den_bad=";".join(v for v, _, _ in den), den_why=";".join(w for _, w, _ in den),
              den_n=";".join(str(n) for _, _, n in den))
+    if acc := access_problems(t):       # come denotation_value
+        flag("access_value", acc_bad=";".join(v for v, _, _ in acc), acc_why=";".join(w for _, w, _ in acc),
+             acc_n=";".join(str(n) for _, _, n in acc))
+    # access=* dell'albero aperto a tutti e quello dell'area che lo contiene chiuso, o il contrario (access_conflict):
+    # ar_el l'area, ar_k la chiave che vale (foot se l'area ce l'ha, altrimenti access), ar_v il suo valore
+    if (own := access_class(t.get("access"))) and (ar := area_access(osm_id)) and access_class(ar[2]) not in (None, own):
+        flag("access_conflict", ar_el=ar[0], ar_k=ar[1], ar_v=ar[2])
     if bad := masaf_criteria_bad(t):    # parti separate da "," come nel tag (non possono contenerne)
         flag("masaf_criteria", masaf_bad=",".join(bad))
     if rm := masaf_removed(t):          # righe "codice|motivo|decreto" separate da "\n"
@@ -4329,7 +4372,8 @@ KEEP = ["name", "species", "genus", "taxon", "taxon:subspecies", "taxon:variety"
         "ref",   # ref: tra parentesi dopo il titolo della scheda (issue #89)
         # monument=tree vale come denotation=natural_monument (is_natural_monument, isMon in index.html); schede di
         # baumkunde.de e mbreg.de e osservazioni di iNaturalist: righe con il link nella scheda (issue #95)
-        "monument", "ref:baumkunde", "ref:mbreg", "ref:inaturalist.org"]
+        "monument", "ref:baumkunde", "ref:mbreg", "ref:inaturalist.org",
+        "access"]   # riga «Accesso» della scheda (issue #114)
 
 # Alberi da frutto (rendering: puntini colorati sulla chioma, issue #3): mele, noci, limoni e arance. Solo specie
 # coltivate per i frutti, non i generi interi (molti Malus e Prunus sono ornamentali). Colore del frutto per specie.
@@ -4484,9 +4528,11 @@ def to_feature(el, fast=True):
     t = el.get("tags", {})
     # uscita rapida: più di metà degli alberi ha il solo tag natural, e il risultato non dipende da altro che da id,
     # data e posizione. Non per i membri di un insieme omogeneo MASAF (mg, chioma dei monumentali); i ceppi membri
-    # invece non cambiano
+    # invece non cambiano. Nemmeno per gli alberi dentro un edificio (in_building) o in un'area con access=* (riga
+    # «Accesso» della scheda), che hanno un errore o proprietà in più
     if (fast and len(t) == 1 and (nat := t.get("natural")) in ("tree", "tree_stump")
-            and (nat == "tree_stump" or not MASAF_GROUPS.get(el["id"]))):
+            and (nat == "tree_stump" or not MASAF_GROUPS.get(el["id"]))
+            and el["id"] not in IN_BUILDING and el["id"] not in AREA_ACCESS):
         return bare_feature(el, nat)
     p = {k: t[k] for k in KEEP if k in t}
     p["id"] = el["id"]
@@ -4589,6 +4635,10 @@ def to_feature(el, fast=True):
         if lim.get("crown_circ_ratio"):
             p["sp_cratio"] = lim["crown_circ_ratio"]
     p.update(props)
+    # albero senza access=* in un'area che ce l'ha: la riga «Accesso» della scheda mostra quello dell'area (con
+    # access=* sull'albero l'area compare solo se i due sono in contrasto, access_conflict)
+    if "access" not in t and (ar := area_access(el["id"])):
+        p["ar_el"], p["ar_k"], p["ar_v"] = ar
     p.update(hint_props(t, el["id"], [el["lon"], el["lat"]]))     # consigli della scheda (non errori)
     if NO_MASAF_HINT & set(iss):     # circonferenza o rapporto già segnalati: niente consiglio sulla soglia MASAF
         p.pop("hint_ms", None)
@@ -5536,7 +5586,7 @@ def isolated_main(names):
 
 
 def local_regions(names, when, label):
-    """Regioni dei comandi locali con QLever (--isolated, --buildings), tra quelle già scaricate (data/regions): nomi,
+    """Regioni dei comandi locali con QLever (--isolated, --buildings, --access), tra quelle già scaricate (data/regions): nomi,
     gruppi, "all"; "oldest" (anche senza nomi) = la regione con la data when(regione) più vecchia, "" = mai calcolata.
     label: cosa si calcola, per il messaggio di "oldest"."""
     have = [r for r in REGIONS if (OUT_DIR / f"{r['slug']}.geojson.gz").exists()]
@@ -5668,6 +5718,120 @@ def buildings_main(names):
               + f", {time.time() - t:.0f} s", flush=True)
 
 
+# Accesso dell'area (issue #114): per gli alberi (natural=tree e tree_stump) dentro un'area con access=*, cioè una way
+# chiusa o una relazione (non i nodi), quale area e il suo access. Non contano le aree in cui access=* riguarda i
+# veicoli o l'ingresso in un edificio: highway=*, building=* (non building=no) e i parcheggi (AREA_ACCESS_SKIP_AMENITY).
+# Se l'area ha foot=*, vale quello (chi va a vedere l'albero va a piedi). Con più aree vale la più piccola (un giardino
+# privato dentro un parco aperto). Come «Dentro un edificio» si calcola con QLever, in locale con
+# «python scripts/fetch_trees.py --access <regioni>» (access_main), che scrive AREA_ACCESS_FILE:
+# {"<regione>": {"d": giorno del calcolo, "a": [[area "way/…", access, foot o "", [id degli alberi]], …]}}: gli id di
+# ogni area in ordine crescente, il primo intero e gli altri come differenza dal precedente (ids_delta), perché il
+# file resti piccolo (6,4 MB con un id per albero, 2,5 con le differenze, 01/12/2026). L'aggiornamento della regione legge il file
+# (AREA_ACCESS): un albero senza access=* ha nella scheda la riga «Accesso» con il valore dell'area (ar_el, ar_k,
+# ar_v in to_feature), uno con access=* in contrasto con l'area è segnalato (access_conflict). Senza le posizioni: un
+# albero spostato fuori dall'area la tiene fino al calcolo successivo.
+# Prova su Vienna (01/12/2026): 4911 alberi in 642 aree, una volta tolti parcheggi e strade circa 4500.
+AREA_ACCESS_FILE = DATA / "access_areas.json"
+AREA_ACCESS_SKIP_AMENITY = ("parking", "parking_space", "bicycle_parking", "motorcycle_parking")
+AREA_ACCESS = {}          # id del nodo -> (area, chiave, valore), per la regione che si sta aggiornando (update_region)
+
+
+def ids_delta(ids):
+    """Id in ordine crescente -> il primo e le differenze dal precedente (AREA_ACCESS_FILE)."""
+    ids = sorted(ids)
+    return [b - a for a, b in zip([0] + ids, ids)]
+
+
+def ids_undelta(deltas):
+    """Il contrario di ids_delta."""
+    return list(itertools.accumulate(deltas))
+
+
+def load_area_access(rec):
+    """AREA_ACCESS da una riga di AREA_ACCESS_FILE ({"d": …, "a": …}, anche vuota)."""
+    return {i: (el, "foot" if foot else "access", foot or acc)
+            for el, acc, foot, ids in (rec or {}).get("a", []) for i in ids_undelta(ids)}
+
+
+def area_access(osm_id):
+    """(area "way/…", chiave che vale: access o foot, valore) dell'area con access=* che contiene il nodo
+    (AREA_ACCESS), altrimenti None."""
+    return AREA_ACCESS.get(osm_id)
+
+
+def polygon_size(wkt):
+    """Superficie di un POLYGON o MULTIPOLYGON in WKT, in gradi quadrati corretti per la latitudine: serve solo a
+    confrontare aree vicine (anelli esterni meno interni, con il segno dato dal verso dell'anello: si usa il valore
+    assoluto di ogni anello, il primo di ogni poligono è l'esterno)."""
+    total = 0.0
+    for poly in re.findall(r"\(\(.*?\)\)", wkt) or [wkt]:
+        for j, ring in enumerate(wkt_rings(poly)):
+            if len(ring) < 3:
+                continue
+            k = math.cos(math.radians(ring[0][1]))
+            a = abs(sum((x1 * k) * y2 - (x2 * k) * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:]))) / 2
+            total += -a if j else a
+    return total
+
+
+def region_access(region):
+    """{"d": oggi, "a": [[area, access, foot, id degli alberi con ids_delta], …]} della regione (vedi «Accesso dell'area»); None
+    se QLever non risponde. Una query: gli alberi della relazione della regione a distanza 0 dalle aree con access=*
+    della stessa relazione."""
+    rel = region["rel"]
+    skip = ", ".join(f'"{a}"' for a in AREA_ACCESS_SKIP_AMENITY)
+    try:
+        rows = qlever(f"""SELECT ?tree ?a ?av ?fv ?ga WHERE {{
+  osmrel:{rel} ogc:sfContains ?tree .
+  ?tree osmkey:natural ?nat ; geo:hasGeometry/geo:asWKT ?gt .
+  FILTER (?nat IN ("tree", "tree_stump"))
+  SERVICE qlss: {{
+    _:j qlss:algorithm qlss:libspatialjoin ; qlss:left ?gt ; qlss:right ?ga ;
+        qlss:joinType qlss:within-dist ; qlss:maxDistance 0 ; qlss:payload ?a, ?av, ?fv .
+    {{ osmrel:{rel} ogc:sfContains ?a .
+      ?a osmkey:access ?av ; geo:hasGeometry/geo:asWKT ?ga .
+      OPTIONAL {{ ?a osmkey:foot ?fv }} OPTIONAL {{ ?a osmkey:highway ?hw }} OPTIONAL {{ ?a osmkey:building ?bd }}
+      OPTIONAL {{ ?a osmkey:amenity ?am }}
+      FILTER (!CONTAINS(STR(?a), "/node/") && !BOUND(?hw) && (!BOUND(?bd) || ?bd = "no")
+              && (!BOUND(?am) || ?am NOT IN ({skip}))) }}
+  }}
+}}""")
+    except Exception as e:
+        print(f"{region['slug']}: «Accesso dell'area» non calcolato ({e})")
+        return None
+    best = {}    # id del nodo -> (superficie, area, access, foot)
+    for r in rows:
+        if "/node/" not in r["tree"] or not r["ga"].lstrip().upper().startswith(("POLYGON", "MULTIPOLYGON")):
+            continue
+        tid, size = osm_ref(r["tree"]).split("/")[1], polygon_size(r["ga"])
+        if tid not in best or size < best[tid][0]:
+            best[tid] = (size, osm_ref(r["a"]), r["av"], r.get("fv") or "")
+    trees = collections.defaultdict(list)    # (area, access, foot) -> id degli alberi
+    for tid, (_, el, acc, foot) in best.items():
+        trees[(el, acc, foot)].append(int(tid))
+    return {"d": time.strftime("%Y-%m-%d", time.gmtime()),
+            "a": [[*k, ids_delta(v)] for k, v in sorted(trees.items(), key=lambda kv: min(kv[1]))]}
+
+
+def access_main(names):
+    """«python scripts/fetch_trees.py --access <regioni>»: solo «Accesso dell'area», scritto in AREA_ACCESS_FILE (vedi
+    sopra). Regioni come per --buildings. Le righe «Accesso» e gli errori arrivano sul sito con il prossimo
+    aggiornamento della regione."""
+    rec = load_json(AREA_ACCESS_FILE)
+    todo = local_regions(names, lambda r: (rec.get(r["slug"]) or {}).get("d", ""), "«Accesso dell'area»")
+    for i, region in enumerate(todo, 1):
+        t = time.time()
+        res = region_access(region)
+        if QLEVER_OFF:
+            sys.exit(f"QLever rifiuta le richieste: {QLEVER_OFF}")
+        if res is not None:
+            rec = load_json(AREA_ACCESS_FILE)
+            rec[region["slug"]] = res
+            write_records(rec, AREA_ACCESS_FILE)
+        print(f"{region['slug']} ({i}/{len(todo)}): " + (f"{sum(len(a[3]) for a in res['a'])} alberi in {len(res['a'])} aree con access"
+              if res is not None else "non calcolato") + f", {time.time() - t:.0f} s", flush=True)
+
+
 def missing_year_events():
     """Chiavi (anni, decenni, secoli) delle date nelle liste di «Più vecchio» di tutte le regioni di RECORDS_FILE che
     non hanno una voce in YEAR_EVENTS, né per l'anno né per il suo decennio, dalla più vecchia. I primi dieci di una nazione o di tutte le regioni sono
@@ -5702,10 +5866,12 @@ def report_year_events():
 
 
 def update_region(region, regions_index):
-    global IN_ITALY, COUNTRY, REGION_ISO, MASAF_GROUPS, IN_BUILDING
+    global IN_ITALY, COUNTRY, REGION_ISO, MASAF_GROUPS, IN_BUILDING, AREA_ACCESS
     slug = region["slug"]
     # alberi dentro un edificio (check in_building), dal calcolo locale con --buildings
     IN_BUILDING = {int(k): v for k, v in ((load_json(BUILDINGS_FILE).get(slug) or {}).get("t") or {}).items()}
+    # alberi in un'area con access=* (riga «Accesso», check access_conflict), dal calcolo locale con --access
+    AREA_ACCESS = load_area_access(load_json(AREA_ACCESS_FILE).get(slug))
     IN_ITALY = region.get("iso", "").startswith("IT")   # consiglio hint_ms (soglie MASAF)
     COUNTRY = region.get("iso", "")[:2]                 # check register_country
     REGION_ISO = region.get("iso", "")                  # nomi dei generi esclusi in una regione (genus_name_here)
@@ -5885,8 +6051,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] in (["--isolated"], ["--buildings"]):
-        (isolated_main if sys.argv[1] == "--isolated" else buildings_main)(
+    if sys.argv[1:2] in (["--isolated"], ["--buildings"], ["--access"]):
+        {"--isolated": isolated_main, "--buildings": buildings_main, "--access": access_main}[sys.argv[1]](
             [x.lower() for a in sys.argv[2:] for x in re.split(r"[\s,]+", a) if x])
     else:
         main(sys.argv[1:])

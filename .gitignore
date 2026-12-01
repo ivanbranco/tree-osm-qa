@@ -11,3 +11,6 @@ everydoor/plugin/
 # Disegni dettagliati: pacchetti di Node e copia di SeedThree, scaricati da seedthree/bake.mjs (nel repository solo seedthree/img/)
 seedthree/node_modules/
 seedthree/vendor/
+# Risultati di QLever e query di Overpass lanciate a mano (campioni delle specie, conteggi): non vanno pubblicati
+*.tsv
+*.overpassql

@@ -110,12 +110,14 @@ window.DENDROSM_I18N = {
       tips: {
         sex: (k, g, s) => `${k("sex")} : male ou female. Vaut pour les espèces dioïques, à fleurs mâles et femelles sur des arbres différents : la barre ne compte que les arbres de ces espèces visibles (genres ${g} ; espèces ${s}) et ne s'affiche que s'il y en a au moins un. On le reconnaît aux fleurs et aux fruits, pendant leur saison.`,
         species: k => `${k("species")} : le nom scientifique, genre et épithète (ex. Quercus robur). On le reconnaît aux feuilles, à l'écorce, aux fleurs et aux fruits, ou à une étiquette sur place. Si l'on ne connaît que le genre, il va dans ${k("genus")} : un arbre avec le seul genre compte aussi.`,
+        // TODO check "cp/tips/leaf_type": the English text changed and is now: k => `${k("leaf_type")}: broadleaved, needleleaved, palm or leafless. It can be seen by looking at the leaves. A tree without ${k("leaf_type")} counts too if the OSM wiki list gives the value for its species or genus.`
         leaf_type: k => `${k("leaf_type")} : broadleaved (feuillu), needleleaved (conifère), palm (palmier) ou leafless (sans feuilles). Se voit en regardant les feuilles.`,
+        // TODO check "cp/tips/leaf_cycle": the English text changed and is now: k => `${k("leaf_cycle")}: deciduous (loses its leaves for part of the year) or evergreen (keeps them all year); there are also semi_deciduous and semi_evergreen. It can be seen on site in the cold or dry season. A tree without ${k("leaf_cycle")} counts too if the OSM wiki list gives a single value for its species or genus.`
         leaf_cycle: k => `${k("leaf_cycle")} : deciduous (perd ses feuilles une partie de l'année) ou evergreen (les garde toute l'année) ; il y a aussi semi_deciduous et semi_evergreen. Se constate sur place en saison froide ou sèche.`,
         height: k => `${k("height")} : en mètres, du sol au point le plus haut du houppier (ex. height=12). Se mesure avec un hypsomètre, un clinomètre ou un télémètre laser.`,
         circumference: k => `${k("circumference")} : circonférence du tronc en mètres, mesurée à 1,30 m du sol avec un mètre ruban (ex. circumference=2.4). Un arbre avec ${k("diameter")} compte aussi.`,
         diameter_crown: k => `${k("diameter_crown")} : diamètre du houppier en mètres (ex. diameter_crown=8). Se mesure au sol, d'un bord à l'autre du houppier en passant par le tronc.`,
-        // TODO check "cp/tips/photo": the English text changed and is now: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, image:fotoshi=* (or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo with an open licence (CC0, CC BY or CC BY-SA) of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist.`
+        // TODO check "cp/tips/photo": the English text changed and is now: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, fotoshi:photo=* (or image:fotoshi=* or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo with an open licence (CC0, CC BY or CC BY-SA) of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist.`
         photo: k => `Une photo de l'arbre : ${k("wikimedia_commons")} (File:… ou Category:…), ${k("panoramax")}, image:fotoshi=* ou ${k("image")}. La photo (P18) de l'élément Wikidata de ${k("wikidata")} compte aussi.` } },
     rec: "Arbres de record",
     rc: { names: { height: "Le plus haut", trunk: "Tronc le plus épais", slender: "Le plus élancé", stocky: "Le plus trapu", crown: "Houppier le plus large", oldest: "Le plus vieux", elevation: "Altitude la plus haute", isolated: "Le plus isolé" },
@@ -683,7 +685,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "cmp/st/planNote": "Scale drawing seen from above, side by side.",
     // TODO translate
-    "why/photo_shared": "The same photo (Commons file in wikimedia_commons or image, address in image, mapillary, panoramax, image:fotoshi or fotoshi) is also on another tree or tree stump of the region, more than 500 m from this one. A photo can show several nearby trees, such as a row: under 500 m it is not reported.",
+    "why/photo_shared": "The same photo (Commons file in wikimedia_commons or image, address in image, mapillary, panoramax, fotoshi:photo, image:fotoshi or fotoshi) is also on another tree or tree stump of the region, more than 500 m from this one. A photo can show several nearby trees, such as a row: under 500 m it is not reported.",
     // TODO translate
     "why/ref_shared": "The same item of wikidata=* (which indicates the single tree) or the same observation of ref:inaturalist.org is also on another tree or tree stump of the region, more than 500 m from this one. Items that are a taxon already have their own error and are not compared.",
     // TODO translate
@@ -876,4 +878,87 @@ window.DENDROSM_I18N = {
     "issue/inat_other_node": (obs, nodes) => `iNaturalist observation ${obs}: the field “OpenStreetMap (OSM)” gives ${nodes.length > 1 ? "nodes" : "node"} ${nodes.join(", ")}`,
     // TODO translate
     "issue/inat_sex": (obs, v, sex) => `iNaturalist observation ${obs}: annotation “Sex: ${v}”; on OSM sex=${sex}`,
+
+    // ---- Added in English on 2026-12-01 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "notOnOsmGroup": "Trees not on OSM",
+    // TODO translate
+    "fotoshiIssues": "Photographed on Fotoshi",
+    // TODO translate
+    "countFotoshi": n => `Fotoshi trees not on OSM in view: ${n}`,
+    // TODO translate
+    "fsTitle": "Tree photographed on Fotoshi",
+    // TODO translate
+    "fsNote": "There is no tree on OpenStreetMap within 15 m of this point. Check the location and the nearby trees before adding it.",
+    // TODO translate
+    "fsReview": "Review and add to OSM",
+    // TODO translate
+    "issueOpts/access_value": "Rare or invalid access",
+    // TODO translate
+    "issueOpts/access_conflict": "access different from the area's",
+    // TODO translate
+    "rows/access": "Access",
+    // TODO translate
+    "access/yes": "open",
+    // TODO translate
+    "access/permissive": "open with the owner's permission",
+    // TODO translate
+    "access/public": "public",
+    // TODO translate
+    "access/designated": "open",
+    // TODO translate
+    "access/private": "private",
+    // TODO translate
+    "access/no": "forbidden",
+    // TODO translate
+    "access/customers": "customers only",
+    // TODO translate
+    "access/permit": "with a permit",
+    // TODO translate
+    "access/destination": "destination only",
+    // TODO translate
+    "access/delivery": "deliveries only",
+    // TODO translate
+    "access/residents": "residents only",
+    // TODO translate
+    "access/members": "members only",
+    // TODO translate
+    "access/employees": "employees only",
+    // TODO translate
+    "access/students": "students only",
+    // TODO translate
+    "access/children": "children only",
+    // TODO translate
+    "access/visitors": "visitors only",
+    // TODO translate
+    "access/guests": "guests only",
+    // TODO translate
+    "access/military": "military",
+    // TODO translate
+    "access/restricted": "restricted",
+    // TODO translate
+    "access/discouraged": "discouraged",
+    // TODO translate
+    "access/agricultural": "agricultural vehicles only",
+    // TODO translate
+    "access/forestry": "forestry vehicles only",
+    // TODO translate
+    "accessArea": el => `from area ${el}`,
+    // TODO translate
+    "accessAreaTip": (kv, el) => `${kv} on area ${el}, which contains the tree (the tree has no access=*)`,
+    // TODO translate
+    "why/access_value": "Compared with the usage of access=* on nodes on Taginfo: reported are values used at most 10 times, values with an invalid format and values with spaces around the \";\" that separates multiple values.",
+    // TODO translate
+    "why/access_conflict": "The tree has an access=* open to everyone (yes, permissive, public, designated) and the area containing it a closed one (private, no), or the other way round. For the area foot=* counts if present, otherwise access=*; with several areas, the smallest one. Roads, buildings and parking lots do not count. The comparison with areas is computed separately and can be a few weeks behind.",
+    // TODO translate
+    "issue/genus_sp": (g, s, has) => `genus=${g} is the name of a species, not of a genus: ${has ? "species is already there, genus could be removed" : `use species=${s} instead of genus`}`,
+    // TODO translate
+    "issue/acc_format": v => `access=${v}: invalid format`,
+    // TODO translate
+    "issue/acc_space": v => `access: space before or after "${v}" (multiple values are separated by ";" without spaces)`,
+    // TODO translate
+    "issue/acc_rare": (v, n) => n == 0 ? `access=${v} not found on Taginfo` : n == 1 ? `access=${v} used only once in OSM`
+        : `access=${v} used only ${n} times in OSM`,
+    // TODO translate
+    "issue/access_conflict": (v, el, kv) => `access=${v}, but the area containing the tree (${el}) has ${kv}`,
 };

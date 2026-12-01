@@ -93,6 +93,11 @@ FIXTURES = {
     # in un altro punto (il nodo è stato spostato)
     "IN_BUILDING": {9031: [*POS, "way/1", "school", 5.4], 9032: [*POS, "way/2", "yes", 0.6],
                     9033: [*FAR, "way/3", "yes", 5.0]},
+    # alberi in un'area con access=* (access_areas.json, check access_conflict): (area, chiave che vale, valore)
+    "AREA_ACCESS": {9041: ("way/41", "access", "private"), 9042: ("way/42", "access", "yes"),
+                    9043: ("way/43", "foot", "yes"), 9044: ("way/44", "access", "customers")},
+    "ACCESS_COUNTS": {"private": 2000000, "yes": 900000, "no": 250000, "customers": 250000, "permissive": 340000,
+                      "rarevalue": 3},
     "GENUS_NAMES": {("fr", "tilleul"): "Tilia", ("it", "quercia"): "Quercus", ("en", "plane"): "Platanus",
                     ("pl", "świerk"): "Picea"},
     "GENUS_OF_NAMES": {"horse chestnut": {"Aesculus"}, "pino bianco": {"Pinus"}},
@@ -941,6 +946,23 @@ CASES = [
     ("denotation_value: spazio dopo il punto e virgola", {"natural": "tree", "denotation": "urban; park"},
      ["denotation_value"]),
     ("denotation_value: più valori senza spazi", {"natural": "tree", "denotation": "urban;park"}, []),
+    ("access_value: formato", {"natural": "tree", "access": "Private"}, ["access_value"]),
+    ("access_value: valore raro", {"natural": "tree", "access": "rarevalue"}, ["access_value"]),
+    ("access_value: valore che non risulta su Taginfo", {"natural": "tree", "access": "privat"}, ["access_value"]),
+    ("access_value: spazio dopo il punto e virgola", {"natural": "tree", "access": "private; customers"},
+     ["access_value"]),
+    ("access_value: più valori senza spazi", {"natural": "tree", "access": "private;customers"}, []),
+    ("access_value: valore comune", {"natural": "tree", "access": "private"}, []),
+    # access_conflict: FIXTURES["AREA_ACCESS"]
+    ("access_conflict: aperto in un'area privata", {"natural": "tree", "access": "yes"}, ["access_conflict"], 9041),
+    ("access_conflict: privato in un'area aperta", {"natural": "tree", "access": "private"}, ["access_conflict"], 9042),
+    ("access_conflict: no in un'area con foot=yes", {"natural": "tree", "access": "no"}, ["access_conflict"], 9043),
+    ("access_conflict: non con lo stesso valore", {"natural": "tree", "access": "no"}, [], 9041),
+    ("access_conflict: non con permissive in un'area aperta", {"natural": "tree", "access": "permissive"}, [], 9042),
+    ("access_conflict: non con customers", {"natural": "tree", "access": "customers"}, [], 9042),
+    ("access_conflict: non in un'area con customers", {"natural": "tree", "access": "private"}, [], 9044),
+    ("access_conflict: non fuori dalle aree", {"natural": "tree", "access": "yes"}, [], 9040),
+    ("access_conflict: non senza access sull'albero", {"natural": "tree"}, [], 9041),
     ("undocumented_tag: tree", {"natural": "tree", "tree": "oak"}, ["undocumented_tag"]),
     ("undocumented_tag: type", {"natural": "tree", "type": "broad_leaved"}, ["undocumented_tag"]),
     ("type=palm non è segnalato", {"natural": "tree", "type": "palm"}, []),
@@ -1651,9 +1673,12 @@ def feature_failures():
     except Exception as e:
         return out + [f"ERRORE: to_feature dei membri si è fermata: {type(e).__name__}: {e}"]
     # uscita rapida degli alberi con il solo tag natural (bare_feature): stesse proprietà, nello stesso ordine, del
-    # percorso completo; in Italia e fuori, membro di un insieme omogeneo o no, con e senza data
+    # percorso completo; in Italia e fuori, membro di un insieme omogeneo o no, con e senza data; anche dentro un
+    # edificio (9031, FIXTURES["IN_BUILDING"]) e in un'area con access=* (9041, FIXTURES["AREA_ACCESS"]), che non
+    # devono prendere la scorciatoia (prima del 01/12/2026 un albero con il solo natural=tree dentro un edificio non
+    # era segnalato)
     for nat in ("tree", "tree_stump"):
-        for i in (MEMBER, 9002, 3000000000):
+        for i in (MEMBER, 9002, 3000000000, 9031, 9041):
             for italy, extra in ((True, {}), (False, {"timestamp": "2026-11-15T10:00:00Z"})):
                 ft.IN_ITALY, ft.COUNTRY = italy, "IT" if italy else "FR"
                 el = {**node(i, {"natural": nat}), **extra}
@@ -1666,6 +1691,25 @@ def feature_failures():
                                f"bare_feature in fetch_trees.py\n  rapida:    {fast['properties']}\n"
                                f"  completa:  {full['properties']}")
     ft.IN_ITALY, ft.COUNTRY = True, "IT"
+    # formato di access_areas.json: id di ogni area come differenze (ids_delta), foot che vale al posto di access
+    rec = {"d": "2026-12-01", "a": [["way/1", "private", "", ft.ids_delta([30, 10, 25])], ["way/2", "no", "yes", ft.ids_delta([7])]]}
+    want = {10: ("way/1", "access", "private"), 25: ("way/1", "access", "private"), 30: ("way/1", "access", "private"),
+            7: ("way/2", "foot", "yes")}
+    if (got := ft.load_area_access(rec)) != want or rec["a"][0][3] != [10, 15, 5]:
+        out.append(f"FALLITO: lettura di access_areas.json\n  atteso:  {want}\n  uscito:  {got} (differenze {rec['a'][0][3]})")
+    # «Dentro un edificio» anche per un albero con il solo natural=tree (la scorciatoia di bare_feature saltava i check)
+    if "|in_building|" not in (got := ft.to_feature(node(9031, {"natural": "tree"}))["properties"]["issues"]):
+        out.append(f"FALLITO: albero con il solo natural=tree dentro un edificio (id 9031) non segnalato\n  uscito:  {got}")
+    # riga «Accesso» della scheda (issue #114): l'albero senza access=* (anche con il solo tag natural) ha l'access
+    # dell'area; con access=* l'area compare solo nel contrasto (access_conflict)
+    for tags, i, want in (({"natural": "tree"}, 9041, ("way/41", "access", "private")),
+                          ({"natural": "tree_stump"}, 9043, ("way/43", "foot", "yes")),
+                          ({"natural": "tree", "species": "Quercus robur"}, 9042, ("way/42", "access", "yes")),
+                          ({"natural": "tree", "access": "private"}, 9041, (None, None, None)),
+                          ({"natural": "tree"}, 9040, (None, None, None))):
+        p = ft.to_feature(node(i, tags))["properties"]
+        if (got := (p.get("ar_el"), p.get("ar_k"), p.get("ar_v"))) != want:
+            out.append(f"FALLITO: accesso dell'area di {tags} (id {i})\n  atteso:  {want}\n  uscito:  {got}")
     # filari (tree_rows, issue #56): senza alberi tra i nodi, con leaf_type/leaf_cycle dal tag o stimati
     g = lambda *pts: [{"lon": x, "lat": y} for x, y in pts]
     way = lambda i, tags, nodes, geom: {"type": "way", "id": i, "tags": {"natural": "tree_row", **tags}, "nodes": nodes, "geometry": geom}

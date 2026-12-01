@@ -405,6 +405,8 @@ def update_map(key, index):
     ft.update_fotoshi_cache(data["elements"])
     ft.update_gphotos_cache(data["elements"])   # foto di Google Foto in image=*, per la scheda
     ft.update_inat_cache(data["elements"])      # osservazioni e foto di iNaturalist, per la scheda
+    # accesso dell'area (riga «Accesso» della scheda) dal calcolo locale con --access, di tutte le regioni insieme
+    ft.AREA_ACCESS = {k: v for rec in ft.load_json(ft.AREA_ACCESS_FILE).values() for k, v in ft.load_area_access(rec).items()}
     fc = ft.build(data)
     regions = qa_regions()
     for f in fc["features"]:

@@ -11,6 +11,7 @@ specie che ha, alla versione di seedthree/species.json), letto da seedthree/vend
 - SeedThree: specie del catalogo con una scheda ma senza disegno (seedthree/species.json), disegni non cotti;
 - traduzioni (i18n/): frasi mancanti, da tradurre, da ricontrollare, non più usate (come scripts/i18n_missing.py);
 - regioni con i dati vecchi;
+- calcoli locali con QLever (Più isolato, Dentro un edificio, Accesso dell'area) mai fatti o vecchi;
 - plugin Every Door non allineato alle liste di riferimento.
 
 Per ogni gruppo: ✓ se è a posto, altrimenti cosa manca e il comando da lanciare.
@@ -225,6 +226,28 @@ def regions():
     group("Dati delle regioni", lines, "Action «Update tree data», campo regions: " + " ".join(s for s, _ in old[:10]) if old else None)
 
 
+# ---------------------------------------------------------------- calcoli locali con QLever
+def qlever_local():
+    """Regioni scaricate mai calcolate o calcolate più di OLD_DAYS giorni fa, per i tre calcoli che le Action non
+    possono fare (QLever risponde 403): «Più isolato» (data/records.json), «Dentro un edificio» (data/buildings.json),
+    «Accesso dell'area» (data/access_areas.json)."""
+    have = sorted(json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"])
+    load = lambda name: json.loads(p.read_text(encoding="utf-8")) if (p := ROOT / "data" / name).exists() else {}
+    rec, bld, acc = load("records.json"), load("buildings.json"), load("access_areas.json")
+    lines, fixes = [], []
+    for label, opt, when in (("Più isolato", "--isolated", lambda s: ((rec.get(s) or {}).get("isolated") or {}).get("d")),
+                             ("Dentro un edificio", "--buildings", lambda s: (bld.get(s) or {}).get("d")),
+                             ("Accesso dell'area", "--access", lambda s: (acc.get(s) or {}).get("d"))):
+        never = [s for s in have if not when(s)]
+        old = [s for s in have if when(s) and days(when(s)) > OLD_DAYS]
+        if never or old:
+            lines.append(f"{label}: " + ", ".join(x for x in (
+                f"{len(never)} regioni mai calcolate ({short(never, 6)})" if never else "",
+                f"{len(old)} calcolate più di {OLD_DAYS} giorni fa" if old else "") if x))
+            fixes.append(f"python scripts\\fetch_trees.py {opt} {'all' if len(never) + len(old) > 10 else ' '.join(never + old)}")
+    group("Calcoli locali con QLever", lines, "; ".join(fixes) + " (poi commit, e arrivano con l'aggiornamento delle regioni)" if fixes else None)
+
+
 # ---------------------------------------------------------------- Every Door
 def everydoor():
     sys.path.insert(0, str(ROOT / "everydoor"))
@@ -239,7 +262,7 @@ def everydoor():
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
-    for f in (inat, pages, seedthree, translations, regions, everydoor):
+    for f in (inat, pages, seedthree, translations, regions, qlever_local, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri

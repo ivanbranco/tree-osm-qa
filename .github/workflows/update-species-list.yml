@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add scripts/species_list.json scripts/genus_list.json scripts/denotation_values.json
+          git add scripts/species_list.json scripts/genus_list.json scripts/denotation_values.json scripts/access_values.json
           git diff --cached --quiet || (git commit -m "Update reference lists" && git pull --rebase && git push)
       # specie dei modelli di SeedThree (versione più recente su GitHub) con alberi nei dati ma senza disegni
       # dettagliati, e se c'è una versione più recente di quella usata: solo nel riepilogo, non cambia nulla
