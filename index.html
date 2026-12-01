@@ -5927,7 +5927,7 @@ const accessRow = p => {
   const kv = own ? `access=${v}` : `${p.ar_k || "access"}=${v}`;
   const text = parts.map(x => L.access[x] || x).join(", ");
   const area = own ? "" : ` <span class="mdate">(${L.accessArea(link(`https://www.openstreetmap.org/${p.ar_el}`, p.ar_el))})</span>`;
-  return `<dt>${esc(L.rows.access)}</dt><dd><span title="${esc(own ? kv : L.accessAreaTip(kv, p.ar_el))}">${icon ? icon + " " : ""}${esc(text)}</span>${area}</dd>`;
+  return `<dt>${esc(L.rows.access)}</dt><dd><span title="${esc(own ? kv : L.accessAreaTip(kv, p.ar_el))}">${esc(text)}${icon ? " " + icon : ""}</span>${area}</dd>`;
 };
 // IMPERIAL: sito in inglese e «ft» scelto (senza scelta: browser in en-US o en-LR): nella scheda altezza, circonferenza e chioma sono in piedi e pollici
 // (65 ft 7 in), con il valore in metri nel suggerimento; i messaggi dei check restano in metri
