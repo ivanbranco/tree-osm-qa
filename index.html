@@ -157,7 +157,7 @@
   body.world .world-only{display:block}
   .leg li.world-only{display:none}   /* più specifico di .leg li, che le mostrerebbe */
   body.world .leg li.world-only{display:flex}
-  body.world .qa-only,body.world #region,body.world #overview,body.world #issue-row,body.world #scale,
+  body.world .qa-only,body.world #region-row,body.world #issue-row,body.world #scale,
   body.world #rank-box,body.world #chart-box{display:none!important}
   /* icona del globo nella legenda: apre la mappa mondiale */
   /* abbassato di .12em: il centro del globo cade a metà delle lettere (non del riquadro del testo, che comprende lo spazio
@@ -205,7 +205,6 @@
   .leg li.off [data-i18n]{text-decoration:line-through}
   .leg .why .tip{position:fixed;right:auto;box-sizing:border-box}   /* posizione e larghezza dallo script */
   #tip{position:absolute;z-index:3;display:none;pointer-events:none;background:#fff;padding:4px 8px;border-radius:4px;box-shadow:0 1px 6px #0004;font-size:12px}
-  #overview{margin:0 0 6px;width:100%;padding:3px 6px;cursor:pointer}
   .note{font-size:11px;color:#777;margin-top:6px}
   #updated .old{color:#b35c00}   /* dati vecchi di almeno OLD_DAYS giorni (issue #59) */
   #updated .req-upd{color:#1a5fb4;display:inline-flex;vertical-align:-2px;padding:1px;border-radius:3px}
@@ -236,14 +235,14 @@
   #panel label{display:block;margin:2px 0}
   #panel select{width:100%;margin-bottom:6px}
   #panel select:disabled{opacity:.45;cursor:not-allowed}   /* menu senza alberi da filtrare (nessuna regione) */
-  #issue-row,#taxon-row,#inat-row{display:flex;gap:4px;margin-bottom:6px}
+  #issue-row,#taxon-row,#inat-row,#region-row{display:flex;gap:4px;margin-bottom:6px}
   #issue-row[hidden],#taxon-row[hidden],#inat-row[hidden]{display:none}   /* osservazioni di iNaturalist (INAT_SP): niente menu di errori e specie */
   #inat .old{color:#b35c00}   /* conteggi vecchi di almeno INAT_OLD_DAYS giorni, come #updated .old */
   #inat .req-upd{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
   #inat .req-upd svg{flex:none}
-  #panel #issue-row select,#panel #taxon-row select,#panel #inat-row select{margin-bottom:0;min-width:0;flex:1}
-  #dl,#sp-pages{flex:none;display:flex;align-items:center;padding:0 6px;cursor:pointer;color:#333}
-  #dl[hidden]{display:none}
+  #panel #issue-row select,#panel #taxon-row select,#panel #inat-row select,#panel #region-row select{margin-bottom:0;min-width:0;flex:1}
+  #dl,#sp-pages,#overview{flex:none;display:flex;align-items:center;padding:0 6px;cursor:pointer;color:#333}
+  #dl[hidden],#overview[hidden]{display:none}
   #count{color:#555;margin-top:6px;font-size:12px}
   .card{max-width:260px}
   /* i valori lunghi senza spazi (es. denotation=urbanécole_…) vanno a capo invece di uscire dalla scheda; le etichette no */
@@ -356,8 +355,9 @@
 <div id="panel" class="box">
   <h1><span><a id="home"><span data-i18n="title">DendrOSM</span></a><span id="crumb" hidden>›<img alt=""></span></span><span class="hdr"><span id="lang"><a href="#" data-lang="it">IT</a> · <a href="#" data-lang="en">EN</a> · <a href="#" data-lang="fr">FR</a><span id="units" hidden> | <a href="#" data-units="m">m</a> · <a href="#" data-units="ft">ft</a></span></span><a id="gh" href="https://github.com/ivanbranco/tree-osm-qa" target="_blank" rel="noopener"><svg width="16" height="14" viewBox="0 0 18 16" aria-hidden="true"><path d="M5.5 3.5L1.5 8l4 4.5M12.5 3.5l4 4.5-4 4.5M10.5 2L7.5 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></h1>
   <div id="subtitle" data-i18n="subtitle">Controllo qualità degli alberi di OpenStreetMap</div>
-  <select id="region" autocomplete="off"></select>
-  <button id="overview" type="button" hidden data-i18n="allRegions">← Tutte le regioni</button>
+  <!-- il tasto con le quattro frecce verso gli angoli (c'è solo con una nazione o una regione aperta) torna alla vista di tutte le nazioni;
+       non il globo, che è già il link alla mappa dei monumentali -->
+  <div id="region-row"><select id="region" autocomplete="off"></select><button id="overview" type="button" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M1.5 1.5l4.5 4.5M10.5 1.5h4v4M14.5 1.5L10 6M14.5 10.5v4h-4M14.5 14.5L10 10M5.5 14.5h-4v-4M1.5 14.5L6 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <!-- il tasto apre le schede delle specie (species/): l'elenco, o la scheda della specie scelta nel menu se ne ha una -->
   <div id="taxon-row"><select id="taxon" autocomplete="off"><option value="" data-i18n="allTaxa">Tutti i genus e le specie</option></select><button id="sp-pages" type="button"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 2.5C7 2.5 3 6 3 10.5c0 1 .2 1.9.5 2.5 6-.2 10-4 10-10.5ZM2 14.5l6-6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <!-- osservazioni di iNaturalist (INAT_SP): la specie della mappa al posto del menu dei genus e delle specie -->
@@ -4824,6 +4824,8 @@ map.on("load", async () => {
     return regSel.value ? selectRegion(regSel.value) : unloadRegion();
   };
   overviewBtn.onclick = unloadRegion;
+  // suggerimento del tasto con le quattro frecce: il testo di allRegions senza la freccia (era il testo del vecchio pulsante)
+  overviewBtn.title = L.allRegions.replace(/^←\s*/, ""); overviewBtn.setAttribute("aria-label", overviewBtn.title);
 
   const HIST = (await historyP) || {};   // storico degli errori: classifica (posizione precedente) e grafico
 
