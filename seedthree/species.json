@@ -1,6 +1,6 @@
 {
   "_comment": "Specie con il disegno dettagliato: nome latino (come species=* sul sito) -> chiave del modello in SeedThree. commit: la versione di SeedThree usata (si cambia solo dopo aver controllato le immagini)",
-  "commit": "b17c3c7257def0a5161f6d07d334df0815cc77a5",
+  "commit": "27638ed0e13d2f72ce2e4e807db2710020ae2c14",
   "species": {
     "Prunus avium": "cherry",
     "Pseudotsuga menziesii": "douglasFir",
@@ -9,6 +9,7 @@
     "Salix babylonica": "weepingWillow",
     "Malus domestica": "apple",
     "Platanus occidentalis": "americanSycamore",
-    "Acer rubrum": "redMaple"
+    "Acer rubrum": "redMaple",
+    "Platanus × hispanica": "londonPlane"
   }
 }

@@ -83,6 +83,13 @@ function density(job, B) {
   if (b[2]) po.branches[2] = Math.min(Math.max(48, b[2]), Math.round(b[2] * (cherry ? 1.375 : 1) * k(0.5)));
   if (b[3]) po.branches[3] = Math.min(Math.max(30, b[3]), Math.round(b[3] * (cherry ? 1.2 : 1) * k(0.3)));
   for (const key of ['lengthAbsolute', 'lengthMin', 'lengthMax']) if (p[key]?.[last]) po[key] = { [last]: p[key][last] * ks(0.6) };
+  // lunghezze in metri dei rami intermedi (per esempio i rami secondari di americanSycamore, 3,4-6 m; il minimo di 1 m
+  // dei laterali di douglasFir): non seguono l'albero, e una chioma più stretta del modello resterebbe larga quanto
+  // loro. Si accorciano con la larghezza della chioma (abs: il fattore, che fit riduce ancora se non basta)
+  const abs = { f: Math.min(1, job.w / W0), lv: [] };
+  for (let l = 1; l < last; l++) for (const key of ['lengthAbsolute', 'lengthMin', 'lengthMax']) {
+    if (p[key]?.[l] > 0) { (po[key] ??= {})[l] = p[key][l] * abs.f; abs.lv.push([key, l]); }
+  }
   if (cherry && !narrow) po.length[2] = 0.44;   // rami secondari più lunghi: riempiono i vuoti, chioma più tonda
   const c = {};
   if (keys.has('leafSize') && B.leafSize) c.leafSize = B.leafSize * (cherry ? 1.18 : 1) * ks(0.45);
@@ -91,7 +98,7 @@ function density(job, B) {
     const r = Math.min(job.h / H0, (job.w / job.h) / (W0 / H0) * job.h / H0);
     c.curtainLength = Math.min(7, Math.max(2, B.curtain * r));
   }
-  return { po, c };
+  return { po, c, abs };
 }
 
 // Adatta il modello: altezza (lunghezza del tronco), chioma (tre modi, uno dopo l'altro: rami principali più lunghi o
@@ -112,8 +119,11 @@ function fit(job) {
     if (Math.abs(m.H / h - 1) < 0.01 && Math.abs(W / w - 1) < 0.02 && it > 0) break;
     ctl.height *= h / m.H;
     const want = L1 * Math.pow(w / W, 0.9);
-    if (want < 0.15 && ang <= 12.01 && W > w && L2 != null) L2 = Math.max(0.1, L2 * Math.pow(w / W, 0.9));
-    else if (want < 0.15 || want > 2.5) ang = Math.min(88, Math.max(12, ang * Math.pow(w / W, 1.2)));
+    if (want < 0.15 && ang <= 12.01 && W > w && L2 != null) {
+      const k = Math.pow(w / W, 0.9);
+      L2 = Math.max(0.1, L2 * k);
+      for (const [key, l] of D.abs.lv) D.po[key][l] *= k;   // anche le lunghezze in metri dei rami intermedi
+    } else if (want < 0.15 || want > 2.5) ang = Math.min(88, Math.max(12, ang * Math.pow(w / W, 1.2)));
     L1 = Math.min(2.5, Math.max(0.15, want));
     set();
     if (it === N - 1) run();

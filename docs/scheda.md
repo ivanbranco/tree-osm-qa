@@ -51,7 +51,7 @@ The same window is also available for trees without these errors. Only trees tha
 
 ### Detailed drawing
 
-For the species with a SeedThree model (*Prunus avium*, *Pseudotsuga menziesii*, *Liquidambar styraciflua*, *Salix babylonica*), an icon in the header of the window (a circle cut diagonally, half flat brown and half wood) replaces the schematic drawing with a detailed tree, brought to the mapped height, circumference and crown diameter; "Trunk from above" shows the trunk cut at 1.3 m. The window always opens schematic. Which trees get it, and how the images are made: [Detailed drawings](seedthree.md)
+For the species with a SeedThree model (such as *Prunus avium*, *Platanus × hispanica* or *Salix babylonica*), the window shows a detailed tree instead of the schematic drawing, brought to the mapped height, circumference and crown diameter; "Trunk from above" shows the trunk cut at 1.3 m. The window opens with the detailed drawing; an icon in its header (a circle cut diagonally, half flat brown and half wood) switches to the schematic one and back. Which trees get it, and how the images are made: [Detailed drawings](seedthree.md)
 
 ## Trunk from above
 

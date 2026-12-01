@@ -7207,31 +7207,37 @@ const cmpSwatch = kind => { const P = CMP_PAINT[kind];
   return `<tspan fill="${P.fill}"${P.edge ? ` stroke="${P.edge}" stroke-width=".5"` : ""}>■ </tspan>`; };
 // ---- Disegno dettagliato (SeedThree): le immagini, il manifest e i disegni (stSideOf, stSide, stCut, stTop…) sono in
 // js/drawing.js, comune con le schede delle specie. Qui l'icona della finestra e la scelta degli alberi da disegnare.
-// La scelta non si ricorda: ogni finestra si apre schematica
+// La scelta non si ricorda: ogni finestra si apre con il disegno dettagliato, se c'è
 // specie di un albero per i disegni: il nome che il sito usa per raggruppare (sp_key) o species=*
 const stKey = p => p.sp_key || p.species || "";
 // Icona della finestra. setup(draw, det): disegna subito lo schematico (draw(null)); quando il manifest è arrivato,
-// det(M) dice se c'è qualcosa da disegnare in dettaglio ({ urls, ... } o null) e, se sì, mostra l'icona. Premuta: carica
-// le immagini e ridisegna con draw(D); di nuovo: torna schematico
+// det(M) dice se c'è qualcosa da disegnare in dettaglio ({ urls, ... } o null) e, se sì, mostra l'icona, carica le
+// immagini e ridisegna con draw(D) (icona premuta). Premuta di nuovo: torna schematico; ancora: dettagliato
 let stDraw = null, stDet = null;
+const stBtn = () => document.getElementById("cmp-st");
+function stShow(draw, d) {
+  const b = stBtn();
+  if (stDraw !== draw) return;
+  b.setAttribute("aria-pressed", String(d)); b.title = d ? L.cmp.st.off : L.cmp.st.on; b.setAttribute("aria-label", b.title);
+}
+// carica le immagini e passa al dettagliato (fino ad allora resta lo schematico)
+function stOn(draw) {
+  const b = stBtn(), D = stDet;
+  b.disabled = true;
+  stLoad(D.urls).then(() => { if (stDraw === draw) { draw(D); stShow(draw, true); } }).catch(() => {})
+    .finally(() => { if (stDraw === draw) b.disabled = false; });
+}
 function stSetup(draw, det) {
-  const b = document.getElementById("cmp-st");
+  const b = stBtn();
   stDraw = draw; stDet = null;
-  b.hidden = true; b.disabled = false; b.setAttribute("aria-pressed", "false");
+  b.hidden = true; b.disabled = false; stShow(draw, false);
   draw(null);
-  stManifest().then(M => { if (stDraw !== draw) return; const D = M && det(M); if (D) { stDet = D; b.hidden = false; } });
+  stManifest().then(M => { if (stDraw !== draw) return; const D = M && det(M); if (D) { stDet = D; b.hidden = false; stOn(draw); } });
 }
-{
-  const b = document.getElementById("cmp-st");
-  b.title = L.cmp.st.on; b.setAttribute("aria-label", L.cmp.st.on);
-  b.addEventListener("click", () => {
-    const draw = stDraw, on = b.getAttribute("aria-pressed") !== "true";
-    const done = d => { if (stDraw !== draw) return; b.setAttribute("aria-pressed", String(d)); b.title = d ? L.cmp.st.off : L.cmp.st.on; b.setAttribute("aria-label", b.title); };
-    if (!on) { draw(null); done(false); return; }
-    b.disabled = true;
-    stLoad(stDet.urls).then(() => { if (stDraw === draw) { draw(stDet); done(true); } }).catch(() => {}).finally(() => { b.disabled = false; });
-  });
-}
+stBtn().addEventListener("click", () => {
+  const draw = stDraw;
+  if (stBtn().getAttribute("aria-pressed") === "true") { draw(null); stShow(draw, false); } else stOn(draw);
+});
 // nota sotto il disegno dettagliato: le specie disegnate, e se una chioma non è mappata
 const stNotes = (list, mixed) => { const T = L.cmp.st, sp = [...new Set(list.map(st => st.S.latin))];
   return [T.note(new Intl.ListFormat(LANG, { type: "conjunction" }).format(sp)), list.some(st => st.noW) && T.noCrown, mixed && T.mixed].filter(Boolean); };

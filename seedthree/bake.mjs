@@ -201,6 +201,15 @@ try {
       if (prev?.v?.[k] && exists(path.join(dir, `${k}_side.webp`)) && exists(path.join(dir, `${k}_top.webp`))) { S.v[k] = prev.v[k]; kept++; continue; }
       const [hk, wk] = k.split('_').map(Number), h = STEPS.h ** hk, w = h * STEPS.wh ** wk;
       const r = await page.evaluate((j) => window.bake(j), { species: key, h, w, c: h / THIN_HC, views: ['side', 'top'] });
+      // il modello non si può disegnare a queste misure (per esempio londonPlane sotto i 4 m circa dà coordinate NaN):
+      // variante non usabile, senza immagini (la pagina resta schematica)
+      if (!(r.meta.H > 0) || !r.images.side?.includes(',') || r.images.side.length < 100 || r.images.top.length < 100) {
+        for (const v of ['side', 'top']) fs.rmSync(path.join(dir, `${k}_${v}.webp`), { force: true });
+        S.v[k] = { ok: 0 };
+        log(`  ${latin}: variante ${k} (${h.toFixed(1)} m, chioma ${w.toFixed(1)} m) non disegnabile, resta schematica`);
+        made++;
+        continue;
+      }
       await toWebp(r.images.side, PX.side, true, path.join(dir, `${k}_side.webp`));
       await toWebp(r.images.top, PX.top, false, path.join(dir, `${k}_top.webp`));
       const m = r.meta;
