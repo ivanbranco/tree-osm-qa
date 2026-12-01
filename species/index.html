@@ -67,7 +67,8 @@
 </header>
 <main>
   <h1 id="title"></h1>
-  <p class="lead" id="lead"></p>
+  <!-- in fondo alla frase il link al confronto dei record di tutte le specie (records.html) -->
+  <p class="lead"><span id="lead"></span> <a id="cmp" href="records.html"></a></p>
   <div class="controls">
     <input id="q" type="search" autocomplete="off">
     <span class="seg" id="sort"><button type="button" data-k="n"></button><button type="button" data-k="name"></button></span>
@@ -87,6 +88,7 @@ const I18N = {
   it: {
     other: "English", crumb: "Specie", title: "Specie", docTitle: "Specie · DendrOSM",
     lead: "Una scheda per ogni specie: alberi da record, misure tipiche, dove è mappata su OpenStreetMap e come DendrOSM la disegna. Si arriva alla scheda anche dalla specie nella scheda di un albero, sulla mappa.",
+    cmp: "Confronta i record di tutte le specie",
     search: "Cerca per nome scientifico o comune", byName: "Nome", byCount: "Alberi", syn: s => `sinonimo: <i>${s}</i>`,
     count: (n, t) => n === t ? `${t} specie` : `${n} specie su ${t}`,
     trees: n => `${n} alber${n === "1" ? "o" : "i"}`, mon: n => `${n} monumental${n === "1" ? "e" : "i"}`,
@@ -97,6 +99,7 @@ const I18N = {
   en: {
     other: "Italiano", crumb: "Species", title: "Species", docTitle: "Tree species · DendrOSM",
     lead: "A page for each species: record trees, typical sizes, where it is mapped on OpenStreetMap and how DendrOSM draws it. The page of a species also opens from the species in a tree's card, on the map.",
+    cmp: "Compare the records of all species",
     search: "Search by scientific or common name", byName: "Name", byCount: "Trees", syn: s => `synonym: <i>${s}</i>`,
     count: (n, t) => n === t ? `${t} species` : `${n} of ${t} species`,
     trees: n => `${n} tree${n === "1" ? "" : "s"}`, mon: n => `${n} monumental`,
@@ -183,6 +186,7 @@ function render() {
   document.getElementById("crumb").textContent = T.crumb;
   document.getElementById("title").textContent = T.title;
   document.getElementById("lead").textContent = T.lead;
+  document.getElementById("cmp").textContent = T.cmp;
   const q = document.getElementById("q");
   q.placeholder = T.search; q.setAttribute("aria-label", T.search);
   for (const b of document.getElementById("sort").children) {

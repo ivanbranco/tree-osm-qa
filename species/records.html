@@ -5,11 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- confronto dei primati e delle misure tipiche di tutte le specie con una scheda, una riga per specie. Pagina scritta
      a mano: le righe le legge da species/records.json, che scripts/build_species.py riscrive a ogni generazione delle
-     schede (write_index), con gli stessi numeri delle schede. Per ora non è collegata da nessuna pagina del sito e non
-     si fa indicizzare (robots) -->
-<meta name="robots" content="noindex">
+     schede (write_index), con gli stessi numeri delle schede. La collegano l'elenco delle specie (species/index.html)
+     e la sezione «Alberi da record» di ogni scheda -->
 <title>Species records · DendrOSM</title>
 <meta name="description" content="Records and typical sizes of all the tree species with a DendrOSM page, one row per species.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DendrOSM">
+<meta property="og:title" content="Species records · DendrOSM">
+<meta property="og:description" content="Records and typical sizes of all the tree species with a DendrOSM page, one row per species.">
+<meta property="og:url" content="https://ivanbranco.github.io/tree-osm-qa/species/records.html">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <style>
@@ -151,6 +156,7 @@
 <header class="top">
   <a class="brand" href="../index.html"><img src="../favicon.svg" width="22" height="22" alt="">DendrOSM</a>
   <span class="crumb">›</span><a class="crumb" id="crumb" href="index.html"></a>
+  <span class="crumb">›</span><span class="crumb" id="crumb2"></span>
   <span class="sp"></span>
   <button id="lang" type="button"></button>
 </header>
@@ -185,7 +191,7 @@ const HASH_LANG = hp.has("lang");     // la lingua resta nell'indirizzo solo se 
 const WIKI = "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/Tree_species_records";
 const I18N = {
   it: {
-    other: "English", crumb: "Specie", title: "Record delle specie", docTitle: "Record delle specie · DendrOSM",
+    other: "English", crumb: "Specie", crumb2: "Record", title: "Record delle specie", docTitle: "Record delle specie · DendrOSM",
     medians: n => `Le mediane non contano i valori segnalati${n ? ` e si mostrano solo con almeno ${n} alberi` : ""}.`,
     from: "I numeri vengono dagli alberi delle regioni di DendrOSM e dai monumentali di tutto il mondo, non da tutto OpenStreetMap.",
     dateOne: d => `Dati aggiornati al ${d}.`, dateMany: "Le schede sono state generate con dati di date diverse: la data è in ogni riga.",
@@ -217,7 +223,7 @@ const I18N = {
     foot: `Dati OpenStreetMap (ODbL). Record di riferimento: pagina wiki <a href="${WIKI}" target="_blank" rel="noopener">«Tree species records»</a> (monumentaltrees.com e MASAF).`
   },
   en: {
-    other: "Italiano", crumb: "Species", title: "Species records", docTitle: "Species records · DendrOSM",
+    other: "Italiano", crumb: "Species", crumb2: "Records", title: "Species records", docTitle: "Species records · DendrOSM",
     medians: n => `Medians leave out the flagged values${n ? ` and are shown only with at least ${n} trees` : ""}.`,
     from: "The numbers come from the trees of the DendrOSM regions plus the monumental trees of the whole world, not from all of OpenStreetMap.",
     dateOne: d => `Data updated on ${d}.`, dateMany: "The species pages were generated from data of different dates: each row has its own date.",
@@ -541,6 +547,7 @@ function render() {
   document.title = T.docTitle;
   document.getElementById("lang").textContent = T.other;
   document.getElementById("crumb").textContent = T.crumb;
+  document.getElementById("crumb2").textContent = T.crumb2;
   document.getElementById("title").textContent = T.title;
   // da dove vengono i numeri, la data dei dati (una sola in cima se è la stessa per tutte le schede, se no per riga)
   // e le mediane

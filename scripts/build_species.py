@@ -18,7 +18,7 @@ la pagina, e species/<slug>.mon.json con i monumentali della specie ([lon, lat, 
 solo quando si accende la casella «Monumentali». I contorni delle regioni li carica la pagina da
 data/regions_boundaries.geojson. Alla fine riscrive species/index.json e species/records.json (write_index) con tutte le
 schede della cartella: records.json lo legge species/records.html, il confronto dei record di tutte le specie (pagina
-scritta a mano, per ora non collegata dal resto del sito).
+scritta a mano, collegata dall'elenco delle specie e dalla sezione «Alberi da record» delle schede).
 """
 import collections
 import gzip
@@ -563,7 +563,7 @@ def records_row(d):
 
 
 def records_index(recs, reg_names):
-    """species/records.json per species/records.html (pagina scritta a mano, per ora non collegata dal resto del sito):
+    """species/records.json per species/records.html (pagina scritta a mano):
     {"min_sample": alberi minimi per una mediana (MIN_SAMPLE), "regions": {slug: [nome, nome inglese]} delle regioni
     degli alberi elencati, "list": una riga per scheda (records_row), in ordine di nome}. Ogni specie su una riga del
     file, perché le differenze si leggano."""

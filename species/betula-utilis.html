@@ -197,6 +197,7 @@ const I18N = {
     lc: { deciduous: "caducifoglia", semi_deciduous: "semi-caducifoglia", evergreen: "sempreverde", semi_evergreen: "semi-sempreverde" },
     fruitTag: "frutti sulla mappa", wikidata: "Wikidata", wikiRec: "Wiki: Tree species records",
     recTitle: "Alberi da record", recLead: "Gli alberi di questa specie con le misure più grandi, la quota più alta e il più isolato, tra tutte le regioni del sito e la mappa dei monumentali. ⚠ = valore segnalato da un check: potrebbe essere sbagliato.",
+    recCmp: "Confronta con le altre specie",
     nWarn: n => `${n} segnalat${n === 1 ? "o" : "i"} ⚠`,
     rc: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", elevation: "Quota più alta", isolated: "Più isolato" },
     unit: { height: "m", trunk: "m di circonferenza", slender: "altezza/diametro", stocky: "altezza/diametro", crown: "m di diametro", oldest: "", elevation: "m s.l.m.", isolated: "km" },
@@ -271,6 +272,7 @@ const I18N = {
     lc: { deciduous: "deciduous", semi_deciduous: "semi-deciduous", evergreen: "evergreen", semi_evergreen: "semi-evergreen" },
     fruitTag: "fruits on the map", wikidata: "Wikidata", wikiRec: "Wiki: Tree species records",
     recTitle: "Record trees", recLead: "The trees of this species with the largest measurements, the highest elevation and the most isolated one, across all the regions of the site and the monumental map. ⚠ = value reported by a check: it may be wrong.",
+    recCmp: "Compare with the other species",
     nWarn: n => `${n} reported ⚠`,
     rc: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", elevation: "Highest elevation", isolated: "Most isolated" },
     unit: { height: "m", trunk: "m girth", slender: "height/diameter", stocky: "height/diameter", crown: "m across", oldest: "", elevation: "m a.s.l.", isolated: "km" },
@@ -446,7 +448,8 @@ function records() {
       ${wiki[k] ? `<div class="wiki">${T.wikiVal(fmt(wiki[k], 2) + " m")}</div>` : ""}
       ${rest.length ? `<details><summary>${T.others(list.length)}${nWarn ? ` · ${T.nWarn(nWarn)}` : ""}</summary><ol>${rest.join("")}</ol></details>` : ""}</div>`;
   }).join("");
-  return `<section><h2>${T.recTitle}</h2><p class="lead">${T.recLead}</p><div class="grid3">${cards}</div></section>`;
+  // in fondo alla frase il link al confronto dei record di tutte le specie (species/records.html)
+  return `<section><h2>${T.recTitle}</h2><p class="lead">${T.recLead} <a href="records.html">${T.recCmp}</a></p><div class="grid3">${cards}</div></section>`;
 }
 
 // ---------- misure tipiche ----------
