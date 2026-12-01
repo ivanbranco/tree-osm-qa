@@ -5877,6 +5877,9 @@ def main(argv):
         save_index(regions_index)
         time.sleep(5)
     report_year_events()   # anni di «Più vecchio» senza una frase: nel riepilogo dell'Action
+    if os.environ.get("GITHUB_OUTPUT"):   # quante regioni: con 0 l'Action salta il passo dei disegni dettagliati
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"regions={len(todo)}\n")
     if not ok:
         sys.exit(1)
 

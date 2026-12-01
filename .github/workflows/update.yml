@@ -197,6 +197,7 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
       - name: Download the data
+        id: download
         env:   # passate come variabili d'ambiente, non inserite nel comando
           REGIONS: ${{ github.event.inputs.regions }}
           REGION: ${{ github.event.inputs.region || 'all' }}
@@ -218,9 +219,10 @@ jobs:
           FOTOSHI_DENDROSM_URL: ${{ vars.FOTOSHI_DENDROSM_URL }}
           FOTOSHI_DENDROSM_TOKEN: ${{ secrets.FOTOSHI_DENDROSM_TOKEN }}
       # disegni dettagliati: alberi rimasti senza la variante della loro classe (si preparano in locale, npm run bake);
-      # solo una riga nel riepilogo, e se fallisce l'aggiornamento non si ferma
+      # solo una riga nel riepilogo, e se fallisce l'aggiornamento non si ferma; saltato se non si è scaricata
+      # nessuna regione (i dati sono quelli di prima, il risultato sarebbe lo stesso)
       - name: Detailed drawings
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.download.outputs.regions != '0' }}
         continue-on-error: true
         run: python scripts/seedthree_report.py variants
       - name: Commit
