@@ -166,10 +166,10 @@ on:
       overpass:
         description: "Overpass server to use first (with the key in the secret of the same name; the public servers are always used after it)"
         type: choice
-        default: fairwaymapper
+        default: overpass.ch
         options:
-          - fairwaymapper
           - overpass.ch
+          - fairwaymapper
           - public servers only
       elevation:
         description: "Download from overpass.ch the elevations of the trees that have none (new or moved trees; every tree of a region updated with this option for the first time), OVERPASS_CH_KEY secret; untick to save the quota (the elevations already downloaded are kept)"

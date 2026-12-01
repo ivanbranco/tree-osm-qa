@@ -5950,9 +5950,12 @@ const IMP_ROWS = new Set(["height", "circumference", "diameter_crown"]);
 const fmtFtIn = m => { const t = Math.round(m / 0.0254), f = Math.floor(t / 12), i = t % 12;
   return f && i ? `${f} ft ${i} in` : f ? `${f} ft` : `${i} in`; };
 // misura in metri (testo): un valore in un'altra unità che si legge (130', 40 ft, 150 cm) in metri al centimetro, con
-// il valore com'è scritto tra parentesi («39,62 m (130')»); i metri, anche senza unità, con fmtM; il resto com'è
+// il valore com'è scritto tra parentesi («39,62 m (130')»); i metri, senza unità o con un'unità in metri (1.50 meter,
+// 3 m), con fmtM e senza parentesi; il resto com'è
 const lenTxt = v => { if (num(v) !== null) return fmtM(v);
-  const m = lenM(v); return m > 0 ? `${fmtM(Math.round(m * 100) / 100)} (${String(v).trim()})` : String(v); };
+  const m = lenM(v); if (!(m > 0)) return String(v);
+  const u = (LEN_RE.exec(String(v)) || [])[3]?.toLowerCase();
+  return u && (LEN_ALIASES[u] || u) === "m" ? fmtM(m) : `${fmtM(Math.round(m * 100) / 100)} (${String(v).trim()})`; };
 // valore di una di queste righe (HTML): in piedi e pollici con IMPERIAL se la misura si legge, altrimenti lenTxt
 const cardLen = v => { const m = IMPERIAL ? lenM(v) : null;
   return m > 0 ? `<span title="${esc(lenTxt(v))}">${fmtFtIn(m)}</span>` : esc(lenTxt(v)); };
@@ -7874,10 +7877,6 @@ function hints(p, pos) {
     const [code, km, co] = row.split("|");
     out.push(H.masafFar(code, Number(km).toLocaleString(LOC, { maximumFractionDigits: 1 }), co));
   }
-  // import (source=*, scripts/imports.json): un consiglio con il link alla documentazione è HTML ({html}), già escapato
-  if (p.hint_imp_u) out.push(H.importUndoc(p.hint_imp_u));
-  if (p.hint_imp_d) { const [v, url] = p.hint_imp_d.split("|");
-    out.push({ html: `${esc(H.importDoc(v))} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(H.importDocLink)}</a>` }); }
   // soglia MASAF: non con un check sul rapporto altezza/circonferenza (lo toglie anche fetch_trees.py; qui per i dati
   // scritti prima)
   if (p.hint_ms && !CMP_CHECKS.some(i => codes.includes(`|${i}|`))) { const [c, s] = p.hint_ms.split("|"); out.push(H.masafSize(fmtM(c), fmtM(s), p.sp_clean || p.species)); }
@@ -7926,6 +7925,11 @@ function hints(p, pos) {
     if (all || (a <= b ? m >= a && m <= b : m >= a || m <= b))
       out.push(H.sexHint(all ? "" : H.sexPeriod(month(a), month(b)), L.sexTraits[sk].female, L.sexTraits[sk].male));
   }
+  // import (source=*, scripts/imports.json): per ultimo, perché non propone una modifica. Un consiglio con il link
+  // alla documentazione è HTML ({html}), già escapato
+  if (p.hint_imp_u) out.push(H.importUndoc(p.hint_imp_u));
+  if (p.hint_imp_d) { const [v, url] = p.hint_imp_d.split("|");
+    out.push({ html: `${esc(H.importDoc(v))} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(H.importDocLink)}</a>` }); }
   return out;
 }
 </script>
