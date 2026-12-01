@@ -2896,8 +2896,10 @@ map.on("load", async () => {
   // contorno: per l'albero spoglio senza altri contorni (errori, monumentale, sacro, landmark) il verde scuro diventa
   // bruno-grigio, un po' più spesso sulla sagoma perché è tutto ciò che si vede
   const BARE_PLAIN = ["all", BARE, ["==", STROKE_W, 1]];
-  const strokeExpr = se => se ? ["case", BARE_PLAIN, BARE_STROKE, STROKE_COLOR] : STROKE_COLOR;
-  const strokeWExpr = (se, poly) => se && poly ? ["case", BARE_PLAIN, 1.3, STROKE_W] : STROKE_W;
+  // sotto una chioma dettagliata spoglia (_st, tasto S) il contorno bruno-grigio coprirebbe i rami: grigio chiaro e sottile
+  const BARE_ST = ["all", BARE_PLAIN, ["has", "_st"]], BARE_ST_STROKE = "#b4b1ac";
+  const strokeExpr = se => se ? ["case", BARE_ST, BARE_ST_STROKE, BARE_PLAIN, BARE_STROKE, STROKE_COLOR] : STROKE_COLOR;
+  const strokeWExpr = (se, poly) => se && poly ? ["case", BARE_ST, 0.8, BARE_PLAIN, 1.3, STROKE_W] : STROKE_W;
   // macchiette (SPECIES_SPOTS): dl colore con le foglie, da in autunno; invisibili sugli alberi spogli e con i colori
   // delle specie spenti; a stagioni spente sempre quelle delle foglie. Da SPOT_Z: prima sarebbero più piccole di un pixel
   const SPOT_Z = 17, SPOT_DENSITY = 0.8, SPOT_R = 0.27, SPOT_MAX = 300, SPOT_CAP = 60000;
