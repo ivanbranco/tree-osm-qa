@@ -5289,7 +5289,7 @@ map.on("load", async () => {
       if (popup) popup.remove();
       const cands = o.cand.map(x => { const p = x.f.properties;
         return `<div class="inat-cand"><b>${Math.round(x.d)} m</b> · ${link(nodeUrl(p.id), String(p.id))}${p.species ? "" : ` · ${esc(L.inat.genusOnly)}`}
-          ${p.circumference ? `<br>${esc(L.rows.circumference)} ${esc(p.circumference)} m` : ""}${p.height ? ` · ${esc(L.rows.height)} ${esc(p.height)} m` : ""}
+          ${p.circumference ? `<br>${esc(L.rows.circumference)} ${esc(lenTxt(p.circumference))}` : ""}${p.height ? ` · ${esc(L.rows.height)} ${esc(lenTxt(p.height))}` : ""}
           <div><button type="button" data-copy="${p.id}">${esc(L.inat.copy)}</button> <button type="button" data-card="${p.id}">${esc(L.inat.card)}</button></div></div>`; }).join("");
       popup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false }).setLngLat(o.c).setHTML(`<div class="card inat-card">
         ${o.photo ? `<a href="${obsLink(o.id)}" target="_blank" rel="noopener"><img src="${esc(o.photo.replace("/square.", "/small."))}" alt=""></a>` : ""}
@@ -5898,9 +5898,13 @@ const IMPERIAL = LANG === "en" && (storedUnits() ? storedUnits() === "ft" : IMP_
 const IMP_ROWS = new Set(["height", "circumference", "diameter_crown"]);
 const fmtFtIn = m => { const t = Math.round(m / 0.0254), f = Math.floor(t / 12), i = t % 12;
   return f && i ? `${f} ft ${i} in` : f ? `${f} ft` : `${i} in`; };
-// valore di una di queste righe (HTML): in piedi e pollici con IMPERIAL se la misura si legge, altrimenti fmtM
+// misura in metri (testo): un valore in un'altra unità che si legge (130', 40 ft, 150 cm) in metri al centimetro, con
+// il valore com'è scritto tra parentesi («39,62 m (130')»); i metri, anche senza unità, con fmtM; il resto com'è
+const lenTxt = v => { if (num(v) !== null) return fmtM(v);
+  const m = lenM(v); return m > 0 ? `${fmtM(Math.round(m * 100) / 100)} (${String(v).trim()})` : String(v); };
+// valore di una di queste righe (HTML): in piedi e pollici con IMPERIAL se la misura si legge, altrimenti lenTxt
 const cardLen = v => { const m = IMPERIAL ? lenM(v) : null;
-  return m > 0 ? `<span title="${esc(fmtM(v))}">${fmtFtIn(m)}</span>` : esc(fmtM(v)); };
+  return m > 0 ? `<span title="${esc(lenTxt(v))}">${fmtFtIn(m)}</span>` : esc(lenTxt(v)); };
 const list = v => String(v || "").split(";").join(", ");
 // circonferenze dei tronchi (m) da multi_stemmed=*, se è un elenco con ";" di almeno due misure leggibili e positive
 // (in metri senza unità; le regole di stem_radii in fetch_trees.py), altrimenti null
@@ -7094,7 +7098,8 @@ const CMP_BACK = [{ k: "dino", w: 22, h: 12, svg: CMP_DINO }, { k: "b747", w: 68
 function compareData(i, p) {
   const r = Number(p.hc_ratio), bySpecies = !i || i === "too_slender_species";
   const r0 = bySpecies ? Number(p.sp_ratio) || 0 : TYPICAL_HC_RATIO;
-  let h = Number(num(p.height)), c = Number(p.hc_circ);
+  // lenM: anche l'altezza in piedi o in un'altra unità (130', 40 ft), come le altre misure della pagina
+  let h = lenM(p.height) || 0, c = Number(p.hc_circ);
   if (!(h > 0) && c > 0 && r > 0) h = c * r;   // height scritta in un modo che la pagina non legge
   if (!(c > 0) && h > 0 && r > 0) c = h / r;   // hc_circ è arrotondata a 2 decimali: può valere 0
   // senza hc_circ (specie senza rapporto, fetch_trees.py): la circonferenza dal raggio del tronco disegnato, se misurato
