@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 import sharp from 'sharp';
+import { bareFx } from './bare.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '..');
 const CFG = JSON.parse(fs.readFileSync(path.join(HERE, 'species.json'), 'utf8'));
@@ -196,15 +197,19 @@ try {
     fs.mkdirSync(dir, { recursive: true });
     const prev = reuse ? old.species[latin] : null;
     const S = man.species[latin] = { key, tile: sp.tile, wk0: pl.wk0, flare: prev?.flare ?? null, cut: prev?.cut ?? null, v: {} };
+    // caducifoglie: anche la vista dall'alto spoglia (<k>_bare.webp), per le chiome dettagliate della mappa d'inverno
+    const deci = !(CFG.evergreen ?? []).includes(key);
+    if (deci) S.bare = 1;
     let made = 0, kept = 0;
     for (const k of [...pl.need].sort()) {
-      if (prev?.v?.[k] && exists(path.join(dir, `${k}_side.webp`)) && exists(path.join(dir, `${k}_top.webp`))) { S.v[k] = prev.v[k]; kept++; continue; }
+      if (prev?.v?.[k] && exists(path.join(dir, `${k}_side.webp`)) && exists(path.join(dir, `${k}_top.webp`))
+          && (!deci || !prev.v[k].ok && prev.v[k].H == null || exists(path.join(dir, `${k}_bare.webp`)))) { S.v[k] = prev.v[k]; kept++; continue; }
       const [hk, wk] = k.split('_').map(Number), h = STEPS.h ** hk, w = h * STEPS.wh ** wk;
-      const r = await page.evaluate((j) => window.bake(j), { species: key, h, w, c: h / THIN_HC, views: ['side', 'top'] });
+      const r = await page.evaluate((j) => window.bake(j), { species: key, h, w, c: h / THIN_HC, views: deci ? ['side', 'top', 'bare'] : ['side', 'top'] });
       // il modello non si può disegnare a queste misure (per esempio londonPlane sotto i 4 m circa dà coordinate NaN):
       // variante non usabile, senza immagini (la pagina resta schematica)
       if (!(r.meta.H > 0) || !r.images.side?.includes(',') || r.images.side.length < 100 || r.images.top.length < 100) {
-        for (const v of ['side', 'top']) fs.rmSync(path.join(dir, `${k}_${v}.webp`), { force: true });
+        for (const v of ['side', 'top', 'bare']) fs.rmSync(path.join(dir, `${k}_${v}.webp`), { force: true });
         S.v[k] = { ok: 0 };
         log(`  ${latin}: variante ${k} (${h.toFixed(1)} m, chioma ${w.toFixed(1)} m) non disegnabile, resta schematica`);
         made++;
@@ -212,6 +217,12 @@ try {
       }
       await toWebp(r.images.side, PX.side, true, path.join(dir, `${k}_side.webp`));
       await toWebp(r.images.top, PX.top, false, path.join(dir, `${k}_top.webp`));
+      if (r.images.bare) {   // spoglia: rami più spessi e scuri (bare.mjs), dopo la riduzione alla grandezza finale
+        const f = path.join(dir, `${k}_bare.webp`);
+        await toWebp(r.images.bare, PX.top, false, f);
+        const img = await bareFx(fs.readFileSync(f));
+        await img.webp(WEBP).toFile(f);
+      }
       const m = r.meta;
       // ok: la chioma di lato entro il 15% e i rami non aperti o chiusi a forza (altrimenti la pagina resta schematica)
       S.v[k] = { ok: !m.forced && Math.abs(m.Wx / w - 1) <= 0.15 ? 1 : 0, H: m.H, Wx: m.Wx, Wz: m.Wz, L: m.L, top: m.top, hb: m.hb, side: m.side, topv: m.topv };
@@ -231,7 +242,7 @@ try {
     // varianti che non servono più
     let removed = 0;
     for (const f of fs.readdirSync(dir)) {
-      const k = f.match(/^(-?\d+_-?\d+)_(side|top)\.webp$/)?.[1];
+      const k = f.match(/^(-?\d+_-?\d+)_(side|top|bare)\.webp$/)?.[1];
       if (k && !S.v[k]) { fs.unlinkSync(path.join(dir, f)); removed += f.endsWith('_side.webp') ? 1 : 0; }
     }
     const usable = Object.values(S.v).filter((v) => v.ok).length;

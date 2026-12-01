@@ -2877,7 +2877,8 @@ map.on("load", async () => {
     return c.length ? ["any", ...c] : null; };
   const opacityExpr = (sc, se = true, poly = false) => {
     const t = tinted(sc, se), base = ["case", ["to-boolean", ["get", "cr_est"]], t ? ["case", t, 0.45, 0.3] : 0.3, t ? ["case", t, 0.7, 0.55] : 0.55];
-    return se ? ["case", BARE, poly ? 0.02 : 0.35, base] : base;
+    const o = se ? ["case", BARE, poly ? 0.02 : 0.35, base] : base;
+    return poly ? ["case", ["has", "_st"], 0, o] : o;   // sotto una chioma dettagliata: trasparente
   };
   // colore della chioma da leaf_cycle (o dalla stima lc delle liste wiki): caducifoglie più chiare, sempreverdi più scure
   const CYCLE = ["case", ["in", ["coalesce", ["get", "leaf_cycle"], ""], ["literal", ["deciduous", "semi_deciduous", "evergreen", "semi_evergreen"]]],
@@ -2910,6 +2911,63 @@ map.on("load", async () => {
 
   // Forme: da SHAPE_Z in poi le chiome con leaf_type diventano poligoni (a dimensione reale)
   const SHAPE_Z = 16, SHAPE_CAP = 30000;
+  // Chiome dettagliate (prova, tasto S, non nella finestra dei tasti): da ST_Z le chiome delle specie di
+  // seedthree/species.json diventano l'immagine vista dall'alto di SeedThree (seedthree/img, js/drawing.js), larga
+  // quanto la chioma e ruotata a caso (sempre uguale per albero). La variante è quella con chioma e altezza più vicine
+  // all'albero (l'altezza solo se mappata). Le caducifoglie spoglie (fase "b", stagioni accese) hanno l'immagine senza
+  // foglie; senza quell'immagine restano schematiche. Sotto l'immagine la sagoma resta trasparente, per i clic, con il
+  // contorno (errori, monumentale, sacro, landmark). La scelta resta salvata nel browser
+  const ST_Z = 17, ST_CAP = 4000;
+  let stOn = false, stM = null, stShown = false;
+  try { stOn = localStorage.getItem("stCrowns") === "on"; } catch (e) {}
+  const stImgW = new Map();                       // immagini già nella mappa: id -> larghezza in px
+  const stLoading = new Set();
+  let stLoadTimer = null;
+  const stLoadImg = id => {                       // id = "st:<chiave>/<variante>_<top|bare>"
+    if (stImgW.has(id) || stLoading.has(id)) return;
+    stLoading.add(id);
+    const img = new Image();
+    img.onload = () => {
+      stLoading.delete(id);
+      if (!map.hasImage(id)) map.addImage(id, img);
+      stImgW.set(id, img.naturalWidth);
+      clearTimeout(stLoadTimer); stLoadTimer = setTimeout(() => updateShapes(), 150);   // ridisegna con le nuove
+    };
+    img.onerror = () => { stLoading.delete(id); stImgW.set(id, 0); };   // non arriva: l'albero resta schematico
+    img.src = ST_DIR + id.slice(3) + ".webp";
+  };
+  // variante per l'albero: { id dell'immagine, v } o null
+  const stPick = p => {
+    const S = stM?.byName[stNorm(p.sp_key || p.species)];
+    if (!S || !(p.cr > 0)) return null;
+    const bare = seasonsOn && p.ph === "b";
+    if (bare && !S.bare) return null;
+    S.list ??= Object.entries(S.v).filter(([, v]) => v.topv && v.Wx > 0).map(([k, v]) => [k, v, (v.Wx + v.Wz) / 2]);
+    const w = 2 * p.cr, h = lenM(p.height);
+    let best = null, err = Infinity;
+    for (const [k, v, W] of S.list) {
+      const e = Math.abs(Math.log(W / w)) + (h > 0 ? Math.abs(Math.log(v.H / h)) : 0);
+      if (e < err) { err = e; best = [k, v, W]; }
+    }
+    return best && { id: `st:${S.key}/${best[0]}_${bare ? "bare" : "top"}`, v: best[1], W: best[2] };
+  };
+  // punti delle chiome dettagliate degli alberi in list (quelli con l'immagine già caricata; le altre si caricano)
+  const stFeatures = list => {
+    const out = [], ids = new Set();
+    for (const ft of list) {
+      const p = ft.properties, pk = stPick(p);
+      if (!pk) continue;
+      const iw = stImgW.get(pk.id);
+      if (iw === undefined) { stLoadImg(pk.id); continue; }
+      if (!iw) continue;
+      // ss: metri per pixel dell'immagine (larga topv.w del modello, portato alla chioma dell'albero)
+      out.push({ type: "Feature", geometry: ft.geometry, properties: { ...p, si: pk.id,
+        ss: pk.v.topv.w * (2 * p.cr / pk.W) / iw, sr: Math.round(hash01(p.id, 400) * 360) } });
+      ids.add(p.id);
+      if (out.length >= ST_CAP) break;
+    }
+    return { out, ids };
+  };
   // Visibilità per zoom: problematici sempre; da MON_Z (9) anche i monumentali; da ALL_Z (10) tutti gli alberi.
   // Mappa mondiale: sotto FULL_Z gli alberi del file ridotto, ognuno dal suo zoom "mz"; da FULL_Z tutti.
   const MON_Z = WORLD ? FULL_Z : 9, ALL_Z = WORLD ? 0 : 10;
@@ -2942,6 +3000,7 @@ map.on("load", async () => {
   };
 
   map.addSource("shapes", { type: "geojson", data: EMPTY });
+  map.addSource("st", { type: "geojson", data: EMPTY });   // chiome dettagliate (stFeatures)
   map.addSource("deco", { type: "geojson", data: EMPTY });
   // monumentale e sacro insieme, senza errori: contorno metà giallo (sinistra) e metà azzurro (destra)
   const isDual = p => !INAT_SP && p.sacred && isMon(p) && (WORLD || p.issues === "|");   // iNaturalist: niente contorni
@@ -3199,8 +3258,9 @@ map.on("load", async () => {
   // da rifare. Le altre chiamate (dati nuovi, soglia di zoom) ricalcolano sempre
   const updateShapes = moved => {
     const src = map.getSource("shapes");
+    stShown = stOn && !!stM && map.getZoom() >= ST_Z;
     if (map.getZoom() < SHAPE_Z) {
-      if (!shapesEmpty) { src.setData(EMPTY); map.getSource("deco").setData(EMPTY); map.getSource("rows").setData(EMPTY); shapesEmpty = true; }
+      if (!shapesEmpty) { src.setData(EMPTY); map.getSource("deco").setData(EMPTY); map.getSource("rows").setData(EMPTY); map.getSource("st").setData(EMPTY); shapesEmpty = true; }
       shapesWin = null;
       return;
     }
@@ -3216,8 +3276,12 @@ map.on("load", async () => {
       const d = ft => (ft.geometry.coordinates[0] - c.lng) ** 2 + (ft.geometry.coordinates[1] - c.lat) ** 2;
       list = list.sort((u, v) => d(u) - d(v)).slice(0, SHAPE_CAP);
     }
+    // chiome dettagliate: le loro sagome hanno _st (riempimento trasparente, resta il contorno)
+    const st = stShown ? stFeatures(list) : { out: [], ids: new Set() };
+    map.getSource("st").setData({ type: "FeatureCollection", features: st.out });
     src.setData({ type: "FeatureCollection", features: list.map(ft =>
-      ({ type: "Feature", properties: ft.properties, geometry: { type: "Polygon", coordinates: shapeRing(ft) } })) });
+      ({ type: "Feature", properties: st.ids.has(ft.properties.id) ? { ...ft.properties, _st: 1 } : ft.properties,
+        geometry: { type: "Polygon", coordinates: shapeRing(ft) } })) });
     // decorazioni degli alberi in vista (stessa finestra): tronchi multipli, edera, frutti
     const deco = DECO.filter(ft => { const [x, y] = ft.geometry.coordinates; return x >= w && x <= e && y >= s && y <= n; });
     spotLeft = SPOT_CAP;
@@ -3312,6 +3376,10 @@ map.on("load", async () => {
       "circle-pitch-scale": "map" } }) },
     { id: "crown-poly", spec: () => ({ type: "fill", source: "shapes", paint: {
       "fill-color": crownExpr(true, seasonsOn), "fill-opacity": opacityExpr(true, seasonsOn, true) } }) },
+    // chiome dettagliate (stFeatures): sopra il riempimento, sotto il contorno
+    { id: "crown-st", spec: () => ({ type: "symbol", source: "st", minzoom: ST_Z, layout: {
+      "icon-image": ["get", "si"], "icon-size": radius("ss", 0.001), "icon-rotate": ["get", "sr"],
+      "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-pitch-alignment": "map", "icon-rotation-alignment": "map" } }) },
     // macchiette delle chiome di SPECIES_SPOTS (sorgente deco): colore e visibilità da spotPaint e applyCrowns
     { id: "spot", base: ["==", ["get", "dk"], "spot"], spec: () => ({ type: "circle", source: "deco", minzoom: SPOT_Z,
       paint: { "circle-radius": radius("dr", 0.7), "circle-pitch-alignment": "map", ...spotPaint(true, seasonsOn) } }) },
@@ -3457,6 +3525,7 @@ map.on("load", async () => {
       seasonsOn = !seasonsOn;
       try { localStorage.setItem("seasons", seasonsOn ? "on" : "off"); } catch (e) {}
       applySeasons();
+      if (stShown) updateShapes();   // chiome dettagliate: spoglie solo con le stagioni accese
     });
     applySeasons();
   }
@@ -3887,8 +3956,18 @@ map.on("load", async () => {
 
   let shapeTimer;
   map.on("moveend", () => { clearTimeout(shapeTimer); shapeTimer = setTimeout(() => updateShapes(true), 100); });
-  map.on("zoom", () => { if ((map.getZoom() >= SHAPE_Z) === shapesEmpty) updateShapes(); });
+  map.on("zoom", () => { if ((map.getZoom() >= SHAPE_Z) === shapesEmpty || stShown !== (stOn && !!stM && map.getZoom() >= ST_Z)) updateShapes(); });
   updateShapes();
+  // chiome dettagliate (tasto S): il manifest di SeedThree si legge la prima volta che servono
+  const stStart = () => stManifest().then(M => { stM = M; updateShapes(); });
+  if (stOn) stStart();
+  if (!INAT_SP) addEventListener("keydown", e => {
+    if (e.key.toLowerCase() !== "s" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest?.("input, select, textarea, [contenteditable], dialog") || document.querySelector("dialog[open]")) return;
+    stOn = !stOn;
+    try { localStorage.setItem("stCrowns", stOn ? "on" : "off"); } catch (e) {}
+    if (stOn && !stM) stStart(); else updateShapes();
+  });
 
   // Scarica gli errori scelti nel menu: tutti gli alberi della regione (non solo quelli in vista) con quell'errore
   // (o con un errore del gruppo) e, se impostato, del genus/specie scelto, in un file GeoJSON

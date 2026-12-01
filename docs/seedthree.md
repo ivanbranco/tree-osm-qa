@@ -16,6 +16,10 @@ When at least one tree of the window has a detailed drawing, an icon appears in 
 * **Trunk from above** and **the three thickest trunks**: the trunk cut at 1.3 m, seen from above, without leaves: the wood-coloured circle is the mapped circumference, and around it the bark of the model below that height (the flare at the base). The three thickest are side by side, at the same scale, each with the outline of its position and its number above, instead of one inside the other
 * **The three widest crowns**: the crowns seen from above, side by side at the same scale, with their natural colours and the circle of `diameter_crown` around each
 
+## On the map (test)
+
+A test, not listed among the keyboard shortcuts: the **S** key switches detailed crowns on the map on or off (the choice is remembered in the browser). From zoom 17, the crowns of the trees of these species become the image from above of a variant, as wide as the crown (`diameter_crown`, or the estimated crown), turned by an angle that is always the same for each tree. The variant is the one with the crown width and, when `height` is mapped, the height closest to the tree's. The outline of the crown stays (errors, monumental, sacred, landmark trees), and the crown stays clickable. Deciduous trees in the leafless phase of the seasons have an image of the same variant without leaves (`<variant>_bare.webp`, not for the species listed in `evergreen` in `species.json`; `seedthree/bare.mjs` makes its branches one pixel thicker and darker, otherwise they would almost disappear on the map); a tree whose image is missing stays schematic. The images are loaded only when trees that need them are in view.
+
 ## Which trees
 
 Only the species with a model (the species names that the site groups with them count too; the genus alone does not), currently *Prunus avium*, *Pseudotsuga menziesii*, *Liquidambar styraciflua*, *Liriodendron tulipifera*, *Salix babylonica*, *Malus domestica*, *Platanus occidentalis*, *Acer rubrum* and *Platanus × hispanica*. A tree stays schematic, also with the icon pressed, when:

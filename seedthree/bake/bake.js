@@ -191,6 +191,15 @@ window.bake = async (job) => {
     sun.position.set(-20, 80, 30); sun.target.position.set(0, 0, 0);
     images.top = shot(cam, tw, th);
     meta.topv = { w: r3(tw / ST), h: r3(th / ST) };
+    // spoglio (chiome dettagliate della mappa, caducifoglie d'inverno): lo stesso albero senza foglie, con la stessa
+    // rotazione e la stessa inquadratura della vista con le foglie, così le due immagini si sovrappongono
+    if (job.views.includes('bare')) {
+      clear();
+      const nb = lod0(generate({ species, seed, controls: { ...ctl, showLeaves: false }, assets, lod: LOD }).group);
+      nb.userData.tree = true; nb.rotation.y = turn;
+      scene.add(nb);
+      images.bare = shot(cam, tw, th);
+    }
   }
   if (bare) {   // tagliato a 1,3 m: la camera sta a 1,3 m sul tronco e guarda in basso (sopra non c'è nulla)
     const R = Math.max(m.tr.rBase * 1.6, m.tr.r * 2.2), SC = 500 / (2 * R), cw = Math.ceil(2 * R * SC);
