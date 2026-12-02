@@ -1,5 +1,5 @@
 {
-"count": 762,
+"count": 763,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -742,6 +742,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q61105"
+},
+"Ceiba pentandra": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q138617"
 },
 "Ceiba speciosa": {
 "leaf_cycle": "deciduous",
