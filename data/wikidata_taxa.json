@@ -592,6 +592,23 @@
 ],
 "taxon": true
 },
+"Q1044374": {
+"alias": {
+"en": [
+"Carolina hemlock"
+],
+"it": []
+},
+"en": "Tsuga caroliniana",
+"it": "Tsuga caroliniana",
+"names": [
+"Tsuga caroliniana"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q1046948": {
 "en": "percent-encoding",
 "it": "Codifica URL",
@@ -677,6 +694,20 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q10498593": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Betula pendula 'Crispa'",
+"names": [
+"Betula pendula 'Crispa'"
+],
+"ranks": [
+"Q4886"
+],
+"taxon": true
 },
 "Q105021294": {
 "alias": {
@@ -2144,6 +2175,21 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q110224117": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Pinus friesiana",
+"it": "Pinus lapponica",
+"names": [
+"Pinus lapponica"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
 },
 "Q11035651": {
 "alias": {
@@ -4449,6 +4495,41 @@
 "it": "Juniperus rigida",
 "names": [
 "Juniperus rigida"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q1204865": {
+"alias": {
+"en": [
+"Manchurian fir",
+"needle fir"
+],
+"it": []
+},
+"en": "Abies holophylla",
+"it": "Abies holophylla",
+"names": [
+"Abies holophylla"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q1205178": {
+"alias": {
+"en": [
+"Manchurian snakebark maple",
+"Manchurian striped maple"
+],
+"it": []
+},
+"it": "Acer tegmentosum",
+"names": [
+"Acer tegmentosum"
 ],
 "ranks": [
 "Q7432"
@@ -10717,6 +10798,13 @@
 "taxon": true
 },
 "Q149548": {
+"alias": {
+"en": [
+"Mountain Pine",
+"Pinus mugo subsp. uncinata"
+],
+"it": []
+},
 "en": "Pinus uncinata",
 "it": "Pinus uncinata",
 "names": [
@@ -10768,6 +10856,21 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q14956787": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Picea montigena",
+"it": "Picea montigena",
+"names": [
+"Picea montigena"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
 },
 "Q149622": {
 "alias": {
@@ -12136,6 +12239,28 @@
 ],
 "taxon": true
 },
+"Q15527923": {
+"alias": {
+"en": [
+"Greek whitebeam",
+"fan-leaved service-tree",
+"fan-leaved service tree"
+],
+"it": []
+},
+"basionyms": [
+"Crataegus graeca"
+],
+"en": "Sorbus graeca",
+"it": "Sorbus graeca",
+"names": [
+"Sorbus graeca"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q15528900": {
 "alias": {
 "en": [],
@@ -12378,6 +12503,21 @@
 "it": "Pyrus korshinskyi",
 "names": [
 "Pyrus korshinskyi"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q15546038": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Rhamnus imeretina",
+"it": "Rhamnus imeretina",
+"names": [
+"Rhamnus imeretina"
 ],
 "ranks": [
 "Q7432"
@@ -15101,6 +15241,30 @@
 ],
 "taxon": true
 },
+"Q160095": {
+"alias": {
+"en": [
+"mullein",
+"mullen",
+"common mullein",
+"great mullein"
+],
+"it": [
+"Verbasco Thapsus",
+"Tasso barbasso",
+"verbasco"
+]
+},
+"en": "Verbascum thapsus",
+"it": "Verbascum thapsus",
+"names": [
+"Verbascum thapsus"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q160121": {
 "alias": {
 "en": [
@@ -17375,6 +17539,21 @@
 "ranks": [],
 "taxon": false
 },
+"Q16692338": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Rhododendron ledebourii",
+"it": "Rhododendron ledebourii",
+"names": [
+"Rhododendron ledebourii"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q16693301": {
 "names": [],
 "ranks": [],
@@ -17846,6 +18025,21 @@
 ],
 "taxon": true
 },
+"Q1718147": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Abies firma",
+"it": "Abies firma",
+"names": [
+"Abies firma"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q17188267": {
 "alias": {
 "en": [],
@@ -18022,6 +18216,51 @@
 ],
 "taxon": true
 },
+"Q17238057": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Sorbus persica",
+"it": "Sorbus persica",
+"names": [
+"Sorbus persica"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q17240717": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Pyrus zangezura",
+"it": "Pyrus zangezura",
+"names": [
+"Pyrus zangezura"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q17242410": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Sorbus eburnea",
+"it": "Sorbus eburnea",
+"names": [
+"Sorbus eburnea"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q17244977": {
 "alias": {
 "en": [],
@@ -18120,6 +18359,21 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q17274618": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Pinus funebris",
+"it": "Pinus funebris",
+"names": [
+"Pinus funebris"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
 },
 "Q17275256": {
 "alias": {
@@ -18311,6 +18565,21 @@
 "ranks": [],
 "taxon": false
 },
+"Q17561914": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Salix blanda",
+"it": "Salix blanda",
+"names": [
+"Salix blanda"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q17561950": {
 "en": "Populus ×petrowskiana",
 "it": "Populus × petrowskiana",
@@ -18464,6 +18733,25 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q17713033": {
+"alias": {
+"en": [
+"Syringa ×prestoniae",
+"Syringa prestoniae",
+"Preston lilac"
+],
+"it": []
+},
+"en": "Syringa × prestoniae",
+"it": "Syringa × prestoniae",
+"names": [
+"Syringa × prestoniae"
+],
+"ranks": [
+"Q1306176"
+],
+"taxon": true
 },
 "Q1771825": {
 "alias": {
@@ -19550,6 +19838,21 @@
 },
 "names": [
 "Tilia mongolica"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q194521": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Rhododendron catawbiense",
+"it": "Rhododendron catawbiense",
+"names": [
+"Rhododendron catawbiense"
 ],
 "ranks": [
 "Q7432"
@@ -22462,6 +22765,30 @@
 ],
 "taxon": true
 },
+"Q243964": {
+"alias": {
+"en": [
+"Siberian dwarf pine",
+"Japanese stone pine",
+"creeping pine",
+"dwarf Siberian pine",
+"dwarf stone pine"
+],
+"it": []
+},
+"basionyms": [
+"Pinus cembra var. pumila"
+],
+"en": "Pinus pumila",
+"it": "Pinus pumila",
+"names": [
+"Pinus pumila"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q244278": {
 "alias": {
 "en": [
@@ -22544,6 +22871,23 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q24692850": {
+"alias": {
+"en": [
+"lodgepole pine"
+],
+"it": []
+},
+"en": "Pinus contorta var. latifolia",
+"it": "Pinus contorta var. latifolia",
+"names": [
+"Pinus contorta var. latifolia"
+],
+"ranks": [
+"Q767728"
+],
+"taxon": true
 },
 "Q2473331": {
 "alias": {
@@ -23365,6 +23709,15 @@
 "taxon": true
 },
 "Q25618": {
+"alias": {
+"en": [
+"the Larches"
+],
+"it": [
+"Larici",
+"Larice"
+]
+},
 "en": "Larix",
 "it": "Larix",
 "names": [
@@ -23669,6 +24022,25 @@
 "it": "Quercus muehlenbergii",
 "names": [
 "Quercus muehlenbergii"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q261309": {
+"alias": {
+"en": [
+"silver pine",
+"California mountain pine",
+"western white pine"
+],
+"it": []
+},
+"en": "Pinus monticola",
+"it": "Pinus monticola",
+"names": [
+"Pinus monticola"
 ],
 "ranks": [
 "Q7432"
@@ -24854,6 +25226,21 @@
 ],
 "taxon": true
 },
+"Q2737857": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Pinus densata",
+"it": "Pinus densata",
+"names": [
+"Pinus densata"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q2738549": {
 "en": "Caesarsboom",
 "names": [],
@@ -25160,6 +25547,21 @@
 "it": "Betula utilis subsp. jacquemontii",
 "names": [
 "Betula utilis subsp. jacquemontii"
+],
+"ranks": [
+"Q68947"
+],
+"taxon": true
+},
+"Q28113039": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Pinus mugo subsp. rotundata",
+"it": "Pinus mugo subsp. rotundata",
+"names": [
+"Pinus mugo subsp. rotundata"
 ],
 "ranks": [
 "Q68947"
@@ -25761,6 +26163,24 @@
 ],
 "taxon": true
 },
+"Q2946415": {
+"alias": {
+"en": [],
+"it": []
+},
+"basionyms": [
+"Cercidiphyllum japonicum var. magnificum"
+],
+"en": "Cercidiphyllum magnificum",
+"it": "Cercidiphyllum magnificum",
+"names": [
+"Cercidiphyllum magnificum"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q2946680": {
 "alias": {
 "en": [
@@ -26229,6 +26649,23 @@
 "it": "Eucalyptus microcorys",
 "names": [
 "Eucalyptus microcorys"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q301636": {
+"alias": {
+"en": [
+"Korean Pine"
+],
+"it": []
+},
+"en": "Pinus koraiensis",
+"it": "Pinus koraiensis",
+"names": [
+"Pinus koraiensis"
 ],
 "ranks": [
 "Q7432"
@@ -28469,6 +28906,32 @@
 ],
 "taxon": true
 },
+"Q3487324": {
+"alias": {
+"en": [
+"winterberry",
+"black alder",
+"Canada holly",
+"coralberry",
+"fever bush",
+"Michigan holly",
+"winterberry holly"
+],
+"it": []
+},
+"basionyms": [
+"Prinos verticillatus"
+],
+"en": "Ilex verticillata",
+"it": "Ilex verticillata",
+"names": [
+"Ilex verticillata"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q3497019": {
 "alias": {
 "en": [
@@ -29642,6 +30105,23 @@
 "ranks": [],
 "taxon": false
 },
+"Q4095557": {
+"alias": {
+"en": [
+"Crataegus ×almaatensis"
+],
+"it": []
+},
+"en": "Crataegus almaatensis",
+"it": "Crataegus almaatensis",
+"names": [
+"Crataegus almaatensis"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q4095584": {
 "alias": {
 "en": [],
@@ -30384,6 +30864,36 @@
 "ranks": [],
 "taxon": false
 },
+"Q4263357": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Larix komarovii",
+"it": "Larix komarovii",
+"names": [
+"Larix komarovii"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q4263359": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Larix lubarskii",
+"it": "Larix lubarskii",
+"names": [
+"Larix lubarskii"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q42675898": {
 "alias": {
 "en": [],
@@ -30510,6 +31020,21 @@
 ],
 "ranks": [
 "Q34740"
+],
+"taxon": true
+},
+"Q4299557": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Juniperus davurica",
+"it": "Juniperus davurica",
+"names": [
+"Juniperus davurica"
+],
+"ranks": [
+"Q7432"
 ],
 "taxon": true
 },
@@ -30645,6 +31170,26 @@
 "ranks": [],
 "taxon": false
 },
+"Q4363967": {
+"alias": {
+"en": [
+"Abies sachalinensis gracilis"
+],
+"it": []
+},
+"basionyms": [
+"Abies gracilis"
+],
+"en": "Abies sachalinensis var. gracilis",
+"it": "Abies sachalinensis var. gracilis",
+"names": [
+"Abies sachalinensis var. gracilis"
+],
+"ranks": [
+"Q767728"
+],
+"taxon": true
+},
 "Q4383088": {
 "alias": {
 "en": [],
@@ -30694,6 +31239,41 @@
 ],
 "ranks": [
 "Q7432"
+],
+"taxon": true
+},
+"Q4420760": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Syringa amurensis",
+"it": "Syringa amurensis",
+"names": [
+"Syringa amurensis"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q4429482": {
+"alias": {
+"en": [
+"Pinus nigra pallasiana"
+],
+"it": []
+},
+"basionyms": [
+"Pinus pallasiana"
+],
+"en": "Pinus nigra subsp. pallasiana",
+"it": "Pinus nigra subsp. pallasiana",
+"names": [
+"Pinus nigra subsp. pallasiana"
+],
+"ranks": [
+"Q68947"
 ],
 "taxon": true
 },
@@ -30789,6 +31369,26 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q4535957": {
+"alias": {
+"en": [
+"Malus mandshurica"
+],
+"it": []
+},
+"basionyms": [
+"Pyrus baccata var. mandshurica"
+],
+"en": "Malus manshurica",
+"it": "Malus manshurica",
+"names": [
+"Malus mandshurica"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
 },
 "Q45417383": {
 "alias": {
@@ -31840,6 +32440,19 @@
 ],
 "ranks": [
 "Q34740"
+],
+"taxon": true
+},
+"Q49612897": {
+"alias": {
+"en": [],
+"it": []
+},
+"names": [
+"Juniperus oblonga"
+],
+"ranks": [
+"Q7432"
 ],
 "taxon": true
 },
@@ -33028,6 +33641,21 @@
 ],
 "taxon": true
 },
+"Q50845980": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Malus sachalinensis",
+"it": "Malus sachalinensis",
+"names": [
+"Malus sachalinensis"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q50847339": {
 "alias": {
 "en": [],
@@ -33036,6 +33664,21 @@
 "it": "Picea laxa",
 "names": [
 "Picea laxa"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q50847353": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Pinus sosnowskyi",
+"it": "Pinus sosnowskyi",
+"names": [
+"Pinus sosnowskyi"
 ],
 "ranks": [
 "Q7432"
@@ -33077,6 +33720,21 @@
 "it": "Pyrus kawakamii",
 "names": [
 "Pyrus kawakamii"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q50863206": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Syringa reflexa",
+"it": "Syringa reflexa",
+"names": [
+"Syringa reflexa"
 ],
 "ranks": [
 "Q7432"
@@ -34841,6 +35499,14 @@
 "taxon": false
 },
 "Q593894": {
+"alias": {
+"en": [
+"Tsuga pattoniana",
+"mountain hemlock",
+"Tsuga martensiana"
+],
+"it": []
+},
 "basionyms": [
 "Pinus mertensiana"
 ],
@@ -34863,6 +35529,35 @@
 "it": "Platanus hybrida",
 "names": [
 "Platanus hybrida"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q59420273": {
+"basionyms": [
+"Orthostemon sellowianus"
+],
+"en": "Feijoa sellowiana",
+"it": "Feijoa sellowiana",
+"names": [
+"Feijoa sellowiana"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q5954269": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Hydrangea robusta",
+"it": "Hydrangea robusta",
+"names": [
+"Hydrangea robusta"
 ],
 "ranks": [
 "Q7432"
@@ -39361,6 +40056,21 @@
 "ranks": [],
 "taxon": false
 },
+"Q91297393": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Cercidiphyllum japonicum f. piramidale",
+"it": "Cercidiphyllum japonicum f. piramidale",
+"names": [
+"Cercidiphyllum japonicum f. piramidale"
+],
+"ranks": [
+"Q279749"
+],
+"taxon": true
+},
 "Q913129": {
 "alias": {
 "en": [
@@ -39655,6 +40365,21 @@
 "it": "Khaya senegalensis",
 "names": [
 "Khaya senegalensis"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q9281562": {
+"alias": {
+"en": [],
+"it": []
+},
+"en": "Pyrus caucasica",
+"it": "Pyrus caucasica",
+"names": [
+"Pyrus caucasica"
 ],
 "ranks": [
 "Q7432"
@@ -40113,6 +40838,25 @@
 ],
 "taxon": true
 },
+"Q9577526": {
+"alias": {
+"en": [
+"Acer platanoides ʽGlobosum’"
+],
+"it": [
+"Acer platanoides ʽGlobosum’"
+]
+},
+"en": "Acer platanoides 'Globosum'",
+"it": "Acer platanoides 'Globosum'",
+"names": [
+"Acer platanoides 'Globosum'"
+],
+"ranks": [
+"Q4886"
+],
+"taxon": true
+},
 "Q9578266": {
 "alias": {
 "en": [],
@@ -40316,6 +41060,30 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q966130": {
+"alias": {
+"en": [
+"northern mountain ash",
+"northern mountain-ash",
+"showy mountain ash",
+"showy mountain-ash",
+"dogberry"
+],
+"it": []
+},
+"basionyms": [
+"Pyrus americana var. decora"
+],
+"en": "Sorbus decora",
+"it": "Sorbus decora",
+"names": [
+"Sorbus decora"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
 },
 "Q967994": {
 "en": "Ivenacker Eichen",
