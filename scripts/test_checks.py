@@ -1292,6 +1292,8 @@ HINT_CASES = [
      False),
     ("hint_nt: note", {"natural": "tree", "note": "planted 2010"}, None, "hint_nt", "note=planted 2010"),
     ("hint_nt: note e NOTE", {"natural": "tree", "note": "a", "NOTE": "b"}, None, "hint_nt", "NOTE=b\nnote=a"),
+    ("hint_nt: note su più righe, una riga sola", {"natural": "tree", "note": "uno.\ndue.\r\n tre"}, None, "hint_nt",
+     "note=uno. due. tre"),
     ("hint_nt: non per fixme", {"natural": "tree", "fixme": "survey"}, None, "hint_nt", False),
     ("hint_nt: non per note:it", {"natural": "tree", "note:it": "piantato nel 2010"}, None, "hint_nt", False),
     # image=* pagina web (hint_ip, hint_mly) e website=*/url=* voce di Wikipedia (hint_wpw)
@@ -1521,6 +1523,8 @@ SP_FIX_CASES = [
      {"g_common": "Quercus", "g_common_lang": "ru", "g_common_kv": "genus:ru=Дуб"}),
     ("species nome comune di una specie in cirillico: species e species:xx", {"natural": "tree", "species": "Дуб черешчатый"},
      {"sp_sci": "Quercus robur", "sp_cn_kv": "species:ru=Дуб черешчатый"}),
+    ("fixme su più righe: una riga sola", {"natural": "tree", "fixme": "Уточнить.\nНе вижу.\n4 дек 2020"},
+     {"fixme_kv": "fixme=Уточнить. Не вижу. 4 дек 2020"}),
     ("genus nome comune, genus:xx c'è già: genus:xx non si propone", {"natural": "tree", "genus": "świerk",
      "genus:pl": "Świerk"}, {"g_common": "Picea", "g_common_kv": None}),
     ("species:wikidata di rango genere: il genere da spostare", {"natural": "tree", "species:wikidata": "Q920003"},
@@ -2028,6 +2032,13 @@ def fotoshi_failures():
                 failures.append(f"FALLITO: candidati Fotoshi\n  {name}: l'elenco doveva essere rifiutato")
             except (ValueError, KeyError):
                 pass
+        # una regione nuova (senza il file dei candidati) che Fotoshi non ha ancora nell'elenco: resta senza candidati;
+        # una regione dell'elenco tolta da data/index.json non conta
+        # (candidati nuovi: add_photos ha già cambiato quelli di snapshot)
+        out = ufc.prepare({**snapshot, "regions": {"r-uno": [cand("Ccc3", photos["Ccc3"])], "r-due": [], "r-tolta": []}},
+                          {"r-uno", "r-due", "r-nuova"}, {"r-nuova"})
+        if set(out) != {"r-uno", "r-due"}:
+            failures.append(f"FALLITO: candidati Fotoshi, regione nuova o tolta: uscito {sorted(out)}")
     finally:
         ufc.load_osm_references = saved
     return failures

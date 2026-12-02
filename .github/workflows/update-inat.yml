@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       species:
-        description: "Species pages (e.g. magnolia-grandiflora), separated by spaces or commas; a few at a time (hundreds of requests per species)"
-        required: true
+        description: "Species pages (e.g. magnolia-grandiflora), separated by spaces or commas; empty = all (hundreds of requests per species: with all regions, a few species at a time)"
+        required: false
         default: ""
       regions:
         description: "Regions or groups (e.g. piemonte, italia), separated by spaces or commas; empty = all"

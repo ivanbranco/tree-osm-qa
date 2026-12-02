@@ -3978,8 +3978,9 @@ def key_typos(t):
 
 def keys_named(t, name):
     """[(chiave, valore)] delle chiavi uguali a name senza contare le maiuscole (fixme e FIXME, issue #85), con un
-    valore non vuoto, in ordine di chiave."""
-    return sorted((k, str(v).strip()) for k, v in t.items() if k.casefold() == name and str(v).strip())
+    valore non vuoto, in ordine di chiave. Gli a capo dentro un valore diventano spazi: le proprietà che li usano
+    (fixme_kv, hint_nt) hanno una riga per tag, e un valore su più righe sarebbe diventato più avvisi."""
+    return sorted((k, " ".join(str(v).split())) for k, v in t.items() if k.casefold() == name and str(v).strip())
 
 
 def slenderness(t):

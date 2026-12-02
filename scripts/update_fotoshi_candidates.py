@@ -94,14 +94,19 @@ def candidate_photo(feature):
     return pid if value.startswith("fotoshi/") and PHOTO_ID.match(pid) else None
 
 
-def prepare(snapshot, slugs):
+def prepare(snapshot, slugs, new=frozenset()):
     """{regione: [candidati]} dall'elenco di Fotoshi, senza quelli già collegati da un albero OSM di una regione
-    qualsiasi (un albero può essere stato aggiunto oltre il confine). L'elenco deve avere tutte le regioni."""
+    qualsiasi (un albero può essere stato aggiunto oltre il confine). L'elenco deve avere tutte le regioni, tranne
+    quelle nuove (new: senza un file dei candidati), che Fotoshi aggiunge al suo elenco solo dopo il primo
+    aggiornamento: restano senza candidati. Le regioni dell'elenco che non sono in data/index.json (tolte) non
+    contano."""
     if snapshot["version"] != 1 or snapshot["license"] != "ODbL-1.0":
         raise ValueError("Unsupported snapshot schema or licence")
-    regions = snapshot["regions"]
-    if set(regions) != slugs:
-        raise ValueError("Snapshot must explicitly include every indexed region")
+    regions = {k: v for k, v in snapshot["regions"].items() if k in slugs}
+    if missing := slugs - set(regions) - set(new):
+        raise ValueError(f"Snapshot must explicitly include every indexed region (missing: {', '.join(sorted(missing))})")
+    if late := sorted((slugs & set(new)) - set(regions)):
+        print(f"Candidati Fotoshi: regioni nuove non ancora nell'elenco di Fotoshi: {', '.join(late)}")
     photo_refs = snapshot["photo_ref_hashes"]
     matched_fids, matched_photos = set(), set()
     for slug in slugs:
@@ -162,7 +167,8 @@ def main():
             if len(payload) > MAX_BYTES:
                 raise ValueError("Fotoshi snapshot exceeds size limit")
     slugs = set(json.loads((ROOT / "data" / "index.json").read_text(encoding="utf-8"))["regions"])
-    outputs = prepare(json.loads(payload), slugs)
+    new = {s for s in slugs if not (CANDIDATE_DIR / f"{s}.geojson.gz").exists()}
+    outputs = prepare(json.loads(payload), slugs, new)
     # crediti delle foto: la stessa cache delle foto degli alberi OSM (data/fotoshi.json), letta da fetch_trees.py
     # (importato qui e non in cima: fetch_trees.py importa questo file)
     import fetch_trees as ft
