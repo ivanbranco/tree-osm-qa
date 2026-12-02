@@ -952,4 +952,8 @@ window.DENDROSM_I18N = {
     "why/inat_access": "The tree's access=* says it can be entered (yes, public, designated) and an iNaturalist observation of the tree gives a private place in a field such as “Public or Private?”, or access=private or no and the observation gives a public place.",
     // TODO translate
     "issue/inat_access": (obs, f, v, acc) => `iNaturalist observation ${obs}: field “${f}: ${v}”; on OSM access=${acc}`,
+
+    // ---- Added in English on 2026-12-02 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "hint/genusLang": (kv, g, many) => `No genus=*, but ${kv} ${many ? "are common names" : "is the common name"} of the genus ${g}: genus=${g} could be added`,
 };

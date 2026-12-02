@@ -1107,6 +1107,7 @@ def hint_props(t, osm_id=None, pos=None):
     hint_nm: name=* è il nome comune di una specie, senza species=* ma con genus=* dello stesso genere (name_taxon)
     -> "species|nome": la correzione aggiunge species e lascia name (senza nessun tag del taxon, o con un taxon
     diverso, sono i check name_taxon_missing e name_taxon_mismatch);
+    hint_gl: genus:xx senza genus (genus_lang_genus) -> "genus:ru=Берёза|Betula": la correzione aggiunge genus;
     hint_nt: note=* (anche NOTE) -> righe "chiave=valore" separate da "\n" (issue #85);
     hint_imp_u: source=* di un import non documentato (scripts/imports.json) -> il valore;
     hint_imp_d: source=* di un import documentato -> "valore|pagina della wiki";
@@ -1177,6 +1178,8 @@ def hint_props(t, osm_id=None, pos=None):
         out["hint_ne"] = ne
     if (nmt := name_taxon(t)) and nmt[2] == "hint":
         out["hint_nm"] = "|".join(nmt[:2])
+    if gl := genus_lang_genus(t):
+        out["hint_gl"] = gl
     if nt := keys_named(t, "note"):     # note=*: righe "chiave=valore" separate da "\n" (issue #85)
         out["hint_nt"] = "\n".join(f"{k}={v}" for k, v in nt)
     if tp := taxon_precise(t):
@@ -3439,6 +3442,28 @@ def taxon_lang_only(t):
 GENUS_LANG = re.compile(r"^genus:([a-z]{2,3})(?:[-_][A-Za-z]{2,4})?$")
 
 
+def genus_lang_genus(t):
+    """Genere indicato dai nomi in una lingua di genus:xx su un albero senza genus (genus:ru=Берёза -> Betula):
+    "genus:ru=Берёза|Betula" (più chiavi separate da "; "), solo se ogni genus:xx è un nome di GENUS_NAMES nella
+    lingua della chiave (genus:en-GB vale come en, «sp.» non conta) e tutti dicono lo stesso genere. None se l'albero
+    ha già un altro tag del taxon o un altro nome da cui viene già una proposta: species (il genere è implicito),
+    taxon, species:xx, taxon:xx, species:wikidata, species:wikipedia, wikidata o un name che è il nome di un taxon."""
+    if (any(str(t.get(k) or "").strip() for k in ("genus", "species", "taxon", "species:wikidata", "species:wikipedia",
+                                                   "wikidata"))
+            or species_lang_only(t) or taxon_lang_only(t) or name_taxon(t)):
+        return None
+    gl = sorted((k, str(v).strip()) for k, v in t.items() if k.startswith("genus:") and lang_key(GENUS_LANG, k))
+    gens = set()
+    for k, v in gl:
+        key = (re.split(r"[-_]", k[6:])[0], SP_SUFFIX.sub("", v).casefold())
+        if ";" in v or not (gen := GENUS_NAMES.get(key)) or not genus_name_here(key):
+            return None
+        gens.add(gen)
+    if len(gens) != 1:
+        return None
+    return "; ".join(f"{k}={v}" for k, v in gl) + "|" + next(iter(gens))
+
+
 def lang_name_caps(t):
     """Nomi in una lingua (species:xx, genus:xx, taxon:xx) scritti tutti in maiuscolo (species:ro=PLOP EUROAMERICAN):
     [(chiave, valore)]. Servono almeno due lettere maiuscole e nessuna minuscola; le scritture senza maiuscole (cinese,
@@ -3845,6 +3870,20 @@ def common_name_species(name):
     return next(iter(found))[1], lang, SPECIES_NAME_FORM.get((lang, w), "") if lang else ""
 
 
+def common_name_known(k, v):
+    """Vero se il valore di species o genus (k) è proprio un nome comune che le liste traducono con certezza: il nome
+    di un solo genere (GENUS_NAMES: genus=береза -> Betula, species=сосна -> Pinus) o, solo per species, di una sola
+    specie, scritto con più parole (SPECIES_NAMES: species=Сосна обыкновенная -> Pinus sylvestris). Serve a not_latin:
+    questi nomi li segnalano i check sui nomi comuni, con la proposta."""
+    s = str(v or "").strip()
+    if not s or ";" in s:
+        return False
+    if common_name_genus(s):
+        return True
+    # con l'iniziale minuscola (сосна обыкновенная) i check sulla forma darebbero species_lowercase, non la proposta
+    return k == "species" and len(s.split()) > 1 and s[:1].isupper() and bool(common_name_species(s)[0])
+
+
 def common_name_kv(t, prefix, lang, name, sp):
     """Il nome comune scritto in species (sp) da spostare nel tag della sua lingua: "genus:pl=Brzoza" (prefix genus,
     con l'iniziale maiuscola) o "species:en=American Chestnut" (prefix species, name scritto come nella lista). None
@@ -4001,8 +4040,10 @@ def checks(t, pos, osm_id=None):
     # perché negli indirizzi "=" è normale. Con "=" in species i check sulla sua forma non si ripetono
     if eq := [k for k in EQ_KEYS if "=" in str(t.get(k, ""))]:
         flag("tag_in_value", eq_keys=";".join(eq))
-    # species o genus in un alfabeto non latino (es. genus=череша): con questo errore non si ripetono i check sulla forma
-    if nl := [k for k in ("species", "genus") if k not in eq and not_latin(t.get(k))]:
+    # species o genus in un alfabeto non latino (es. genus=череша): con questo errore non si ripetono i check sulla forma.
+    # Non per un nome comune che le liste traducono con certezza (genus=береза, species=Сосна обыкновенная): per quello
+    # valgono i check sui nomi comuni, che propongono il nome scientifico (common_name_known)
+    if nl := [k for k in ("species", "genus") if k not in eq and not_latin(t.get(k)) and not common_name_known(k, t.get(k))]:
         flag("not_latin", nl_keys=";".join(nl))
     # species o genus che non indicano un taxon ("-", ".", Desconocido): come per "=" e l'alfabeto non latino, con
     # questo errore non si ripetono i check sulla forma del nome, né il confronto tra genus e species
@@ -4254,6 +4295,10 @@ def checks(t, pos, osm_id=None):
             and not sp_epithet and not nl and not ph and not grk
             and "sp_binom" not in props):   # con sp_binom species è l'epiteto; con genus famiglia o ordine basta genus_family
         sg = genus_of_species(sp).lstrip("×")   # il segno di ibrido non conta, né nel genus né nella species
+        # species nome comune di una specie (SPECIES_NAMES: species=Klon zwyczajny, Сосна обыкновенная): il genere di
+        # quella specie, non la prima parola (genus=Acer va bene)
+        if cn := common_name_species(sp)[0]:
+            sg = genus_of_species(cn).lstrip("×")
         # genere abbreviato in species (species_genus_abbr): il genere sciolto, o se non si può dire basta l'iniziale
         if ab := genus_abbreviated(sp, g.strip()):
             sg = ab[1].split()[0] if ab[1] else (gw[0] if gw[0][:1].upper() == ab[0] else sg)

@@ -813,6 +813,8 @@ const I18N = {
       speciesIt: v => `Su OSM quasi tutti i valori di species:it iniziano con la maiuscola: species:it=${v}`,
       nameEn: v => `In inglese un nome proprio inizia con la maiuscola: name:en=${v}`,
       nameTaxon: (v, k, n, sci) => `name=${v} è il nome ${sci ? "scientifico" : "comune"} ${k === "genus" ? "di un genere" : "di una specie"}: si potrebbe aggiungere ${k}=${n}, lasciando name`,
+      // genus:xx senza genus (hint_gl, fetch_trees.py): kv "genus:ru=Берёза" (più nomi separati da "; ")
+      genusLang: (kv, g, many) => `Manca genus=*, ma ${kv} ${many ? "sono nomi comuni" : "è il nome comune"} del genere ${g}: si potrebbe aggiungere genus=${g}`,
       note: v => `Nota per chi mappa: ${v}`,
       // taxon=* (hint_tx, fetch_trees.py: "species|nome" o "genus|nome" se le liste wiki lo riconoscono)
       // has: c'è già species o genus con lo stesso nome
@@ -1639,6 +1641,7 @@ const I18N = {
       speciesIt: v => `On OSM almost all species:it values start with a capital letter: species:it=${v}`,
       nameEn: v => `In English a proper name starts with a capital letter: name:en=${v}`,
       nameTaxon: (v, k, n, sci) => `name=${v} is the ${sci ? "scientific" : "common"} name of a ${k === "genus" ? "genus" : "species"}: ${k}=${n} could be added, keeping name`,
+      genusLang: (kv, g, many) => `No genus=*, but ${kv} ${many ? "are common names" : "is the common name"} of the genus ${g}: genus=${g} could be added`,
       note: v => `Note for mappers: ${v}`,
       taxon: (v, k, n, has, b) => `taxon=${v} does not say which rank the name belongs to: ${!k ? "consider using a more precise tag if possible (species, genus, taxon:cultivar…)"
         : b ? `a genus and an epithet are the form of a species name (not in the wiki list), ${has ? "already in species=*: taxon could be removed"
@@ -6765,6 +6768,10 @@ const HINT_FIXES = [
     if (p.stump || !n || p[k] || p.species) return [];
     const other = binomialHint(p.hint_sn) || binomialHint(p.hint_wn) || binomialHint(p.hint_la) || MONOTYPIC[String(p.genus || "").trim()];
     return k === "species" && other && other !== n ? [] : [[k, n]]; }, "species or genus from the common name in name"],
+  // genus:xx che è il nome comune di un genere, senza genus (hint_gl, fetch_trees.py: "genus:ru=Берёза|Betula"): si
+  // aggiunge genus, genus:xx resta
+  [p => { const g = String(p.hint_gl || "").split("|")[1];
+    return p.stump || !g || p.genus || p.species ? [] : [["genus", g]]; }, "genus from the common name in genus:xx"],
   [p => p.stump ? [] : hybridX(p), "hybrid sign × instead of x"],
   // ibrido della lista scritto senza × (hint_hx, fetch_trees.py): il nome della lista
   [p => p.stump || !p.hint_hx ? [] : [["species", p.hint_hx]], "hybrid sign × as in the wiki list of species"],
@@ -7975,6 +7982,8 @@ function hints(p, pos) {
   if (p.hint_ne) out.push(H.nameEn(capFirst(p.hint_ne)));   // hint_ne: name:en con la minuscola (fetch_trees.py)
   // hint_nm: name=* è il nome comune di una specie o di un genere, "species|nome" o "genus|nome" (fetch_trees.py)
   { const [k, n] = String(p.hint_nm || "").split("|"); if (n && p.name && !p[k] && !p.species) out.push(H.nameTaxon(p.name, k, n, !!p.nm_sci)); }
+  // hint_gl: genus:xx senza genus, "genus:ru=Берёза|Betula" (fetch_trees.py, genus_lang_genus)
+  { const [kv, g] = String(p.hint_gl || "").split("|"); if (g && !p.genus && !p.species) out.push(H.genusLang(kv, g, kv.includes("; "))); }
   // taxon=* non dice il rango; hint_tx: "species|nome" o "genus|nome" se è nelle liste wiki (fetch_trees.py)
   if (p.taxon) { const [k, n, b] = String(p.hint_tx || "").split("|"); out.push(H.taxon(p.taxon, n ? k : "", n, !!(n && p[k]), b === "b")); }
   for (const [k, v] of hybridX(p)) out.push(H.hybridSign(k, v));

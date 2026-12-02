@@ -87,7 +87,12 @@ def regions():
         rings = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
         pts = [c for poly in rings for c in poly[0]]
         xs, ys = [c[0] for c in pts], [c[1] for c in pts]
-        out.append((slug, (min(xs), min(ys), max(xs), max(ys)), g))
+        w, e = min(xs), max(xs)
+        # confine spezzato all'antimeridiano (Nominatim lo divide a ±180: Estremo Oriente russo): il riquadro va dalla
+        # parte est alla parte ovest passando per i 180°, con ovest > est (observations lo divide in due)
+        if e - w > 180:
+            w, e = min(x for x in xs if x >= 0), max(x for x in xs if x < 0)
+        out.append((slug, (w, min(ys), e, max(ys)), g))
     return out
 
 
@@ -116,8 +121,11 @@ def get(params, base=True):
 def observations(taxon, box):
     """Punti [(lon, lat, accuratezza in m)] delle osservazioni da collegare della specie nel riquadro (ovest, sud, est,
     nord), a pagine di PER_PAGE per id crescente. Una ricerca per regione: scaricare tutte quelle del mondo richiedeva
-    più di 10 s a pagina. L'accuratezza serve alla mappa per colorare i cerchi (albero della specie nel raggio o no)."""
+    più di 10 s a pagina. L'accuratezza serve alla mappa per colorare i cerchi (albero della specie nel raggio o no).
+    Con ovest > est il riquadro passa i 180°: due ricerche, fino a 180 e da -180."""
     w, s, e, n = box
+    if w > e:
+        return observations(taxon, (w, s, 180, n)) + observations(taxon, (-180, s, e, n))
     pts, above = [], 0
     while True:
         res = get({"taxon_id": taxon, "swlng": w, "swlat": s, "nelng": e, "nelat": n,
