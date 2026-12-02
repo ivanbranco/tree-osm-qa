@@ -104,18 +104,33 @@ def area_of(region):
     return f'area["ISO3166-2"="{region["iso"]}"]["admin_level"="4"]->.a;'
 
 
-def query(region, bbox):
+def lon_boxes(bbox):
+    """Riquadri per Overpass (longitudini tra -180 e 180) di una bbox che può passare l'antimeridiano: in
+    regions.json l'est oltre 180 vuol dire «continua oltre i 180°» (Estremo Oriente russo: est 191 = 169° O).
+    Restituisce uno o due riquadri; un tile tutto oltre i 180° (dalla divisione in 4) viene riportato indietro di 360°."""
     s, w, n, e = bbox
+    if w >= 180:
+        return [(s, w - 360, n, e - 360)]
+    if e > 180:
+        return [(s, w, n, 180), (s, -180, n, e - 360)]
+    return [(s, w, n, e)]
+
+
+def query(region, bbox):
     area = area_of(region)
+    boxes = lon_boxes(bbox)
+    sel = lambda f: "\n".join(f"  {f}(area.a)({s},{w},{n},{e});" for s, w, n, e in boxes)
     return f"""[out:json][timeout:360];
 {area}
 (
-  node["natural"="tree"](area.a)({s},{w},{n},{e});
-  node["natural"="tree_stump"](area.a)({s},{w},{n},{e});
-  node["xmas:feature"="tree"](area.a)({s},{w},{n},{e});
+{sel('node["natural"="tree"]')}
+{sel('node["natural"="tree_stump"]')}
+{sel('node["xmas:feature"="tree"]')}
 );
 out meta qt;
-way["natural"="tree_row"](area.a)({s},{w},{n},{e});
+(
+{sel('way["natural"="tree_row"]')}
+);
 out geom qt;"""   # meta: serve solo la data dell'ultima modifica (to_feature, "ts"); utente e changeset non si salvano
     # filari (issue #56, tree_rows): con geom ogni way ha i tag, gli id dei nodi ("nodes") e le coordinate ("geometry")
 

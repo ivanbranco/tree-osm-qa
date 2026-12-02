@@ -216,6 +216,7 @@ window.DENDROSM_I18N = {
       ginkgoSeedsAlt: "Graines de Ginkgo biloba",
       sexHint: (period, f, m) => `Si l'on reconnaît le sexe de cet arbre, on pourrait ajouter sex=female ou sex=male.${period ? ` ${period} est une bonne période pour le vérifier.` : ""} ${f} ${m}`,
       sexPeriod: (a, b) => `Entre ${a} et ${b}`,
+      // TODO check "hint/monotypic": the English text changed and is now: (g, s, q) => `${g} has a single living species: species=${s}${q ? ` and species:wikidata=${q}` : ""} could be added`
       monotypic: (g, s) => `${g} n'a qu'une seule espèce vivante : on pourrait ajouter species=${s}`,
       highNoSpecies: (m, l) => `Arbre à environ ${m} m d'altitude sans species=*. Dans cette région, au-dessus de 1800 m, les espèces les plus répandues sont : ${l}`,
       sequoiaNote: "Dans ce pays, le nom commun « séquoia » désigne souvent aussi le séquoia géant (Sequoiadendron giganteum) : il vaut mieux vérifier que l'arbre n'en est pas un",
@@ -941,4 +942,14 @@ window.DENDROSM_I18N = {
         : `access=${v} used only ${n} times in OSM`,
     // TODO translate
     "issue/access_conflict": (v, el, kv) => `access=${v}, but the area containing the tree (${el}) has ${kv}`,
+
+    // ---- Added in English on 2026-12-02 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "hint/inatAccess": (os, k, f) => `On iNaturalist ${k > 1 ? `observations ${os} give` : `observation ${os} gives`} a private place (${f.map(([a, b]) => `“${a}: ${b}”`).join(", ")}); on OSM access is missing, on the tree and on the area around it.`,
+    // TODO translate
+    "issueOpts/inat_access": "access inconsistent with the place on iNaturalist",
+    // TODO translate
+    "why/inat_access": "The tree's access=* says it can be entered (yes, public, designated) and an iNaturalist observation of the tree gives a private place in a field such as “Public or Private?”, or access=private or no and the observation gives a public place.",
+    // TODO translate
+    "issue/inat_access": (obs, f, v, acc) => `iNaturalist observation ${obs}: field “${f}: ${v}”; on OSM access=${acc}`,
 };
