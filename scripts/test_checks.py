@@ -110,6 +110,7 @@ FIXTURES = {
                           ("it", "rosa canina"): "Rosa canina"},
     "SPECIES_NAME_SSP": {("fr", "mirabellier"): "Prunus domestica subsp. syriaca"},
     "SINGLE_SPECIES": {},
+    "MONOTYPIC": {"Quercus": "Quercus robur"},
     "NOT_TREES": {"Agave americana": ("Q920007", "plant"), "Juniperus horizontalis": ("Q920017", "shrub")},
     "NOT_TREE_GENERA": {"agave": ("Agave", "plant"), "rosa": ("Rosa", "shrub")},
     "LEAF_TYPE_GENERA": {"cycas": {"needleleaved", "broadleaved", "palm"}},
@@ -150,7 +151,11 @@ FIXTURES = {
                      "33": {"k": "Plantae", "t": "Quercus robur", "r": "species", "c": [POS[0] + 0.01, POS[1]], "a": 10},
                      "34": {"k": "Plantae", "t": "Quercus robur", "r": "species", "x": 1},
                      "35": {"k": "Plantae", "t": "Quercus robur", "r": "species", "an": [[9, 11]]},   # maschio
-                     "36": {"k": "Plantae", "t": "Pinus pinea", "r": "species"}},
+                     "36": {"k": "Plantae", "t": "Pinus pinea", "r": "species"},
+                     # luogo privato (37), pubblico (38) e privato su un'osservazione di un'altra specie (39)
+                     "37": {"k": "Plantae", "t": "Quercus robur", "r": "species", "pp": [6914, "Private", "private"]},
+                     "38": {"k": "Plantae", "t": "Quercus robur", "r": "species", "pp": [15194, "Municipal", "public"]},
+                     "39": {"k": "Plantae", "t": "Quercus suber", "r": "species", "pp": [12667, "Yes", "private"]}},
              # 16: il solo numero del nodo 7700031 nel campo (inat_field_number); 36 collegata con il campo al nodo
              # 9041, 26 e 27 al nodo 9042
              "osm": {"9021": [13, 14, 15], "7700031": [16], "9041": [36], "9042": [26, 27]}, "bare": {"7700031": [16]}},
@@ -1009,6 +1014,12 @@ CASES = [
     ("inat_sex: stesso sesso", {**OAK, "sex": "female", "ref:inaturalist.org": "21"}, []),
     ("inat_sex: non da un'osservazione di un'altra specie", {**OAK, "sex": "female", "ref:inaturalist.org": "22"},
      ["inat_species"]),
+    ("inat_access: access=yes e luogo privato", {**OAK, "access": "yes", "ref:inaturalist.org": "37"}, ["inat_access"]),
+    ("inat_access: access=private e luogo pubblico", {**OAK, "access": "private", "ref:inaturalist.org": "38"}, ["inat_access"]),
+    ("inat_access: non con access=permissive", {**OAK, "access": "permissive", "ref:inaturalist.org": "37"}, []),
+    ("inat_access: non con lo stesso luogo", {**OAK, "access": "private", "ref:inaturalist.org": "37"}, []),
+    ("inat_access: non da un'osservazione di un'altra specie", {**OAK, "access": "yes", "ref:inaturalist.org": "39"},
+     ["inat_species"]),
     # TROBI e champion trees: chiavi note, nessun errore (né monument_denotation: non è un registro di tutela)
     ("TROBI e champion tree senza errori", {**MON, "ref:TROBI": "107129", "ref:trobi": "107129", "division:champion": "yes",
      "champion:territory": "Ireland and Britain", "champion:category": "Girth/Height", "champion:date": "2012"}, [], None, "IE"),
@@ -1083,6 +1094,20 @@ HINT_CASES = [
     ("hint_inat_sex: annotazioni diverse", {**OAK, "ref:inaturalist.org": "21;35"}, None, "hint_inat_sex", "female|21\nmale|35"),
     ("hint_inat_sex: non con sex", {**OAK, "sex": "female", "ref:inaturalist.org": "35"}, None, "hint_inat_sex", False),
     ("hint_inat_sex: non da un'altra specie", {**OAK, "ref:inaturalist.org": "22"}, None, "hint_inat_sex", False),
+    ("hint_inat_acc", {**OAK, "ref:inaturalist.org": "37"}, None, "hint_inat_acc", "37|private|Public or Private?|Private"),
+    ("hint_inat_acc: non con access", {**OAK, "access": "yes", "ref:inaturalist.org": "37"}, None, "hint_inat_acc", False),
+    ("hint_inat_acc: non nell'area con access", {**OAK, "ref:inaturalist.org": "37"}, 9042, "hint_inat_acc", False),
+    ("hint_inat_acc: non con un luogo pubblico", {**OAK, "ref:inaturalist.org": "37;38"}, None, "hint_inat_acc", False),
+    ("hint_inat_acc: non per il solo luogo pubblico", {**OAK, "ref:inaturalist.org": "38"}, None, "hint_inat_acc", False),
+    ("hint_inat_acc: non da un'altra specie", {**OAK, "ref:inaturalist.org": "39"}, None, "hint_inat_acc", False),
+    # taxon=* con l'autore del nome: la specie senza l'autore
+    ("hint_tx: taxon con l'autore", {"natural": "tree", "taxon": "Quercus robur L."}, None, "hint_tx", "species|Quercus robur"),
+    ("hint_tx: genere con l'autore", {"natural": "tree", "taxon": "Tilia L."}, None, "hint_tx", "genus|Tilia"),
+    # genere con una sola specie (FIXTURES["MONOTYPIC"]: Quercus -> Quercus robur): species:wikidata della specie
+    ("hint_mw", {"natural": "tree", "genus": "Quercus"}, None, "hint_mw", "Q920001"),
+    ("hint_mw: non con species:wikidata", {"natural": "tree", "genus": "Quercus", "species:wikidata": "Q920001"}, None,
+     "hint_mw", False),
+    ("hint_mw: non con species", {"natural": "tree", "genus": "Quercus", "species": "Quercus suber"}, None, "hint_mw", False),
     ("hint_wg: Wikidata ha solo il genere", {**OAK, "wikidata": "Q910008"}, None, "hint_wg", "Q910008|Quercus"),
     ("hint_wg: non per un altro genere", {"natural": "tree", "species": "Pinus pinea", "wikidata": "Q910008"}, None,
      "hint_wg", False),
@@ -1987,6 +2012,16 @@ def known_codes():
             | set(re.findall(r'out\.append\(\("(\w+)"', inspect.getsource(ft.inat_checks))))
 
 
+def monotypic_failures():
+    """MONOTYPIC di fetch_trees.py (le tabelle vere, prima di install_fixtures) uguale a quella di index.html."""
+    m = re.search(r"const MONOTYPIC = \{(.*?)\};", (Path(__file__).resolve().parent.parent / "index.html").read_text(encoding="utf-8"), re.S)
+    page = dict(re.findall(r'(\w+): "([^"]+)"', m.group(1))) if m else {}
+    if page != ft.MONOTYPIC:
+        diff = sorted(set(page.items()) ^ set(ft.MONOTYPIC.items()))
+        return [f"FALLITO: MONOTYPIC\n  index.html e fetch_trees.py hanno liste diverse: {diff}"]
+    return []
+
+
 def install_fixtures():
     for name, value in FIXTURES.items():
         if not hasattr(ft, name):
@@ -2001,8 +2036,9 @@ def main():
     for stream in (sys.stdout, sys.stderr):   # nomi e tag con lettere non ASCII, anche su una console Windows
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+    failures = monotypic_failures()
     install_fixtures()
-    failures, covered, names = [], set(), set()
+    covered, names = set(), set()
     for name, tags, expected, *rest in CASES:
         if name in names:
             failures.append(f"CASO DOPPIO: {name}\n  due casi hanno lo stesso nome")

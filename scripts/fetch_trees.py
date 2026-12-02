@@ -1038,6 +1038,20 @@ def wd_tree_genus_only(names, own):
     return None
 
 
+# Generi di alberi con una sola specie vivente: la stessa lista di MONOTYPIC in index.html (test_checks.py controlla
+# che siano uguali). Qui serve solo per species:wikidata della specie (hint_mw)
+MONOTYPIC = {
+    "Ginkgo": "Ginkgo biloba", "Metasequoia": "Metasequoia glyptostroboides", "Sequoiadendron": "Sequoiadendron giganteum",
+    "Sequoia": "Sequoia sempervirens", "Cryptomeria": "Cryptomeria japonica", "Sciadopitys": "Sciadopitys verticillata",
+    "Glyptostrobus": "Glyptostrobus pensilis", "Platycladus": "Platycladus orientalis", "Thujopsis": "Thujopsis dolabrata",
+    "Pseudolarix": "Pseudolarix amabilis", "Wollemia": "Wollemia nobilis", "Fitzroya": "Fitzroya cupressoides",
+    "Davidia": "Davidia involucrata", "Idesia": "Idesia polycarpa", "Eucommia": "Eucommia ulmoides",
+    "Tetracentron": "Tetracentron sinense", "Trochodendron": "Trochodendron aralioides", "Oxydendrum": "Oxydendrum arboreum",
+    "Franklinia": "Franklinia alatamaha", "Umbellularia": "Umbellularia californica", "Nerium": "Nerium oleander",
+    "Cydonia": "Cydonia oblonga",
+}
+
+
 def species_name(n):
     """Il nome, se può essere un valore di species: almeno due parole (un genere come «Pinus» non lo è)."""
     return n if len(n.replace("×", " ").split()) >= 2 else None
@@ -1099,7 +1113,10 @@ def hint_props(t, osm_id=None, pos=None):
     della lista con la sola cultivar ("Magnolia 'Susan'") -> il genere; la correzione toglie species. sp_var_ok: 1 se
     la varietà è un taxon di rango varietà di wikidata_taxa.json (known_variety); senza, la scheda dà il consiglio con
     l'invito a controllare che non sia una cultivar, e nessuna correzione.
-    hint_inat_sp, hint_inat_ifr, hint_inat_dead, hint_inat_sex: dalle osservazioni di iNaturalist (inat_hints)."""
+    hint_mw: genus=* di un genere con una sola specie vivente (MONOTYPIC), senza species né species:wikidata -> il
+    QID della specie (la correzione con JOSM lo aggiunge con species);
+    hint_inat_sp, hint_inat_ifr, hint_inat_dead, hint_inat_sex, hint_inat_acc: dalle osservazioni di iNaturalist
+    (inat_hints)."""
     out = {}
     if infra := species_infra(str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()):
         only_genus = len(name_words(infra[0])) == 1
@@ -1184,6 +1201,9 @@ def hint_props(t, osm_id=None, pos=None):
         out["hint_sy"] = sy
     if sp and t.get("natural") != "tree_stump" and not_in_list(sp):
         out["hint_nl"] = 1
+    if (not sp and "species:wikidata" not in t and (mono := MONOTYPIC.get(str(t.get("genus") or "").strip()))
+            and (q := list_qid(mono) or cached_species_qid(mono))):
+        out["hint_mw"] = q
     if sp and "species:wikidata" not in t and (q := list_qid(sp)):
         out["hint_sw"] = q
     elif wq and "species:wikidata" not in t:
@@ -1544,14 +1564,14 @@ def update_gphotos_cache(elements):
 # Per i check e i consigli sul confronto con i tag (inat_compare): "t" nome del taxon, "r" rango, "c" [lon, lat] (non
 # se la posizione è oscurata: "x" = 1), "a" accuratezza in m, "ag" identificazioni concordi (quella dell'autore
 # compresa), "od" data dell'osservazione, "an" annotazioni [attributo, valore] senza voti contrari (solo INAT_ANN),
-# "cv" la cultivar scritta in uno dei campi INAT_CV_FIELDS. "g" = 1: un'osservazione di ref:inaturalist.org che l'API
+# "cv" la cultivar scritta in uno dei campi INAT_CV_FIELDS, "pp" il luogo pubblico o privato (INAT_PP_FIELDS). "g" = 1: un'osservazione di ref:inaturalist.org che l'API
 # non restituisce (inat_missing). "v" = INAT_V: le voci di una versione precedente si rileggono
 INAT_FILE = DATA / "inaturalist.json"
 INAT = load_json(INAT_FILE)
 INAT_API = "https://api.inaturalist.org/v2/observations"
 INAT_FIELD, INAT_FIELD_ID = "OpenStreetMap (OSM)", 17260
 INAT_OPEN = ("cc0", "cc-by", "cc-by-sa")   # licenze aperte: solo queste foto contano per «Foto» in Completezza
-INAT_V = 2
+INAT_V = 3
 INAT_FIELDS = ("(id:!t,observed_on:!t,location:!t,obscured:!t,positional_accuracy:!t,num_identification_agreements:!t,"
                "taxon:(iconic_taxon_name:!t,name:!t,rank:!t),"
                "annotations:(controlled_attribute_id:!t,controlled_value_id:!t,vote_score:!t),"
@@ -1561,6 +1581,16 @@ INAT_FIELDS = ("(id:!t,observed_on:!t,location:!t,obscured:!t,positional_accurac
 INAT_ANN = {9: {10: "female", 11: "male"}, 17: {18: "alive", 19: "dead"}}
 # campi di iNaturalist per la cultivar (testo libero): «Cultivar», «Cultivar/Variety», «Cultivar Name», «Name of cultivar»
 INAT_CV_FIELDS = (301, 19778, 7618, 6311)
+# campi di iNaturalist che dicono se il luogo è pubblico o privato: id -> (nome del campo, {valore in minuscolo:
+# "public" o "private"}). Gli altri valori (Unsure, Unknown…) non contano. «Municipal» è un luogo pubblico
+_PP = {"public": "public", "private": "private"}
+INAT_PP_FIELDS = {6914: ("Public or Private?", _PP), 615: ("Public or private", _PP),
+                  17643: ("Public or private propterty?", _PP),
+                  10198: ("Is this observation from public or private land?", _PP),
+                  15194: ("Observation from public or private land?", {**_PP, "municipal": "public"}),
+                  12667: ("Private Property?", {"yes": "private"}),
+                  20496: ("Observed on private property?", {"yes": "private"}),
+                  7282: ("Public Owned Land?", {"yes": "public", "no": "private"})}
 INAT_PER_PAGE = 200    # il massimo dell'API
 INAT_PAUSE = 1.0       # s tra due richieste: iNaturalist chiede di non superare circa una richiesta al secondo
 INAT_PHOTO = re.compile(r"/photos/(\d+)/[a-z]+\.(\w+)$")
@@ -1604,6 +1634,11 @@ def inat_record(o):
     if cv := next((str(v.get("value") or "").strip() for v in o.get("ofvs") or []
                    if v.get("field_id") in INAT_CV_FIELDS and str(v.get("value") or "").strip()), None):
         rec["cv"] = cv
+    # luogo pubblico o privato (INAT_PP_FIELDS): [id del campo, valore com'è scritto, "public" o "private"]
+    if pp := next(([v["field_id"], val, c] for v in o.get("ofvs") or [] if v.get("field_id") in INAT_PP_FIELDS
+                   and (c := INAT_PP_FIELDS[v["field_id"]][1].get((val := str(v.get("value") or "").strip()).casefold()))),
+                  None):
+        rec["pp"] = pp
     user = o.get("user") or {}
     who = (user.get("name") or "").strip() or user.get("login") or ""
     for op in sorted(o.get("observation_photos") or [], key=lambda x: x.get("position") or 0):
@@ -1813,6 +1848,22 @@ def inat_annotations(cmp, attr):
     return {v: list(dict.fromkeys(ids)) for v, ids in out.items()}
 
 
+def inat_places(cmp):
+    """{"public" o "private": [righe "id|valore|nome del campo|valore scritto"]} dal campo sul luogo pubblico o privato
+    (INAT_PP_FIELDS) delle osservazioni dell'albero con un taxon non diverso dai tag (le altre possono essere di un
+    altro albero)."""
+    out = {}
+    for i, rec, _, _, same in cmp:
+        if same is not False and (pp := rec.get("pp")) and pp[0] in INAT_PP_FIELDS:
+            out.setdefault(pp[2], []).append(f"{i}|{pp[2]}|{INAT_PP_FIELDS[pp[0]][0]}|{pp[1]}")
+    return out
+
+
+# valori di access=* in contrasto con un luogo privato su iNaturalist (inat_access): permissive no, perché il
+# proprietario può lasciar entrare
+ACCESS_PUBLIC = {"yes", "public", "designated"}
+
+
 def inat_by_name(rows):
     """Righe "nome|id;…|ag" dalle osservazioni [(id, voce)], una per nome di taxon (nell'ordine della prima
     osservazione): un albero famoso può avere decine di osservazioni. ag: il massimo delle identificazioni concordi
@@ -1832,7 +1883,9 @@ def inat_checks(t, pos, osm_id):
     oscurata) -> inat_far: righe "id|metri";
     inat_missing: osservazione di ref:inaturalist.org che l'API non restituisce -> inat_miss: "id;…";
     inat_other_node: osservazione di ref:inaturalist.org che nel campo indica solo altri nodi -> inat_on: righe "id|nodo;…";
-    inat_sex: sex=male o female e un'annotazione di iNaturalist con l'altro sesso -> inat_sx: righe "id|valore"."""
+    inat_sex: sex=male o female e un'annotazione di iNaturalist con l'altro sesso -> inat_sx: righe "id|valore";
+    inat_access: access=* dell'albero (un solo valore) yes, public o designated e un'osservazione con il luogo privato,
+    o private o no e un'osservazione con il luogo pubblico (inat_places) -> inat_acc: righe "id|valore|campo|scritto"."""
     cmp = inat_compare(t, osm_id)
     if not cmp:
         return []
@@ -1858,6 +1911,10 @@ def inat_checks(t, pos, osm_id):
         other = "female" if sex == "male" else "male"
         if ids := inat_annotations(cmp, 9).get(other):
             out.append(("inat_sex", {"inat_sx": "\n".join(f"{i}|{other}" for i in ids)}))
+    acc = str(t.get("access") or "").strip()
+    against = "private" if acc in ACCESS_PUBLIC else "public" if acc in ACCESS_CLOSED else None
+    if against and (rows := inat_places(cmp).get(against)):
+        out.append(("inat_access", {"inat_acc": "\n".join(rows)}))
     return out
 
 
@@ -1870,7 +1927,10 @@ def inat_hints(t, osm_id):
     genere ed epiteto in species (lì c'è già il consiglio su species) -> righe "rango|nome|id;…" (rango di iNaturalist:
     subspecies, variety, form, infrahybrid; "c" per la cultivar di un campo);
     hint_inat_dead: albero (non ceppo) con un'osservazione annotata «morto» -> righe "id|data";
-    hint_inat_sex: senza sex, osservazioni annotate maschio o femmina -> righe "valore|id;…"."""
+    hint_inat_sex: senza sex, osservazioni annotate maschio o femmina -> righe "valore|id;…";
+    hint_inat_acc: senza access=* sull'albero e sull'area che lo contiene (AREA_ACCESS), osservazioni con il luogo
+    privato e nessuna con il luogo pubblico (inat_places) -> righe "id|private|campo|scritto". Il luogo pubblico non dà
+    consigli: sugli alberi di strade e parchi access=* di solito non si scrive."""
     cmp = inat_compare(t, osm_id)
     if not cmp or t.get("natural") == "tree_stump":
         return {}
@@ -1899,6 +1959,8 @@ def inat_hints(t, osm_id):
         out["hint_inat_dead"] = "\n".join(f"{i}|{recs[i].get('od', '')}" for i in dead)
     if not str(t.get("sex") or "").strip() and (sx := inat_annotations(cmp, 9)):
         out["hint_inat_sex"] = "\n".join(f"{v}|{';'.join(ids)}" for v, ids in sorted(sx.items()))
+    if "access" not in t and not area_access(osm_id) and (pl := inat_places(cmp)).get("private") and not pl.get("public"):
+        out["hint_inat_acc"] = "\n".join(pl["private"])
     return out
 
 
@@ -3427,8 +3489,9 @@ def taxon_precise(t, tx=None):
     ("species", valore, "b") se non è nella lista ma è un genere noto con l'iniziale maiuscola seguito da un epiteto
     (taxon=Citrus sinensis): genere ed epiteto sono la forma del nome di una specie. None altrimenti, o se species o
     genus (o il genere di species) dicono già un'altra cosa: la proposta non sarebbe certa. Con tx, lo stesso per quel
-    valore al posto di taxon=* (name:botanical, botanical_precise)."""
-    tx = str(t.get("taxon") or "").strip() if tx is None else tx.strip()
+    valore al posto di taxon=* (name:botanical, botanical_precise). L'autore del nome in taxon=* non conta
+    (taxon=Quercus robur L. -> species=Quercus robur, without_author)."""
+    tx = without_author(str(t.get("taxon") or "").strip()) if tx is None else tx.strip()
     if not tx or ";" in tx or "=" in tx:
         return None
     sp, g = str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()
@@ -3466,12 +3529,19 @@ def botanical_precise(t):
     nb = botanical_value(t)
     if not nb:
         return None
-    v = SP_END.sub("", nb)
+    return taxon_precise(t, without_author(SP_END.sub("", nb))) or botanical_common(t, nb)
+
+
+def without_author(v):
+    """Il nome senza l'autore (Quercus robur L. -> Quercus robur, Tilia L. -> Tilia), se tolto l'autore resta solo il
+    nome (split_author); altrimenti il valore com'è."""
+    if not v:
+        return v
     if (na := species_without_author(v)) and not species_author_uncertain(v):
-        v = na
-    elif len(w := v.split()) == 2 and AUTHOR.match(w[1]):   # genere seguito dal solo autore
-        v = w[0]
-    return taxon_precise(t, v) or botanical_common(t, nb)
+        return na
+    if len(w := v.split()) == 2 and AUTHOR.match(w[1]):   # genere seguito dal solo autore
+        return w[0]
+    return v
 
 
 def botanical_conflict(t):

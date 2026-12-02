@@ -6,10 +6,10 @@ on:
       overpass:
         description: "Overpass server to use first (with the key in the secret of the same name; the public servers are always used after it)"
         type: choice
-        default: fairwaymapper
+        default: overpass.ch
         options:
-          - fairwaymapper
           - overpass.ch
+          - fairwaymapper
           - public servers only
 
 permissions:
