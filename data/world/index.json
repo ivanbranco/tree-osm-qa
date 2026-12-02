@@ -1,9 +1,9 @@
 {
  "regions": {
   "monumental": {
-   "count": 95145,
-   "errors": 7613,
-   "implicit": 747,
+   "count": 95191,
+   "errors": 7593,
+   "implicit": 753,
    "masaf": 3605,
    "masaf_regions": {
     "abruzzo": [
@@ -87,12 +87,12 @@
      292
     ]
    },
-   "masaf_size": 75,
+   "masaf_size": 76,
    "masaf_total": 5007,
    "masaf_version": "X Aggiornamento, D.Dir. n. 364243 del 24/07/2026",
    "name": "Alberi monumentali",
-   "sha1": "24df4c06e7427b247d87c96fa8610f930a10177e",
-   "updated": "2026-11-29T11:00:17Z"
+   "sha1": "c868c9fcd434693248ee587e4b8763784a3fe8a9",
+   "updated": "2026-12-02T00:26:49Z"
   }
  }
 }
