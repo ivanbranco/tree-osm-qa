@@ -756,7 +756,7 @@ const I18N = {
       refTitle: "Già collegata da OSM",
       refText: "Questo albero ha già l'osservazione in ref:inaturalist.org: manca solo il campo sull'osservazione.",
       refList: "Già in ref:inaturalist.org", refShort: id => `nodo ${id}`,
-      clusterHint: "I cerchi arancioni con il numero raggruppano le osservazioni da collegare (dai conteggi): un clic avvicina la mappa.",
+      clusterHint: "I cerchi con il numero raggruppano le osservazioni da collegare (dai conteggi), arancioni se almeno una ha un albero della specie vicino: un clic avvicina la mappa.",
       tip: (name, n) => `${name} · ${n === 1 ? "1 osservazione" : `${fmtN(n)} osservazioni`} da collegare`,
       regionOpt: (name, n) => `${name} (${fmtN(n)})`,
       zoomIn: z => `Avvicina la mappa (zoom ${z}) per vedere le osservazioni.`,
@@ -1584,7 +1584,7 @@ const I18N = {
       refTitle: "Already linked from OSM",
       refText: "This tree already has the observation in ref:inaturalist.org: only the field on the observation is missing.",
       refList: "Already in ref:inaturalist.org", refShort: id => `node ${id}`,
-      clusterHint: "The orange circles with a number group the observations to link (from the counts): a click zooms in.",
+      clusterHint: "The circles with a number group the observations to link (from the counts), orange when at least one has a tree of the species nearby: a click zooms in.",
       tip: (name, n) => `${name} · ${n === 1 ? "1 observation" : `${fmtN(n)} observations`} to link`,
       regionOpt: (name, n) => `${name} (${fmtN(n)})`,
       zoomIn: z => `Zoom in (zoom ${z}) to see the observations.`,
@@ -5266,25 +5266,41 @@ map.on("load", async () => {
     // collegare raggruppate in cerchi con il numero (cluster di MapLibre), che si dividono avvicinandosi; un clic su un
     // cerchio avvicina la mappa fin dove si divide, un clic su un punto singolo lo porta a zoom INAT_PT_Z. Hanno la data
     // dei conteggi: da INAT_Z le osservazioni arrivano dal vivo. I numeri usano i caratteri di OpenFreeMap (come lo
-    // sfondo grigio, POSITRON_URL)
+    // sfondo grigio, POSITRON_URL). Colori come da INAT_Z: arancione il punto con un albero della specie nel raggio
+    // (rOf, con l'accuratezza dei conteggi; nei file senza, INAT_ACC), rosso senza; il cerchio è arancione se ne
+    // contiene almeno uno arancione (clusterProperties «near»: il massimo di 0/1), rosso altrimenti
     const INAT_PT_Z = 17;
     map.setGlyphs("https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf");
-    map.addSource("inat-pts", { type: "geojson", data: EMPTY, cluster: true, clusterRadius: 40, clusterMaxZoom: INAT_Z - 1 });
-    const CL = ["has", "point_count"];
+    map.addSource("inat-pts", { type: "geojson", data: EMPTY, cluster: true, clusterRadius: 40, clusterMaxZoom: INAT_Z - 1,
+      clusterProperties: { near: ["max", ["get", "near"]] } });
+    const CL = ["has", "point_count"], NEAR_COL = ["case", ["==", ["get", "near"], 1], "#ef6c00", "#c62828"];
     map.addLayer({ id: "inat-cl", type: "circle", source: "inat-pts", maxzoom: INAT_Z, filter: CL, paint: {
-      "circle-color": "#ef6c00", "circle-opacity": 0.85, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
+      "circle-color": NEAR_COL, "circle-opacity": 0.85, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
       "circle-radius": ["step", ["get", "point_count"], 12, 10, 15, 50, 19, 200, 24] } });
     map.addLayer({ id: "inat-cl-n", type: "symbol", source: "inat-pts", maxzoom: INAT_Z, filter: CL,
       layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 12,
         "text-allow-overlap": true }, paint: { "text-color": "#ffffff" } });
     map.addLayer({ id: "inat-pt", type: "circle", source: "inat-pts", maxzoom: INAT_Z, filter: ["!", CL], paint: {
-      "circle-color": "#ef6c00", "circle-radius": 6, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 } });
-    let ptsOf;
+      "circle-color": NEAR_COL, "circle-radius": 6, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 } });
+    let ptsOf, ptsTrees;
     const refreshPts = () => {
-      if (ptsOf === current) return;
-      ptsOf = current;
+      if (ptsOf === current && ptsTrees === spTrees) return;
+      ptsOf = current; ptsTrees = spTrees;
       const list = (current && inatTodo && inatTodo.points[current]) || [];
-      map.getSource("inat-pts").setData(fc(list.map(c => pt(c, {}))));
+      // alberi della specie in caselle di circa 100 m (0,001° di latitudine): per ogni punto si guardano le 9 vicine
+      // (il raggio arriva a INAT_ACC, 20 m; in longitudine la casella è più stretta, ma sotto i 60° resta ≥ 50 m)
+      const K = 1000, grid = new Map(), cell = (x, y) => Math.floor(x * K) + "," + Math.floor(y * K);
+      for (const f of spTrees) {
+        const k = cell(...f.geometry.coordinates);
+        (grid.get(k) || grid.set(k, []).get(k)).push(f.geometry.coordinates);
+      }
+      const near = p => {
+        const c = [p[0], p[1]], r = rOf({ acc: p[2] ?? INAT_ACC }), gx = Math.floor(p[0] * K), gy = Math.floor(p[1] * K);
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++)
+          for (const t of grid.get((gx + i) + "," + (gy + j)) || []) if (distM(c, t) <= r) return 1;
+        return 0;
+      };
+      map.getSource("inat-pts").setData(fc(list.map(p => pt([p[0], p[1]], { near: near(p) }))));
     };
     map.on("click", "inat-cl", async e => {
       closeCard();
@@ -5366,7 +5382,7 @@ map.on("load", async () => {
       // Meno richieste a iNaturalist: (1) se i conteggi della regione non hanno nessuna osservazione nella vista, niente
       // richiesta (quelle arrivate dopo i conteggi si vedono al prossimo aggiornamento); (2) una vista già chiesta dentro
       // una più grande già scaricata si ritaglia da quella, senza richiesta.
-      const counted = inatTodo && inatTodo.dates[current], inView = c => b.contains(c);
+      const counted = inatTodo && inatTodo.dates[current], inView = c => b.contains([c[0], c[1]]);
       if (counted && !(inatTodo.points[current] || []).some(inView)) { obs = []; total = 0; state = ""; classify(); return; }
       const vb = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
       const hit = inatCache.find(x => x.region === current && x.full && x.box[0] <= vb[0] && x.box[1] <= vb[1] && x.box[2] >= vb[2] && x.box[3] >= vb[3]);

@@ -740,7 +740,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "inat/refShort": id => `node ${id}`,
     // TODO translate
-    "inat/clusterHint": "The orange circles with a number group the observations to link (from the counts): a click zooms in.",
+    "inat/clusterHint": "The circles with a number group the observations to link (from the counts), orange when at least one has a tree of the species nearby: a click zooms in.",
     // TODO translate
     "inat/tip": (name, n) => `${name} · ${n === 1 ? "1 observation" : `${fmtN(n)} observations`} to link`,
     // TODO translate

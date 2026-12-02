@@ -9,11 +9,12 @@ data/inat/<scheda>.json (la mappa e la scheda leggono solo quello della loro spe
 
     {"taxon": 64350, "all": <nel mondo, con accuratezza ≤ 20 m>, "linked": <di queste, con il campo>,
      "total": <da collegare nel mondo>, "updated": "AAAA-MM-GG",
-     "regions": {"<slug>": n}, "dates": {"<slug>": "AAAA-MM-GG"}, "points": {"<slug>": [[lon, lat], …]}}
+     "regions": {"<slug>": n}, "dates": {"<slug>": "AAAA-MM-GG"}, "points": {"<slug>": [[lon, lat, acc], …]}}
 
 "all" e "linked" sono i numeri della sezione «Su iNaturalist» delle schede (così le schede non chiedono niente
-all'API). "points": la posizione di ogni osservazione da collegare della regione; la mappa le raggruppa in cerchi con
-il numero sotto lo zoom delle osservazioni dal vivo, e da quello zoom non chiede niente dove non ce ne sono. "dates":
+all'API). "points": la posizione di ogni osservazione da collegare della regione, con l'accuratezza in metri (nei file
+più vecchi manca: la mappa usa 20 m); la mappa le raggruppa in cerchi con il numero sotto lo zoom delle osservazioni dal
+vivo, e da quello zoom non chiede niente dove non ce ne sono. "dates":
 il giorno in cui è stata contata ogni regione (anche quelle con 0); "updated" è il più vecchio, quello che mostra la mappa.
 
 Si lancia a mano, quando serve (Action «Update iNaturalist counts», o in locale). Si possono scegliere le specie e le
@@ -28,6 +29,7 @@ quindi conviene lanciarlo per poche specie alla volta.
 """
 import datetime
 import json
+import math
 import re
 import sys
 import time
@@ -100,7 +102,7 @@ def get(params, base=True):
     for wait in (*RETRY_WAIT, None):
         try:
             r = requests.get(API, headers=HEADERS, timeout=120,
-                             params={"fields": "(id:!t,location:!t)", **(FILTERS if base else {}), **params})
+                             params={"fields": "(id:!t,location:!t,positional_accuracy:!t)", **(FILTERS if base else {}), **params})
             time.sleep(PAUSE)
             r.raise_for_status()
             return r.json()
@@ -112,8 +114,9 @@ def get(params, base=True):
 
 
 def observations(taxon, box):
-    """Punti [(lon, lat)] delle osservazioni da collegare della specie nel riquadro (ovest, sud, est, nord), a pagine di
-    PER_PAGE per id crescente. Una ricerca per regione: scaricare tutte quelle del mondo richiedeva più di 10 s a pagina."""
+    """Punti [(lon, lat, accuratezza in m)] delle osservazioni da collegare della specie nel riquadro (ovest, sud, est,
+    nord), a pagine di PER_PAGE per id crescente. Una ricerca per regione: scaricare tutte quelle del mondo richiedeva
+    più di 10 s a pagina. L'accuratezza serve alla mappa per colorare i cerchi (albero della specie nel raggio o no)."""
     w, s, e, n = box
     pts, above = [], 0
     while True:
@@ -122,7 +125,8 @@ def observations(taxon, box):
         for o in res:
             if o.get("location"):
                 lat, lon = map(float, o["location"].split(","))
-                pts.append((lon, lat))
+                acc = o.get("positional_accuracy")
+                pts.append((lon, lat, ACC if acc is None else acc))
         if len(res) < PER_PAGE:
             return pts
         above = res[-1]["id"]
@@ -208,13 +212,13 @@ def main(argv):
             n_all = get({"taxon_id": taxon, "per_page": 0, **some}, base=False).get("total_results", 0)
             n_linked = get({"taxon_id": taxon, "per_page": 0, **some, f"field:{FIELD}": ""}, base=False).get("total_results", 0)
             for k, (slug, box, g) in enumerate(regs, 1):
-                inside = [(x, y) for x, y in observations(taxon, box) if in_geometry(x, y, g)]
+                inside = [(x, y, a) for x, y, a in observations(taxon, box) if in_geometry(x, y, g)]
                 counts.pop(slug, None)
                 points.pop(slug, None)
                 if inside:
                     counts[slug] = len(inside)
-                    # 5 decimali: circa un metro, basta per i cerchi della mappa
-                    points[slug] = sorted([round(x, 5), round(y, 5)] for x, y in inside)
+                    # 5 decimali: circa un metro, basta per i cerchi della mappa; accuratezza in metri interi (per eccesso)
+                    points[slug] = sorted([round(x, 5), round(y, 5), math.ceil(a)] for x, y, a in inside)
                 dates[slug] = today
                 print(f"\r  {k}/{len(regs)} regioni, {sum(counts.get(s, 0) for s, _, _ in regs[:k])} osservazioni",
                       end="", flush=True)

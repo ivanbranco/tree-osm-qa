@@ -268,7 +268,7 @@
  "inat/refText": "\"This tree already has the observation in ref:inaturalist.org: only the field on the observation is missing.\"",
  "inat/refList": "\"Already in ref:inaturalist.org\"",
  "inat/refShort": "id => `node ${id}`",
- "inat/clusterHint": "\"The orange circles with a number group the observations to link (from the counts): a click zooms in.\"",
+ "inat/clusterHint": "\"The circles with a number group the observations to link (from the counts), orange when at least one has a tree of the species nearby: a click zooms in.\"",
  "inat/tip": "(name, n) => `${name} · ${n === 1 ? \"1 observation\" : `${fmtN(n)} observations`} to link`",
  "inat/regionOpt": "(name, n) => `${name} (${fmtN(n)})`",
  "inat/zoomIn": "z => `Zoom in (zoom ${z}) to see the observations.`",
