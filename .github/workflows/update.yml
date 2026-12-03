@@ -184,6 +184,10 @@ on:
         description: "Download from overpass.ch the elevations of the trees that have none (new or moved trees; every tree of a region updated with this option for the first time), OVERPASS_CH_KEY secret; untick to save the quota (the elevations already downloaded are kept)"
         type: boolean
         default: true
+      inat:
+        description: "Search iNaturalist again for the observations linked with the «OpenStreetMap (OSM)» field, even if the last search is less than 3 days old"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -218,6 +222,7 @@ jobs:
           # "elevation": gli alberi senza quota di tutte le regioni dell'aggiornamento)
           OVERPASS_CH_KEY: ${{ (inputs.overpass == 'overpass.ch' || inputs.elevation) && secrets.OVERPASS_CH_KEY || '' }}
           ELEVATION: ${{ inputs.elevation && '1' || '0' }}
+          INAT_FORCE: ${{ inputs.inat && '1' || '0' }}
         run: python scripts/fetch_trees.py "${REGIONS:-$REGION}"
       - name: Refresh Fotoshi tree candidates
         id: fotoshi

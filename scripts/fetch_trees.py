@@ -1711,10 +1711,13 @@ def update_inat_cache(elements):
         INAT_SEARCHED.append(1)
         last = INAT.get("d")
         # ricerca recente e con le voci della versione attuale: si tengono i risultati dell'ultima
-        recent = (last and (today - datetime.date.fromisoformat(last)).days < INAT_SEARCH_DAYS
+        # INAT_FORCE=1 (casella «inat» dell'Action): ricerca rifatta comunque
+        recent = (os.environ.get("INAT_FORCE") != "1"
+                  and last and (today - datetime.date.fromisoformat(last)).days < INAT_SEARCH_DAYS
                   and all(v.get("v") == INAT_V for v in obs.values() if "d" not in v))
         if recent:
-            print(f" iNaturalist: ricerca sul campo «{INAT_FIELD}» saltata, l'ultima è del {last}")
+            print(f" iNaturalist: ricerca sul campo «{INAT_FIELD}» saltata, l'ultima è del {last} "
+                  f"(si rifà dopo {INAT_SEARCH_DAYS} giorni, o con la casella «inat» dell'Action)")
     else:
         recent = True
     if not recent:
