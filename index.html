@@ -249,6 +249,9 @@
   .card dd,.card .bad,.card h3{overflow-wrap:anywhere}
   .card h3{margin:0 0 4px;font-size:15px}  .card .photo{position:relative;margin:4px 0}
   .card img{width:100%;border-radius:4px;display:block}
+  /* foto molto più alte che larghe (issue #50): al massimo 280 px o il 40% della finestra, ritagliate al centro, perché
+     la scheda non diventi più alta dello schermo */
+  .card .photo img{max-height:min(280px,40vh);object-fit:cover}
   .card .credit{position:absolute;right:4px;bottom:4px;max-width:calc(100% - 8px);box-sizing:border-box;background:#000a;color:#fff;
     font-size:10px;line-height:1.5;padding:0 5px;border-radius:3px;text-decoration:none;white-space:nowrap;display:flex;align-items:center}
   .card .credit:empty{display:none}
