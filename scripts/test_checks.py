@@ -215,8 +215,9 @@ CASES = [
     ("albero corretto, solo natural=tree", {"natural": "tree"}, []),
     ("misure con unità scritte bene", {"natural": "tree", "height": "20 m", "circumference": "200 cm"}, []),
     ("piedi e pollici", {"natural": "tree", "height": "65'7\""}, []),
-    # piedi con i decimali con ': non segnalati finché DECIMAL_FEET_FIX è False (con True: ["unit_format"])
-    ("piedi con i decimali", {"natural": "tree", "diameter": "9.5'"}, []),
+    # piedi con i decimali: segnalati con DECIMAL_FEET_FIX = True (con False: [])
+    ("unit_format: piedi con i decimali", {"natural": "tree", "diameter": "9.5'"}, ["unit_format"]),
+    ("unit_format: piedi con i decimali su height", {"natural": "tree", "height": "56.58'"}, ["unit_format"]),
     ("unit_format: piedi con i decimali in lettere", {"natural": "tree", "height": "9.5 ft"}, ["unit_format"]),
     ("number_invalid: piedi con i decimali e pollici", {"natural": "tree", "height": "9.5'6\""}, ["number_invalid"]),
     ("genere ibrido", {"natural": "tree", "genus": "× Sycoparrotia", "species": "× Sycoparrotia semidecidua"}, []),

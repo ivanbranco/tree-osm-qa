@@ -2434,9 +2434,18 @@ AMBIGUOUS_COMMA = re.compile(r"^[+-]?[1-9]\d{0,2},\d{3}$")
 # Osmose li accetta): index.html dà un consiglio
 # Piedi con i decimali (9.5'): la wiki non li prevede, ma il valore è chiaro; si usa e, con DECIMAL_FEET_FIX, si
 # propone 9'6" (feet_inch). Con i decimali nei piedi non si accettano anche i pollici (9.5'6" non si legge)
-# DECIMAL_FEET_FIX = False (3/12/2026): segnalazione sospesa in attesa di sentire un mapper americano. 9.5' si legge
-# senza segnalarlo; 9.5 ft si segnala proponendo 9.5'. Osmose segnala 56.58' su height, ma non controlla diameter
-DECIMAL_FEET_FIX = False
+# DECIMAL_FEET_FIX: se False, 9.5' si legge senza segnalarlo e per 9.5 ft si propone 9.5'.
+# Perché è True (decisione del 3/12/2026):
+# - la wiki OSM scrive piedi e pollici solo come 7'4" (https://wiki.openstreetmap.org/wiki/Map_features/Units);
+# - Osmose segnala i piedi con i decimali sulle chiavi che controlla (es. height=56.58' su node 12009916869), ma non su
+#   diameter e diameter_crown: le regole che usa sono quelle di JOSM tradotte in Python
+#   (https://github.com/osmose-qa/osmose-backend/blob/dev/plugins/Josm_numeric.py), e JOSM non guarda quelle chiavi;
+#   l'altro controllo di Osmose (plugins/Number.py) guarda solo che sia un numero, non l'unità;
+# - un mapper americano (watmildon, Slack, 3/12/2026): «9.5'» si legge bene (nel parlato «one and a half feet» è
+#   normale), «.58'» no; quasi certamente voleva dire 7 pollici (7/12 = 0.583). Per estensione dalle regole di JOSM, i
+#   piedi con i decimali andrebbero segnalati su tutte le misure.
+# Proporre piedi e pollici (56.58' -> 56'7") rende esplicito il valore probabilmente voluto.
+DECIMAL_FEET_FIX = True
 FEET_INCH = re.compile(r"^\s*(?:(\d+(?:[.,]\d+)?)\s*(?:'|’|′|ft|feet|foot)\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:\"|''|”|″|in|inch|inches)\s*)?$",
                        re.I)
 WRONG_QUOTES = re.compile(r"’|′|”|″|''|[a-zA-Z]")
