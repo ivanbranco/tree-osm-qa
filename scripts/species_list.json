@@ -1,5 +1,5 @@
 {
-"count": 779,
+"count": 783,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -50,7 +50,7 @@
 },
 "Abies holophylla": {
 "leaf_cycle": "evergreen",
-"leaf_type": null,
+"leaf_type": "needleleaved",
 "wikidata": "Q1204865"
 },
 "Abies kawakamii": {
@@ -1878,6 +1878,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q158783"
 },
+"Liriodendron × sinoamericanum": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q92393421"
+},
 "Livistona chinensis": {
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
@@ -2578,6 +2583,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q106094"
 },
+"Pinus ponderosa": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q460523"
+},
 "Pinus pumila": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -2602,6 +2612,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q133128"
+},
+"Pinus taeda": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q368248"
 },
 "Pinus wallichiana": {
 "leaf_cycle": "evergreen",
@@ -2887,6 +2902,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q3410269"
+},
+"Punica granatum": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q13188"
 },
 "Pyrus betulifolia": {
 "leaf_cycle": "deciduous",
