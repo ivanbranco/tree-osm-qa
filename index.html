@@ -328,6 +328,47 @@
   #keys{width:440px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);box-sizing:border-box;padding:0;border:0;border-radius:8px;
     background:#fff;color:#222;box-shadow:0 4px 24px #0006;overflow-y:auto;outline:none}
   #keys::backdrop{background:#0006}
+  /* galleria delle foto: icona in alto a destra sulla foto della scheda (in basso c'è il credito), finestra con la foto
+     grande, le stagioni e le miniature */
+  .card .gal-pick{position:absolute;top:4px;right:4px;display:flex;align-items:center;gap:3px;border:0;border-radius:3px;
+    background:#000a;color:#fff;font:11px/1.6 system-ui,sans-serif;padding:0 5px;cursor:pointer}
+  .card .gal-pick:hover,.card .gal-pick:focus-visible{background:#000d}
+  .card .gal-pick svg{width:12px;height:12px}
+  .card .photo:not(.loaded) .gal-pick,.card .gal-pick[hidden]{display:none}
+  #gal{width:680px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);box-sizing:border-box;padding:0;border:0;border-radius:8px;
+    background:#fff;color:#222;box-shadow:0 4px 24px #0006;overflow-x:hidden;overflow-y:auto;outline:none}
+  #gal::backdrop{background:#0009}
+  #gal .in{padding:10px 12px 12px}
+  #gal header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #gal h2{font-size:15px;margin:0}
+  #gal-x{font:20px/1 system-ui,sans-serif;width:28px;height:28px;border:0;border-radius:4px;background:none;color:#666;cursor:pointer}
+  #gal-x:hover{background:#f2f2f2;color:#222}
+  #gal .main{position:relative;margin:8px 0 4px;background:#111;border-radius:4px;height:min(460px,55vh);display:flex;
+    align-items:center;justify-content:center;overflow:hidden}
+  #gal .main img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  #gal .main .credit{position:absolute;right:4px;bottom:4px;max-width:calc(100% - 8px);box-sizing:border-box;background:#000a;color:#fff;
+    font-size:11px;line-height:1.5;padding:0 5px;border-radius:3px;text-decoration:none;white-space:nowrap;display:flex;align-items:center}
+  #gal .main .credit:empty{display:none}
+  #gal .credit .who{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #gal .credit .lic{flex-shrink:0}  #gal .credit .who + .lic{margin-left:.3em}
+  #gal .credit .fs-mark{width:9px;height:9px;flex-shrink:0;margin-right:4px}
+  #gal .credit .cm-mark{width:8px;height:11px;flex-shrink:0;margin-right:4px}
+  #gal .credit .pmx-mark{width:11px;height:11px;flex-shrink:0;margin-right:4px;border-radius:50%;display:flex;
+    background:linear-gradient(330deg,#8F2A85 13.4%,#2570B6 86.6%)}
+  #gal .credit .pmx-mark svg{width:100%;height:100%}
+  #gal .nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:48px;border:0;border-radius:4px;background:#0007;
+    color:#fff;font:24px/1 system-ui,sans-serif;cursor:pointer}
+  #gal .nav:hover{background:#000b}  #gal .nav.p{left:4px}  #gal .nav.n{right:4px}
+  #gal .when{font-size:12px;color:#555;min-height:1.4em}
+  #gal .seasons{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+  #gal .seasons button{font:12px system-ui,sans-serif;border:1px solid #ccc;border-radius:12px;background:#fff;color:#222;padding:2px 9px;cursor:pointer}
+  #gal .seasons button[aria-pressed="true"]{border-color:#2f6fde;background:#eef4ff}
+  #gal .seasons button:disabled{color:#aaa;cursor:default}
+  #gal .thumbs{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
+  #gal .thumbs button{flex:none;width:72px;height:72px;padding:0;border:2px solid transparent;border-radius:4px;background:#eee;cursor:pointer;overflow:hidden}
+  #gal .thumbs button[aria-current="true"]{border-color:#2f6fde}
+  #gal .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+  #gal p.note{margin:4px 0 0;font-size:12px;color:#666}
   #keys .in{padding:10px 12px 12px}
   #keys header{display:flex;justify-content:space-between;align-items:center;gap:8px}
   #keys h2{font-size:15px;margin:0}
@@ -460,6 +501,11 @@
 <dialog id="keys" aria-labelledby="keys-title" tabindex="-1"><div class="in">
   <header><h2 id="keys-title"></h2><button id="keys-x" type="button">×</button></header>
   <table id="keys-body"></table>
+</div></dialog>
+<!-- galleria delle foto dell'albero: riempita da openGallery -->
+<dialog id="gal" aria-labelledby="gal-title" tabindex="-1"><div class="in">
+  <header><h2 id="gal-title"></h2><button id="gal-x" type="button">×</button></header>
+  <div id="gal-body"></div>
 </div></dialog>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
@@ -1413,6 +1459,12 @@ const I18N = {
     recInat: (l, n) => `${n > 1 ? "Osservazioni" : "Osservazione"} su ${l}`,
     recInatAll: (n, l) => `${l(`${n} osservazioni`)} su iNaturalist`,
     stump: "Ceppo", stumpOf: b => `${b} (ceppo)`, unknownSpecies: "Specie sconosciuta",
+    // galleria delle foto dell'albero (icona sulla foto della scheda)
+    gal: { pick: n => `Tutte le foto (${n})`, title: "Foto dell'albero", close: "Chiudi", prev: "Foto precedente", next: "Foto successiva",
+      all: "Tutte", noDate: "Senza data", loading: "Carico le foto…",
+      seasons: { spring: "Primavera", summer: "Estate", autumn: "Autunno", winter: "Inverno" },
+      tropics: "Tra i tropici le foto non si dividono per stagione.",
+      seasonNote: "Stagioni meteorologiche alla latitudine dell'albero (nell'emisfero sud spostate di sei mesi), dalla data dello scatto." },
   },
   en: {
     pageTitle: "DendrOSM – OpenStreetMap tree QA", title: "DendrOSM", github: "Source code", subtitle: "Quality checks for OpenStreetMap trees",
@@ -2180,6 +2232,11 @@ const I18N = {
     recInat: (l, n) => `${n > 1 ? "Observations" : "Observation"} on ${l}`,
     recInatAll: (n, l) => `${l(`${n} observations`)} on iNaturalist`,
     stump: "Stump", stumpOf: b => `${b} (stump)`, unknownSpecies: "Unknown species",
+    gal: { pick: n => `All photos (${n})`, title: "Photos of the tree", close: "Close", prev: "Previous photo", next: "Next photo",
+      all: "All", noDate: "No date", loading: "Loading photos…",
+      seasons: { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" },
+      tropics: "In the tropics photos are not split by season.",
+      seasonNote: "Meteorological seasons at the tree's latitude (shifted by six months in the southern hemisphere), from the date the photo was taken." },
   },
 };
 // testi di una lingua della comunità sopra quelli inglesi: { "josmMulti/zoom": … } (o un gruppo annidato) sostituisce
@@ -4505,6 +4562,7 @@ map.on("load", async () => {
     const popup = cardPopup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false }).setLngLat(pos)
       .setHTML(card(p, pos)).addTo(map);
     fillPhoto(popup.getElement());   // crediti dei file di Commons e immagine di una categoria, se serve
+    galPrep(popup.getElement());     // galleria: foto di iNaturalist e della categoria di Commons, per il numero sull'icona
     hashNode = p.id; setHash();
     // &compare dell'indirizzo (issue #83): la finestra del disegno, solo per la scheda del nodo dell'indirizzo e se
     // l'albero ha quel disegno (altrimenti solo la scheda, e compare sparisce dall'indirizzo)
@@ -6629,17 +6687,232 @@ async function fillPhoto(root) {
       const r = await fetch(`https://api.panoramax.xyz/api/search?ids=${encodeURIComponent(box.dataset.pano)}`).then(r => r.json());
       const f = r.features?.[0];
       if (f) {
-        // providers: l'account che ha caricato la foto (con id, es. "mapcomplete") e, se la foto lo indica, l'autore
-        // (senza id, dai dati EXIF): si mostra l'autore, altrimenti l'account
-        const prov = f.providers || [], who = prov.filter(p => !p.id).map(p => p.name).filter(Boolean);
-        const author = (who.length ? who : prov.map(p => p.name).filter(Boolean).slice(0, 1)).join(", ");
-        const lic = String(f.properties?.license || "").replace(/^CC-/, "CC ").replace(/-(\d)/, " $1");   // CC-BY-SA-4.0 -> CC BY-SA 4.0
-        const a = box.querySelector(".credit");
+        const [author, lic] = panoCredit(f), a = box.querySelector(".credit");
         setCredit(a, author, lic);
         if (author || lic) a.insertAdjacentHTML("afterbegin", PANORAMAX_ICON);   // come il simbolo di Fotoshi
       }
     }
   } catch (e) { if (box.dataset.cat && box.querySelector("img").hidden) box.remove(); }
+}
+// [autore, licenza] di una foto di Panoramax (una feature della loro API di ricerca). providers: l'account che ha
+// caricato la foto (con id, es. "mapcomplete") e, se la foto lo indica, l'autore (senza id, dai dati EXIF): si mostra
+// l'autore, altrimenti l'account
+function panoCredit(f) {
+  const prov = f.providers || [], who = prov.filter(p => !p.id).map(p => p.name).filter(Boolean);
+  const author = (who.length ? who : prov.map(p => p.name).filter(Boolean).slice(0, 1)).join(", ");
+  const lic = String(f.properties?.license || "").replace(/^CC-/, "CC ").replace(/-(\d)/, " $1");   // CC-BY-SA-4.0 -> CC BY-SA 4.0
+  return [author, lic];
+}
+
+// ---- Galleria delle foto dell'albero: tutte le foto delle fonti che la scheda conosce, la foto della scheda per
+// prima: file di Commons (wikimedia_commons, image, l'immagine e la veduta invernale di Wikidata), i file della categoria
+// di Commons, Panoramax, Fotoshi, Google Foto, image=* con l'indirizzo di un'immagine, le foto delle osservazioni di
+// iNaturalist (ref:inaturalist.org e, solo piante, quelle collegate con il campo; solo foto con una licenza Creative
+// Commons, come la foto della scheda). L'icona in alto a destra sulla foto compare con almeno due foto. Le foto di
+// iNaturalist e della categoria si cercano quando si apre la scheda (galPrep: servono per il numero sull'icona); autori,
+// licenze e date di Commons e Panoramax quando si apre la finestra (galDetails).
+// Stagioni: dalla data dello scatto (Commons: DateTimeOriginal, non la data di caricamento; Panoramax: datetime;
+// iNaturalist: data dell'osservazione), stagioni meteorologiche alla latitudine dell'albero: dicembre-febbraio inverno
+// a nord, estate a sud (mesi spostati di sei come localMonth). Tra i tropici niente stagioni.
+const GAL_MAX = 50;              // file di una categoria di Commons, osservazioni di iNaturalist, file per richiesta
+const GAL_TROPIC = 23.44;        // latitudine dei tropici
+const GAL_SEASONS = ["spring", "summer", "autumn", "winter"];
+const GAL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="10" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+  + '<path d="M1.5 5v8.5a1 1 0 0 0 1 1h9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+const galTrees = new Map();      // id del nodo -> { p, pos, list: foto, main: la foto della scheda è la prima, more: Promise }
+const commonsName = s => String(s || "").replace(/_/g, " ").trim();
+const galCommonsItem = f => { const n = commonsName(f);
+  return { key: "c:" + n, kind: "commons", file: n, src: commonsFile(n), big: commonsFile(n).replace(/width=\d+$/, "width=1280"),
+    href: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(n) }; };
+const galPanoItem = id => ({ key: "p:" + id, kind: "pano", id, src: `https://api.panoramax.xyz/api/pictures/${id}/sd.jpg`,
+  big: `https://api.panoramax.xyz/api/pictures/${id}/hd.jpg`, href: `https://api.panoramax.xyz/#focus=pic&pic=${id}` });
+const galFotoshiItem = (id, p) => ({ key: "f:" + id, kind: "fs", src: `https://cdn.fotoshi.com/thumbnails/${id}.jpeg`,
+  big: `https://cdn.fotoshi.com/thumbnails/${id}.jpeg`, href: `https://www.fotoshi.com/photo/${id}`, author: p.fs_author || "", lic: p.fs_author ? p.fs_license || "" : "" });
+// foto di un'osservazione di iNaturalist (API v1): autore dall'attribuzione della foto («(c) Nome, some rights
+// reserved (CC BY-NC)»), altrimenti il nome o il login di chi ha fatto l'osservazione, come inat_record in fetch_trees.py
+function galInatItem(o, ph) {
+  const by = /^\(c\)\s*(.+?),\s*(?:some|all|no) rights/i.exec(ph.attribution || "")?.[1];
+  return { key: "i:" + ph.id, kind: "inat", src: ph.url.replace("/square.", "/medium."), big: ph.url.replace("/square.", "/large."),
+    href: `https://www.inaturalist.org/observations/${o.id}`, author: by || o.user?.name || o.user?.login || "iNaturalist",
+    lic: inatLicense(ph.license_code), date: galDate(o.observed_on) };
+}
+// la foto della scheda (imageInfo) come voce della galleria
+function galMainItem(img, p) {
+  if (!img) return null;
+  if (img.commons) return galCommonsItem(img.commons);
+  if (img.pano) return galPanoItem(img.pano);
+  if (img.fs) return galFotoshiItem(fotoshiId(p), p);
+  const im = /^(\d+)\./.exec(p.inat_img || "");
+  if (im && img.src.includes(`/photos/${im[1]}/`))
+    return { key: "i:" + im[1], kind: "inat", src: img.src, big: img.src.replace("/medium.", "/large."), href: img.href, author: img.author, lic: img.lic };
+  return { key: "u:" + img.src, kind: "url", src: img.src, big: img.src, href: img.href || img.src, author: img.author, lic: img.lic, noref: img.noref };
+}
+// aggiunge le foto che mancano; di una foto che c'è già completa i dati mancanti (data, autore…)
+function galMerge(list, items) {
+  for (const it of items.filter(Boolean)) {
+    const old = list.find(x => x.key === it.key);
+    if (!old) list.push(it);
+    else for (const [k, v] of Object.entries(it)) if (v && !old[k]) old[k] = v;
+  }
+  return list;
+}
+// foto che si conoscono dai tag dell'albero, senza chiedere niente a nessuno
+function galStatic(p, img) {
+  const out = [galMainItem(img, p)], files = [];
+  if (/^File:/.test(p.wikimedia_commons || "")) files.push(p.wikimedia_commons.slice(5));
+  for (let u of String(p.image || "").split(";")) {
+    try { u = decodeURIComponent(u.trim()); } catch (e) { u = u.trim(); }
+    const m = COMMONS_PAGE.exec(u) || COMMONS_UPLOAD.exec(u) || COMMONS_NAME.exec(u);
+    if (m) { if (/\.[a-z0-9]{2,5}$/i.test(m[1].trim())) files.push(m[1]); }
+    else if (/^https?:\/\/\S+\.(?:jpe?g|png|webp|gif)$/i.test(u)) out.push({ key: "u:" + u, kind: "url", src: u, big: u, href: u });
+  }
+  files.push(p.wd_img, p.wd_img_w);
+  files.filter(Boolean).forEach(f => out.push(galCommonsItem(f)));
+  panoramaxIds(p).forEach(id => out.push(galPanoItem(id)));
+  if (fotoshiId(p)) out.push(galFotoshiItem(fotoshiId(p), p));
+  if (p.gp_img && /^https:\/\/lh3\.googleusercontent\.com\//.test(p.gp_img))
+    out.push({ key: "u:" + p.gp_img + "=w800", kind: "url", src: p.gp_img + "=w800", big: p.gp_img + "=w1600", href: p.image, author: L.gphotos, noref: true });
+  return galMerge([], out);
+}
+// icona della galleria sulla foto della scheda (nascosta finché le foto sono meno di due)
+function galPick(p, pos, img) {
+  const list = galStatic(p, img), id = String(p.id);
+  if (galTrees.size > 30) galTrees.delete(galTrees.keys().next().value);
+  galTrees.set(id, { p, pos, list, main: !!img, more: null });
+  const n = list.length, t = esc(L.gal.pick(n));
+  return `<button type="button" class="gal-pick" data-id="${esc(id)}"${n < 2 ? " hidden" : ""} title="${t}" aria-label="${t}"
+    onclick="openGallery(this)">${GAL_ICON}<span>${n}</span></button>`;
+}
+const galIds = v => String(v || "").split(";").map(x => x.trim()).filter(x => /^\d+$/.test(x));
+// foto da cercare: i file della categoria di Commons e le foto delle osservazioni di iNaturalist (una richiesta per fonte)
+function galMore(t) {
+  return t.more ||= (async () => {
+    const p = t.p, jobs = [];
+    if (/^Category:/.test(p.wikimedia_commons || ""))
+      jobs.push(fetch(`${COMMONS_API}&list=categorymembers&cmtype=file&cmlimit=${GAL_MAX}&cmtitle=${encodeURIComponent(p.wikimedia_commons)}`)
+        .then(r => r.json()).then(r => galMerge(t.list, (r.query?.categorymembers || []).map(f => galCommonsItem(f.title.replace(/^File:/, "")))))
+        .catch(() => {}));
+    const tag = galIds(p["ref:inaturalist.org"]), ids = [...new Set([...tag, ...galIds(p.inat_x)])].slice(0, GAL_MAX);
+    if (ids.length)
+      jobs.push(fetch(`https://api.inaturalist.org/v1/observations?id=${ids.join(",")}&per_page=${ids.length}`).then(r => r.json()).then(r => {
+        const by = new Map((r.results || []).map(o => [String(o.id), o]));
+        galMerge(t.list, ids.map(i => by.get(i)).filter(o => o && (tag.includes(String(o.id)) || o.taxon?.iconic_taxon_name === "Plantae"))
+          .flatMap(o => (o.photos || []).filter(ph => ph.license_code && ph.url).map(ph => galInatItem(o, ph))));
+      }).catch(() => {}));
+    await Promise.all(jobs);
+  })();
+}
+// data dello scatto "AAAA-MM-GG" o "AAAA-MM" da un testo (anche HTML: <time datetime="…">, o "2019:05:12 14:33" dei
+// dati EXIF); null senza mese o con un anno impossibile
+function galDate(v) {
+  const m = /(1[89]\d\d|20\d\d)[-:](\d\d)(?:[-:](\d\d))?/.exec(String(v || ""));
+  if (!m || +m[2] < 1 || +m[2] > 12 || +m[1] > new Date().getFullYear()) return null;
+  return m[3] && +m[3] >= 1 && +m[3] <= 31 ? `${m[1]}-${m[2]}-${m[3]}` : `${m[1]}-${m[2]}`;
+}
+const galSeason = (date, lat) => {
+  if (!date || Math.abs(lat) < GAL_TROPIC) return null;
+  let m = +date.slice(5, 7);
+  if (lat < 0) m = (m + 5) % 12 + 1;
+  return m === 12 || m <= 2 ? "winter" : m <= 5 ? "spring" : m <= 8 ? "summer" : "autumn";
+};
+// autori, licenze e date dei file di Commons (GAL_MAX per richiesta) e delle foto di Panoramax
+async function galDetails(t) {
+  const jobs = [], cm = t.list.filter(x => x.kind === "commons" && !x.done), pm = t.list.filter(x => x.kind === "pano" && !x.done);
+  for (let i = 0; i < cm.length; i += GAL_MAX) {
+    const part = cm.slice(i, i + GAL_MAX);
+    jobs.push(fetch(`${COMMONS_API}&prop=imageinfo&iiprop=extmetadata&titles=${encodeURIComponent(part.map(x => "File:" + x.file).join("|"))}`)
+      .then(r => r.json()).then(r => {
+        // titoli come li scrive Commons (prima lettera maiuscola…) -> come li abbiamo chiesti
+        const asked = new Map((r.query?.normalized || []).map(n => [n.to, n.from]));
+        for (const pg of r.query?.pages || []) {
+          const x = part.find(x => "File:" + x.file === (asked.get(pg.title) || pg.title)) || part.find(x => "File:" + x.file === pg.title);
+          const md = pg.imageinfo?.[0]?.extmetadata;
+          if (!x || !md) continue;
+          Object.assign(x, { author: creditName(md), lic: plain(md.LicenseShortName?.value), date: galDate(md.DateTimeOriginal?.value), done: 1 });
+        }
+      }).catch(() => {}));
+  }
+  if (pm.length)
+    jobs.push(fetch(`https://api.panoramax.xyz/api/search?ids=${pm.map(x => x.id).join(",")}&limit=${pm.length}`).then(r => r.json()).then(r => {
+      for (const f of r.features || []) {
+        const x = pm.find(x => x.id === f.id);
+        if (!x) continue;
+        const [author, lic] = panoCredit(f);
+        Object.assign(x, { author, lic, date: galDate(f.properties?.datetime), done: 1 });
+      }
+    }).catch(() => {}));
+  await Promise.all(jobs);
+}
+// numero sull'icona, dopo le foto cercate
+function galBadge(b, t) {
+  const n = t.list.length, tip = L.gal.pick(n);
+  b.hidden = n < 2; b.querySelector("span").textContent = n; b.title = tip; b.setAttribute("aria-label", tip);
+}
+function galPrep(root) {
+  const b = root?.querySelector(".gal-pick"), t = b && galTrees.get(b.dataset.id);
+  if (t) galMore(t).then(() => { if (b.isConnected) galBadge(b, t); });
+}
+// la foto della scheda prima, poi le altre dalla più recente; quelle senza data in fondo
+function galOrdered(t) {
+  const rest = t.list.slice(t.main ? 1 : 0).map((x, i) => [x, i])
+    .sort(([a, i], [b, j]) => (b.date || "").localeCompare(a.date || "") || i - j).map(([x]) => x);
+  return t.main ? [t.list[0], ...rest] : rest;
+}
+const galFmtDate = d => { const [y, m, g] = d.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, g || 1)).toLocaleDateString(LOC, { timeZone: "UTC", year: "numeric", month: "long", ...(g ? { day: "numeric" } : {}) }); };
+const GAL_SOURCE = { commons: "Wikimedia Commons", pano: "Panoramax", fs: "Fotoshi", inat: "iNaturalist" };
+let galOpener = null, galState = null;   // galState: { t, f: filtro ("all", una stagione, "none"), key: foto mostrata }
+async function openGallery(btn) {
+  const t = galTrees.get(btn.dataset.id), dlg = document.getElementById("gal");
+  if (!t) return;
+  galOpener = btn;
+  galState = { t, f: "all", key: null };
+  document.getElementById("gal-body").innerHTML = `<p class="note">${esc(L.gal.loading)}</p>`;
+  dlg.showModal();
+  dlg.focus();
+  await galMore(t);
+  if (galState?.t !== t) return;
+  galRender();
+  await galDetails(t);
+  if (galState?.t === t && dlg.open) galRender();
+}
+function galRender() {
+  const { t } = galState, lat = Number(t.pos?.[1]) || 0, tropics = Math.abs(lat) < GAL_TROPIC, G = L.gal;
+  const all = galOrdered(t), season = x => galSeason(x.date, lat);
+  const shown = all.filter(x => galState.f === "all" || (galState.f === "none" ? !x.date : season(x) === galState.f));
+  let cur = Math.max(0, shown.findIndex(x => x.key === galState.key));
+  const it = shown[cur];
+  galState.key = it?.key;
+  document.getElementById("gal-title").textContent = `${G.title} (${all.length})`;
+  const icon = { commons: COMMONS_ICON, pano: PANORAMAX_ICON, fs: FOTOSHI_ICON }[it?.kind] || "";
+  const credit = it && (it.author || it.lic) ? icon + creditHtml(it.author, it.lic) : "";
+  const s = it && season(it);
+  const when = it ? [it.date && galFmtDate(it.date) + (s ? ` (${G.seasons[s].toLowerCase()})` : ""), GAL_SOURCE[it.kind]].filter(Boolean).join(" · ") : "";
+  // filtri per stagione: solo se almeno una foto ha la data, e non tra i tropici
+  const dated = all.filter(x => x.date).length, chip = (f, label, n) =>
+    `<button type="button" data-f="${f}" aria-pressed="${galState.f === f}"${n ? "" : " disabled"}>${esc(label)} (${n})</button>`;
+  const chips = !tropics && dated ? `<div class="seasons">${chip("all", G.all, all.length)}`
+    + GAL_SEASONS.map(f => chip(f, G.seasons[f], all.filter(x => season(x) === f).length)).join("")
+    + (dated < all.length ? chip("none", G.noDate, all.length - dated) : "") + `</div>` : "";
+  const nav = shown.length > 1 ? `<button type="button" class="nav p" data-go="-1" title="${esc(G.prev)}" aria-label="${esc(G.prev)}">‹</button>`
+    + `<button type="button" class="nav n" data-go="1" title="${esc(G.next)}" aria-label="${esc(G.next)}">›</button>` : "";
+  document.getElementById("gal-body").innerHTML = (it ? `<div class="main"><img src="${esc(it.big)}" alt=""${it.noref ? ' referrerpolicy="no-referrer"' : ""}
+      onerror="this.onerror = null; this.src = ${esc(JSON.stringify(it.src))}">
+      <a class="credit" target="_blank" rel="noopener" href="${esc(it.href || it.big)}" title="${esc(creditText(it.author, it.lic))}">${credit}</a>${nav}</div>` : "")
+    + `<div class="when">${esc(when)}</div>` + chips
+    + (shown.length > 1 ? `<div class="thumbs">${shown.map(x => `<button type="button" data-key="${esc(x.key)}"${x.key === it?.key ? ' aria-current="true"' : ""}>`
+      + `<img src="${esc(x.src)}" alt="" loading="lazy"${x.noref ? ' referrerpolicy="no-referrer"' : ""} onerror="this.parentNode.hidden = true"></button>`).join("")}</div>` : "")
+    + (tropics ? `<p class="note">${esc(G.tropics)}</p>` : chips ? `<p class="note">${esc(G.seasonNote)}</p>` : "");
+  document.querySelector('#gal .thumbs [aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+// passa alla foto d (+1, -1) tra quelle del filtro, in giro
+function galGo(d) {
+  const { t } = galState, lat = Number(t.pos?.[1]) || 0;
+  const shown = galOrdered(t).filter(x => galState.f === "all" || (galState.f === "none" ? !x.date : galSeason(x.date, lat) === galState.f));
+  if (shown.length < 2) return;
+  const i = shown.findIndex(x => x.key === galState.key);
+  galState.key = shown[(i + d + shown.length) % shown.length].key;
+  galRender();
 }
 
 // Titolo della scheda: il nome dell'albero, altrimenti il nome comune della specie, altrimenti la specie (in corsivo,
@@ -7149,7 +7422,7 @@ function card(p, pos) {
   // foto con i crediti in sovrimpressione (riempiti subito, o da fillPhoto per Commons); se non si carica sparisce
   const photo = img || cat ? `<div class="photo"${img?.commons ? ` data-commons="${esc(img.commons)}"` : ""}${img?.pano ? ` data-pano="${esc(img.pano)}"` : ""}${cat ? ` data-cat="${esc(cat)}"` : ""}>
       <img ${img ? `src="${esc(img.src)}"` : "hidden"}${img?.noref ? ' referrerpolicy="no-referrer"' : ""} alt="" loading="lazy" onerror="this.parentNode.remove()" onload="this.parentNode.classList.add('loaded')">
-      <a class="credit" target="_blank" rel="noopener"${img?.href ? ` href="${esc(img.href)}"` : ""}${img?.author ? ` title="${esc(creditText(img.author, img.lic))}"` : ""}>${img?.fs && img.author ? FOTOSHI_ICON : ""}${img?.author ? creditHtml(img.author, img.lic) : ""}</a></div>` : "";
+      <a class="credit" target="_blank" rel="noopener"${img?.href ? ` href="${esc(img.href)}"` : ""}${img?.author ? ` title="${esc(creditText(img.author, img.lic))}"` : ""}>${img?.fs && img.author ? FOTOSHI_ICON : ""}${img?.author ? creditHtml(img.author, img.lic) : ""}</a>${galPick(p, pos, img)}</div>` : "";
   const genusIssue = !WORLD && ["genus", "genus_lowercase", "genus_common_name", "genus_typo", "genus_family", "genus_mismatch", "not_latin"].some(i => p.issues.includes(`|${i}|`))
     || String(p.ph_keys || "").split(";").includes("genus");
   // senza circumference, diameter=* diventa una riga «Circonferenza … (da diameter)» (diametro × π; senza unità è in
@@ -7908,6 +8181,24 @@ function openPlanTop(btn, k, list) {
   cmpOpener = btn;
   dlg.showModal();
   dlg.focus();
+}
+{ // galleria delle foto: chiusura come la finestra del tronco; frecce, miniature, stagioni e tasti ← →
+  const dlg = document.getElementById("gal"), x = document.getElementById("gal-x");
+  x.title = L.gal.close; x.setAttribute("aria-label", L.gal.close);
+  x.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => {
+    if (e.target === dlg) return dlg.close();
+    const b = e.target.closest("button[data-go], button[data-key], button[data-f]");
+    if (!b || !galState) return;
+    if (b.dataset.go) return galGo(Number(b.dataset.go));
+    if (b.dataset.key) galState.key = b.dataset.key;
+    else galState.f = b.dataset.f;
+    galRender();
+  });
+  dlg.addEventListener("keydown", e => {
+    if (galState && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); galGo(e.key === "ArrowLeft" ? -1 : 1); }
+  });
+  dlg.addEventListener("close", () => { if (galOpener?.isConnected) galOpener.focus(); galOpener = null; galState = null; });
 }
 { // chiusura: Esc (della finestra modale), il pulsante ×, un clic fuori (sullo sfondo: il bersaglio è il dialog stesso)
   const dlg = document.getElementById("cmp"), x = document.getElementById("cmp-x");
