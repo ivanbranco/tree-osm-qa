@@ -6784,14 +6784,37 @@ function galPick(p, pos, img) {
     onclick="openGallery(this)">${GAL_ICON}<span>${n}</span></button>`;
 }
 const galIds = v => String(v || "").split(";").map(x => x.trim()).filter(x => /^\d+$/.test(x));
-// foto da cercare: i file della categoria di Commons e le foto delle osservazioni di iNaturalist (una richiesta per fonte)
+// categorie di Commons e immagini degli elementi di wikidata=* (non taxon): la categoria (P373 o il collegamento a
+// Commons), tutte le immagini (P18) e le vedute invernali (P5252). Una richiesta a Wikidata per tutti gli elementi.
+// Taxon: elementi con il nome scientifico (P225) o istanza di taxon (Q16521), come taxon_status in fetch_trees.py
+async function galWikidata(p) {
+  const ids = String(p.wikidata || "").split(";").map(x => x.trim()).filter(x => /^Q\d+$/.test(x)).slice(0, GAL_MAX);
+  if (!ids.length) return { cats: [], files: [] };
+  const r = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join("|")}&props=claims|sitelinks&sitefilter=commonswiki&format=json&origin=*`).then(r => r.json());
+  const cats = [], files = [];
+  for (const e of Object.values(r.entities || {})) {
+    const c = e.claims || {}, v = k => (c[k] || []).map(x => x.mainsnak?.datavalue?.value).filter(Boolean);
+    if (c.P225 || v("P31").some(x => x.id === "Q16521")) continue;
+    cats.push(...v("P373").map(x => "Category:" + x));
+    const cw = e.sitelinks?.commonswiki?.title;
+    if (/^Category:/.test(cw || "")) cats.push(cw);
+    files.push(...v("P18"), ...v("P5252"));
+  }
+  return { cats, files };
+}
+// foto da cercare: i file delle categorie di Commons (wikimedia_commons=Category:… e quelle di Wikidata), le immagini di
+// Wikidata e le foto delle osservazioni di iNaturalist
 function galMore(t) {
   return t.more ||= (async () => {
     const p = t.p, jobs = [];
-    if (/^Category:/.test(p.wikimedia_commons || ""))
-      jobs.push(fetch(`${COMMONS_API}&list=categorymembers&cmtype=file&cmlimit=${GAL_MAX}&cmtitle=${encodeURIComponent(p.wikimedia_commons)}`)
+    jobs.push((async () => {
+      const wd = await galWikidata(p).catch(() => ({ cats: [], files: [] }));
+      galMerge(t.list, wd.files.map(galCommonsItem));
+      const cats = [...new Set([p.wikimedia_commons, ...wd.cats].filter(c => /^Category:/.test(c || "")).map(commonsName))].slice(0, 3);
+      await Promise.all(cats.map(cat => fetch(`${COMMONS_API}&list=categorymembers&cmtype=file&cmlimit=${GAL_MAX}&cmtitle=${encodeURIComponent(cat)}`)
         .then(r => r.json()).then(r => galMerge(t.list, (r.query?.categorymembers || []).map(f => galCommonsItem(f.title.replace(/^File:/, "")))))
-        .catch(() => {}));
+        .catch(() => {})));
+    })());
     const tag = galIds(p["ref:inaturalist.org"]), ids = [...new Set([...tag, ...galIds(p.inat_x)])].slice(0, GAL_MAX);
     if (ids.length)
       jobs.push(fetch(`https://api.inaturalist.org/v1/observations?id=${ids.join(",")}&per_page=${ids.length}`).then(r => r.json()).then(r => {
@@ -6802,12 +6825,29 @@ function galMore(t) {
     await Promise.all(jobs);
   })();
 }
-// data dello scatto "AAAA-MM-GG" o "AAAA-MM" da un testo (anche HTML: <time datetime="…">, o "2019:05:12 14:33" dei
-// dati EXIF); null senza mese o con un anno impossibile
+// data dello scatto "AAAA-MM-GG" o "AAAA-MM" da un testo: "2019-05-12", "2019:05:12 14:33" dei dati EXIF, HTML con
+// <time datetime="…">, e le forme in cui Commons scrive il campo data della pagina del file (in inglese, iiextmetadatalanguage):
+// "4 September 2023", "September 4, 2023", "September 2023", "31/12/2004" o "31.12.2004". Con giorno e mese entrambi fino
+// a 12 ("05/04/2010": 5 aprile o 4 maggio?) il mese non è certo: niente data. null senza mese o con un anno impossibile
+const GAL_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 function galDate(v) {
-  const m = /(1[89]\d\d|20\d\d)[-:](\d\d)(?:[-:](\d\d))?/.exec(String(v || ""));
-  if (!m || +m[2] < 1 || +m[2] > 12 || +m[1] > new Date().getFullYear()) return null;
-  return m[3] && +m[3] >= 1 && +m[3] <= 31 ? `${m[1]}-${m[2]}-${m[3]}` : `${m[1]}-${m[2]}`;
+  const s = String(v || ""), txt = plain(s), now = new Date().getFullYear();
+  const out = (y, mo, d) => {
+    y = +y; mo = +mo; d = +d || 0;
+    if (y < 1800 || y > now || mo < 1 || mo > 12 || d > 31) return null;
+    return `${y}-${String(mo).padStart(2, "0")}` + (d ? "-" + String(d).padStart(2, "0") : "");
+  };
+  let m = /(1[89]\d\d|20\d\d)[-:](\d\d)(?:[-:](\d\d))?/.exec(s);
+  if (m) return out(m[1], m[2], m[3]);
+  const mon = "(" + GAL_MONTHS.join("|") + ")";
+  if ((m = new RegExp(`(?:(\\d{1,2})\\s+)?${mon}\\s+(?:(\\d{1,2}),?\\s+)?(1[89]\\d\\d|20\\d\\d)`, "i").exec(txt)))
+    return out(m[4], GAL_MONTHS.indexOf(m[2].toLowerCase()) + 1, m[1] || m[3]);
+  if ((m = /\b(\d{1,2})[\/.](\d{1,2})[\/.](1[89]\d\d|20\d\d)\b/.exec(txt))) {
+    const [a, b] = [+m[1], +m[2]];
+    if (a > 12 || a === b) return out(m[3], b, a);   // giorno/mese
+    if (b > 12) return out(m[3], a, b);              // mese/giorno
+  }
+  return null;
 }
 const galSeason = (date, lat) => {
   if (!date || Math.abs(lat) < GAL_TROPIC) return null;
@@ -6820,7 +6860,8 @@ async function galDetails(t) {
   const jobs = [], cm = t.list.filter(x => x.kind === "commons" && !x.done), pm = t.list.filter(x => x.kind === "pano" && !x.done);
   for (let i = 0; i < cm.length; i += GAL_MAX) {
     const part = cm.slice(i, i + GAL_MAX);
-    jobs.push(fetch(`${COMMONS_API}&prop=imageinfo&iiprop=extmetadata&titles=${encodeURIComponent(part.map(x => "File:" + x.file).join("|"))}`)
+    jobs.push(fetch(`${COMMONS_API}&prop=imageinfo&iiprop=extmetadata&iiextmetadatalanguage=en`
+      + `&iiextmetadatafilter=Artist|Attribution|LicenseShortName|DateTimeOriginal&titles=${encodeURIComponent(part.map(x => "File:" + x.file).join("|"))}`)
       .then(r => r.json()).then(r => {
         // titoli come li scrive Commons (prima lettera maiuscola…) -> come li abbiamo chiesti
         const asked = new Map((r.query?.normalized || []).map(n => [n.to, n.from]));
