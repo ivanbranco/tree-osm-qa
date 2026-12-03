@@ -5302,7 +5302,8 @@ map.on("load", async () => {
     map.addLayer({ id: "inat-cl-n", type: "symbol", source: "inat-pts", maxzoom: INAT_Z, filter: CL,
       layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 12,
         "text-allow-overlap": true }, paint: { "text-color": "#ffffff" } });
-    map.addLayer({ id: "inat-pt", type: "circle", source: "inat-pts", maxzoom: INAT_Z, filter: ["!", CL], paint: {
+    map.addLayer({ id: "inat-pt", type: "circle", source: "inat-pts", maxzoom: INAT_Z, filter: ["!", CL],
+      layout: { "circle-sort-key": ["get", "near"] }, paint: {
       "circle-color": NEAR_COL, "circle-radius": 6, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 } });
     let ptsOf, ptsTrees;
     const refreshPts = () => {
@@ -5346,7 +5347,9 @@ map.on("load", async () => {
     map.addLayer({ id: "inat-trees", type: "circle", source: "inat-trees", ...(sp.all ? { filter: INAT_NONE } : {}), paint: { "circle-radius": radius("cr", 4),
       "circle-color": "#2e7d32", "circle-opacity": 0.75, "circle-stroke-color": "#1b5e20", "circle-stroke-width": 1.5,
       "circle-pitch-alignment": "map" } });
-    map.addLayer({ id: "inat-obs", type: "circle", source: "inat-obs", filter: ["!", ["get", "ref"]], paint: { "circle-radius": 7,
+    // sovrapposte: sopra le più accurate (viola, giallo, arancio, rosso: sort-key = near); le stelle stanno sopra tutte
+    map.addLayer({ id: "inat-obs", type: "circle", source: "inat-obs", filter: ["!", ["get", "ref"]],
+      layout: { "circle-sort-key": ["get", "near"] }, paint: { "circle-radius": 7,
       "circle-color": CLS_COL, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 } });
     // osservazione già in ref:inaturalist.org di un albero della regione (ma senza il campo su iNaturalist): una stella
     // blu, disegnata al volo come la X dei ceppi; manca solo il campo sull'osservazione
