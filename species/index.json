@@ -49,6 +49,7 @@
   "prunus avium": "prunus-avium",
   "prunus cerasifera": "prunus-cerasifera",
   "prunus serrulata": "prunus-serrulata",
+  "pseudotsuga menziesii": "pseudotsuga-menziesii",
   "pyrus calleryana": "pyrus-calleryana",
   "pyrus communis": "pyrus-communis",
   "quercus cerris": "quercus-cerris",
@@ -616,6 +617,17 @@
    "lt": "broadleaved",
    "lc": "deciduous",
    "img": "Cerisier_du_Japon_Prunus_serrulata.jpg"
+  },
+  {
+   "name": "Pseudotsuga menziesii",
+   "slug": "pseudotsuga-menziesii",
+   "it": "Abete di Douglas",
+   "en": "Douglas-fir",
+   "n": 1930,
+   "mon": 140,
+   "lt": "needleleaved",
+   "lc": "evergreen",
+   "img": "Pseudotsuga_menziesii_4584.JPG"
   },
   {
    "name": "Pyrus calleryana",
