@@ -346,7 +346,7 @@ window.DENDROSM_I18N = {
         male: "Les mâles portent des panicules pendantes de petites fleurs blanc jaunâtre, et ne produisent pas de fruits." },
     },
     sexPhotoAlt: { "Ginkgo biloba": { female: "Graines de Ginkgo biloba", male: "Cônes mâles de Ginkgo biloba" }, "Acer negundo": { female: "Fleurs femelles d'Acer negundo", male: "Inflorescences mâles d'Acer negundo" }, "Populus nigra": { female: "Chatons femelles de Populus nigra", male: "Chatons mâles de Populus nigra" }, "Populus alba": { female: "Chatons femelles de Populus alba", male: "Chatons mâles de Populus alba" }, "Taxus baccata": { female: "Graines de Taxus baccata avec l'arille rouge", male: "Cônes mâles de Taxus baccata" } },
-    fromDiameter: " (d'après diameter)",
+    fromDiameter: " (d'après diamètre)",
     measChecked: kv => `Date de la dernière vérification de la mesure : ${kv}`,
     measAge: [kv => `Mesure vérifiée il y a de 5 à 10 ans (${kv})`, kv => `Mesure vérifiée il y a plus de 10 ans (${kv})`],
     cmp: { title: "Tronc comparé", close: "Fermer", pick: "Comparer au tronc typique (touche C)",
