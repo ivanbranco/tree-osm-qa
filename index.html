@@ -343,7 +343,8 @@
   #gal h2{font-size:15px;margin:0}
   #gal-x{font:20px/1 system-ui,sans-serif;width:28px;height:28px;border:0;border-radius:4px;background:none;color:#666;cursor:pointer}
   #gal-x:hover{background:#f2f2f2;color:#222}
-  #gal .main{position:relative;margin:8px 0 4px;background:#111;border-radius:4px;height:min(460px,55vh);display:flex;
+  #gal .stage{display:flex;gap:6px;margin:8px 0 4px;height:min(520px,62vh)}
+  #gal .main{position:relative;flex:1;min-width:0;background:#111;border-radius:4px;display:flex;
     align-items:center;justify-content:center;overflow:hidden}
   #gal .main img{max-width:100%;max-height:100%;object-fit:contain;display:block}
   #gal .main .credit{position:absolute;right:4px;bottom:4px;max-width:calc(100% - 8px);box-sizing:border-box;background:#000a;color:#fff;
@@ -364,7 +365,13 @@
   #gal .seasons button{font:12px system-ui,sans-serif;border:1px solid #ccc;border-radius:12px;background:#fff;color:#222;padding:2px 9px;cursor:pointer}
   #gal .seasons button[aria-pressed="true"]{border-color:#2f6fde;background:#eef4ff}
   #gal .seasons button:disabled{color:#aaa;cursor:default}
-  #gal .thumbs{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
+  #gal .thumbs{display:flex;flex-direction:column;gap:4px;overflow-y:auto;flex:none;padding-right:2px}
+  /* schermi stretti: miniature sotto la foto, in fila */
+  @media (max-width:560px){
+    #gal .stage{flex-direction:column;height:auto}
+    #gal .main{flex:none;height:min(420px,50vh)}
+    #gal .thumbs{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:0 0 4px}
+  }
   #gal .thumbs button{flex:none;width:72px;height:72px;padding:0;border:2px solid transparent;border-radius:4px;background:#eee;cursor:pointer;overflow:hidden}
   #gal .thumbs button[aria-current="true"]{border-color:#2f6fde}
   #gal .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
@@ -6937,12 +6944,14 @@ function galRender() {
     + (dated < all.length ? chip("none", G.noDate, all.length - dated) : "") + `</div>` : "";
   const nav = shown.length > 1 ? `<button type="button" class="nav p" data-go="-1" title="${esc(G.prev)}" aria-label="${esc(G.prev)}">‹</button>`
     + `<button type="button" class="nav n" data-go="1" title="${esc(G.next)}" aria-label="${esc(G.next)}">›</button>` : "";
-  document.getElementById("gal-body").innerHTML = (it ? `<div class="main"><img src="${esc(it.big)}" alt=""${it.noref ? ' referrerpolicy="no-referrer"' : ""}
+  document.getElementById("gal-body").innerHTML = `<div class="stage">` + (it ? `<div class="main"><img src="${esc(it.big)}" alt=""${it.noref ? ' referrerpolicy="no-referrer"' : ""}
       onerror="this.onerror = null; this.src = ${esc(JSON.stringify(it.src))}">
       <a class="credit" target="_blank" rel="noopener" href="${esc(it.href || it.big)}" title="${esc(creditText(it.author, it.lic))}">${credit}</a>${nav}</div>` : "")
-    + `<div class="when">${esc(when)}</div>` + chips
+    // miniature: in colonna a destra della foto (le foto sono spesso verticali: lo spazio ai lati resterebbe nero),
+    // sotto in fila sugli schermi stretti
     + (shown.length > 1 ? `<div class="thumbs">${shown.map(x => `<button type="button" data-key="${esc(x.key)}"${x.key === it?.key ? ' aria-current="true"' : ""}>`
       + `<img src="${esc(x.src)}" alt="" loading="lazy"${x.noref ? ' referrerpolicy="no-referrer"' : ""} onerror="this.parentNode.hidden = true"></button>`).join("")}</div>` : "")
+    + `</div><div class="when">${esc(when)}</div>` + chips
     + (tropics ? `<p class="note">${esc(G.tropics)}</p>` : chips ? `<p class="note">${esc(G.seasonNote)}</p>` : "");
   document.querySelector('#gal .thumbs [aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
