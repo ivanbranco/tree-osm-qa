@@ -1,5 +1,5 @@
 {
-"count": 763,
+"count": 779,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -33,6 +33,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q145939"
 },
+"Abies firma": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1718147"
+},
 "Abies fraseri": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -42,6 +47,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q147434"
+},
+"Abies holophylla": {
+"leaf_cycle": "evergreen",
+"leaf_type": null,
+"wikidata": "Q1204865"
 },
 "Abies kawakamii": {
 "leaf_cycle": "evergreen",
@@ -553,6 +563,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q1499241"
 },
+"Betula davurica": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q850480"
+},
 "Betula delavayi": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -612,6 +627,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
 "wikidata": "Q27344"
+},
+"Byrsonima crassifolia": {
+"leaf_cycle": null,
+"leaf_type": "broadleaved",
+"wikidata": "Q2046782"
 },
 "Callitris preissii": {
 "leaf_cycle": "evergreen",
@@ -1293,6 +1313,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q771101"
 },
+"Dracaena draco": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q157952"
+},
 "Ehretia dicksonii": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -1722,6 +1747,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q26325"
+},
+"Juniperus davurica": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q4299557"
 },
 "Juniperus scopulorum": {
 "leaf_cycle": "evergreen",
@@ -2463,6 +2493,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q1548216"
 },
+"Pinus banksiana": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q806838"
+},
 "Pinus bungeana": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -2472,6 +2507,16 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q147278"
+},
+"Pinus contorta": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q165091"
+},
+"Pinus densata": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q2737857"
 },
 "Pinus densiflora": {
 "leaf_cycle": "evergreen",
@@ -2493,6 +2538,16 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q460531"
 },
+"Pinus koraiensis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q301636"
+},
+"Pinus monticola": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q261309"
+},
 "Pinus mugo": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -2508,6 +2563,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q178116"
 },
+"Pinus peuce": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q146021"
+},
 "Pinus pinaster": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -2517,6 +2577,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q106094"
+},
+"Pinus pumila": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q243964"
 },
 "Pinus radiata": {
 "leaf_cycle": "evergreen",
@@ -3583,6 +3648,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q6565319"
 },
+"Syringa × prestoniae": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q17713033"
+},
 "Taiwania cryptomerioides": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -3703,10 +3773,20 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q1137143"
 },
+"Tsuga caroliniana": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1044374"
+},
 "Tsuga heterophylla": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q1144409"
+},
+"Tsuga mertensiana": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q593894"
 },
 "Ulmus americana": {
 "leaf_cycle": "deciduous",
