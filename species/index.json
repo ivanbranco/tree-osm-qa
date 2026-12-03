@@ -14,6 +14,7 @@
   "castanea sativa": "castanea-sativa",
   "catalpa bignonioides": "catalpa-bignonioides",
   "cedrus atlantica": "cedrus-atlantica",
+  "cedrus deodara": "cedrus-deodara",
   "celtis australis": "celtis-australis",
   "cercis siliquastrum": "cercis-siliquastrum",
   "cinnamomum camphora": "cinnamomum-camphora",
@@ -60,6 +61,7 @@
   "robinia pseudoacacia": "robinia-pseudoacacia",
   "salix alba": "salix-alba",
   "salix babylonica": "salix-babylonica",
+  "sequoia sempervirens": "sequoia-sempervirens",
   "sequoiadendron giganteum": "sequoiadendron-giganteum",
   "sorbus aucuparia": "sorbus-aucuparia",
   "taxus baccata": "taxus-baccata",
@@ -219,6 +221,17 @@
    "lt": "needleleaved",
    "lc": "evergreen",
    "img": "Moroccan_Atlantic_cedar.jpg"
+  },
+  {
+   "name": "Cedrus deodara",
+   "slug": "cedrus-deodara",
+   "it": "Cedro dell'Himalaya",
+   "en": "Himalayan cedar",
+   "n": 3369,
+   "mon": 38,
+   "lt": "needleleaved",
+   "lc": "evergreen",
+   "img": "Cedrus_deodara_Manali_2.jpg"
   },
   {
    "name": "Celtis australis",
@@ -738,6 +751,17 @@
    "lt": "broadleaved",
    "lc": "deciduous",
    "img": "Château_de_Chenonceau_-_jardin_Russell-Page_(01).jpg"
+  },
+  {
+   "name": "Sequoia sempervirens",
+   "slug": "sequoia-sempervirens",
+   "it": "Sequoie",
+   "en": "Coast redwood",
+   "n": 858,
+   "mon": 42,
+   "lt": "needleleaved",
+   "lc": "evergreen",
+   "img": "US_199_Redwood_Highway.jpg"
   },
   {
    "name": "Sequoiadendron giganteum",

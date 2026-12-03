@@ -89,5 +89,11 @@
   "Salix babylonica": {"height": 26.27, "circumference": 8.33, "height_circ_ratio": 10.40, "crown_circ_ratio": 10.53},
   "Platanus occidentalis": {"height": 45.54, "circumference": 9.40, "height_circ_ratio": 12.50, "crown_circ_ratio": 7.24},
   "Acer rubrum": {"height": 43.59, "circumference": 6.71, "height_circ_ratio": 15.38, "crown_circ_ratio": 8.33},
-  "Pseudotsuga menziesii": {"height": 99.06, "circumference": 15.06, "height_circ_ratio": 13.56, "crown_circ_ratio": 4.71}
+  "Pseudotsuga menziesii": {"height": 99.06, "circumference": 15.06, "height_circ_ratio": 13.56, "crown_circ_ratio": 4.71},
+  "Cedrus deodara": {"height": 40, "circumference": 14.5, "height_circ_ratio": 10.66, "crown_circ_ratio": 5.54,
+                     "height_url": "https://www.monumentaltrees.com/en/trees/cedrusdeodara/records/",
+                     "circumference_url": "https://www.monumentaltrees.com/en/trees/cedrusdeodara/records/"},
+  "Sequoia sempervirens": {"height": 116.22, "circumference": 27.94, "height_circ_ratio": 15.86, "crown_circ_ratio": 2.65,
+                           "height_url": "https://www.monumentaltrees.com/en/usa/california/delnortecounty/4462_redwoodnationalpark/9104/",
+                           "circumference_url": "https://www.monumentaltrees.com/en/trees/sequoiasempervirens/records/"}
 }
