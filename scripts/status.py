@@ -57,7 +57,8 @@ def short(items, n=8):
 
 
 # ---------------------------------------------------------------- iNaturalist
-def inat():
+def inat_todo():
+    """(specie mai contate, {specie: regioni mai contate}, {specie: regioni contate più di OLD_DAYS giorni fa})."""
     import fetch_inat_todo as f
     regions = sorted(json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"])
     missing, partial, old = [], {}, {}
@@ -74,6 +75,12 @@ def inat():
         stale = [r for r, x in dates.items() if days(x) > OLD_DAYS]
         if stale:
             old[page] = stale
+    return missing, partial, old
+
+
+def inat():
+    import fetch_inat_todo as f
+    missing, partial, old = inat_todo()
     lines = []
     if missing:
         lines.append(f"{len(missing)} specie mai contate: {' '.join(missing)}")
@@ -199,7 +206,7 @@ def translations():
     idx = t.read_index()
     en, it = idx["en"], idx.get("it", {})
     last = json.loads(t.LAST.read_text(encoding="utf-8")) if t.LAST.exists() else {}
-    lines = []
+    lines, waiting = [], []
     for path in sorted((ROOT / "i18n").glob("*.js")):
         tr, src, _ = t.read_lang(path)
         needed = [n for n in en if not (n in it and it[n][0] == en[n][0])]
@@ -211,10 +218,14 @@ def translations():
         pct = 100 * (len(needed) - len(todo) - len(missing)) // max(len(needed), 1)
         parts = [f"{len(x)} {w}" for x, w in ((missing, "nuove da aggiungere"), (changed, "con l'inglese cambiato"),
                                               (todo, "da tradurre o ricontrollare"), (stale, "non più usate")) if x]
-        if parts:
+        if missing or changed or stale:
             lines.append(f"{path.stem} ({pct}%): " + ", ".join(parts))
+        elif todo:   # il file è già allineato: resta solo il lavoro del traduttore, niente da lanciare
+            waiting.append(f"{path.stem} {pct}%, {len(todo)} frasi")
     fix = "python.exe -I scripts\\i18n_missing.py, poi il file va al traduttore" if lines else None
     group("Traduzioni della comunità", lines, fix)
+    if waiting and not lines:
+        print(f"  (in attesa dei traduttori: {'; '.join(waiting)})")
 
 
 # ---------------------------------------------------------------- regioni
@@ -227,19 +238,25 @@ def regions():
 
 
 # ---------------------------------------------------------------- calcoli locali con QLever
-def qlever_local():
-    """Regioni scaricate mai calcolate o calcolate più di OLD_DAYS giorni fa, per i tre calcoli che le Action non
-    possono fare (QLever risponde 403): «Più isolato» (data/records.json), «Dentro un edificio» (data/buildings.json),
-    «Accesso dell'area» (data/access_areas.json)."""
+def qlever_todo():
+    """[(etichetta, opzione di fetch_trees.py, regioni mai calcolate, regioni calcolate più di OLD_DAYS giorni fa)]
+    per i tre calcoli che le Action non possono fare (QLever risponde 403): «Più isolato» (data/records.json),
+    «Dentro un edificio» (data/buildings.json), «Accesso dell'area» (data/access_areas.json)."""
     have = sorted(json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"])
     load = lambda name: json.loads(p.read_text(encoding="utf-8")) if (p := ROOT / "data" / name).exists() else {}
     rec, bld, acc = load("records.json"), load("buildings.json"), load("access_areas.json")
-    lines, fixes = [], []
+    out = []
     for label, opt, when in (("Più isolato", "--isolated", lambda s: ((rec.get(s) or {}).get("isolated") or {}).get("d")),
                              ("Dentro un edificio", "--buildings", lambda s: (bld.get(s) or {}).get("d")),
                              ("Accesso dell'area", "--access", lambda s: (acc.get(s) or {}).get("d"))):
-        never = [s for s in have if not when(s)]
-        old = [s for s in have if when(s) and days(when(s)) > OLD_DAYS]
+        out.append((label, opt, [s for s in have if not when(s)],
+                    [s for s in have if when(s) and days(when(s)) > OLD_DAYS]))
+    return out
+
+
+def qlever_local():
+    lines, fixes = [], []
+    for label, opt, never, old in qlever_todo():
         if never or old:
             lines.append(f"{label}: " + ", ".join(x for x in (
                 f"{len(never)} regioni mai calcolate ({short(never, 6)})" if never else "",
@@ -261,6 +278,20 @@ def everydoor():
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    # --todo <opzione>: stampa solo le regioni da calcolare con quell'opzione di fetch_trees.py (per Strumenti.bat)
+    # --todo inat: una riga per specie da contare, «<scheda> <regioni…>» (solo la scheda = tutte le regioni)
+    if len(sys.argv) == 3 and sys.argv[1:] == ["--todo", "inat"]:
+        missing, partial, old = inat_todo()
+        for page in missing:
+            print(page)
+        for page in dict.fromkeys([*partial, *old]):
+            print(" ".join([page, *sorted({*partial.get(page, []), *old.get(page, [])})]))
+        return
+    if len(sys.argv) == 3 and sys.argv[1] == "--todo":
+        for _, opt, never, old in qlever_todo():
+            if opt == sys.argv[2]:
+                print(" ".join(never + old))
+        return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
     for f in (inat, pages, seedthree, translations, regions, qlever_local, everydoor):
         try:

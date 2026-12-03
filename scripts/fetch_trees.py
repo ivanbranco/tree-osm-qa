@@ -2432,9 +2432,19 @@ AMBIGUOUS_COMMA = re.compile(r"^[+-]?[1-9]\d{0,2},\d{3}$")
 # piedi e pollici: 7'4" (forma della wiki); solo pollici: 5". Con le parole (7 ft 4 in, 7 feet 4 inches) o con apici
 # diversi da ' e " (7′4″, 7’4”, 7'4'') il valore si usa ma è segnalato. Gli spazi (7' 4") non sono un errore (anche
 # Osmose li accetta): index.html dà un consiglio
-FEET_INCH = re.compile(r"^\s*(?:(\d+)\s*(?:'|’|′|ft|feet|foot)\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:\"|''|”|″|in|inch|inches)\s*)?$",
+# Piedi con i decimali (9.5'): la wiki non li prevede, ma il valore è chiaro; si usa e si propone 9'6" (feet_inch).
+# Con i decimali nei piedi non si accettano anche i pollici (9.5'6" non si legge)
+FEET_INCH = re.compile(r"^\s*(?:(\d+(?:[.,]\d+)?)\s*(?:'|’|′|ft|feet|foot)\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:\"|''|”|″|in|inch|inches)\s*)?$",
                        re.I)
 WRONG_QUOTES = re.compile(r"’|′|”|″|''|[a-zA-Z]")
+
+
+def feet_inch(ft):
+    """Piedi con i decimali nella forma della wiki: 9.5 -> 9'6", 30 -> 30' (pollici arrotondati a un decimale)."""
+    whole, inch = int(ft), round((ft - int(ft)) * 12, 1)
+    if inch >= 12:
+        whole, inch = whole + 1, 0
+    return f"{whole}'" + (f'{inch:g}"' if inch else "")
 
 
 def parse_length(v, default=1.0):
@@ -2465,7 +2475,7 @@ def _parse_length(s, default):
         x = float(n) * LEN_UNITS[canon]
         # piedi e pollici con le lettere (30 ft, 5 in): come Osmose, si propone 30' e 5"
         if canon in ("ft", "in"):
-            return x, [n + ("'" if canon == "ft" else '"')]
+            return x, [feet_inch(float(n)) if canon == "ft" else n + '"']
         if unit == canon and space == " ":
             return x, []
         # forma corretta con l'unità e, se c'è, quella senza unità (metri; millimetri per diameter):
@@ -2476,7 +2486,10 @@ def _parse_length(s, default):
         return x, fix
     m = FEET_INCH.match(s)
     if m and (m.group(1) or m.group(2)):
-        ft_, inch = int(m.group(1) or 0), float((m.group(2) or "0").replace(",", "."))
+        ft_, inch = float((m.group(1) or "0").replace(",", ".")), float((m.group(2) or "0").replace(",", "."))
+        if ft_ != int(ft_):                        # piedi con i decimali (9.5'): senza pollici, si propone 9'6"
+            return (None, []) if m.group(2) else (ft_ * 0.3048, [feet_inch(ft_)])
+        ft_ = int(ft_)
         if not WRONG_QUOTES.search(s):
             return ft_ * 0.3048 + inch * 0.0254, []
         i = (m.group(2) or "").replace(",", ".")
