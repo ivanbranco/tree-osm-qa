@@ -68,8 +68,8 @@ def reason(stato):
 def kml_version(root):
     """Versione dell'elenco dalla descrizione del KML: "X Aggiornamento dell'Elenco…" e "Versione D.Dir. n. … del …"."""
     desc = re.sub(r"<[^>]+>", " ", root.findtext("k:Document/k:description", default="", namespaces=NS))
-    upd = re.search(r"\b([IVXLC]+)\s+Aggiornamento", desc)
-    ver = re.search(r"Versione\s+(.+?\d{2}/\d{2}/\d{4})", desc)
+    upd = re.search(r"\b([IVXLC]+)\s+Aggiornamento", desc, re.I)   # "X Aggiornamento", "XI aggiornamento"
+    ver = re.search(r"Versione\s+(.+?\d{2}/\d{2}/\d{4})", desc, re.I)
     return ", ".join(x for x in ((upd.group(1) + " Aggiornamento") if upd else "",
                                  ver.group(1).strip() if ver else "") if x) or "sconosciuta"
 
