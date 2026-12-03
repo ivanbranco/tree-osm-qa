@@ -9,13 +9,18 @@ data/inat/<scheda>.json (la mappa e la scheda leggono solo quello della loro spe
 
     {"taxon": 64350, "all": <nel mondo, con accuratezza ≤ 20 m>, "linked": <di queste, con il campo>,
      "total": <da collegare nel mondo>, "updated": "AAAA-MM-GG",
-     "regions": {"<slug>": n}, "dates": {"<slug>": "AAAA-MM-GG"}, "points": {"<slug>": [[lon, lat, acc], …]}}
+     "regions": {"<slug>": n}, "dates": {"<slug>": "AAAA-MM-GG"}, "best": {"<slug>": 0-3}, "trees": {"<slug>": sha1},
+     "points": {"<slug>": [[lon, lat, acc], …]}}
 
 "all" e "linked" sono i numeri della sezione «Su iNaturalist» delle schede (così le schede non chiedono niente
 all'API). "points": la posizione di ogni osservazione da collegare della regione, con l'accuratezza in metri (nei file
 più vecchi manca: la mappa usa 20 m); la mappa le raggruppa in cerchi con il numero sotto lo zoom delle osservazioni dal
 vivo, e da quello zoom non chiede niente dove non ce ne sono. "dates":
 il giorno in cui è stata contata ogni regione (anche quelle con 0); "updated" è il più vecchio, quello che mostra la mappa.
+"best": per ogni regione con punti, la classe di accuratezza migliore tra le osservazioni con un albero della specie
+nel raggio (0 nessuna, 1 arancio, 2 giallo, 3 viola, come nella mappa a regione aperta), calcolata con gli alberi di
+data/regions/<slug>.geojson.gz: la mappa ne colora le regioni. "trees": l'inizio dello sha1 (data/index.json) dei dati
+della regione usati; se la regione viene aggiornata, --classes ricalcola le classi senza chiedere niente a iNaturalist.
 
 Si lancia a mano, quando serve (Action «Update iNaturalist counts», o in locale). Si possono scegliere le specie e le
 regioni (slug o gruppi di scripts/regions.json, es. "italia"; default tutte): le altre restano come erano nel file.
@@ -23,11 +28,13 @@ regioni (slug o gruppi di scripts/regions.json, es. "italia"; default tutte): le
     python.exe -I scripts\\fetch_inat_todo.py
     python.exe -I scripts\\fetch_inat_todo.py --species magnolia-grandiflora piemonte
     python.exe -I scripts\\fetch_inat_todo.py --species ginkgo-biloba,magnolia-grandiflora --regions italia austria
+    python.exe -I scripts\\fetch_inat_todo.py --classes      (solo le classi, senza rete)
 
 Ogni richiesta aspetta PAUSE s dopo la precedente: per una specie comune su tutte le regioni sono centinaia di richieste,
 quindi conviene lanciarlo per poche specie alla volta.
 """
 import datetime
+import gzip
 import json
 import math
 import re
@@ -47,13 +54,14 @@ HEADERS = {"User-Agent": "tree-osm-qa/1.0 (https://github.com/ivanbranco/tree-os
 API = "https://api.inaturalist.org/v2/observations"
 
 
-def inat_species():
-    """{scheda: numero del taxon} da INAT_TAXA in index.html (JSON tra «const INAT_TAXA = {» e la riga «};»)."""
+def inat_taxa():
+    """INAT_TAXA di index.html (JSON tra «const INAT_TAXA = {» e la riga «};»): {scheda: {name, genus, taxon}}."""
     m = re.search(r"^const INAT_TAXA = (\{.*?^\});", (HERE.parent / "index.html").read_text(encoding="utf-8"), re.S | re.M)
-    return {k: v["taxon"] for k, v in json.loads(m.group(1)).items()}
+    return json.loads(m.group(1))
 
 
-INAT_SPECIES = inat_species()   # scheda della specie -> numero del taxon su iNaturalist
+INAT_TAXA = inat_taxa()
+INAT_SPECIES = {k: v["taxon"] for k, v in INAT_TAXA.items()}   # scheda della specie -> numero del taxon su iNaturalist
 FIELD = "OpenStreetMap (OSM)"
 ACC = 20            # m: accuratezza massima, come INAT_ACC in index.html
 PER_PAGE = 200      # il massimo dell'API
@@ -140,6 +148,91 @@ def observations(taxon, box):
         above = res[-1]["id"]
 
 
+# Classi di accuratezza, come INAT_CLS e accCls in index.html: 0 senza alberi della specie nel raggio, 1 oltre 10 m
+# (arancio), 2 fino a 10 m (giallo), 3 fino a 5 m (viola). Raggio: l'accuratezza, almeno MIN_R m (INAT_MIN_R).
+MIN_R = 15
+
+
+def acc_cls(acc):
+    return 3 if acc <= 5 else 2 if acc <= 10 else 1
+
+
+def is_sp_of(t, p):
+    """Albero della specie t di INAT_TAXA (o del solo genere, senza species): come isSpOf in index.html."""
+    if p.get("stump"):
+        return False
+    return (p.get("sp_key") or p.get("species")) == t["name"] or (
+        not p.get("species") and (p.get("genus") == t["genus"] or p.get("taxon") == t["name"]))
+
+
+def dist_m(a, b):   # metri, approssimazione equirettangolare (distM in index.html)
+    k = math.pi / 180
+    x = (b[0] - a[0]) * k * math.cos((a[1] + b[1]) / 2 * k)
+    return math.hypot(x, (b[1] - a[1]) * k) * 6371000
+
+
+def best_class(pts, trees):
+    """Classe migliore tra i punti [lon, lat, acc] di una regione, con gli alberi della specie [(lon, lat)]: la stessa
+    che la mappa dà ai punti a regione aperta (refreshPts). Alberi in caselle di 0,001° come nella mappa."""
+    K, grid = 1000, {}
+    for c in trees:
+        grid.setdefault((math.floor(c[0] * K), math.floor(c[1] * K)), []).append(c)
+    best = 0
+    for x, y, *a in pts:
+        acc = a[0] if a else ACC
+        cls = acc_cls(acc)
+        if cls <= best:
+            continue
+        r, gx, gy = max(acc, MIN_R), math.floor(x * K), math.floor(y * K)
+        if any(dist_m((x, y), t) <= r for i in (-1, 0, 1) for j in (-1, 0, 1) for t in grid.get((gx + i, gy + j), ())):
+            best = cls
+            if best == 3:
+                break
+    return best
+
+
+def sha(idx, slug):
+    return idx[slug]["sha1"][:10]
+
+
+def stale(d, idx, force=()):
+    """Regioni con punti di un file da (ri)classificare: senza classe, con dati della regione cambiati, o in force."""
+    return {s for s in d.get("points", {}) if s in idx and (s in force or (d.get("trees") or {}).get(s) != sha(idx, s))}
+
+
+def classes(files, force=None):
+    """Aggiunge a ogni file {scheda: dati} "best" (classe migliore per regione, solo quelle con punti: la mappa colora
+    così le regioni) e "trees" (inizio dello sha1 dei dati della regione usati, da data/index.json: a regione
+    aggiornata la classe va ricalcolata). Ricalcola solo le regioni di stale() (force: {scheda: regioni appena
+    contate}); ogni regione si legge una volta sola per tutte le specie. Restituisce le schede cambiate."""
+    idx = json.loads(INDEX.read_text(encoding="utf-8"))["regions"]
+    todo = {page: stale(d, idx, (force or {}).get(page, ())) for page, d in files.items()}
+    changed = set()
+    for page, d in files.items():   # le regioni senza punti non hanno classe
+        for k in ("best", "trees"):
+            old = d.get(k) or {}
+            d[k] = {s: v for s, v in old.items() if s in d.get("points", {})}
+            if d[k] != old:
+                changed.add(page)
+    want = sorted(set().union(*todo.values()))
+    for n, slug in enumerate(want, 1):
+        print(f"\r  classi: {n}/{len(want)} regioni ({slug})" + " " * 20, end="", flush=True)
+        with gzip.open(DATA / "regions" / f"{slug}.geojson.gz", "rt", encoding="utf-8") as fh:
+            feats = [f for f in json.load(fh)["features"] if f["geometry"]["type"] == "Point"]
+        for page, d in files.items():
+            if slug in todo[page]:
+                t = INAT_TAXA[page]
+                d["best"][slug] = best_class(d["points"][slug], [f["geometry"]["coordinates"] for f in feats
+                                                                 if is_sp_of(t, f["properties"])])
+                d["trees"][slug] = sha(idx, slug)
+                changed.add(page)
+    for d in files.values():
+        d["best"], d["trees"] = dict(sorted(d["best"].items())), dict(sorted(d["trees"].items()))
+    if want:
+        print()
+    return changed
+
+
 def pick_regions(regs, names):
     """Regioni scelte: slug, gruppi di scripts/regions.json (es. "italia"), "all" (anche nessun nome)."""
     groups = {}
@@ -197,10 +290,21 @@ def write(page, s):
     print(f"scritto {f.relative_to(HERE.parent)}")
 
 
+def recolor(files, force=None):
+    """Classi delle regioni (classes) e riscrittura dei file cambiati."""
+    for page in sorted(classes(files, force)):
+        write(page, files[page])
+
+
 def main(argv):
+    if argv == ["--classes"]:   # solo le classi, senza rete: dopo l'aggiornamento di regioni già contate
+        recolor({p: json.loads((OUT / f"{p}.json").read_text(encoding="utf-8"))
+                 for p in INAT_SPECIES if (OUT / f"{p}.json").exists()})
+        return
     species, names = args(argv)
     regs = pick_regions(regions(), names)
     today = datetime.date.today().isoformat()
+    done = {}   # specie contate: {scheda: (dati, regioni contate)}
     for page, taxon in INAT_SPECIES.items():
         prev = previous(page)
         if prev.get("taxon") != taxon:
@@ -231,15 +335,22 @@ def main(argv):
                 print(f"\r  {k}/{len(regs)} regioni, {sum(counts.get(s, 0) for s, _, _ in regs[:k])} osservazioni",
                       end="", flush=True)
         except requests.RequestException as e:
+            recolor({p: d for p, (d, _) in done.items()}, {p: r for p, (_, r) in done.items()})
             sys.exit(f"\niNaturalist non risponde ({e}): data/inat/{page}.json non cambia")
         print()
-        # "updated": il conteggio più vecchio tra le regioni contate (quello che mostra la mappa)
-        write(page, {"taxon": taxon, "all": n_all, "linked": n_linked, "total": total,
-                     "updated": min(dates.values()) if dates else today,
-                     "regions": dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))),
-                     "dates": dict(sorted(dates.items())),
-                     "points": dict(sorted(points.items()))})
+        # "updated": il conteggio più vecchio tra le regioni contate (quello che mostra la mappa); classi ("best",
+        # "trees") delle regioni non contate come erano, le altre alla fine (recolor)
+        d = {"taxon": taxon, "all": n_all, "linked": n_linked, "total": total,
+             "updated": min(dates.values()) if dates else today,
+             "regions": dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))),
+             "dates": dict(sorted(dates.items())),
+             "best": prev.get("best") or {}, "trees": prev.get("trees") or {},
+             "points": dict(sorted(points.items()))}
+        write(page, d)
+        done[page] = (d, {slug for slug, _, _ in regs})
         print(f"  {sum(counts.values())} nelle regioni ({len(counts)} regioni), {total} nel mondo")
+    # classi alla fine, per tutte le specie contate insieme: ogni regione si legge una volta sola
+    recolor({p: d for p, (d, _) in done.items()}, {p: r for p, (_, r) in done.items()})
 
 
 if __name__ == "__main__":

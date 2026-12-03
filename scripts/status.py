@@ -6,7 +6,8 @@
 Non scrive niente nel repository: confronta i file tra loro. L'unica rete è il catalogo di SeedThree su GitHub (le
 specie che ha, alla versione di seedthree/species.json), letto da seedthree/vendor/ quando c'è. Gruppi:
 
-- iNaturalist: specie di INAT_TAXA (index.html) senza data/inat/<scheda>.json, regioni mai contate, conteggi vecchi;
+- iNaturalist: specie di INAT_TAXA (index.html) senza data/inat/<scheda>.json, regioni mai contate, conteggi vecchi,
+  colori delle regioni da ricalcolare (dati della regione cambiati dopo il calcolo: fetch_inat_todo.py --classes);
 - schede delle specie: nel modello vecchio (scripts/species_template.html è cambiato) o generate da molto;
 - SeedThree: specie del catalogo con una scheda ma senza disegno (seedthree/species.json), disegni non cotti;
 - traduzioni (i18n/): frasi mancanti, da tradurre, da ricontrollare, non più usate (come scripts/i18n_missing.py);
@@ -94,6 +95,19 @@ def inat():
         fix = ("Action «Update iNaturalist counts», poche specie alla volta, per esempio species: "
                + " ".join(todo[:4]) + (" (regions vuoto = tutte)" if todo else ""))
     group("iNaturalist: conteggi delle specie", lines, fix)
+    # colori delle regioni nella vista d'insieme («best»): da ricalcolare se i dati della regione sono cambiati
+    idx = json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"]
+    colors = {}
+    for page in f.INAT_SPECIES:
+        p = ROOT / "data/inat" / f"{page}.json"
+        if p.exists():
+            rs = f.stale(json.loads(p.read_text(encoding="utf-8")), idx)
+            if rs:
+                colors[page] = sorted(rs)
+    regs = sorted(set().union(*colors.values())) if colors else []
+    group("iNaturalist: colori delle regioni", [f"{len(regs)} regioni con i colori da ricalcolare ({short(regs, 6)}), "
+                                                f"in {len(colors)} specie"] if regs else [],
+          "python.exe -I scripts\\fetch_inat_todo.py --classes (senza rete)" if regs else None)
 
 
 # ---------------------------------------------------------------- schede delle specie

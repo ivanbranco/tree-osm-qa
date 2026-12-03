@@ -55,6 +55,10 @@
   .list>li.req:hover,.list>li.req:focus-within{background:var(--card)}
   .sp-card .plus{display:flex;align-items:center;justify-content:center;height:150px;font-size:56px;font-weight:300;color:var(--green);background:#eef2ee}
   .sp-card .req-name{font-size:17px;font-weight:650;color:var(--green);overflow-wrap:anywhere}
+  /* primo riquadro: la pagina dei record (records.html), con un disegno a righelli come la sua vista «Grafico» */
+  .list>li.rec{border:2px solid var(--green)}
+  .sp-card .rulers{display:block;width:100%;height:150px;background:#f3f7f3}
+  .sp-card .rec-name{font-size:17px;font-weight:650;color:var(--green);overflow-wrap:anywhere}
   footer{max-width:1080px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
 </style>
 </head>
@@ -67,8 +71,7 @@
 </header>
 <main>
   <h1 id="title"></h1>
-  <!-- in fondo alla frase il link al confronto dei record di tutte le specie (records.html) -->
-  <p class="lead"><span id="lead"></span> <a id="cmp" href="records.html"></a></p>
+  <p class="lead" id="lead"></p>
   <div class="controls">
     <input id="q" type="search" autocomplete="off">
     <span class="seg" id="sort"><button type="button" data-k="n"></button><button type="button" data-k="name"></button></span>
@@ -88,23 +91,23 @@ const I18N = {
   it: {
     other: "English", crumb: "Specie", title: "Specie", docTitle: "Specie · DendrOSM",
     lead: "Una scheda per ogni specie: alberi da record, misure tipiche, dove è mappata su OpenStreetMap e come DendrOSM la disegna. Si arriva alla scheda anche dalla specie nella scheda di un albero, sulla mappa.",
-    cmp: "Confronta i record di tutte le specie",
     search: "Cerca per nome scientifico o comune", byName: "Nome", byCount: "Alberi", syn: s => `sinonimo: <i>${s}</i>`,
     count: (n, t) => n === t ? `${t} specie` : `${n} specie su ${t}`,
     trees: n => `${n} alber${n === "1" ? "o" : "i"}`, mon: n => `${n} monumental${n === "1" ? "e" : "i"}`,
     error: "L'elenco delle specie non è disponibile.",
     req: "Richiedi una nuova specie", reqQ: q => `Richiedi «${q}»`, reqSub: "Apre una issue su GitHub",
+    rec: "Record delle specie", recSub: n => `Altezza, circonferenza e chioma a confronto per ${n} specie`,
     foot: "Dati OpenStreetMap (ODbL). Foto da Wikimedia Commons: autore e licenza sono sotto ogni foto."
   },
   en: {
     other: "Italiano", crumb: "Species", title: "Species", docTitle: "Tree species · DendrOSM",
     lead: "A page for each species: record trees, typical sizes, where it is mapped on OpenStreetMap and how DendrOSM draws it. The page of a species also opens from the species in a tree's card, on the map.",
-    cmp: "Compare the records of all species",
     search: "Search by scientific or common name", byName: "Name", byCount: "Trees", syn: s => `synonym: <i>${s}</i>`,
     count: (n, t) => n === t ? `${t} species` : `${n} of ${t} species`,
     trees: n => `${n} tree${n === "1" ? "" : "s"}`, mon: n => `${n} monumental`,
     error: "The list of species is not available.",
     req: "Request a new species", reqQ: q => `Request “${q}”`, reqSub: "Opens an issue on GitHub",
+    rec: "Species records", recSub: n => `Height, circumference and crown compared across ${n} species`,
     foot: "OpenStreetMap data (ODbL). Photos from Wikimedia Commons: author and licence are under each photo."
   }
 };
@@ -134,7 +137,18 @@ function draw() {
   const req = `<li class="item req"><a class="sp-card" href="${esc(REQ_URL + (pre ? "&species=" + encodeURIComponent(pre)
       + "&title=" + encodeURIComponent("Species page: " + pre) : ""))}" target="_blank" rel="noopener"><div class="plus" aria-hidden="true">+</div>
       <div class="txt"><div class="req-name">${esc(pre ? T.reqQ(pre) : T.req)}</div><div class="nums">${T.reqSub}</div></div></a></li>`;
-  el.innerHTML = rows.map(r => {
+  // primo riquadro, solo senza ricerca: la pagina dei record. Disegno fisso a righelli, senza valori veri: barra fino
+  // al più alto, tacca alla fine, pallino della mediana, tacca arancio del record di riferimento (colori di records.html)
+  const bars = [[205, 70, 214], [188, 62, 0], [170, 74, 182], [150, 58, 0], [128, 50, 140]];
+  const rulers = `<svg class="rulers" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${bars.map(([w, d, ref], i) => {
+    const y = 23 + i * 26;
+    return `<rect x="16" y="${y - 3}" width="208" height="6" rx="3" fill="#e2e9e3"/><rect x="16" y="${y - 3}" width="${w}" height="6" rx="3" fill="#a9cdb1"/>`
+      + `<rect x="${15 + w}" y="${y - 6}" width="2" height="12" fill="#2f7d40"/><circle cx="${16 + d}" cy="${y}" r="4.5" fill="#1b6b2c"/>`
+      + (ref ? `<rect x="${15 + ref}" y="${y - 9}" width="2" height="18" fill="#b5651d"/>` : "");
+  }).join("")}</svg>`;
+  const rec = q ? "" : `<li class="item rec"><a class="sp-card" href="records.html">${rulers}
+      <div class="txt"><div class="rec-name">${T.rec}</div><div class="nums">${T.recSub(fmt(LIST.length))}</div></div></a></li>`;
+  el.innerHTML = rec + rows.map(r => {
     const c = common(r), syn = synHit(r);
     const img = r.img ? `<img loading="lazy" alt="" src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(r.img)}?width=500">`
       : `<div class="noimg"></div>`;
@@ -186,7 +200,6 @@ function render() {
   document.getElementById("crumb").textContent = T.crumb;
   document.getElementById("title").textContent = T.title;
   document.getElementById("lead").textContent = T.lead;
-  document.getElementById("cmp").textContent = T.cmp;
   const q = document.getElementById("q");
   q.placeholder = T.search; q.setAttribute("aria-label", T.search);
   for (const b of document.getElementById("sort").children) {
