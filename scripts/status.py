@@ -114,7 +114,7 @@ def inat():
 def pages():
     import build_species as b
     tpl = b.TEMPLATE.read_text(encoding="utf-8")
-    old_tpl, old_data = [], []
+    old_tpl, old_data, old_fields = [], [], []
     for p in sorted(b.OUT_DIR.glob("*.html")):
         d = b.page_data(p)
         if not d:
@@ -133,6 +133,11 @@ def pages():
             old_tpl.append(p.stem)
         if d.get("updated") and days(d["updated"]) > OLD_DAYS:
             old_data.append((p.stem, days(d["updated"])))
+        # dati che lo script di oggi salva e la scheda no (generata prima): quote ("elev", poi "lo"/"hi" per
+        # species/records.html). Si sistemano solo rigenerando la scheda, non rimettendola nel modello
+        st = d.get("stats") or {}
+        if "elev" not in st or (st["elev"] and "lo" not in st["elev"]):
+            old_fields.append(p.stem)
     # specie della lista wiki «Tree species records» (scripts/species_limits.json, nomi con maiuscole in RAW_NAMES)
     # senza una scheda; solo i nomi di specie (due parole o più), non i generi
     have = {x["name"].lower() for x in json.loads((ROOT / "species/index.json").read_text(encoding="utf-8"))["list"]}
@@ -150,8 +155,11 @@ def pages():
     if old_data:
         lines.append(f"{len(old_data)} schede generate più di {OLD_DAYS} giorni fa: "
                      + short(f"{s} ({n} g)" for s, n in sorted(old_data, key=lambda x: -x[1])))
+    if old_fields:
+        lines.append(f"{len(old_fields)} schede senza dati che lo script ora salva (quote per «Record delle specie»): "
+                     + short(old_fields))
     fix = None
-    if old_data or no_page:
+    if old_data or no_page or old_fields:
         fix = 'python.exe -I scripts\\build_species.py "Nome specie" … (con --keep-isolated se basta il modello)'
     elif old_tpl:
         fix = "rimettere le schede nel modello senza rete (chiedere a Claude: page_data di build_species.py)"

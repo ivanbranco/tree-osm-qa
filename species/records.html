@@ -173,7 +173,7 @@
   </div>
   <div class="controls" id="ctl-table"><span id="grpbox"><label class="ctl-l" for="grp" id="grp-l"></label><select id="grp"></select></span></div>
   <div class="controls" id="ctl-chart">
-    <span class="ctl-l" id="m-l"></span><span class="seg" id="m"><button type="button" data-k="height"></button><button type="button" data-k="trunk"></button><button type="button" data-k="crown"></button></span>
+    <span class="ctl-l" id="m-l"></span><span class="seg" id="m"><button type="button" data-k="height"></button><button type="button" data-k="trunk"></button><button type="button" data-k="crown"></button><button type="button" data-k="elev"></button></span>
     <span class="ctl-l" id="cs-l"></span><span class="seg" id="cs"><button type="button" data-k="med"></button><button type="button" data-k="max"></button></span>
   </div>
   <div id="out"></div>
@@ -215,10 +215,11 @@ const I18N = {
     see: "Vedi sulla mappa", ref: "Record di riferimento", srcL: "Fonte", srcNo: "non indicata",
     isoNear: { tree: "Il più vicino: un albero", wood: "Il più vicino: un bosco", forest: "Il più vicino: una foresta", tree_row: "Il più vicino: un filare" },
     isoCap: "Nessun albero, bosco o filare entro 50 km",
-    measure: "Misura", sortBy: "Ordina per", m: { height: "Altezza", trunk: "Circonferenza", crown: "Chioma" },
-    cs: { med: "Mediana" }, csMax: { height: "Più alto", trunk: "Più spesso", crown: "Più larga" },
-    vals: { height: "mediana · più alto (m)", trunk: "mediana · più spesso (m)", crown: "mediana · più larga (m)" },
-    lgMed: "mediana", lgBar: "fino al più alto non segnalato", lgRef: "record di riferimento", lgW: "primo posto segnalato", lgOvf: "fuori scala",
+    measure: "Misura", sortBy: "Ordina per", m: { height: "Altezza", trunk: "Circonferenza", crown: "Chioma", elev: "Quota" },
+    cs: { med: "Mediana" }, csMax: { height: "Più alto", trunk: "Più spesso", crown: "Più larga", elev: "Quota massima" },
+    vals: { height: "mediana · più alto (m)", trunk: "mediana · più spesso (m)", crown: "mediana · più larga (m)", elev: "mediana · più alta (m s.l.m.)" },
+    lgMed: "mediana", lgBar: "fino al più alto non segnalato", lgElev: "dalla quota più bassa alla più alta (senza lo 0,5% più basso e lo 0,5% più alto)",
+    elevOn: n => `quota di ${n} alberi delle regioni`, noElev: "Troppo pochi alberi con la quota", lgRef: "record di riferimento", lgW: "primo posto segnalato", lgOvf: "fuori scala",
     error: "I record delle specie non sono disponibili.",
     foot: `Dati OpenStreetMap (ODbL). Record di riferimento: pagina wiki <a href="${WIKI}" target="_blank" rel="noopener">«Tree species records»</a> (monumentaltrees.com e MASAF).`
   },
@@ -247,10 +248,11 @@ const I18N = {
     see: "See on the map", ref: "Reference record", srcL: "Source", srcNo: "not given",
     isoNear: { tree: "Nearest: a tree", wood: "Nearest: a wood", forest: "Nearest: a forest", tree_row: "Nearest: a tree row" },
     isoCap: "No tree, wood or tree row within 50 km",
-    measure: "Measure", sortBy: "Sort by", m: { height: "Height", trunk: "Circumference", crown: "Crown" },
-    cs: { med: "Median" }, csMax: { height: "Tallest", trunk: "Thickest", crown: "Widest" },
-    vals: { height: "median · tallest (m)", trunk: "median · thickest (m)", crown: "median · widest (m)" },
-    lgMed: "median", lgBar: "up to the largest unflagged value", lgRef: "reference record", lgW: "flagged first place", lgOvf: "off the scale",
+    measure: "Measure", sortBy: "Sort by", m: { height: "Height", trunk: "Circumference", crown: "Crown", elev: "Elevation" },
+    cs: { med: "Median" }, csMax: { height: "Tallest", trunk: "Thickest", crown: "Widest", elev: "Highest" },
+    vals: { height: "median · tallest (m)", trunk: "median · thickest (m)", crown: "median · widest (m)", elev: "median · highest (m a.s.l.)" },
+    lgMed: "median", lgBar: "up to the largest unflagged value", lgElev: "from the lowest to the highest elevation (leaving out the lowest 0.5% and the highest 0.5%)",
+    elevOn: n => `elevation of ${n} trees of the regions`, noElev: "Too few trees with an elevation", lgRef: "reference record", lgW: "flagged first place", lgOvf: "off the scale",
     error: "The species records are not available.",
     foot: `OpenStreetMap data (ODbL). Reference records: wiki page <a href="${WIKI}" target="_blank" rel="noopener">"Tree species records"</a> (monumentaltrees.com and MASAF).`
   }
@@ -374,8 +376,38 @@ function tableHtml(rows) {
 // ---------- grafico: per la misura scelta un righello per specie, tutti sulla stessa scala ----------
 // passo «tondo» (1, 2, 5 × 10^k) per avere circa n tacche fino a max (come niceStep nelle schede)
 const niceStep = (max, n = 5) => { const raw = max / n, p = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 5, 10].map(m => m * p).find(s => s >= raw); };
+// quota: una linea dalla quota più bassa alla più alta (elev di records_row in build_species.py), con la mediana.
+// La scala parte da 0, o più in basso se una specie scende sotto il livello del mare; niente valori segnalati
+function elevChartHtml(rows) {
+  const E = r => r.elev || null;
+  let lo = 0, hi = 0;
+  for (const r of rows) { const e = E(r); if (e) { lo = Math.min(lo, e[0]); hi = Math.max(hi, e[2]); } }
+  const step = niceStep((hi - lo) || 1);
+  const start = Math.floor(lo / step) * step, end = Math.max(start + step / 2, Math.ceil(hi / (step / 2) - 1e-9) * (step / 2));
+  const pct = v => `${(100 * (v - start) / (end - start)).toFixed(3)}%`;
+  sortBy(rows, r => E(r) ? E(r)[S.cs === "max" ? 2 : 1] : null, "desc");
+  const grid = `background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px);background-size:${(100 * step / (end - start)).toFixed(4)}% 100%`;   // start è un multiplo di step: le righe cadono sulle tacche
+  const lines = rows.map(r => {
+    const e = E(r), c = common(r);
+    const marks = `<div class="bg"></div>${e ? `<div class="bar" style="left:${pct(e[0])};width:calc(${pct(e[2])} - ${pct(e[0])})"></div><div class="end" style="left:${pct(e[0])}"></div><div class="end" style="left:${pct(e[2])}"></div><div class="dot" style="left:${pct(e[1])}"></div>` : ""}`;
+    const txt = e ? `<span title="${esc(T.elevOn(fmt(e[3])))}"><span class="vm">${fmt(e[1])}</span> · ${fmt(e[2])}</span>` : `<span class="na" title="${esc(T.noElev)}">–</span>`;
+    return `<div class="crow"><div class="cn"><a href="${esc(r.slug)}.html"${c ? ` title="${esc(c)}"` : ""}><i>${esc(r.name)}</i></a>${c ? `<span class="cm">${esc(c)}</span>` : ""}${MANY_DATES && r.updated ? `<span class="dt">${esc(dateOf(r.updated))}</span>` : ""}</div>
+      <div class="cr"><div class="track" style="${grid}">${marks}</div><div class="ovf"></div></div>
+      <div class="cv">${txt}</div></div>`;
+  });
+  const ticks = [], first = Math.ceil(start / step - 1e-9), last = Math.floor(end / step + 1e-9);
+  for (let i = first; i <= last; i++) {
+    // || 0: Math.ceil(-1e-9) è -0, che si scriverebbe «-0»
+    const v = i * step || 0, cls = i === first && Math.abs(v - start) < 1e-9 ? " first" : i === last && Math.abs(v - end) < 1e-9 ? " last" : "";
+    ticks.push(`<span class="tick${cls}" style="left:${pct(v)}">${fmt(v)}</span>`);
+  }
+  const axis = `<div class="crow axis"><div class="cn"></div><div class="cr"><div class="track">${ticks.join("")}</div><div class="ovf"></div></div><div class="cv">${T.vals.elev}</div></div>`;
+  const legend = `<div class="legend"><span><i class="lg-dot"></i>${T.lgMed}</span><span><i class="lg-bar" style="border-left:2px solid #2f7d40"></i>${T.lgElev}</span></div>`;
+  return `${legend}<div class="chart">${axis}${lines.join("")}</div>`;
+}
 function chartHtml(rows) {
   const m = S.m;
+  if (m === "elev") return elevChartHtml(rows);
   const items = rows.map(r => {
     const ok = okTree(r, m), top = r.rec[m]?.top || null;
     return { r, med: medOf(r, m), ok, max: isTree(ok) ? ok.v : null, ref: m === "crown" ? null : r.ref[m] || null,
@@ -518,7 +550,7 @@ function readHash() {
   S.clean = h.get("clean") === "1";
   S.q = h.get("q") || "";
   S.grp = pick("grp", GROUPS);
-  S.m = pick("m", ["height", "trunk", "crown"]);
+  S.m = pick("m", ["height", "trunk", "crown", "elev"]);
   S.cs = pick("cs", ["med", "max"]);
 }
 const press = (id, cur) => { for (const b of document.getElementById(id).children) b.setAttribute("aria-pressed", b.dataset.k === cur); };

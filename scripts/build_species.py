@@ -108,7 +108,9 @@ def elevation_stats(vals):
     for v in vs:
         if lo <= v <= hi:
             bins[min(n - 1, int((v - start) // step))] += 1
+    # lo, hi: quota più bassa e più alta del grafico (0,5° e 99,5° percentile), per species/records.html
     return {"n": len(vs), "med": round(statistics.median(vs)), "p5": round(q(0.05)), "p95": round(q(0.95)),
+            "lo": round(lo), "hi": round(hi),
             "hist": {"step": step, "start": start, "bins": bins, "under": sum(1 for v in vs if v < lo),
                      "over": sum(1 for v in vs if v > hi)}}
 
@@ -528,9 +530,21 @@ def records_row(d):
     - "ref": {"height" | "trunk": {"v": record della wiki, "src": fonte, "url": pagina della fonte, se c'è}}. La
       fonte è quella della scheda; per le schede generate prima che la scheda la salvasse, quella di
       species_limits.json se il record è lo stesso.
+    - "elev": [quota più bassa, mediana, quota più alta, alberi] (elevation_stats: dallo 0,5° al 99,5° percentile;
+      per le schede generate prima che li salvasse, i bordi delle classi occupate dell'istogramma). Manca sotto
+      MIN_SAMPLE alberi con la quota;
     "updated": la data dei dati della scheda."""
     st, ok_all = d.get("stats") or {}, d.get("records_ok")
     med = {k: [st[k].get("med"), st[k].get("n", 0)] for k in ("height", "trunk", "crown", "h_c", "cr_c") if k in st}
+    ev, elev = st.get("elev"), None
+    if ev:
+        lo, hi = ev.get("lo"), ev.get("hi")
+        if lo is None or hi is None:
+            h = ev["hist"]
+            used = [i for i, c in enumerate(h["bins"]) if c]
+            lo = h["start"] + h["step"] * used[0] if used else ev["p5"]
+            hi = h["start"] + h["step"] * (used[-1] + 1) if used else ev["p95"]
+        elev = [lo, ev["med"], hi, ev["n"]]
     rec = {}
     for k in REC_KEYS:
         lst = (d.get("records") or {}).get(k) or []
@@ -558,7 +572,7 @@ def records_row(d):
             if src.get(f"{key}_url"):
                 ref[k]["url"] = src[f"{key}_url"]
     row = {"name": d["name"], "slug": d["slug"], "it": d["names"].get("it"), "en": d["names"].get("en"),
-           "n": d["total"], "updated": d.get("updated"), "med": med, "rec": rec, "ref": ref}
+           "n": d["total"], "updated": d.get("updated"), "med": med, "elev": elev, "rec": rec, "ref": ref}
     return {k: v for k, v in row.items() if v is not None}
 
 
