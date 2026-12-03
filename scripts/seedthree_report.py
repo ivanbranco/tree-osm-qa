@@ -175,7 +175,8 @@ def report_species():
     latest, day = head["sha"], head["commit"]["committer"]["date"][:10]
     P = presets(latest)
     have = {norm(l) for l in cfg["species"]}
-    new = [(k, l) for k, l in P if norm(l) not in have]
+    skip = set(cfg.get("skip", {}))   # preset che il bake non sa adattare (ceppaia, arbusto, palma)
+    new = [(k, l) for k, l in P if norm(l) not in have and k not in skip]
     trees = read_trees([l for _, l in new])
     rows = sorted(((l, k, trees[norm(l)]) for k, l in new if trees[norm(l)]), key=lambda x: -len(x[2]))
     text = "### SeedThree species\n\n"

@@ -10,8 +10,34 @@
     "Malus domestica": "apple",
     "Platanus occidentalis": "americanSycamore",
     "Acer rubrum": "redMaple",
-    "Platanus × hispanica": "londonPlane"
+    "Platanus × hispanica": "londonPlane",
+    "Acer platanoides": "norwayMaple",
+    "Aesculus hippocastanum": "horseChestnut",
+    "Fraxinus excelsior": "europeanAsh",
+    "Tilia cordata": "smallLeavedLime",
+    "Olea europaea": "olive",
+    "Juglans regia": "walnut",
+    "Acer pseudoplatanus": "sycamoreMaple",
+    "Quercus robur": "englishOak",
+    "Tilia × europaea": "commonLime",
+    "Ficus carica": "fig",
+    "Betula papyrifera": "paperBirch",
+    "Cornus florida": "floweringDogwood",
+    "Punica granatum": "pomegranate",
+    "Pinus ponderosa": "pine",
+    "Pinus taeda": "loblolly",
+    "Quercus alba": "whiteOak",
+    "Fagus grandifolia": "americanBeech",
+    "Populus tremuloides": "quakingAspen"
+  },
+  "_skip": "Preset di SeedThree che non sono un albero a un tronco con livelli di rami (ceppaia, arbusto, palma): il bake non li sa portare alle misure. Non li segnalano come mancanti bake.mjs, scripts/status.py e scripts/seedthree_report.py",
+  "skip": {
+    "commonHornbeam": "Carpinus betulus: ceppaia governata a ceduo (shrub)",
+    "commonJuniper": "Juniperus communis: arbusto (shrub)",
+    "datePalm": "Phoenix dactylifera: palma, senza livelli di rami",
+    "raspberry": "Rubus idaeus: arbusto",
+    "saguaro": "Carnegiea gigantea: cactus"
   },
   "_evergreen": "Specie sempreverdi (chiavi di SeedThree): niente immagine spoglia per le chiome dettagliate della mappa",
-  "evergreen": ["douglasFir"]
+  "evergreen": ["douglasFir", "olive", "pine", "loblolly"]
 }

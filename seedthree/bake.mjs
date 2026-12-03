@@ -263,6 +263,7 @@ fs.writeFileSync(MAN, JSON.stringify(man));
 fs.copyFileSync(path.join(VENDOR, 'LICENSE'), path.join(IMG, 'SeedThree-LICENSE.txt'));   // licenza MIT di SeedThree, con le immagini
 const kb = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((a, f) => a + (f.isDirectory() ? kb(path.join(d, f.name)) : fs.statSync(path.join(d, f.name)).size), 0);
 log(`Immagini in seedthree/img: ${(kb(IMG) / 1048576).toFixed(1)} MB`);
-// specie di SeedThree con alberi nelle regioni ma senza immagini (da aggiungere a species.json, dopo averle provate)
-const missing = Object.values(P).filter((p) => !latins.includes(p.latin) && trees[p.latin]?.length).map((p) => `${p.latin} (${trees[p.latin].length})`);
+// specie di SeedThree con alberi nelle regioni ma senza immagini (da aggiungere a species.json, dopo averle provate);
+// non quelle di skip (preset che il bake non sa adattare)
+const missing = Object.values(P).filter((p) => !latins.includes(p.latin) && !(p.key in (CFG.skip ?? {})) && trees[p.latin]?.length).map((p) => `${p.latin} (${trees[p.latin].length})`);
 if (missing.length) log(`Specie di SeedThree con alberi nei dati ma senza disegni: ${missing.join(', ')}`);

@@ -174,7 +174,7 @@ def seedthree():
     lines = []
     try:
         cat = seedthree_catalog(cfg["commit"])
-        used = set(ours.values())
+        used = set(ours.values()) | set(cfg.get("skip", {}))   # skip: preset che il bake non sa adattare
         free = sorted(((k, n) for k, n in cat.items() if k not in used), key=lambda kv: kv[1])
         new = [f"{latin} ({key})" for key, latin in free if latin.lower() in have]
         if new:

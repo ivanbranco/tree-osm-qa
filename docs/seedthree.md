@@ -22,7 +22,7 @@ A test, not listed among the keyboard shortcuts: the **S** key switches detailed
 
 ## Which trees
 
-Only the species with a model (the species names that the site groups with them count too; the genus alone does not), currently *Prunus avium*, *Pseudotsuga menziesii*, *Liquidambar styraciflua*, *Liriodendron tulipifera*, *Salix babylonica*, *Malus domestica*, *Platanus occidentalis*, *Acer rubrum* and *Platanus × hispanica*. A tree stays schematic, also with the icon pressed, when:
+Only the species with a model (the species names that the site groups with them count too; the genus alone does not), currently *Prunus avium*, *Pseudotsuga menziesii*, *Liquidambar styraciflua*, *Liriodendron tulipifera*, *Salix babylonica*, *Malus domestica*, *Platanus occidentalis*, *Acer rubrum*, *Platanus × hispanica*, *Acer platanoides*, *Aesculus hippocastanum*, *Fraxinus excelsior*, *Tilia cordata*, *Olea europaea*, *Juglans regia*, *Acer pseudoplatanus*, *Quercus robur*, *Tilia × europaea*, *Ficus carica*, *Betula papyrifera*, *Cornus florida*, *Punica granatum*, *Pinus ponderosa*, *Pinus taeda*, *Quercus alba*, *Fagus grandifolia* and *Populus tremuloides*. A tree stays schematic, also with the icon pressed, when:
 
 * it has no `height` (side view) or no circumference (trunk seen from above)
 * the height is outside 2–120 m, or the crown diameter outside 0.1–4 times the height
@@ -52,7 +52,7 @@ npm run bake
 
 The classes and the limits (steps, height and crown/height limits, the stockiest and the most slender trunk) are written by `bake.mjs` in `manifest.json`, and the page and the summaries of the Actions read them from there, so all of them decide in the same way which variant a tree needs and which trees stay schematic anyway.
 
-* **Adding a species**: add it to `species.json` (Latin name and key of the SeedThree preset), run `npm run bake` and check the drawings before publishing them
+* **Adding a species**: add it to `species.json` (Latin name and key of the SeedThree preset), run `npm run bake` and check the drawings before publishing them. Some SeedThree presets are not a tree with one trunk and levels of branches, and the bake cannot fit them to the measurements: the common hornbeam (a coppiced stool), the common juniper (a shrub), the date palm, the raspberry and the saguaro. They are listed in `skip` in `species.json`, and the lists of missing species (`npm run bake`, `scripts/status.py`, the "Update reference lists" summary) leave them out
 * **Changing the version of SeedThree**: change `commit` in `species.json` and run `npm run bake -- --all` (redraws everything); SeedThree is still an alpha version and a new version can change the look of the models
 
 ### Checks in the Actions

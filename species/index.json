@@ -8,6 +8,7 @@
   "acer saccharinum": "acer-saccharinum",
   "aesculus hippocastanum": "aesculus-hippocastanum",
   "alnus glutinosa": "alnus-glutinosa",
+  "betula papyrifera": "betula-papyrifera",
   "betula pendula": "betula-pendula",
   "betula utilis": "betula-utilis",
   "carpinus betulus": "carpinus-betulus",
@@ -18,10 +19,13 @@
   "celtis australis": "celtis-australis",
   "cercis siliquastrum": "cercis-siliquastrum",
   "cinnamomum camphora": "cinnamomum-camphora",
+  "cornus florida": "cornus-florida",
   "corylus colurna": "corylus-colurna",
   "crataegus laevigata": "crataegus-laevigata",
   "cupressus sempervirens": "cupressus-sempervirens",
+  "fagus grandifolia": "fagus-grandifolia",
   "fagus sylvatica": "fagus-sylvatica",
+  "ficus carica": "ficus-carica",
   "ficus macrophylla": "ficus-macrophylla",
   "fraxinus angustifolia": "fraxinus-angustifolia",
   "fraxinus excelsior": "fraxinus-excelsior",
@@ -41,18 +45,23 @@
   "pinus mugo": "pinus-mugo",
   "pinus nigra": "pinus-nigra",
   "pinus pinea": "pinus-pinea",
+  "pinus ponderosa": "pinus-ponderosa",
   "pinus sylvestris": "pinus-sylvestris",
+  "pinus taeda": "pinus-taeda",
   "platanus occidentalis": "platanus-occidentalis",
   "platanus orientalis": "platanus-orientalis",
   "platanus × hispanica": "platanus-x-hispanica",
   "populus alba": "populus-alba",
   "populus nigra": "populus-nigra",
+  "populus tremuloides": "populus-tremuloides",
   "prunus avium": "prunus-avium",
   "prunus cerasifera": "prunus-cerasifera",
   "prunus serrulata": "prunus-serrulata",
   "pseudotsuga menziesii": "pseudotsuga-menziesii",
+  "punica granatum": "punica-granatum",
   "pyrus calleryana": "pyrus-calleryana",
   "pyrus communis": "pyrus-communis",
+  "quercus alba": "quercus-alba",
   "quercus cerris": "quercus-cerris",
   "quercus ilex": "quercus-ilex",
   "quercus pubescens": "quercus-pubescens",
@@ -68,6 +77,7 @@
   "tilia cordata": "tilia-cordata",
   "tilia platyphyllos": "tilia-platyphyllos",
   "tilia tomentosa": "tilia-tomentosa",
+  "tilia × europaea": "tilia-x-europaea",
   "ulmus davidiana": "ulmus-davidiana"
  },
  "list": [
@@ -157,6 +167,16 @@
    "lt": "broadleaved",
    "lc": "deciduous",
    "img": "20120904Alnus_glutinosa01.jpg"
+  },
+  {
+   "name": "Betula papyrifera",
+   "slug": "betula-papyrifera",
+   "en": "Paper birch",
+   "n": 570,
+   "mon": 0,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "13._The_Fall_of_Acadia_(4039110079).jpg"
   },
   {
    "name": "Betula pendula",
@@ -269,6 +289,16 @@
    "img": "Cinnamomum_camphora20050314.jpg"
   },
   {
+   "name": "Cornus florida",
+   "slug": "cornus-florida",
+   "en": "Flowering dogwood",
+   "n": 444,
+   "mon": 0,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "Cornus_florida_Arkansas.jpg"
+  },
+  {
    "name": "Corylus colurna",
    "slug": "corylus-colurna",
    "en": "Turkish hazel",
@@ -301,6 +331,16 @@
    "img": "Εθνικός_Δρυμός_Σαμαριάς.jpg"
   },
   {
+   "name": "Fagus grandifolia",
+   "slug": "fagus-grandifolia",
+   "en": "American Beech",
+   "n": 13,
+   "mon": 2,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "Beech_with_Branches.jpg"
+  },
+  {
    "name": "Fagus sylvatica",
    "slug": "fagus-sylvatica",
    "it": "Faggio",
@@ -310,6 +350,17 @@
    "lt": "broadleaved",
    "lc": "deciduous",
    "img": "Fagus-sylvatica-cansiglio-forest-italy.jpg"
+  },
+  {
+   "name": "Ficus carica",
+   "slug": "ficus-carica",
+   "it": "Ficoraccia",
+   "en": "Common fig",
+   "n": 1409,
+   "mon": 14,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "Ficus_carica_L,_1771.jpg"
   },
   {
    "name": "Ficus macrophylla",
@@ -523,6 +574,15 @@
    "img": "Pinus_pinea_Wellington_Botanic_Gardens.jpg"
   },
   {
+   "name": "Pinus ponderosa",
+   "slug": "pinus-ponderosa",
+   "en": "Yellow pine",
+   "n": 86,
+   "mon": 2,
+   "lt": "needleleaved",
+   "lc": "evergreen"
+  },
+  {
    "name": "Pinus sylvestris",
    "slug": "pinus-sylvestris",
    "it": "Pini silvestri",
@@ -532,6 +592,15 @@
    "lt": "needleleaved",
    "lc": "evergreen",
    "img": "Skuleskogen_pine.jpg"
+  },
+  {
+   "name": "Pinus taeda",
+   "slug": "pinus-taeda",
+   "en": "Loblolly pine",
+   "n": 34,
+   "mon": 3,
+   "lt": "needleleaved",
+   "lc": "evergreen"
   },
   {
    "name": "Platanus occidentalis",
@@ -599,6 +668,16 @@
    "img": "Populus_nigra_kz1.jpg"
   },
   {
+   "name": "Populus tremuloides",
+   "slug": "populus-tremuloides",
+   "en": "Quaking aspen",
+   "n": 2,
+   "mon": 0,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "2013-10-06_15_04_21_Aspens_during_autumn_along_the_Changing_Canyon_Nature_Trail_in_Lamoille_Canyon,_Nevada.jpg"
+  },
+  {
    "name": "Prunus avium",
    "slug": "prunus-avium",
    "it": "Ciliegio",
@@ -643,6 +722,14 @@
    "img": "Pseudotsuga_menziesii_4584.JPG"
   },
   {
+   "name": "Punica granatum",
+   "slug": "punica-granatum",
+   "it": "Melograno",
+   "en": "Pomegranate",
+   "n": 310,
+   "mon": 2
+  },
+  {
    "name": "Pyrus calleryana",
    "slug": "pyrus-calleryana",
    "en": "Bradford pear",
@@ -661,6 +748,16 @@
    "lt": "broadleaved",
    "lc": "deciduous",
    "img": "Pears.jpg"
+  },
+  {
+   "name": "Quercus alba",
+   "slug": "quercus-alba",
+   "en": "Eastern white oak",
+   "n": 32,
+   "mon": 5,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "Keeler_Oak_Tree_-_distance_photo,_May_2013.jpg"
   },
   {
    "name": "Quercus cerris",
@@ -826,6 +923,19 @@
    "lt": "broadleaved",
    "lc": "deciduous",
    "img": "Tilia-tomentosa.JPG"
+  },
+  {
+   "name": "Tilia × europaea",
+   "slug": "tilia-x-europaea",
+   "en": "Common lime",
+   "syn": [
+    "Tilia × vulgaris"
+   ],
+   "n": 28121,
+   "mon": 243,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "Common_limes,_avenue.jpg"
   },
   {
    "name": "Ulmus davidiana",
