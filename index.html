@@ -660,7 +660,8 @@ const I18N = {
     keyD: "La scheda di un albero con errori preso a caso",
     keyJ: "Con una regione aperta, da zoom 17: passa a JOSM le correzioni degli alberi in vista (fino a 25)",
     keyE: "Modalità esperto: cerchia gli alberi in vista con un consiglio e senza errori; J funziona da zoom 10 con fino a 100 alberi",
-    keyEInat: "Passa dalla specie scelta a tutte le specie, e ritorno",
+    keyEInat: "Modalità esperto: mostra in nero anche le osservazioni che di solito non compaiono",
+    keySInat: "Passa dalla specie scelta a tutte le specie, e ritorno",
     keyEnter: "Su una riga della legenda o dei record, su ♂ / ♀ e sulle foto: la apre o la evidenzia",
     keyEsc: "Chiude un riquadro o una finestra",
     keyMove: "Sposta la mappa e cambia lo zoom",
@@ -855,8 +856,8 @@ const I18N = {
       by: (user, date) => `di ${user}${date ? ", " + date : ""}`,
       acc: m => `accuratezza ${m} m`,
       noAcc: "accuratezza non indicata",
-      // tasto H: anche le osservazioni nascoste di solito, in nero
-      allOn: "Anche le nascoste (tasto H): in nero le osservazioni che di solito non compaiono.",
+      // tasto E: anche le osservazioni nascoste di solito, in nero
+      allOn: "Anche le nascoste (tasto E): in nero le osservazioni che di solito non compaiono.",
       legHid: "osservazione che di solito non compare",
       hidList: "Di solito non compaiono",
       hidTitle: "Di solito non compare",
@@ -1534,7 +1535,8 @@ const I18N = {
     keyD: "The card of a random tree with errors",
     keyJ: "With a region open, from zoom 17: passes to JOSM the fixes of the trees in view (up to 25)",
     keyE: "Expert mode: rings the trees in view with a hint and no errors; J works from zoom 10 with up to 100 trees",
-    keyEInat: "Switches from the chosen species to all species, and back",
+    keyEInat: "Expert mode: also shows in black the observations that usually do not appear",
+    keySInat: "Switches from the chosen species to all species, and back",
     keyEnter: "On a row of the legend or of the records, on ♂ / ♀ and on the photos: opens or highlights it",
     keyEsc: "Closes a pop-up or a window",
     keyMove: "Moves the map and zooms in and out",
@@ -1720,7 +1722,7 @@ const I18N = {
       by: (user, date) => `by ${user}${date ? ", " + date : ""}`,
       acc: m => `accuracy ${m} m`,
       noAcc: "accuracy not given",
-      allOn: "Hidden ones too (H key): the observations that usually do not appear are shown in black.",
+      allOn: "Hidden ones too (E key): the observations that usually do not appear are shown in black.",
       legHid: "observation that usually does not appear",
       hidList: "Usually not shown",
       hidTitle: "Usually not shown",
@@ -2944,7 +2946,8 @@ if (!WORLD && !INAT_SP) {   // niente dado neanche sulla mappa delle osservazion
 }
 // Pulsante ? (anche tasto ?): la finestra con le scorciatoie da tastiera, sotto lo sfondo e sopra il dado. Sugli schermi
 // touch senza mouse è nascosto (CSS .keys-ctrl). Sulla mappa dei monumentali mancano D, J ed E, che lì non funzionano;
-// su quella delle osservazioni di iNaturalist manca D, ed E ha il suo significato (specie ↔ tutte le specie)
+// su quella delle osservazioni di iNaturalist manca D, E è la sua modalità esperto (anche le osservazioni nascoste) e
+// c'è S (specie ↔ tutte le specie)
 const keysBtn = document.createElement("button");
 keysBtn.type = "button"; keysBtn.className = "gray-bg"; keysBtn.title = L.keysBtn; keysBtn.setAttribute("aria-label", L.keysBtn);
 keysBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><text x="12" y="17.5" text-anchor="middle" `
@@ -2952,7 +2955,7 @@ keysBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden
 function openKeys() {
   const dlg = document.getElementById("keys"), k = (...a) => a.map(x => `<kbd>${esc(x)}</kbd>`).join(" ");
   const rows = [[k("Z"), L.keyZ], [k("C"), L.keyC], [k("B"), L.keyB], !WORLD && !INAT_SP && [k("D"), L.keyD], !WORLD && [k("J"), L.keyJ],
-    !WORLD && [k("E"), INAT_SP ? L.keyEInat : L.keyE], [k("Enter") + " " + k("Space"), L.keyEnter], [k("Esc"), L.keyEsc], [k("←", "↑", "→", "↓", "+", "−"), L.keyMove]];
+    INAT_SP && [k("S"), L.keySInat], !WORLD && [k("E"), INAT_SP ? L.keyEInat : L.keyE], [k("Enter") + " " + k("Space"), L.keyEnter], [k("Esc"), L.keyEsc], [k("←", "↑", "→", "↓", "+", "−"), L.keyMove]];
   document.getElementById("keys-title").textContent = L.keysTitle;
   document.getElementById("keys-body").innerHTML = rows.filter(Boolean).map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join("")
     + `<tr><td colspan="2" style="color:#666;font-size:12px;padding-top:8px">${esc(L.keyNote)}</td></tr>`;
@@ -4825,11 +4828,14 @@ map.on("load", async () => {
   map.on("moveend", () => { if (hintsOn) { clearTimeout(hintTimer); hintTimer = setTimeout(updateHintMarks, 100); } });
   for (const sel of [taxSel, issSel]) sel.addEventListener("change", () => { if (hintsOn) updateHintMarks(); });
   addEventListener("keydown", e => {
-    if (e.key.toLowerCase() !== "e" || e.ctrlKey || e.metaKey || e.altKey || WORLD) return;
     if (e.target.closest?.("input, select, textarea, [contenteditable], dialog") || document.querySelector("dialog[open]")) return;
-    // osservazioni di iNaturalist: niente modalità esperto; E passa dalla specie a tutte le specie e torna all'ultima
-    // specie aperta (inatLast, ricordata nel browser; se non c'è, da «all» E non fa niente)
-    if (INAT_SP) { const to = INAT_SP.all ? inatLast() : "all"; if (to) inatGo(to); return; }
+    if (INAT_SP && e.key.toLowerCase() === "s" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const to = INAT_SP.all ? inatLast() : "all"; if (to) inatGo(to); return;
+    }
+    if (e.key.toLowerCase() !== "e" || e.ctrlKey || e.metaKey || e.altKey || WORLD) return;
+    // osservazioni di iNaturalist: E è la loro modalità esperto (allObs, più giù); qui S passa dalla specie a tutte le
+    // specie e torna all'ultima specie aperta (inatLast, ricordata nel browser; se non c'è, da «all» S non fa niente)
+    if (INAT_SP) return;
     hintsOn = !hintsOn; document.body.classList.toggle("expert", hintsOn); updateHintMarks();
   });
   // anche i tronchi (singoli e multipli) aprono la scheda: da zoom 16 sono disegnati sopra la chioma
@@ -5575,7 +5581,7 @@ map.on("load", async () => {
     };
     const classify = () => {
       for (const o of obs) {
-        // nascosta di solito (tasto H): solo il punto nero, senza alberi candidati né linee
+        // nascosta di solito (tasto E): solo il punto nero, senza alberi candidati né linee
         if (o.hid) { o.ref = null; o.cand = []; o.cls = 0; continue; }
         o.ref = refOf.get(String(o.id)) || null;    // albero che ha già l'osservazione in ref:inaturalist.org
         // con ref la linea va solo verso quell'albero, a qualunque distanza
@@ -5605,7 +5611,7 @@ map.on("load", async () => {
       // Meno richieste a iNaturalist: (1) se i conteggi della regione non hanno nessuna osservazione nella vista, niente
       // richiesta (quelle arrivate dopo i conteggi si vedono al prossimo aggiornamento); (2) una vista già chiesta dentro
       // una più grande già scaricata si ritaglia da quella, senza richiesta.
-      // con il tasto H (allObs) i conteggi non contano: comprendono solo le osservazioni mostrate di solito
+      // con il tasto E (allObs) i conteggi non contano: comprendono solo le osservazioni mostrate di solito
       const counted = !allObs && inatTodo && inatTodo.dates[current], inView = c => b.contains([c[0], c[1]]);
       if (counted && !(inatTodo.points[current] || []).some(inView)) { obs = []; total = 0; state = ""; classify(); return; }
       const vb = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
@@ -5697,7 +5703,7 @@ map.on("load", async () => {
       if (!box.open) return;
       const item = o => `<li>${o.ref ? `<span class="inat-star" style="color:${INAT_STAR}">★</span>` : dot(o.hid ? INAT_HID : INAT_CLS[o.cls].col)}<a href="#" data-obs="${o.id}">${o.id}</a>${sp.all ? ` <i>${esc(o.sp.name)}</i>` : ""} <span class="note">${esc(o.hid ? L.inat.hidShort(o.hid, o.acc) : o.ref ? L.inat.refShort(o.ref.properties.id)
         : o.cand.length ? L.inat.cand(o.cand.length, Math.round(o.cand[0].d)) : L.inat.noCandShort)}</span></li>`;
-      // da collegare: prima le più precise (accuratezza in metri, poi meno alberi nel raggio); le nascoste (tasto H) a parte
+      // da collegare: prima le più precise (accuratezza in metri, poi meno alberi nel raggio); le nascoste (tasto E) a parte
       const hidd = obs.filter(o => o.hid), shown = obs.filter(o => !o.hid);
       const refd = shown.filter(o => o.ref), near = shown.filter(o => !o.ref && o.cand.length)
         .sort((a, b) => a.acc - b.acc || a.cand.length - b.cand.length), far = shown.filter(o => !o.cand.length);
@@ -5731,9 +5737,10 @@ map.on("load", async () => {
       fitSideLists();
     }
     onInatToggle = renderInat;
-    // tasto H: accende e spegne allObs (non si ricorda: alla prossima apertura è spento); la vista si ricarica subito
+    // tasto E (modalità esperto, come sulla mappa QA): accende e spegne allObs (non si ricorda: alla prossima apertura
+    // è spento); la vista si ricarica subito
     addEventListener("keydown", e => {
-      if (e.key.toLowerCase() !== "h" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "e" || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target.closest?.("input, select, textarea, [contenteditable], dialog") || document.querySelector("dialog[open]")) return;
       allObs = !allObs; document.body.classList.toggle("expert", allObs);
       if (popup) popup.remove();
