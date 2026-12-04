@@ -6146,12 +6146,25 @@ def last_run(slug, regions_index, hist):
 OLDEST = {"oldest": 1, "three-oldest": 3}   # nome -> quanti paesi o regioni senza gruppo
 
 
+def downloaded(regions_index):
+    """Le regioni di regions.json già in data/index.json. Quelle mai scaricate (es. le regioni russe aggiunte senza
+    dati) non entrano in "oldest", "three-oldest" e "all-but-recent": si scaricano solo chiamandole per nome o con il
+    loro gruppo, come gli stati USA che si aggiungono quando qualcuno li chiede."""
+    out = [r for r in REGIONS if r["slug"] in regions_index]
+    if len(out) < len(REGIONS):
+        print(f"saltate {len(REGIONS) - len(out)} regioni mai scaricate: "
+              + ", ".join(r["slug"] for r in REGIONS if r["slug"] not in regions_index), flush=True)
+    return out
+
+
 def oldest(groups, regions_index, n=1):
-    """Per "oldest" / "three-oldest": gli n paesi (tutte le loro regioni) o regioni senza gruppo scaricati meno di
-    recente. La data di un paese è quella della sua regione scaricata meno di recente; a parità di data vale
-    l'ordine di regions.json (sorted è stabile)."""
+    """Per "oldest" / "three-oldest": gli n paesi (tutte le loro regioni già scaricate) o regioni senza gruppo
+    scaricati meno di recente. La data di un paese è quella della sua regione scaricata meno di recente; a parità di
+    data vale l'ordine di regions.json (sorted è stabile)."""
     hist = load_json(HISTORY)
-    units = list(groups.values()) + [[r] for r in REGIONS if not r.get("group")]
+    ok = {r["slug"] for r in downloaded(regions_index)}
+    units = [u for u in ([[r for r in g if r["slug"] in ok] for g in groups.values()]
+                         + [[r] for r in REGIONS if not r.get("group") and r["slug"] in ok]) if u]
     dates = [min(last_run(r["slug"], regions_index, hist) for r in u) for u in units]
     out = []
     for i in sorted(range(len(units)), key=lambda k: dates[k])[:n]:
@@ -6165,11 +6178,11 @@ RECENT_DAYS = 7   # "all-but-recent": salta le regioni scaricate negli ultimi 7 
 
 def all_but_recent(regions_index):
     """Per "all-but-recent": tutte le regioni, nell'ordine di regions.json, tranne quelle scaricate (con o senza
-    successo, come per "oldest") negli ultimi RECENT_DAYS giorni, oggi compreso."""
+    successo, come per "oldest") negli ultimi RECENT_DAYS giorni, oggi compreso, e quelle mai scaricate."""
     hist = load_json(HISTORY)
     limit = time.strftime("%Y-%m-%d", time.gmtime(time.time() - (RECENT_DAYS - 1) * 86400))
     out, skipped = [], []
-    for r in REGIONS:
+    for r in downloaded(regions_index):
         (skipped if last_run(r["slug"], regions_index, hist) >= limit else out).append(r)
     print(f"all-but-recent: {len(out)} regioni"
           + (f" ({', '.join(r['slug'] for r in out)})" if out else "")
