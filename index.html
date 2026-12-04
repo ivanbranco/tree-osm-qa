@@ -675,7 +675,7 @@ const I18N = {
       noneWide: "Nessun albero in vista ha una correzione da passare a JOSM.",
       ask: (n, all, max) => `Mandare a JOSM le correzioni di ${n} alberi${all > n ? ` (i primi ${max} di ${all} in vista)` : ""}? JOSM le mostra una alla volta prima di applicarle.`,
       fail: "JOSM non risponde: controllare che sia aperto con il controllo remoto attivo e che il browser possa accedere alla rete locale." },
-    allRegions: "← Tutte le nazioni", chooseRegion: "Scegli una regione…",
+    allRegions: "← Tutte le nazioni", backTo: n => `Torna a: ${n}`,chooseRegion: "Scegli una regione…",
     requestRegion: "+ Richiedi una nuova regione…", reqAsk: "Vuoi aggiungere questa regione a DendrOSM?",
     reqContact: (gh, osm) => `${gh("Apri una issue")} o ${osm("scrivimi")}`,
     scaleLow: "meno errori", scaleHigh: "più errori", tipErr: p => ` · ${p} con errori`,
@@ -1538,7 +1538,7 @@ const I18N = {
       noneWide: "No tree in view has a fix to pass to JOSM.",
       ask: (n, all, max) => `Send the fixes of ${n} trees to JOSM${all > n ? ` (the first ${max} of ${all} in view)` : ""}? JOSM shows them one at a time before applying them.`,
       fail: "JOSM does not respond: check that it is open with remote control enabled and that the browser may access the local network." },
-    allRegions: "← All countries", chooseRegion: "Choose a region…",
+    allRegions: "← All countries", backTo: n => `Back to ${n}`,chooseRegion: "Choose a region…",
     requestRegion: "+ Request a new region…", reqAsk: "Would you like this region on DendrOSM?",
     reqContact: (gh, osm) => `${gh("Open an issue")} or ${osm("message me")}`,
     scaleLow: "fewer errors", scaleHigh: "more errors", tipErr: p => ` · ${p} with errors`,
@@ -4959,7 +4959,7 @@ map.on("load", async () => {
         .then(fc => { if (seq === loadSeq) setCands(fc.features || []); }).catch(() => {});
     }
     zoomBack = null;                                  // il ritorno del tasto Z vale solo nella regione in cui si è zoomato
-    setCurrent(slug); regSel.value = slug; overviewBtn.hidden = false;
+    setCurrent(slug); regSel.value = slug; overviewBtn.hidden = false; setOverviewTitle();
     document.getElementById("count").textContent = L.loading(regionName(slug));
     // Caricamento in due fasi: prima il file ridotto (<slug>.min, solo alberi con errori e monumentali, gli unici
     // visibili a zoom basso) che MapLibre prepara in un attimo; poi, in secondo piano, il file completo. Se il file
@@ -5061,9 +5061,20 @@ map.on("load", async () => {
     if (regSel.value === "__request") { window.open(ISSUE_URL, "_blank", "noopener"); regSel.value = current || ""; return; }
     return regSel.value ? selectRegion(regSel.value) : unloadRegion();
   };
-  overviewBtn.onclick = unloadRegion;
-  // suggerimento del tasto con le quattro frecce: il testo di allRegions senza la freccia (era il testo del vecchio pulsante)
-  overviewBtn.title = L.allRegions.replace(/^←\s*/, ""); overviewBtn.setAttribute("aria-label", overviewBtn.title);
+  // tasto con le quattro frecce: da una regione di una nazione divisa in regioni torna alla nazione (le sue regioni),
+  // dalla nazione (o da una regione senza nazione) torna a tutte le nazioni
+  overviewBtn.onclick = () => {
+    const g = current && groupOf(current);
+    if (g) { clearRegion(); openCountry(g); } else unloadRegion();
+    setOverviewTitle();
+  };
+  // suggerimento del tasto: il nome della nazione, oppure il testo di allRegions senza la freccia
+  function setOverviewTitle() {                       // dichiarata così si può chiamare anche da loadRegion
+    const g = current && groupOf(current);
+    overviewBtn.title = g ? L.backTo(groupName(g)) : L.allRegions.replace(/^←\s*/, "");
+    overviewBtn.setAttribute("aria-label", overviewBtn.title);
+  }
+  setOverviewTitle();
 
   const HIST = (await historyP) || {};   // storico degli errori: classifica (posizione precedente) e grafico
 
@@ -6791,8 +6802,8 @@ function panoCredit(f) {
   return [author, lic];
 }
 
-// ---- Galleria delle foto dell'albero: tutte le foto delle fonti che la scheda conosce, la foto della scheda per
-// prima: file di Commons (wikimedia_commons, image, l'immagine e la veduta invernale di Wikidata), i file della categoria
+// ---- Galleria delle foto dell'albero: tutte le foto delle fonti che la scheda conosce, dalla più
+// recente (galOrdered): file di Commons (wikimedia_commons, image, l'immagine e la veduta invernale di Wikidata), i file della categoria
 // di Commons, Panoramax, Fotoshi, Google Foto, image=* con l'indirizzo di un'immagine, le foto delle osservazioni di
 // iNaturalist (ref:inaturalist.org e, solo piante, quelle collegate con il campo; solo foto con una licenza Creative
 // Commons, come la foto della scheda). L'icona in alto a destra sulla foto compare con almeno due foto. Le foto di
@@ -6980,11 +6991,10 @@ function galPrep(root) {
   const b = root?.querySelector(".gal-pick"), t = b && galTrees.get(b.dataset.id);
   if (t) galMore(t).then(() => { if (b.isConnected) galBadge(b, t); });
 }
-// la foto della scheda prima, poi le altre dalla più recente; quelle senza data in fondo
+// dalla più recente alla più vecchia; quelle senza data in fondo, nell'ordine della lista (la foto della scheda prima)
 function galOrdered(t) {
-  const rest = t.list.slice(t.main ? 1 : 0).map((x, i) => [x, i])
+  return t.list.map((x, i) => [x, i])
     .sort(([a, i], [b, j]) => (b.date || "").localeCompare(a.date || "") || i - j).map(([x]) => x);
-  return t.main ? [t.list[0], ...rest] : rest;
 }
 const galFmtDate = d => { const [y, m, g] = d.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, g || 1)).toLocaleDateString(LOC, { timeZone: "UTC", year: "numeric", month: "long", ...(g ? { day: "numeric" } : {}) }); };
@@ -7001,8 +7011,12 @@ async function openGallery(btn) {
   await galMore(t);
   if (galState?.t !== t) return;
   galRender();
+  const first = galState.key;
   await galDetails(t);
-  if (galState?.t === t && dlg.open) galRender();
+  if (galState?.t !== t || !dlg.open) return;
+  // con le date l'ordine cambia: se non si è passati ad altre foto, si mostra la nuova prima (la più recente)
+  if (galState.key === first && galState.f === "all") galState.key = null;
+  galRender();
 }
 function galRender() {
   const { t } = galState, lat = Number(t.pos?.[1]) || 0, tropics = Math.abs(lat) < GAL_TROPIC, G = L.gal;
