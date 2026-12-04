@@ -162,6 +162,19 @@ def species_spots():
             for m in re.finditer(r'"([A-Z][a-z]+ [a-z-]+)": \{ leaf: ' + cols + r', autumn: ' + cols + r' \}', block)}
 
 
+def species_seasons():
+    """Calendari propri di alcune specie (SPECIES_SEASONS di index.html): {specie: {"leaves": [primo, ultimo mese],
+    "autumn": [...], "bare": [...]}}, emisfero nord. La scheda li mostra al posto dei mesi di tutte le caducifoglie."""
+    src = (ROOT / "index.html").read_text(encoding="utf-8")
+    block = src[src.index("const SPECIES_SEASONS = {"):]
+    block = block[:block.index("};")]
+    rng = r'\[(\d+), (\d+)\]'
+    return {m.group(1): {"leaves": [int(m.group(2)), int(m.group(3))], "autumn": [int(m.group(4)), int(m.group(5))],
+                         "bare": [int(m.group(6)), int(m.group(7))]}
+            for m in re.finditer(r'"([A-Z][a-z]+ [a-z-]+)": \{ leaves: ' + rng + r', autumn: ' + rng + r', bare: ' + rng + r' \}',
+                                 block)}
+
+
 # corteccia di un colore proprio (TRUNK_COLOR in index.html: tenerli uguali; Populus alba: il colore del tronco giovane)
 BARK = {"Betula utilis": "#f4f1e8", "Acer griseum": "#b5532b", "Populus alba": "#d3d3ca"}
 
@@ -719,6 +732,7 @@ def build_data(n, s, rinfo, index, sp_trees, group_of, area, updated):
         "wp": wikipedia_info(qid),
         "spColor": species_colors().get(n),
         "spots": species_spots().get(n),
+        "seasons": species_seasons().get(n),
         "bark": BARK.get(n),
         "sex": sex_info(n, s["sex"]),
         "synonyms": synonyms_of(n, s["syn"]),

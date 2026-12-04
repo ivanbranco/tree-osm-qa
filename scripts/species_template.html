@@ -794,7 +794,7 @@ function treeSvg({ fill, opacity = 0.55, stroke = "#1b6b2c", sw = 1.2, fruits = 
   }
   return s;
 }
-const monthRange = (a, b) => `${T.months[a - 1]} – ${T.months[b - 1]}`;
+const monthRange = (a, b) => a === b ? T.months[a - 1] : `${T.months[a - 1]} – ${T.months[b - 1]}`;
 const monthList = ms => { // mesi consecutivi uniti: [7,8,9] -> lug – set
   if (!ms.length) return T.always;
   const s = [...ms].sort((a, b) => a - b), out = []; let st = s[0], pr = s[0];
@@ -814,8 +814,10 @@ function looks() {
   const tile = (title, sub, body, season, own) => `<div class="look">
     <svg viewBox="0 0 200 200">${body}</svg><h3>${title}</h3>${badge(own)}<p>${sub}</p>${link(season)}</div>`;
   const base = CYCLE_COLOR(D.lc || "");
+  // mesi delle tre fasi: quelli della specie (D.seasons, SPECIES_SEASONS di index.html) o quelli di tutte le caducifoglie
+  const cal = D.seasons || { leaves: [4, 9], autumn: [10, 11], bare: [12, 3] }, rg = r => monthRange(r[0], r[1]);
   const leafFill = scLeaf ? sc[0] : base;
-  const leafSub = scLeaf && sc[1] ? monthList(sc[1]) : dec ? monthRange(4, 9) : T.evergreen;
+  const leafSub = scLeaf && sc[1] ? monthList(sc[1]) : dec ? rg(cal.leaves) : T.evergreen;
   // chioma a macchiette (D.spots): colori propri con le foglie e in autunno, sul calendario di tutte le caducifoglie
   const sp2 = D.spots;
   const tiles = [sp2 ? tile(T.leaves, monthRange(4, 9), treeSvg({ fill: sp2.leaf[0], opacity: 0.7, spots: sp2.leaf.slice(1) }), "leaves", true)
@@ -826,9 +828,9 @@ function looks() {
     tiles.push(tile(T.autumn, monthList(sc[1]), treeSvg({ fill: sc[0], opacity: 0.7 }), "autumn", true));
   } else if (dec && broad) {
     const four = AUTUMN_TONES.map((c, i) => treeSvg({ fill: c, opacity: 0.7, id: 1234567 + i * 7919 }, 55 + (i % 2) * 90, 55 + Math.floor(i / 2) * 90, 40)).join("");
-    tiles.push(tile(T.autumn, `${monthRange(10, 11)}. ${T.autumnInfo}`, four, "autumn", false));
+    tiles.push(tile(T.autumn, `${rg(cal.autumn)}. ${T.autumnInfo}`, four, "autumn", false));
   }
-  if (dec) tiles.push(tile(T.bare, monthRange(12, 3), treeSvg({ fill: "#cdbb9f", opacity: 0.02, stroke: "#7d6650", sw: 1.6 }), "bare", null));
+  if (dec) tiles.push(tile(T.bare, rg(cal.bare), treeSvg({ fill: "#cdbb9f", opacity: 0.02, stroke: "#7d6650", sw: 1.6 }), "bare", null));
   if (D.fruit) tiles.push(tile(T.fruits, monthList(D.fruit.months), treeSvg({ fill: base, fruits: D.fruit.color }), "", true));
   const issue = `${ISSUE}&title=${encodeURIComponent("Rendering: " + D.name)}&species=${encodeURIComponent(D.name)}`;
   return `<section><h2>${T.lookTitle}</h2><p class="lead">${T.lookLead}</p><div class="looks">${tiles.join("")}</div>

@@ -566,7 +566,8 @@ const INAT_TAXA = {
   "acer-negundo": { "name": "Acer negundo", "genus": "Acer", "taxon": 47726 },
   "populus-nigra": { "name": "Populus nigra", "genus": "Populus", "taxon": 47565 },
   "cedrus-deodara": { "name": "Cedrus deodara", "genus": "Cedrus", "taxon": 69820 },
-  "sequoia-sempervirens": { "name": "Sequoia sempervirens", "genus": "Sequoia", "taxon": 47372 }
+  "sequoia-sempervirens": { "name": "Sequoia sempervirens", "genus": "Sequoia", "taxon": 47372 },
+  "adansonia-digitata": { "name": "Adansonia digitata", "genus": "Adansonia", "taxon": 81500 }
 };
 const INAT_PAGE = new URLSearchParams(location.search).get("inat");
 // ?inat=all: le osservazioni di tutte le specie di INAT_TAXA insieme (INAT_SP.all; il nome lo dà L.inat.allName)
@@ -2676,6 +2677,11 @@ const seededRnd = id => { let s = Math.imul((id || 0) % 4294967296, 2654435761) 
 // uno proprio in SPECIES_COLORS). Calendario di default per l'emisfero nord, [primo mese, ultimo mese] di ogni fase; a sud dell'equatore i
 // mesi si spostano di 6. Una regione può averne uno suo (stessa forma). #season=leaves|autumn|bare forza una fase.
 const SEASONS_DEFAULT = { leaves: [4, 9], autumn: [10, 11], bare: [12, 3] };
+// Specie con un calendario proprio (stessa forma, emisfero nord, a sud spostato di 6), che vale al posto di quello della
+// regione. Baobab: spoglio nella stagione secca, con le foglie da giugno a ottobre nel Sahel e da dicembre ad aprile
+// nell'Africa australe. Le schede delle specie lo leggono da qui (build_species.py, species_seasons)
+const SPECIES_SEASONS = {
+  "Adansonia digitata": { leaves: [6, 10], autumn: [11, 11], bare: [12, 5] } };
 // transizioni graduali: ogni albero è in anticipo o in ritardo di un numero fisso di giorni (da -SEASON_SHIFT a
 // +SEASON_SHIFT, dall'id), così intorno al cambio di fase una parte degli alberi è già nella fase successiva
 const SEASON_SHIFT = 10;
@@ -2712,6 +2718,8 @@ const markColors = (fc, cal, feats, idOf) => {
     if (c === undefined) { const k = speciesKey(s); colorOf.set(s, c = k && (SPECIES_COLORS[k] || (SPECIES_SPOTS[k] && { spots: SPECIES_SPOTS[k] })) || null); }
     return c;
   };
+  const calOf = new Map();
+  const speciesCal = s => { let c = calOf.get(s); if (c === undefined) calOf.set(s, c = SPECIES_SEASONS[speciesKey(s)] || null); return c; };
   for (const f of feats || fc.features) {
     const p = f.properties, lat = f.geometry.coordinates[1], id = idOf ? idOf(p) : p.id || 0;
     const month = lat < 0 ? mS : mN;
@@ -2731,7 +2739,10 @@ const markColors = (fc, cal, feats, idOf) => {
     let ph = "l";
     if (SEASON_FORCE) ph = (SEASON_FORCE === "b" ? bare : SEASON_FORCE === "a" && (seas || (c && c[2]))) ? SEASON_FORCE : "l";
     else if (c && c[2]) ph = now ? "a" : bare && calPhase(cal, month) === "b" ? "b" : "l";
-    else if (bare && (!p.sc || spots)) { ph = calPhase(cal, shiftedMonth(id, lat, months)); if (ph === "a" && !seas) ph = "l"; }
+    else if (bare && (!p.sc || spots)) {
+      const own = p.species ? speciesCal(p.species) : null;   // calendario della specie, se ne ha uno
+      ph = calPhase(own || cal, shiftedMonth(id, lat, months)); if (ph === "a" && !seas) ph = "l";
+    }
     if (ph === "l") continue;
     p.ph = ph;
     if (ph === "a") { if (seas) p.at = autumnTone(id); if (c && c[2]) p.asc = c[0]; if (spots) p.asc = spots.autumn[0]; }
