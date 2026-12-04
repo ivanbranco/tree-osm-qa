@@ -4004,8 +4004,13 @@ map.on("load", async () => {
   const issSel = document.getElementById("issue");
   // tasto accanto al menu delle specie: la scheda della specie scelta, se ne ha una (species/index.json), altrimenti
   // l'elenco delle schede (species/index.html). Funziona anche senza regione caricata
+  // Osservazioni di iNaturalist (INAT_SP): il tasto va a destra del menu delle specie di iNaturalist e apre la scheda
+  // della specie scelta («Tutte le specie»: l'elenco delle schede)
   const spBtn = document.getElementById("sp-pages");
-  const spBtnPage = () => { const v = taxSel.value; return v.startsWith("s:") ? speciesPage({ species: v.slice(2) }) : null; };
+  if (INAT_SP) document.getElementById("inat-row").append(spBtn);
+  const spBtnPage = () => {
+    if (INAT_SP) { const t = INAT_TAXA[document.getElementById("inat-sp").value]; return t ? speciesPage({ species: t.name }) : null; }
+    const v = taxSel.value; return v.startsWith("s:") ? speciesPage({ species: v.slice(2) }) : null; };
   const spBtnTitle = () => { spBtn.title = spBtnPage() ? L.speciesPage : L.speciesPages; spBtn.setAttribute("aria-label", spBtn.title); };
   spBtn.addEventListener("click", () => window.open(spBtnPage() || BASE + "species/index.html", "_blank", "noopener"));
   spBtn.addEventListener("mouseenter", spBtnTitle); spBtn.addEventListener("focus", spBtnTitle);
