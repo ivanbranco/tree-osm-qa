@@ -6865,7 +6865,10 @@ function panoCredit(f) {
 // Stagioni: dalla data dello scatto (Commons: DateTimeOriginal, non la data di caricamento; Panoramax: datetime;
 // iNaturalist: data dell'osservazione), stagioni meteorologiche alla latitudine dell'albero: dicembre-febbraio inverno
 // a nord, estate a sud (mesi spostati di sei come localMonth). Tra i tropici niente stagioni.
-const GAL_MAX = 50;              // file di una categoria di Commons, osservazioni di iNaturalist, file per richiesta
+const GAL_MAX = 50;              // titoli di Commons ed elementi di Wikidata per richiesta (il massimo delle due API)
+const GAL_INAT_PAGE = 200;       // osservazioni di iNaturalist per richiesta (il massimo dell'API)
+const GAL_CAT_PAGE = 500;        // file di una categoria di Commons per richiesta (il massimo dell'API)
+const GAL_LIMIT = 1000;          // tetto di sicurezza: osservazioni di iNaturalist e file di ogni categoria (es. una categoria enorme collegata per sbaglio)
 const GAL_TROPIC = 23.44;        // latitudine dei tropici
 const GAL_SEASONS = ["spring", "summer", "autumn", "winter"];
 const GAL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="10" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/>'
@@ -6962,17 +6965,37 @@ function galMore(t) {
       const wd = await galWikidata(p).catch(() => ({ cats: [], files: [] }));
       galMerge(t.list, wd.files.map(galCommonsItem));
       const cats = [...new Set([p.wikimedia_commons, ...wd.cats].filter(c => /^Category:/.test(c || "")).map(commonsName))].slice(0, 3);
-      await Promise.all(cats.map(cat => fetch(`${COMMONS_API}&list=categorymembers&cmtype=file&cmlimit=${GAL_MAX}&cmtitle=${encodeURIComponent(cat)}`)
-        .then(r => r.json()).then(r => galMerge(t.list, (r.query?.categorymembers || []).map(f => galCommonsItem(f.title.replace(/^File:/, "")))))
-        .catch(() => {})));
+      // tutti i file della categoria, pagina dopo pagina (fino a GAL_LIMIT); se una pagina non arriva restano le precedenti
+      await Promise.all(cats.map(async cat => {
+        let cont = "", n = 0;
+        try {
+          while (n < GAL_LIMIT) {
+            const r = await fetch(`${COMMONS_API}&list=categorymembers&cmtype=file&cmlimit=${GAL_CAT_PAGE}&cmtitle=${encodeURIComponent(cat)}${cont}`).then(r => r.json());
+            const files = (r.query?.categorymembers || []).slice(0, GAL_LIMIT - n);
+            galMerge(t.list, files.map(f => galCommonsItem(f.title.replace(/^File:/, ""))));
+            n += files.length;
+            if (!r.continue?.cmcontinue) break;
+            cont = "&cmcontinue=" + encodeURIComponent(r.continue.cmcontinue);
+          }
+        } catch (e) {}
+      }));
     })());
-    const tag = galIds(p["ref:inaturalist.org"]), ids = [...new Set([...tag, ...galIds(p.inat_x)])].slice(0, GAL_MAX);
+    // tutte le osservazioni (fino a GAL_LIMIT), GAL_INAT_PAGE per richiesta; le richieste una dopo l'altra, a un secondo
+    // di distanza (iNaturalist chiede di non superare circa una richiesta al secondo)
+    const tag = galIds(p["ref:inaturalist.org"]), ids = [...new Set([...tag, ...galIds(p.inat_x)])].slice(0, GAL_LIMIT);
     if (ids.length)
-      jobs.push(fetch(`https://api.inaturalist.org/v1/observations?id=${ids.join(",")}&per_page=${ids.length}`).then(r => r.json()).then(r => {
-        const by = new Map((r.results || []).map(o => [String(o.id), o]));
-        galMerge(t.list, ids.map(i => by.get(i)).filter(o => o && (tag.includes(String(o.id)) || o.taxon?.iconic_taxon_name === "Plantae"))
-          .flatMap(o => (o.photos || []).filter(ph => ph.license_code && ph.url).map(ph => galInatItem(o, ph))));
-      }).catch(() => {}));
+      jobs.push((async () => {
+        for (let i = 0; i < ids.length; i += GAL_INAT_PAGE) {
+          if (i) await new Promise(ok => setTimeout(ok, 1000));
+          const part = ids.slice(i, i + GAL_INAT_PAGE);
+          try {
+            const r = await fetch(`https://api.inaturalist.org/v1/observations?id=${part.join(",")}&per_page=${part.length}`).then(r => r.json());
+            const by = new Map((r.results || []).map(o => [String(o.id), o]));
+            galMerge(t.list, part.map(i => by.get(i)).filter(o => o && (tag.includes(String(o.id)) || o.taxon?.iconic_taxon_name === "Plantae"))
+              .flatMap(o => (o.photos || []).filter(ph => ph.license_code && ph.url).map(ph => galInatItem(o, ph))));
+          } catch (e) { break; }
+        }
+      })());
     await Promise.all(jobs);
   })();
 }
