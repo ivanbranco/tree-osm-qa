@@ -141,6 +141,17 @@
     .chart.has-ovf .ovf{width:72px}
     .crow.axis{padding:2px 0 0}
   }
+  /* grafico «Latitudine»: asse fermo a sinistra, colonne che scorrono di lato se non stanno nella larghezza */
+  .lchart{display:flex;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 10px 0 0;overflow:hidden}
+  .lax{flex:none}
+  .lsc{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden}
+  .lsc svg,.lax svg{display:block}
+  .lcol{outline:none}
+  .lcol:hover .hl,.lcol:focus .hl{fill:#1b6b2c14}
+  .lnm{font-size:12px;font-style:italic;fill:var(--ink)}
+  .lcol:hover .lnm,.lcol:focus .lnm{fill:var(--green);font-weight:600}
+  .legend svg{vertical-align:-1px;margin-right:5px}
+  .lg-end{width:16px;height:2px;background:#2f7d40;vertical-align:3px!important}
   /* scheda dell'albero al passaggio del mouse o al tocco */
   #tip{position:fixed;z-index:30;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:8px 10px;border-radius:6px;background:#fff;
     border:1px solid var(--line);box-shadow:0 4px 16px #0002;font-size:13px;line-height:1.45;color:var(--ink)}
@@ -173,8 +184,8 @@
   </div>
   <div class="controls" id="ctl-table"><span id="grpbox"><label class="ctl-l" for="grp" id="grp-l"></label><select id="grp"></select></span></div>
   <div class="controls" id="ctl-chart">
-    <span class="ctl-l" id="m-l"></span><span class="seg" id="m"><button type="button" data-k="height"></button><button type="button" data-k="trunk"></button><button type="button" data-k="crown"></button><button type="button" data-k="elev"></button></span>
-    <span class="ctl-l" id="cs-l"></span><span class="seg" id="cs"><button type="button" data-k="med"></button><button type="button" data-k="max"></button></span>
+    <span class="ctl-l" id="m-l"></span><span class="seg" id="m"><button type="button" data-k="height"></button><button type="button" data-k="trunk"></button><button type="button" data-k="crown"></button><button type="button" data-k="elev"></button><button type="button" data-k="lat"></button></span>
+    <span class="ctl-l" id="cs-l"></span><span class="seg" id="cs"><button type="button" data-k="med"></button><button type="button" data-k="max"></button><button type="button" data-k="min"></button></span>
   </div>
   <div id="out"></div>
 </main>
@@ -203,11 +214,15 @@ const I18N = {
     col: { name: "Nome scientifico", common: "Nome comune", n: "Alberi", date: "Dati del", "height-med": "Mediana", height: "Più alto",
       "height-ref": "Record di riferimento", "trunk-med": "Mediana", trunk: "Tronco più spesso", "trunk-ref": "Record di riferimento",
       "crown-med": "Mediana del diametro", crown: "Chioma più larga", hc: "Mediana altezza/circonferenza", crc: "Mediana chioma/circonferenza",
-      slender: "Più slanciato", stocky: "Più tozzo", oldest: "Più vecchio", isolated: "Più isolato" },
+      slender: "Più slanciato", stocky: "Più tozzo", oldest: "Più vecchio", north: "Più a nord", south: "Più a sud", isolated: "Più isolato" },
     colUnit: { slender: "altezza/diametro", stocky: "altezza/diametro", isolated: "km" },
     colShort: { hc: "Mediana altezza/circ.", crc: "Mediana chioma/circ." },      // sul telefono
-    rc: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", isolated: "Più isolato" },
-    unit: { height: "m", trunk: "m di circonferenza", slender: "altezza/diametro", stocky: "altezza/diametro", crown: "m di diametro", oldest: "", isolated: "km" },
+    rc: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", north: "Più a nord", south: "Più a sud", isolated: "Più isolato" },
+    unit: { height: "m", trunk: "m di circonferenza", slender: "altezza/diametro", stocky: "altezza/diametro", crown: "m di diametro", oldest: "", north: "", south: "", isolated: "km" },
+    latNS: { N: "N", S: "S" }, latMed: "Mediana", openPage: "Apri la scheda della specie", latN: n => `${n} alberi`, noLat: "Scheda generata prima che salvasse la latitudine: va rigenerata",
+    lgStrip: "dove ci sono alberi (più scuro = più alberi)", lgEnds: "più a nord e più a sud",
+    lgMedLat: "mediana (per le specie dei due emisferi cade nella parte con più alberi)", lgNoReg: "latitudini senza regioni di DendrOSM (solo monumentali)",
+    latLines: ["Circolo polare artico", "Tropico del Cancro", "Equatore", "Tropico del Capricorno", "Circolo polare antartico"],
     onlyW: "solo segnalati", onlyWT: "Nessun valore non segnalato per questa specie",
     unknown: "Scheda generata prima che salvasse il primo valore non segnalato: va rigenerata",
     noRec: "Nessun albero con questa misura", noRef: "Nessun record sulla wiki", few: n => `Troppo pochi alberi con questa misura (${n})`,
@@ -215,8 +230,8 @@ const I18N = {
     see: "Vedi sulla mappa", ref: "Record di riferimento", srcL: "Fonte", srcNo: "non indicata",
     isoNear: { tree: "Il più vicino: un albero", wood: "Il più vicino: un bosco", forest: "Il più vicino: una foresta", tree_row: "Il più vicino: un filare" },
     isoCap: "Nessun albero, bosco o filare entro 50 km",
-    measure: "Misura", sortBy: "Ordina per", m: { height: "Altezza", trunk: "Circonferenza", crown: "Chioma", elev: "Quota" },
-    cs: { med: "Mediana" }, csMax: { height: "Più alto", trunk: "Più spesso", crown: "Più larga", elev: "Quota massima" },
+    measure: "Misura", sortBy: "Ordina per", m: { height: "Altezza", trunk: "Circonferenza", crown: "Chioma", elev: "Quota", lat: "Latitudine" },
+    cs: { med: "Mediana", min: "Più a sud" }, csMax: { height: "Più alto", trunk: "Più spesso", crown: "Più larga", elev: "Quota massima", lat: "Più a nord" },
     vals: { height: "mediana · più alto (m)", trunk: "mediana · più spesso (m)", crown: "mediana · più larga (m)", elev: "mediana · più alta (m s.l.m.)" },
     lgMed: "mediana", lgBar: "fino al più alto non segnalato", lgElev: "dalla quota più bassa alla più alta (senza lo 0,5% più basso e lo 0,5% più alto)",
     elevOn: n => `quota di ${n} alberi delle regioni`, noElev: "Troppo pochi alberi con la quota", lgRef: "record di riferimento", lgW: "primo posto segnalato", lgOvf: "fuori scala",
@@ -236,11 +251,15 @@ const I18N = {
     col: { name: "Scientific name", common: "Common name", n: "Trees", date: "Data as of", "height-med": "Median", height: "Tallest",
       "height-ref": "Reference record", "trunk-med": "Median", trunk: "Thickest trunk", "trunk-ref": "Reference record",
       "crown-med": "Median diameter", crown: "Widest crown", hc: "Median height/circumference", crc: "Median crown/circumference",
-      slender: "Most slender", stocky: "Stockiest", oldest: "Oldest", isolated: "Most isolated" },
+      slender: "Most slender", stocky: "Stockiest", oldest: "Oldest", north: "Northernmost", south: "Southernmost", isolated: "Most isolated" },
     colUnit: { slender: "height/diameter", stocky: "height/diameter", isolated: "km" },
     colShort: { hc: "Median height/circ.", crc: "Median crown/circ." },
-    rc: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", isolated: "Most isolated" },
-    unit: { height: "m", trunk: "m girth", slender: "height/diameter", stocky: "height/diameter", crown: "m across", oldest: "", isolated: "km" },
+    rc: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", north: "Northernmost", south: "Southernmost", isolated: "Most isolated" },
+    unit: { height: "m", trunk: "m girth", slender: "height/diameter", stocky: "height/diameter", crown: "m across", oldest: "", north: "", south: "", isolated: "km" },
+    latNS: { N: "N", S: "S" }, latMed: "Median", openPage: "Open the species page", latN: n => `${n} trees`, noLat: "Page generated before it saved the latitude: it needs regenerating",
+    lgStrip: "where there are trees (darker = more trees)", lgEnds: "northernmost and southernmost",
+    lgMedLat: "median (for species in both hemispheres it falls in the part with more trees)", lgNoReg: "latitudes without DendrOSM regions (monumental trees only)",
+    latLines: ["Arctic Circle", "Tropic of Cancer", "Equator", "Tropic of Capricorn", "Antarctic Circle"],
     onlyW: "only flagged", onlyWT: "No unflagged value for this species",
     unknown: "Page generated before it saved the first unflagged value: it needs regenerating",
     noRec: "No tree with this measurement", noRef: "No record on the wiki", few: n => `Too few trees with this measurement (${n})`,
@@ -248,8 +267,8 @@ const I18N = {
     see: "See on the map", ref: "Reference record", srcL: "Source", srcNo: "not given",
     isoNear: { tree: "Nearest: a tree", wood: "Nearest: a wood", forest: "Nearest: a forest", tree_row: "Nearest: a tree row" },
     isoCap: "No tree, wood or tree row within 50 km",
-    measure: "Measure", sortBy: "Sort by", m: { height: "Height", trunk: "Circumference", crown: "Crown", elev: "Elevation" },
-    cs: { med: "Median" }, csMax: { height: "Tallest", trunk: "Thickest", crown: "Widest", elev: "Highest" },
+    measure: "Measure", sortBy: "Sort by", m: { height: "Height", trunk: "Circumference", crown: "Crown", elev: "Elevation", lat: "Latitude" },
+    cs: { med: "Median", min: "Southernmost" }, csMax: { height: "Tallest", trunk: "Thickest", crown: "Widest", elev: "Highest", lat: "Northernmost" },
     vals: { height: "median · tallest (m)", trunk: "median · thickest (m)", crown: "median · widest (m)", elev: "median · highest (m a.s.l.)" },
     lgMed: "median", lgBar: "up to the largest unflagged value", lgElev: "from the lowest to the highest elevation (leaving out the lowest 0.5% and the highest 0.5%)",
     elevOn: n => `elevation of ${n} trees of the regions`, noElev: "Too few trees with an elevation", lgRef: "reference record", lgW: "flagged first place", lgOvf: "off the scale",
@@ -266,9 +285,10 @@ const common = r => (LANG === "it" ? r.it || r.en : r.en || r.it) || "";
 const dateOf = iso => iso ? new Date(iso).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }) : "";
 const regName = slug => { const r = DATA.regions[slug]; return r ? r[LANG === "it" ? 0 : 1] : slug; };
 const treeLink = t => t.r ? `../index.html#region=${t.r}&node=${t.id}` : `../monumental-trees/index.html#node=${t.id}`;
-// valore come nella scheda (recVal in scripts/species_template.html)
+// valore come nella scheda (recVal in scripts/species_template.html); latitudine con un decimale e N o S
+const latVal = v => `${Math.abs(v).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}° ${v < 0 ? T.latNS.S : T.latNS.N}`;
 const recVal = (k, t) => k === "oldest" ? esc(t.tags.start_date || t.tags.planted_date || t.v) : k === "isolated" && t.cap ? `&gt; ${fmt(t.v)}`
-  : fmt(t.v, k === "slender" || k === "stocky" ? 1 : 2);
+  : k === "north" || k === "south" ? latVal(t.v) : fmt(t.v, k === "slender" || k === "stocky" ? 1 : 2);
 const DASH = '<span class="na">–</span>';
 
 // ---------- stato della vista: anche nell'indirizzo (#view=…&sort=…), perché un link riapra la stessa vista ----------
@@ -315,7 +335,7 @@ function refCell(r, m) {
 }
 const recSort = (r, k) => { const t = shownTree(r, k); return isTree(t) ? t.v + (t.cap ? 1e-6 : 0) : null; };
 const medCol = (k, m, g) => ({ k, g, dir: "desc", num: true, val: r => medOf(r, m), cell: r => medCell(r, m) });
-const recCol = (k, g) => ({ k, g, dir: k === "stocky" || k === "oldest" ? "asc" : "desc", num: true, val: r => recSort(r, k), cell: r => recCell(r, k) });
+const recCol = (k, g) => ({ k, g, dir: k === "stocky" || k === "oldest" || k === "south" ? "asc" : "desc", num: true, val: r => recSort(r, k), cell: r => recCell(r, k) });
 const refCol = (k, m, g) => ({ k, g, dir: "desc", num: true, val: r => r.ref[m]?.v ?? null, cell: r => refCell(r, m) });
 const COLS = [
   { k: "name", g: null, dir: "asc", val: r => r.name, cell: r => `<a href="${esc(r.slug)}.html"><i>${esc(r.name)}</i></a>` },
@@ -327,7 +347,7 @@ const COLS = [
   medCol("trunk-med", "trunk", "trunk"), recCol("trunk", "trunk"), refCol("trunk-ref", "trunk", "trunk"),
   medCol("crown-med", "crown", "crown"), recCol("crown", "crown"),
   medCol("hc", "h_c", "ratio"), medCol("crc", "cr_c", "ratio"), recCol("slender", "ratio"), recCol("stocky", "ratio"),
-  recCol("oldest", "other"), recCol("isolated", "other"),
+  recCol("oldest", "other"), recCol("north", "other"), recCol("south", "other"), recCol("isolated", "other"),
 ];
 const COL = Object.fromEntries(COLS.map(c => [c.k, c]));
 const colsShown = () => COLS.filter(c => !c.many || MANY_DATES);
@@ -405,9 +425,70 @@ function elevChartHtml(rows) {
   const legend = `<div class="legend"><span><i class="lg-dot"></i>${T.lgMed}</span><span><i class="lg-bar" style="border-left:2px solid #2f7d40"></i>${T.lgElev}</span></div>`;
   return `${legend}<div class="chart">${axis}${lines.join("")}</div>`;
 }
+// latitudine: una colonna per specie, il nord in alto (lat di records_row in build_species.py). Nella colonna una
+// cella per grado dove la specie ha alberi, più scura dove ne ha di più (scala logaritmica rispetto al grado più pieno
+// della stessa specie); tacche sul più a nord e sul più a sud (nessun check li segnala), punto sulla mediana. Sullo
+// sfondo equatore, tropici e circoli polari, e tratteggiate le latitudini senza regioni (DATA.cov): lì solo
+// monumentali. L'asse resta fermo a sinistra e le colonne scorrono di lato quando non stanno nella larghezza
+const LAT_LINES = [66.56, 23.44, 0, -23.44, -66.56];
+const LAT_H = 460, LAT_TOP = 8, LAT_NAMES = 150, LAT_AX = 58;
+function latChartHtml(rows) {
+  const ends = r => [shownTree(r, "south"), shownTree(r, "north")].map(t => isTree(t) ? t : null);
+  const has = r => r.lat && ends(r)[0] && ends(r)[1];
+  let lo = Infinity, hi = -Infinity;
+  for (const r of rows) if (has(r)) { const [s, n] = ends(r); lo = Math.min(lo, s.v); hi = Math.max(hi, n.v); }
+  if (lo > hi) { lo = 30; hi = 60; }
+  lo = Math.floor(lo / 10) * 10; hi = Math.ceil(hi / 10) * 10;
+  if (hi - lo < 20) { lo -= 10; hi += 10; }
+  const y = v => (LAT_TOP + (hi - v) / (hi - lo) * LAT_H).toFixed(2);
+  const val = { med: r => r.lat?.med ?? null, max: r => has(r) ? ends(r)[1].v : null, min: r => has(r) ? ends(r)[0].v : null }[S.cs];
+  sortBy(rows, val, S.cs === "min" ? "asc" : "desc");
+  // larghezza delle colonne: tutte nella larghezza della pagina se ci stanno (da 16 a 44 px), se no scorrono
+  const avail = Math.min(document.querySelector("main").clientWidth, 1480) - 34 - LAT_AX, lm = LAT_NAMES / 2;
+  const cw = Math.max(16, Math.min(44, Math.floor((avail - lm - 8) / Math.max(rows.length, 1))));
+  const W = lm + cw * rows.length + 8, TOT = LAT_TOP + LAT_H + LAT_NAMES;
+  // sfondo: tratteggio fuori dalle fasce coperte, righe ogni 10°, linee notevoli con il nome
+  let bg = "", top = hi;
+  for (const [s, n] of [...(DATA.cov || [])].sort((a, b) => b[1] - a[1])) {
+    if (n < top && n > lo) bg += `<rect x="0" y="${y(top)}" width="${W}" height="${(y(Math.max(n, lo)) - y(top)).toFixed(2)}" fill="url(#lat-hatch)"/>`;
+    top = Math.min(top, s);
+  }
+  if (top > lo) bg += `<rect x="0" y="${y(top)}" width="${W}" height="${(y(lo) - y(top)).toFixed(2)}" fill="url(#lat-hatch)"/>`;
+  for (let v = lo; v <= hi; v += 10) bg += `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
+  LAT_LINES.forEach((v, i) => {
+    if (v <= lo || v >= hi) return;
+    bg += `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#8fa596" stroke-width="${v ? 1 : 1.3}"${v ? ' stroke-dasharray="4 3"' : ""}/>`
+      + `<text x="4" y="${(y(v) - 3).toFixed(2)}" font-size="10" fill="#7b9083">${esc(T.latLines[i])}</text>`;
+  });
+  const hatch = (id, c) => `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f4f3"/><line x1="0" y1="0" x2="0" y2="6" stroke="${c}" stroke-width="2"/></pattern>`;
+  const cols = rows.map((r, i) => {
+    const x0 = lm + i * cw, cx = x0 + cw / 2, c = common(r);
+    let marks = "";
+    if (has(r)) {
+      const max = Math.max(...r.lat.bins.map(b => b[1])), w = Math.min(cw - 6, 14), tw = Math.min(cw - 4, 16), [s, n] = ends(r);
+      for (const [k, cnt] of r.lat.bins) {
+        const a = 0.18 + 0.82 * Math.log(1 + cnt) / Math.log(1 + max);
+        marks += `<rect x="${cx - w / 2}" y="${y(k + 1)}" width="${w}" height="${Math.max(1, y(k) - y(k + 1)).toFixed(2)}" fill="#1b6b2c" fill-opacity="${a.toFixed(3)}"/>`;
+      }
+      for (const t of [n, s]) marks += `<line x1="${cx - tw / 2}" x2="${cx + tw / 2}" y1="${y(t.v)}" y2="${y(t.v)}" stroke="#2f7d40" stroke-width="2"/>`;
+      if (r.lat.med != null) marks += `<circle cx="${cx}" cy="${y(r.lat.med)}" r="4" fill="#1b6b2c" stroke="#fff" stroke-width="1.2"/>`;
+    }
+    const name = `<a href="${esc(r.slug)}.html"><text class="lnm" transform="translate(${cx + 4},${LAT_TOP + LAT_H + 8}) rotate(-60)" text-anchor="end" dominant-baseline="middle">${esc(r.name)}</text></a>`;
+    return `<g class="lcol" tabindex="0" aria-label="${esc(r.name + (c ? ` (${c})` : ""))}"${tipAttr({ lat: r })}><rect class="hl" x="${x0}" y="0" width="${cw}" height="${LAT_TOP + LAT_H}" fill="transparent"/>${marks}${name}</g>`;
+  });
+  let ax = "";
+  for (let v = lo; v <= hi; v += 10) ax += `<text x="${LAT_AX - 6}" y="${y(v)}" text-anchor="end" dominant-baseline="middle" font-size="11.5" fill="#5d6b61">${v ? `${Math.abs(v)}° ${v > 0 ? T.latNS.N : T.latNS.S}` : "0°"}</text>`;
+  const svgI = (w, h, body) => `<svg width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
+  const legend = `<div class="legend"><span><i class="lg-dot"></i>${T.lgMedLat}</span><span><i class="lg-end"></i>${T.lgEnds}</span>
+    <span>${svgI(22, 10, '<rect width="11" height="10" fill="#1b6b2c" fill-opacity=".25"/><rect x="11" width="11" height="10" fill="#1b6b2c" fill-opacity=".9"/>')}${T.lgStrip}</span>
+    <span>${svgI(16, 10, `<defs>${hatch("lat-hatch-lg", "#d6dad6")}</defs><rect width="16" height="10" fill="url(#lat-hatch-lg)"/>`)}${T.lgNoReg}</span></div>`;
+  return `${legend}<div class="lchart"><div class="lax">${svgI(LAT_AX, TOT, ax)}</div><div class="lsc">
+    <svg width="${W}" height="${TOT}" viewBox="0 0 ${W} ${TOT}"><defs>${hatch("lat-hatch", "#e2e5e2")}</defs>${bg}${cols.join("")}</svg></div></div>`;
+}
 function chartHtml(rows) {
   const m = S.m;
   if (m === "elev") return elevChartHtml(rows);
+  if (m === "lat") return latChartHtml(rows);
   const items = rows.map(r => {
     const ok = okTree(r, m), top = r.rec[m]?.top || null;
     return { r, med: medOf(r, m), ok, max: isTree(ok) ? ok.v : null, ref: m === "crown" ? null : r.ref[m] || null,
@@ -455,6 +536,15 @@ function chartHtml(rows) {
 
 // ---------- scheda dell'albero (e del record di riferimento) al passaggio del mouse o al tocco ----------
 function tipHtml(o) {
+  if (o.lat) {      // colonna del grafico «Latitudine»: la specie, con il più a nord, la mediana e il più a sud
+    const r = o.lat, c = common(r), line = k => {
+      const t = shownTree(r, k);
+      return isTree(t) ? `<div>${T.rc[k]}: <a href="${treeLink(t)}"><b>${latVal(t.v)}</b></a> · ${esc(t.r ? regName(t.r) : T.monMap)}</div>` : "";
+    };
+    return `<b><i>${esc(r.name)}</i></b>${c ? ` <span class="th">${esc(c)}</span>` : ""}<div class="th">${T.latN(fmt(r.lat?.bins.reduce((a, b) => a + b[1], 0) ?? r.n))}</div>
+      ${r.lat ? `${line("north")}${r.lat.med != null ? `<div>${T.latMed}: ${latVal(r.lat.med)}</div>` : ""}${line("south")}` : `<div class="none">${esc(T.noLat)}</div>`}
+      <div class="go"><a href="${esc(r.slug)}.html">${esc(T.openPage)}</a></div>`;
+  }
   if (o.ref) return `<div class="th">${T.ref}</div><b>${fmt(o.ref.v, 2)} m</b><div>${T.srcL}: ${srcHtml(o.ref)}</div>`;
   const { k, t } = o, place = t.r ? regName(t.r) : T.monMap;
   const tags = Object.entries(t.tags || {}).map(([a, b]) => `${esc(a)}=${esc(b)}`).join("<br>");
@@ -475,9 +565,17 @@ function showTip(el) {
   placeTip();
 }
 // sotto il valore, o sopra se sotto non c'è posto; segue il valore quando la pagina scorre, e si chiude se esce
+let ptrXY = null;     // ultima posizione del puntatore: le colonne del grafico «Latitudine» sono alte quanto il grafico
+document.addEventListener("pointermove", e => { ptrXY = [e.clientX, e.clientY]; }, { passive: true });
+document.addEventListener("pointerdown", e => { ptrXY = [e.clientX, e.clientY]; }, true);
 function placeTip() {
   const a = tipFor.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = document.documentElement.clientWidth;
   if (!tipFor.isConnected || a.bottom < 0 || a.top > window.innerHeight) { hideTip(); return; }
+  if (tipFor.classList.contains("lcol") && ptrXY && lastPtr !== "key") {   // accanto al puntatore, dentro la finestra
+    tip.style.left = Math.max(8, Math.min(vw - w - 8, ptrXY[0] + 14)) + "px";
+    tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, ptrXY[1] - h / 2)) + "px";
+    return;
+  }
   const left = Math.max(8, Math.min(vw - w - 8, a.left + a.width / 2 - w / 2));
   const top = a.bottom + 6 + h > window.innerHeight - 4 && a.top - 6 - h > 4 ? a.top - 6 - h : a.bottom + 6;
   tip.style.left = left + "px"; tip.style.top = top + "px";
@@ -509,7 +607,12 @@ document.addEventListener("click", e => {
 });
 // anche lo scorrimento di lato della tabella (capture: gli eventi scroll non risalgono)
 document.addEventListener("scroll", () => { if (tipFor) placeTip(); stickHead(); }, { passive: true, capture: true });
-window.addEventListener("resize", () => { hideTip(); fitTable(); });
+// il grafico «Latitudine» sceglie la larghezza delle colonne dalla pagina: si ridisegna
+let latResize = 0;
+window.addEventListener("resize", () => {
+  hideTip(); fitTable();
+  if (DATA && S.view === "chart" && S.m === "lat") { clearTimeout(latResize); latResize = setTimeout(draw, 150); }
+});
 
 // intestazione della tabella ferma in cima mentre si scorre la pagina. Se la tabella sta nella larghezza (fitTable)
 // lo fa il CSS (position:sticky); se no la tabella sta in un riquadro che scorre di lato (.tw), dove position:sticky
@@ -550,8 +653,8 @@ function readHash() {
   S.clean = h.get("clean") === "1";
   S.q = h.get("q") || "";
   S.grp = pick("grp", GROUPS);
-  S.m = pick("m", ["height", "trunk", "crown", "elev"]);
-  S.cs = pick("cs", ["med", "max"]);
+  S.m = pick("m", ["height", "trunk", "crown", "elev", "lat"]);
+  S.cs = pick("cs", S.m === "lat" ? ["med", "max", "min"] : ["med", "max"]);   // «Più a sud» solo per la latitudine
 }
 const press = (id, cur) => { for (const b of document.getElementById(id).children) b.setAttribute("aria-pressed", b.dataset.k === cur); };
 function draw() {
@@ -596,7 +699,10 @@ function render() {
   document.getElementById("m-l").textContent = T.measure;
   document.getElementById("cs-l").textContent = T.sortBy;
   for (const b of document.getElementById("m").children) b.textContent = T.m[b.dataset.k];
-  for (const b of document.getElementById("cs").children) b.textContent = b.dataset.k === "max" ? T.csMax[S.m] : T.cs[b.dataset.k];
+  for (const b of document.getElementById("cs").children) {
+    b.textContent = b.dataset.k === "max" ? T.csMax[S.m] : T.cs[b.dataset.k];
+    b.hidden = b.dataset.k === "min" && S.m !== "lat";
+  }
   document.getElementById("foot").innerHTML = T.foot;
   draw();
 }
@@ -610,7 +716,7 @@ const seg = (id, set) => document.getElementById(id).addEventListener("click", e
   set(b.dataset.k); render();
 });
 seg("view", k => { S.view = k; });
-seg("m", k => { S.m = k; });
+seg("m", k => { S.m = k; if (k !== "lat" && S.cs === "min") S.cs = "med"; });
 seg("cs", k => { S.cs = k; });
 document.getElementById("q").addEventListener("input", e => { S.q = e.target.value; draw(); });
 document.getElementById("clean").addEventListener("change", e => { S.clean = e.target.checked; draw(); });

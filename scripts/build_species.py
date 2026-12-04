@@ -512,7 +512,8 @@ def write_index():
 
 
 # primati della scheda (REC di species_template.html), nello stesso ordine
-REC_KEYS = ("height", "trunk", "crown", "slender", "stocky", "oldest", "isolated")
+REC_KEYS = ("height", "trunk", "crown", "slender", "stocky", "oldest", "north", "south", "isolated")
+LAT_KEYS = ("north", "south")   # primati di latitudine: nessun check li segnala (build_data)
 
 
 def _rec_slim(t):
@@ -533,6 +534,8 @@ def records_row(d):
     - "elev": [quota più bassa, mediana, quota più alta, alberi] (elevation_stats: dallo 0,5° al 99,5° percentile;
       per le schede generate prima che li salvasse, i bordi delle classi occupate dell'istogramma). Manca sotto
       MIN_SAMPLE alberi con la quota;
+    - "lat": {"bins": [[grado, alberi], …], "med": mediana o None sotto MIN_SAMPLE} (stats.lat, per il grafico
+      «Latitudine»); manca nelle schede generate prima che la salvassero;
     "updated": la data dei dati della scheda."""
     st, ok_all = d.get("stats") or {}, d.get("records_ok")
     med = {k: [st[k].get("med"), st[k].get("n", 0)] for k in ("height", "trunk", "crown", "h_c", "cr_c") if k in st}
@@ -572,21 +575,32 @@ def records_row(d):
             if src.get(f"{key}_url"):
                 ref[k]["url"] = src[f"{key}_url"]
     row = {"name": d["name"], "slug": d["slug"], "it": d["names"].get("it"), "en": d["names"].get("en"),
-           "n": d["total"], "updated": d.get("updated"), "med": med, "elev": elev, "rec": rec, "ref": ref}
+           "n": d["total"], "updated": d.get("updated"), "med": med, "elev": elev,
+           "lat": {"bins": st["lat"]["bins"], "med": st["lat"]["med"]} if st.get("lat") else None,
+           "rec": rec, "ref": ref}
     return {k: v for k, v in row.items() if v is not None}
 
 
 def records_index(recs, reg_names):
     """species/records.json per species/records.html (pagina scritta a mano):
     {"min_sample": alberi minimi per una mediana (MIN_SAMPLE), "regions": {slug: [nome, nome inglese]} delle regioni
-    degli alberi elencati, "list": una riga per scheda (records_row), in ordine di nome}. Ogni specie su una riga del
-    file, perché le differenze si leggano."""
+    degli alberi elencati, "cov": fasce di latitudine coperte dalle regioni, "list": una riga per scheda (records_row),
+    in ordine di nome}. Ogni specie su una riga del file, perché le differenze si leggano.
+    "cov": [[sud, nord], …] dai bbox (approssimati) delle regioni scaricate (data/index.json), unite quando si toccano
+    o quasi (mezzo grado); fuori di lì il grafico «Latitudine» ha solo i monumentali."""
     recs.sort(key=lambda r: r["name"].lower())
     used = sorted({t["r"] for r in recs for x in r["rec"].values() for t in (x["top"], x.get("ok")) if t and t.get("r")})
     regions = {s: reg_names[s] for s in used if s in reg_names}
+    have = ft.load_json(ROOT / "data" / "index.json")["regions"]
+    cov = []
+    for s, _, n, _ in sorted(r["bbox"] for r in ft.load_json(HERE / "regions.json") if r["slug"] in have):   # sud, ovest, nord, est
+        if cov and s <= cov[-1][1] + 0.5:
+            cov[-1][1] = max(cov[-1][1], n)
+        else:
+            cov.append([s, n])
     dump = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))   # noqa: E731
-    text = (f'{{"min_sample":{MIN_SAMPLE},"regions":' + dump(regions) + ',\n"list":[\n' + ",\n".join(dump(r) for r in recs)
-            + "\n]}\n")
+    text = (f'{{"min_sample":{MIN_SAMPLE},"regions":' + dump(regions) + ',"cov":' + dump(cov) + ',\n"list":[\n'
+            + ",\n".join(dump(r) for r in recs) + "\n]}\n")
     (OUT_DIR / "records.json").write_text(text, encoding="utf-8")
     print(f"species/records.json: {len(recs)} specie, {len(text) // 1024} kB")
 
@@ -628,8 +642,14 @@ def build_data(n, s, rinfo, index, sp_trees, group_of, area, updated):
         if "crown" in vals and "trunk" in vals and not ft.record_warned("crown", pr) and not ft.record_warned("trunk", pr):
             meas["crown_circ"].append(vals["crown"] / vals["trunk"])
             cr_c_pts.append((vals["trunk"], vals["crown"]))
+        # «Più a nord» e «Più a sud»: la latitudine, solo nelle schede (non nel tab della mappa). Come la quota, nessun
+        # check la segnala; vince la più alta per north, la più bassa per south, a parità l'id del nodo
+        lat = f["geometry"]["coordinates"][1]
+        cands["north"].append(((-lat, pr["id"]), lat, slug, f))
+        cands["south"].append(((lat, pr["id"]), lat, slug, f))
+        meas["lat"].append(lat)
     def rec_tree(k, v, slug, f):
-        return {"v": round(v, 3), "w": ft.record_warned(k, f["properties"]), "r": slug,
+        return {"v": round(v, 3), "w": k not in LAT_KEYS and ft.record_warned(k, f["properties"]), "r": slug,
                 "id": f["properties"]["id"], "name": f["properties"].get("name") or "",
                 "tags": {t: f["properties"][t] for t in ("height", "circumference", "diameter", "diameter_crown",
                                                         "start_date", "planted_date") if t in f["properties"]}}
@@ -667,6 +687,11 @@ def build_data(n, s, rinfo, index, sp_trees, group_of, area, updated):
         "elev": elevation_stats([f["properties"]["elev"] for slug, f in s["feats"]
                                  if slug and f["properties"].get("elev") is not None]),
         "elev_of": sum(1 for slug, _ in s["feats"] if slug),
+        # latitudine (gli stessi alberi dei primati: regioni e monumentali fuori dalle regioni, ceppi esclusi), per il
+        # grafico «Latitudine» di species/records.html: alberi per grado ([grado, alberi], il grado è quello sotto:
+        # 45,7 -> 45, -0,3 -> -1) e mediana
+        "lat": {"bins": sorted([k, c] for k, c in collections.Counter(math.floor(v) for v in meas["lat"]).items()),
+                "med": median(meas["lat"]), "n": len(meas["lat"])} if meas["lat"] else None,
     }
     # distribuzione: per regione e per nazione (contorno "g:<gruppo>" o la regione stessa se è una nazione)
     regs, nations = {}, collections.defaultdict(lambda: {"n": 0, "sp": 0, "all": 0, "regions": 0})

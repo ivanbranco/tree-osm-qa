@@ -194,12 +194,13 @@ const I18N = {
     lt: { broadleaved: "latifoglia", needleleaved: "aghifoglia", palm: "palma" },
     lc: { deciduous: "caducifoglia", semi_deciduous: "semi-caducifoglia", evergreen: "sempreverde", semi_evergreen: "semi-sempreverde" },
     fruitTag: "frutti sulla mappa", wikidata: "Wikidata", wikiRec: "Wiki: Tree species records",
-    recTitle: "Alberi da record", recLead: "Gli alberi di questa specie con le misure più grandi, la quota più alta e il più isolato, tra tutte le regioni del sito e la mappa dei monumentali. ⚠ = valore segnalato da un check: potrebbe essere sbagliato.",
+    recTitle: "Alberi da record", recLead: "Gli alberi di questa specie con le misure più grandi, la quota più alta, i più a nord e a sud e il più isolato, tra tutte le regioni del sito e la mappa dei monumentali. ⚠ = valore segnalato da un check: potrebbe essere sbagliato.",
     recCmp: "Confronta con le altre specie",
     nWarn: n => `${n} segnalat${n === 1 ? "o" : "i"} ⚠`,
-    rc: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", elevation: "Quota più alta", isolated: "Più isolato" },
-    unit: { height: "m", trunk: "m di circonferenza", slender: "altezza/diametro", stocky: "altezza/diametro", crown: "m di diametro", oldest: "", elevation: "m s.l.m.", isolated: "km" },
+    rc: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", elevation: "Quota più alta", north: "Più a nord", south: "Più a sud", isolated: "Più isolato" },
+    unit: { height: "m", trunk: "m di circonferenza", slender: "altezza/diametro", stocky: "altezza/diametro", crown: "m di diametro", oldest: "", elevation: "m s.l.m.", north: "", south: "", isolated: "km" },
     elevHow: "Solo gli alberi delle regioni, dal modello Copernicus GLO-30 (la superficie, chiome ed edifici compresi; in Svizzera il terreno, da swissALTI3D).",
+    latHow: "Tra le regioni di DendrOSM e i monumentali: fuori di lì ce ne possono essere altri.", latNS: { N: "N", S: "S" },
     isoNear: { tree: "Il più vicino: un albero", wood: "Il più vicino: un bosco", forest: "Il più vicino: una foresta", tree_row: "Il più vicino: un filare" },
     isoCap: "Nessun albero, bosco o filare entro 50 km",
     isoHow: "Distanza dall'albero (di qualsiasi specie), dal bosco o dal filare più vicino su OpenStreetMap.",
@@ -269,12 +270,13 @@ const I18N = {
     lt: { broadleaved: "broadleaved", needleleaved: "needleleaved", palm: "palm" },
     lc: { deciduous: "deciduous", semi_deciduous: "semi-deciduous", evergreen: "evergreen", semi_evergreen: "semi-evergreen" },
     fruitTag: "fruits on the map", wikidata: "Wikidata", wikiRec: "Wiki: Tree species records",
-    recTitle: "Record trees", recLead: "The trees of this species with the largest measurements, the highest elevation and the most isolated one, across all the regions of the site and the monumental map. ⚠ = value reported by a check: it may be wrong.",
+    recTitle: "Record trees", recLead: "The trees of this species with the largest measurements, the highest elevation, the northernmost and southernmost and the most isolated one, across all the regions of the site and the monumental map. ⚠ = value reported by a check: it may be wrong.",
     recCmp: "Compare with the other species",
     nWarn: n => `${n} reported ⚠`,
-    rc: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", elevation: "Highest elevation", isolated: "Most isolated" },
-    unit: { height: "m", trunk: "m girth", slender: "height/diameter", stocky: "height/diameter", crown: "m across", oldest: "", elevation: "m a.s.l.", isolated: "km" },
+    rc: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", elevation: "Highest elevation", north: "Northernmost", south: "Southernmost", isolated: "Most isolated" },
+    unit: { height: "m", trunk: "m girth", slender: "height/diameter", stocky: "height/diameter", crown: "m across", oldest: "", elevation: "m a.s.l.", north: "", south: "", isolated: "km" },
     elevHow: "Only the trees of the regions, from the Copernicus GLO-30 model (the surface, crowns and buildings included; in Switzerland the ground, from swissALTI3D).",
+    latHow: "Among the DendrOSM regions and the monumental trees: there may be others outside them.", latNS: { N: "N", S: "S" },
     isoNear: { tree: "Nearest: a tree", wood: "Nearest: a wood", forest: "Nearest: a forest", tree_row: "Nearest: a tree row" },
     isoCap: "No tree, wood or tree row within 50 km",
     isoHow: "Distance from the nearest of the other trees (of any species), woods and tree rows on OpenStreetMap.",
@@ -401,9 +403,11 @@ async function fillCap(cap) {
 // ---------- primati ----------
 // isolated: calcolato con QLever da build_species.py (species_isolated); "cap" = niente entro 50 km («> 50»)
 // elevation: «Quota più alta», i primi TOP per "elev" (build_species.py, come il tab della mappa); al metro
-const REC = ["height", "trunk", "crown", "slender", "stocky", "oldest", "elevation", "isolated"];
+// north, south: «Più a nord» e «Più a sud», la latitudine dell'albero (build_species.py), un decimale con N o S
+const REC = ["height", "trunk", "crown", "slender", "stocky", "oldest", "elevation", "north", "south", "isolated"];
+const latVal = v => `${Math.abs(v).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}° ${v < 0 ? T.latNS.S : T.latNS.N}`;
 const recVal = (k, t) => k === "oldest" ? esc(t.tags.start_date || t.tags.planted_date || t.v) : k === "isolated" && t.cap ? `&gt; ${fmt(t.v)}`
-  : fmt(t.v, k === "elevation" ? 0 : k === "slender" || k === "stocky" ? 1 : 2);
+  : k === "north" || k === "south" ? latVal(t.v) : fmt(t.v, k === "elevation" ? 0 : k === "slender" || k === "stocky" ? 1 : 2);
 const isoNear = t => t.cap ? T.isoCap : T.isoNear[t.nk] || "";
 function recRow(k, t, warn = true) {   // warn = false: il ⚠ è già accanto al valore in grande
   const place = regName(t.r) || T.monMap;
@@ -443,6 +447,7 @@ function records() {
       <div class="who">${recRow(k, t, false)}${evBtn(t)}</div>${evText(t)}
       ${iso ? `<div class="wiki">${esc(isoNear(t))}</div><div class="wiki">${esc(T.isoHow)}</div>` : ""}
       ${k === "elevation" ? `<div class="wiki">${esc(T.elevHow)}</div>` : ""}
+      ${k === "north" || k === "south" ? `<div class="wiki">${esc(T.latHow)}</div>` : ""}
       ${wiki[k] ? `<div class="wiki">${T.wikiVal(fmt(wiki[k], 2) + " m")}</div>` : ""}
       ${rest.length ? `<details><summary>${T.others(list.length)}${nWarn ? ` · ${T.nWarn(nWarn)}` : ""}</summary><ol>${rest.join("")}</ol></details>` : ""}</div>`;
   }).join("");

@@ -9,6 +9,8 @@ specie che ha, alla versione di seedthree/species.json), letto da seedthree/vend
 - iNaturalist: specie di INAT_TAXA (index.html) senza data/inat/<scheda>.json, regioni mai contate, conteggi vecchi,
   colori delle regioni da ricalcolare (dati della regione cambiati dopo il calcolo: fetch_inat_todo.py --classes);
 - schede delle specie: nel modello vecchio (scripts/species_template.html è cambiato) o generate da molto;
+- frasi sugli anni: date di «Più vecchio» (regioni e schede) senza una voce in scripts/year_events.json, schede da
+  rifare per le voci aggiunte dopo;
 - SeedThree: specie del catalogo con una scheda ma senza disegno (seedthree/species.json), disegni non cotti;
 - traduzioni (i18n/): frasi mancanti, da tradurre, da ricontrollare, non più usate (come scripts/i18n_missing.py);
 - regioni con i dati vecchi;
@@ -134,9 +136,10 @@ def pages():
         if d.get("updated") and days(d["updated"]) > OLD_DAYS:
             old_data.append((p.stem, days(d["updated"])))
         # dati che lo script di oggi salva e la scheda no (generata prima): quote ("elev", poi "lo"/"hi" per
-        # species/records.html). Si sistemano solo rigenerando la scheda, non rimettendola nel modello
+        # species/records.html), latitudine ("lat" e i record «Più a nord»/«Più a sud»). Si sistemano solo
+        # rigenerando la scheda, non rimettendola nel modello
         st = d.get("stats") or {}
-        if "elev" not in st or (st["elev"] and "lo" not in st["elev"]):
+        if "elev" not in st or (st["elev"] and "lo" not in st["elev"]) or "lat" not in st:
             old_fields.append(p.stem)
     # specie della lista wiki «Tree species records» (scripts/species_limits.json, nomi con maiuscole in RAW_NAMES)
     # senza una scheda; solo i nomi di specie (due parole o più), non i generi
@@ -156,7 +159,7 @@ def pages():
         lines.append(f"{len(old_data)} schede generate più di {OLD_DAYS} giorni fa: "
                      + short(f"{s} ({n} g)" for s, n in sorted(old_data, key=lambda x: -x[1])))
     if old_fields:
-        lines.append(f"{len(old_fields)} schede senza dati che lo script ora salva (quote per «Record delle specie»): "
+        lines.append(f"{len(old_fields)} schede senza dati che lo script ora salva (quote e latitudine per «Record delle specie»): "
                      + short(old_fields))
     fix = None
     if old_data or no_page or old_fields:
@@ -164,6 +167,47 @@ def pages():
     elif old_tpl:
         fix = "rimettere le schede nel modello senza rete (chiedere a Claude: page_data di build_species.py)"
     group("Schede delle specie", lines, fix)
+
+
+# ---------------------------------------------------------------- frasi sugli anni
+def year_events():
+    """Date di «Più vecchio» senza una voce in scripts/year_events.json (né per l'anno né per il decennio): nei record
+    delle regioni (data/records.json, come il riepilogo dell'Action) e nelle schede delle specie (lista "oldest" della
+    pagina, regione "r" per le voci di una nazione). Più le schede con una data che ora ha la voce ma la pagina no
+    (generata prima di aggiungerla: si rifà con --keep-isolated)."""
+    import fetch_trees as ft
+    events = ft.load_json(ft.YEAR_EVENTS)
+    iso = {r["slug"]: r.get("iso", "") for r in ft.REGIONS}
+    lines = []
+    reg = ft.missing_year_events()
+    if reg:
+        lines.append(f"{len(reg)} anni nei record delle regioni: " + "; ".join(f"{k} ({', '.join(r)})" for k, r in reg))
+    import build_species as b
+    sp, rebuild = {}, []
+    for p in sorted(b.OUT_DIR.glob("*.html")):
+        d = b.page_data(p)
+        for t in ((d or {}).get("records") or {}).get("oldest") or []:
+            key = ft.start_date_event_key(ft.tree_date(t.get("tags") or {}))
+            if not key or t.get("ev"):
+                continue
+            if ft.year_event(key, events, iso.get(t.get("r"), "")):
+                rebuild.append(d["name"])
+            else:
+                sp.setdefault(key, set()).add(f"{p.stem}" + (f" {t['r']}" if t.get("r") else ""))
+    if sp:
+        order = lambda k: (ft.start_date_key(k.replace("s BC", "0 BC")) or 0, k)
+        lines.append(f"{len(sp)} anni nelle schede delle specie: "
+                     + "; ".join(f"{k} ({', '.join(sorted(v))})" for k, v in sorted(sp.items(), key=lambda kv: order(kv[0]))))
+    rebuild = sorted(set(rebuild))
+    if rebuild:
+        lines.append(f"{len(rebuild)} schede da rifare per le frasi aggiunte dopo: {short(rebuild)}")
+    fix = None
+    if reg or sp:
+        fix = "aggiungere le voci a scripts/year_events.json (chiedere a Claude)"
+    if rebuild:
+        fix = ((fix + "; poi " if fix else "") + "python.exe -I scripts\\build_species.py --keep-isolated "
+               + " ".join(f'"{n}"' for n in rebuild))
+    group("Frasi sugli anni («Più vecchio»)", lines, fix)
 
 
 # ---------------------------------------------------------------- SeedThree
@@ -315,7 +359,7 @@ def main():
                 print(" ".join(never + old))
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
-    for f in (inat, pages, seedthree, translations, regions, qlever_local, everydoor):
+    for f in (inat, pages, year_events, seedthree, translations, regions, qlever_local, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri
