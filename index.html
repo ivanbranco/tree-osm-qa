@@ -5474,12 +5474,12 @@ map.on("load", async () => {
     const fc = features => ({ type: "FeatureCollection", features });
     const pt = (c, properties) => ({ type: "Feature", geometry: { type: "Point", coordinates: c }, properties });
     // velo sopra tutti i livelli degli alberi (aggiunti prima di questo punto), poi linee, alberi della specie, osservazioni
-    map.addSource("inat-veil", { type: "geojson", data: fc([{ type: "Feature", properties: {},
-      geometry: { type: "Polygon", coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]] } }]) });
+    // livello «background»: copre sempre tutto lo schermo, senza tessere (con un poligono GeoJSON, allontanando la
+    // mappa le tessere nuove arrivavano in ritardo e si vedeva il riquadro di quelle già pronte)
     // il velo solo dove servono gli alberi schiariti: con una regione aperta e da ALL_Z (zoom 10, tutti gli alberi);
     // nella vista d'insieme coprirebbe nazioni e regioni
-    map.addLayer({ id: "inat-veil", type: "fill", source: "inat-veil", minzoom: ALL_Z, layout: { visibility: "none" },
-      paint: { "fill-color": "#ffffff", "fill-opacity": 0.6 } });
+    map.addLayer({ id: "inat-veil", type: "background", minzoom: ALL_Z, layout: { visibility: "none" },
+      paint: { "background-color": "#ffffff", "background-opacity": 0.6 } });
     for (const s of ["inat-links", "inat-trees", "inat-obs"]) map.addSource(s, { type: "geojson", data: EMPTY });
     // Punti dei conteggi (data/inat_todo.json, «points»): sotto INAT_Z, con una regione aperta, le osservazioni da
     // collegare raggruppate in cerchi con il numero (cluster di MapLibre), che si dividono avvicinandosi; un clic su un
