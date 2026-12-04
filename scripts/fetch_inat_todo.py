@@ -2,7 +2,7 @@
 """Osservazioni di iNaturalist da collegare, contate per regione (mappa index.html?inat=<specie>).
 
 Per ogni specie di INAT_TAXA (in index.html, l'unico elenco) e per ogni regione con dati scarica dall'API di iNaturalist
-le osservazioni nel riquadro della regione senza il campo «OpenStreetMap (OSM)», con la posizione pubblica e
+le osservazioni nel riquadro della regione senza il campo «OpenStreetMap (OSM)» né «DendrOSM unmatchable», con la posizione pubblica e
 un'accuratezza nota fino a 20 m (gli stessi filtri della mappa), e conta quante cadono dentro il suo confine
 (data/regions_boundaries.geojson); i totali nel mondo sono tre richieste a parte. Scrive un file per specie,
 data/inat/<scheda>.json (la mappa e la scheda leggono solo quello della loro specie):
@@ -104,6 +104,9 @@ def regions():
     return out
 
 
+# Campo «DendrOSM unmatchable» (id SKIP_ID): osservazioni segnate come impossibili da abbinare, escluse come nella mappa
+# (INAT_SKIP in index.html). L'API accetta un solo without_field: si scartano qui, leggendo i campi di ogni osservazione.
+SKIP_ID, SKIP_NAME = 23313, "DendrOSM unmatchable"
 FILTERS = {"without_field": FIELD, "geoprivacy": "open", "taxon_geoprivacy": "open", "acc_below": ACC + 1}
 
 
@@ -115,7 +118,7 @@ def get(params, base=True):
     for wait in (*RETRY_WAIT, None):
         try:
             r = requests.get(API, headers=HEADERS, timeout=120,
-                             params={"fields": "(id:!t,location:!t,positional_accuracy:!t)", **(FILTERS if base else {}), **params})
+                             params={"fields": "(id:!t,location:!t,positional_accuracy:!t,ofvs:(field_id:!t))", **(FILTERS if base else {}), **params})
             time.sleep(PAUSE)
             r.raise_for_status()
             return r.json()
@@ -139,7 +142,7 @@ def observations(taxon, box):
         res = get({"taxon_id": taxon, "swlng": w, "swlat": s, "nelng": e, "nelat": n,
                    "order_by": "id", "order": "asc", "id_above": above, "per_page": PER_PAGE}).get("results") or []
         for o in res:
-            if o.get("location"):
+            if o.get("location") and not any(v.get("field_id") == SKIP_ID for v in o.get("ofvs") or ()):
                 lat, lon = map(float, o["location"].split(","))
                 acc = o.get("positional_accuracy")
                 pts.append((lon, lat, ACC if acc is None else acc))
@@ -318,7 +321,8 @@ def main(argv):
         counts, points = dict(prev.get("regions", {})), dict(prev.get("points", {}))
         dates = dict(prev.get("dates") or {})
         try:
-            total = get({"taxon_id": taxon, "per_page": 0}).get("total_results", 0)
+            total = get({"taxon_id": taxon, "per_page": 0}).get("total_results", 0) \
+                - get({"taxon_id": taxon, "per_page": 0, f"field:{SKIP_NAME}": ""}).get("total_results", 0)
             # numeri delle schede: tutte quelle con accuratezza ≤ 20 m, e di queste quelle con il campo (senza without_field)
             some = {k: v for k, v in FILTERS.items() if k != "without_field"}
             n_all = get({"taxon_id": taxon, "per_page": 0, **some}, base=False).get("total_results", 0)
