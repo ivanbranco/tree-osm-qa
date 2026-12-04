@@ -575,7 +575,11 @@ const INAT_SP = WORLD ? null : INAT_PAGE === "all" ? { all: true, name: "", taxa
 const INAT_FIELD = "OpenStreetMap (OSM)";
 // campo «DendrOSM unmatchable» (id 23313 su iNaturalist): osservazioni impossibili da abbinare, con uno dei valori di
 // INAT_SKIP.values; non compaiono tra quelle da abbinare. L'API accetta un solo without_field: si scartano dopo, con ofvs
-const INAT_SKIP = { id: 23313, name: "DendrOSM unmatchable", values: ["ambiguous", "tree gone", "not in place", "wrong location"] };
+const INAT_SKIP = { id: 23313, name: "DendrOSM unmatchable", values: ["ambiguous", "tree gone", "not in place", "wrong location", "in forest"] };
+// osservazioni da non mostrare: segnate con INAT_SKIP, o il cui autore permette di aggiungere campi solo ai curatori
+// o solo a sé (preferenza prefers_observation_fields_by diversa da "anyone"): nessuno può scrivere il campo
+const inatSkipped = o => (o.ofvs || []).some(v => v.field_id === INAT_SKIP.id)
+  || (o.user?.preferences?.prefers_observation_fields_by || "anyone") !== "anyone";
 // un'altra specie (o "all") della mappa delle osservazioni: la stessa pagina con ?inat=<scheda>, con regione e vista (#)
 const inatGo = slug => { location.href = location.pathname + "?inat=" + encodeURIComponent(slug) + location.hash; };
 // l'ultima specie aperta nella mappa delle osservazioni (tasto E da «all»), se è ancora in INAT_TAXA
@@ -851,7 +855,7 @@ const I18N = {
       by: (user, date) => `di ${user}${date ? ", " + date : ""}`,
       acc: m => `accuratezza ${m} m`,
       candTitle: (sp, r) => `${sp} su OSM entro ${r} m`,
-      noCand: "Nessun albero di questa specie (o del solo genere) su OSM entro questa distanza.",
+      noCandTitle: (sp, r) => `Nessun albero di ${sp} (o del solo genere) su OSM entro ${r} m`,
       openAt: (osm, id) => `Apri questo punto in ${osm} o ${id}`,   // osm, id: link già pronti
       genusOnly: "senza species",
       copy: "Copia il link del nodo", copied: "Copiato", card: "Scheda",
@@ -870,6 +874,7 @@ const I18N = {
         "tree gone": "sul posto l'albero non c'è più.",
         "not in place": "la foto non mostra un albero radicato lì (frutto o ramo fotografato altrove, pianta in vaso, legna tagliata).",
         "wrong location": "nei dintorni non c'è nessun albero che corrisponda alla foto.",
+        "in forest": "l'albero è in un bosco, dove gli alberi di solito non si mappano uno per uno e sarebbe difficile distinguerlo dagli altri.",
       },
     },
     backToQa: "Torna al tool QA", seeInQa: "vedi nel tool QA",
@@ -1704,7 +1709,7 @@ const I18N = {
       by: (user, date) => `by ${user}${date ? ", " + date : ""}`,
       acc: m => `accuracy ${m} m`,
       candTitle: (sp, r) => `${sp} on OSM within ${r} m`,
-      noCand: "No tree of this species (or only of the genus) on OSM within this distance.",
+      noCandTitle: (sp, r) => `No ${sp} tree (or genus only) on OSM within ${r} m`,
       openAt: (osm, id) => `Open this spot in ${osm} or ${id}`,
       genusOnly: "without species",
       copy: "Copy the link of the node", copied: "Copied", card: "Card",
@@ -1722,6 +1727,7 @@ const I18N = {
         "tree gone": "the tree is no longer there.",
         "not in place": "the photo doesn't show a tree rooted there (fruit or branch photographed elsewhere, potted plant, cut wood).",
         "wrong location": "there is no tree nearby matching the photo.",
+        "in forest": "the tree is in a forest, where trees are usually not mapped one by one and it would be hard to tell it from the others.",
       },
     },
     backToQa: "Back to the QA tool", seeInQa: "see in the QA tool",
@@ -5552,17 +5558,16 @@ map.on("load", async () => {
       const q = new URLSearchParams({ taxon_id: sp.taxa.map(t => t.taxon).join(","), without_field: INAT_FIELD, geoprivacy: "open", taxon_geoprivacy: "open",
         acc_below: INAT_ACC + 1, swlat: b.getSouth(), swlng: b.getWest(), nelat: b.getNorth(), nelng: b.getEast(),
         per_page: INAT_MAX, order_by: "id", order: "desc",
-        fields: "(id:!t,location:!t,positional_accuracy:!t,observed_on:!t,user:(login:!t),photos:(url:!t),ofvs:(field_id:!t)"
+        fields: "(id:!t,location:!t,positional_accuracy:!t,observed_on:!t,user:(login:!t,preferences:(prefers_observation_fields_by:!t)),photos:(url:!t),ofvs:(field_id:!t)"
           + (sp.all ? ",taxon:(id:!t,ancestor_ids:!t))" : ")") });
       let r = null;
       try { r = await fetch("https://api.inaturalist.org/v2/observations?" + q).then(x => x.ok ? x.json() : null); } catch (e) {}
       if (my !== seq) return;                          // nel frattempo la mappa si è spostata
       if (!r) { obs = []; lastKey = ""; state = "error"; classify(); return; }
       total = r.total_results || 0;
-      const skipped = (r.results || []).filter(o => (o.ofvs || []).some(v => v.field_id === INAT_SKIP.id)).length;
-      total = Math.max(0, total - skipped);   // le segnate con INAT_SKIP non contano (solo quelle di questa pagina di risultati)
-      obs = (r.results || []).filter(o => o.location && o.positional_accuracy != null
-        && !(o.ofvs || []).some(v => v.field_id === INAT_SKIP.id)).map(o => {
+      const skipped = (r.results || []).filter(inatSkipped).length;
+      total = Math.max(0, total - skipped);   // le scartate non contano (solo quelle di questa pagina di risultati)
+      obs = (r.results || []).filter(o => o.location && o.positional_accuracy != null && !inatSkipped(o)).map(o => {
         const [lat, lon] = o.location.split(",").map(Number);
         return { id: o.id, c: [lon, lat], acc: o.positional_accuracy, date: o.observed_on || "", user: o.user?.login || "",
           photo: o.photos?.[0]?.url || "", sp: spOfObs(o.taxon) };
@@ -5593,7 +5598,7 @@ map.on("load", async () => {
         <h3>${link(obsLink(o.id), "iNaturalist " + o.id)}</h3>${sp.all ? `<div><i>${esc(o.sp.name)}</i></div>` : ""}
         <div>${esc(L.inat.by(o.user, o.date))} · ${esc(L.inat.acc(o.acc))}</div>
         ${o.ref ? `<h4>${esc(L.inat.refTitle)}</h4><div class="note">${esc(L.inat.refText)}</div>${cands}`
-          : `<h4>${esc(L.inat.candTitle(o.sp.name, rOf(o)))}</h4>${cands || `<div class="note">${esc(L.inat.noCand)}</div>`}`}
+          : cands ? `<h4>${esc(L.inat.candTitle(o.sp.name, rOf(o)))}</h4>${cands}` : `<h4>${esc(L.inat.noCandTitle(o.sp.name, rOf(o)))}</h4>`}
         <div>${L.inat.openAt(link(`https://www.openstreetmap.org/#map=20/${o.c[1].toFixed(6)}/${o.c[0].toFixed(6)}`, "OSM"),
           link(`https://www.openstreetmap.org/edit?editor=id#map=20/${o.c[1].toFixed(6)}/${o.c[0].toFixed(6)}`, "iD"))}</div>
         <div class="note">${esc(L.inat.howTo(INAT_FIELD))}</div>

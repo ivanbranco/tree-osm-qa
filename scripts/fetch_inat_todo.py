@@ -110,6 +110,14 @@ SKIP_ID, SKIP_NAME = 23313, "DendrOSM unmatchable"
 FILTERS = {"without_field": FIELD, "geoprivacy": "open", "taxon_geoprivacy": "open", "acc_below": ACC + 1}
 
 
+def skipped(o):
+    """Osservazione da scartare, come inatSkipped in index.html: segnata con SKIP_ID, o il cui autore permette di
+    aggiungere campi solo ai curatori o solo a sé (prefers_observation_fields_by diverso da "anyone")."""
+    if any(v.get("field_id") == SKIP_ID for v in o.get("ofvs") or ()):
+        return True
+    return (((o.get("user") or {}).get("preferences") or {}).get("prefers_observation_fields_by") or "anyone") != "anyone"
+
+
 RETRY_WAIT = (15, 60, 180)   # s di attesa prima di ogni nuovo tentativo, se iNaturalist non risponde o chiude la connessione
 
 
@@ -118,7 +126,8 @@ def get(params, base=True):
     for wait in (*RETRY_WAIT, None):
         try:
             r = requests.get(API, headers=HEADERS, timeout=120,
-                             params={"fields": "(id:!t,location:!t,positional_accuracy:!t,ofvs:(field_id:!t))", **(FILTERS if base else {}), **params})
+                             params={"fields": "(id:!t,location:!t,positional_accuracy:!t,ofvs:(field_id:!t),"
+                                               "user:(preferences:(prefers_observation_fields_by:!t)))", **(FILTERS if base else {}), **params})
             time.sleep(PAUSE)
             r.raise_for_status()
             return r.json()
@@ -142,7 +151,7 @@ def observations(taxon, box):
         res = get({"taxon_id": taxon, "swlng": w, "swlat": s, "nelng": e, "nelat": n,
                    "order_by": "id", "order": "asc", "id_above": above, "per_page": PER_PAGE}).get("results") or []
         for o in res:
-            if o.get("location") and not any(v.get("field_id") == SKIP_ID for v in o.get("ofvs") or ()):
+            if o.get("location") and not skipped(o):
                 lat, lon = map(float, o["location"].split(","))
                 acc = o.get("positional_accuracy")
                 pts.append((lon, lat, ACC if acc is None else acc))
