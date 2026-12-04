@@ -950,6 +950,7 @@ const I18N = {
       leadDot: (k, v, fix) => `${k}=${v}: il numero inizia con il punto; con lo zero davanti (${fix}) è più leggibile`,
       // w: da dove viene la data, «ultima modifica: …» (lastEdit) o «check_date:height=…»; list: le misure con la loro data
       oldMeasures: (n, list) => `${n > 1 ? "Misure invariate" : "Misura invariata"} da più di 10 anni: ${list}. Dopo un nuovo rilievo sul posto, anche con gli stessi valori, si può scrivere la data del rilievo in check_date=* (tutto l'albero) o in check_date:height=*, check_date:circumference=* e simili (una sola misura)`,
+      heightRange: v => `height=${v} è un intervallo: height=* è una sola misura, un intervallo di altezze si può scrivere in height:range=*`,
       lowOld: (h, w) => `Albero alto meno di 2 m (height=${h}), con l'altezza invariata da più di 5 anni (${w}). Dopo un nuovo rilievo sul posto si può aggiornare height=* o, se l'altezza è la stessa, scrivere la data del rilievo in check_date:height=* o check_date=*`,
       // chioma e tronco (d: diametro del tronco già formattato, trunk: "circumference=…" o "diameter=…"); chioma e altezza
       crownTrunkSame: (cd, trunk, d) => `La chioma (diameter_crown=${cd}) è larga quanto il diametro del tronco (${d}, da ${trunk}): le due misure si potrebbero controllare sul posto`,
@@ -1785,6 +1786,7 @@ const I18N = {
         : `image=* is a web page (${site}), not an image file. A photo can also be uploaded to Wikimedia Commons or Panoramax and linked with wikimedia_commons=* or panoramax=*`,      feetInchSpace: (k, v, fix) => `${k}=${v}: the wiki writes feet and inches without spaces (${fix})`,
       leadDot: (k, v, fix) => `${k}=${v}: the number starts with the point; with a zero in front (${fix}) it is easier to read`,
       oldMeasures: (n, list) => `${n > 1 ? "Measurements" : "Measurement"} unchanged for more than 10 years: ${list}. After surveying again on the ground, even with the same values, the date of the survey can be written in check_date=* (whole tree) or in check_date:height=*, check_date:circumference=* and the like (one measurement)`,
+      heightRange: v => `height=${v} is a range: height=* is a single measurement, a range of heights can be written in height:range=*`,
       lowOld: (h, w) => `Tree less than 2 m tall (height=${h}), with the height unchanged for more than 5 years (${w}). After surveying again on the ground, height=* can be updated or, if the height is the same, the date of the survey written in check_date:height=* or check_date=*`,
       crownTrunkSame: (cd, trunk, d) => `The crown (diameter_crown=${cd}) is as wide as the trunk diameter (${d}, from ${trunk}): the two measurements could be checked on the ground`,
       crownNarrow: (cd, trunk, d) => `The crown (diameter_crown=${cd}) is narrower than the trunk diameter (${d}, from ${trunk}): the two measurements could be checked on the ground`,
@@ -8409,6 +8411,10 @@ function hints(p, pos) {
   // note=* (hint_nt: righe "chiave=valore", fetch_trees.py): anche sui ceppi; la scheda mostra solo il valore
   for (const kv of String(p.hint_nt || "").split("\n").filter(Boolean)) out.push(H.note(kv.slice(kv.indexOf("=") + 1)));
   if (p.stump) return out;
+  // height con due numeri crescenti, con il trattino o «to» e al massimo l'unità in fondo (3.5-4, 10 – 12 m): è anche
+  // l'errore number_invalid, il consiglio indica dove si scrive un intervallo
+  { const m = /^\s*(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)\s*m?\s*$/i.exec(p.height || "");
+    if (m && +m[1] > 0 && +m[1] < +m[2]) out.push(H.heightRange(String(p.height).trim())); }
   // misure con la data di più di 10 anni fa (issue #94, #99; measDate: check_date:<misura> o l'ultima modifica del
   // nodo, AGE_CUT). Albero alto meno di LOW_H m con l'altezza di più di 5 anni fa (AGE_CUT[0]): un consiglio a sé, e
   // height non si ripete tra le misure invariate da più di 10 anni. when: da dove viene la data (le date come AAAA-MM-GG)

@@ -107,6 +107,7 @@
     {"key": "circumference", "object_types": ["node"], "description": "Used for rendering, QA checks, hints and statistics."},
     {"key": "diameter", "object_types": ["node"], "description": "Used for rendering and QA checks."},
     {"key": "height", "object_types": ["node"], "description": "Used for rendering, QA checks and statistics."},
+    {"key": "height:range", "object_types": ["node"], "description": "Suggested in QA hints."},
     {"key": "diameter_crown", "object_types": ["node"], "description": "Used for rendering, QA checks and statistics."},
     {"key": "denotation", "object_types": ["node"], "description": "Used for QA checks."},
     {"key": "denotation", "value": "natural_monument", "object_types": ["node"], "description": "Used for rendering, QA checks and the map of monumental trees."},
