@@ -855,17 +855,15 @@ const I18N = {
       by: (user, date) => `di ${user}${date ? ", " + date : ""}`,
       acc: m => `accuratezza ${m} m`,
       noAcc: "accuratezza non indicata",
-      // tasto A: anche le osservazioni scartate di solito, in nero
-      allOn: "Tutte le osservazioni (tasto A): in nero anche quelle che di solito non compaiono.",
+      // tasto H: anche le osservazioni nascoste di solito, in nero
+      allOn: "Anche le nascoste (tasto H): in nero le osservazioni che di solito non compaiono.",
       legHid: "osservazione che di solito non compare",
       hidList: "Di solito non compaiono",
       hidTitle: "Di solito non compare",
-      hidWhy: (why, max, v) => why === "noAcc" ? "L'osservazione non indica l'accuratezza della posizione."
+      hidWhy: (why, max) => why === "noAcc" ? "L'osservazione non indica l'accuratezza della posizione."
         : why === "acc" ? `L'accuratezza della posizione è oltre ${max} m.`
-        : why === "skip" ? `L'osservazione ha il campo «DendrOSM unmatchable»${v ? ` (${v})` : ""}.`
         : "L'autore permette di aggiungere campi solo ai curatori o solo a sé.",
-      hidShort: (why, acc, v) => why === "noAcc" ? "accuratezza non indicata" : why === "acc" ? `accuratezza ${acc} m`
-        : why === "skip" ? `unmatchable${v ? `: ${v}` : ""}` : "campi non permessi",
+      hidShort: (why, acc) => why === "noAcc" ? "accuratezza non indicata" : why === "acc" ? `accuratezza ${acc} m` : "campi non permessi",
       candTitle: (sp, r) => `${sp} su OSM entro ${r} m`,
       noCandTitle: (sp, r) => `Nessun albero di ${sp} (o del solo genere) su OSM entro ${r} m`,
       openAt: (osm, id) => `Apri questo punto in ${osm} o ${id}`,   // osm, id: link già pronti
@@ -1722,16 +1720,14 @@ const I18N = {
       by: (user, date) => `by ${user}${date ? ", " + date : ""}`,
       acc: m => `accuracy ${m} m`,
       noAcc: "accuracy not given",
-      allOn: "All observations (A key): those that usually do not appear are shown too, in black.",
+      allOn: "Hidden ones too (H key): the observations that usually do not appear are shown in black.",
       legHid: "observation that usually does not appear",
       hidList: "Usually not shown",
       hidTitle: "Usually not shown",
-      hidWhy: (why, max, v) => why === "noAcc" ? "The observation does not give the accuracy of its location."
+      hidWhy: (why, max) => why === "noAcc" ? "The observation does not give the accuracy of its location."
         : why === "acc" ? `The accuracy of the location is over ${max} m.`
-        : why === "skip" ? `The observation has the field “DendrOSM unmatchable”${v ? ` (${v})` : ""}.`
         : "The observer allows only curators, or only themselves, to add fields.",
-      hidShort: (why, acc, v) => why === "noAcc" ? "accuracy not given" : why === "acc" ? `accuracy ${acc} m`
-        : why === "skip" ? `unmatchable${v ? `: ${v}` : ""}` : "fields not allowed",
+      hidShort: (why, acc) => why === "noAcc" ? "accuracy not given" : why === "acc" ? `accuracy ${acc} m` : "fields not allowed",
       candTitle: (sp, r) => `${sp} on OSM within ${r} m`,
       noCandTitle: (sp, r) => `No ${sp} tree (or genus only) on OSM within ${r} m`,
       openAt: (osm, id) => `Open this spot in ${osm} or ${id}`,
@@ -5543,17 +5539,18 @@ map.on("load", async () => {
     const box = document.getElementById("inat-box"), el = document.getElementById("inat");
     let obs = [], spTrees = [], refOf = new Map(), treesOf = null, state = "", total = 0, lastKey = "", seq = 0, timer, popup = null;
     const inatCache = [];   // viste già scaricate: { region, all (allObs), box [o, s, e, n], full, obs }
-    // Tasto A («All», non scritto nella pagina): anche le osservazioni scartate di solito, in nero (INAT_HID), con il
+    // Tasto H («Hidden», non scritto nella pagina): anche le osservazioni nascoste di solito, in nero (INAT_HID), con il
     // motivo nella scheda e in un elenco a parte. Si chiedono senza il limite di accuratezza e senza saltare le viste in
-    // cui i conteggi non hanno punti; restano fuori quelle con il campo INAT_FIELD e quelle con la posizione non
-    // pubblica (oscurata o privata: il punto non è quello dell'albero). Il nome DendrOSM diventa rosso, come in Expert
+    // cui i conteggi non hanno punti; restano fuori quelle con il campo INAT_FIELD, quelle con il campo INAT_SKIP
+    // (già giudicate impossibili da abbinare) e quelle con la posizione non pubblica (oscurata o privata: il punto non
+    // è quello dell'albero). Il nome DendrOSM diventa rosso, come in Expert
     let allObs = false;
     const INAT_HID = "#000000";
+    const hasSkip = o => (o.ofvs || []).some(v => v.field_id === INAT_SKIP.id);
     // motivo per cui un'osservazione di solito non compare ("" se compare): accuratezza mancante o oltre INAT_ACC,
-    // campo INAT_SKIP (con il suo valore), campi permessi solo ai curatori o all'autore
+    // campi permessi solo ai curatori o all'autore
     const hidWhy = o => o.positional_accuracy == null ? "noAcc" : o.positional_accuracy > INAT_ACC ? "acc"
-      : (o.ofvs || []).some(v => v.field_id === INAT_SKIP.id) ? "skip" : inatSkipped(o) ? "prefs" : "";
-    const skipVal = o => ((o.ofvs || []).find(v => v.field_id === INAT_SKIP.id) || {}).value || "";
+      : inatSkipped(o) ? "prefs" : "";
     // alberi della specie della regione caricata: si ricalcolano quando cambiano i dati (ALL)
     const refreshTrees = () => {
       if (treesOf === ALL) return false;
@@ -5568,7 +5565,7 @@ map.on("load", async () => {
     };
     const classify = () => {
       for (const o of obs) {
-        // scartata di solito (tasto A): solo il punto nero, senza alberi candidati né linee
+        // nascosta di solito (tasto H): solo il punto nero, senza alberi candidati né linee
         if (o.hid) { o.ref = null; o.cand = []; o.cls = 0; continue; }
         o.ref = refOf.get(String(o.id)) || null;    // albero che ha già l'osservazione in ref:inaturalist.org
         // con ref la linea va solo verso quell'albero, a qualunque distanza
@@ -5598,7 +5595,7 @@ map.on("load", async () => {
       // Meno richieste a iNaturalist: (1) se i conteggi della regione non hanno nessuna osservazione nella vista, niente
       // richiesta (quelle arrivate dopo i conteggi si vedono al prossimo aggiornamento); (2) una vista già chiesta dentro
       // una più grande già scaricata si ritaglia da quella, senza richiesta.
-      // con il tasto A (allObs) i conteggi non contano: comprendono solo le osservazioni mostrate di solito
+      // con il tasto H (allObs) i conteggi non contano: comprendono solo le osservazioni mostrate di solito
       const counted = !allObs && inatTodo && inatTodo.dates[current], inView = c => b.contains([c[0], c[1]]);
       if (counted && !(inatTodo.points[current] || []).some(inView)) { obs = []; total = 0; state = ""; classify(); return; }
       const vb = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
@@ -5608,19 +5605,19 @@ map.on("load", async () => {
       const q = new URLSearchParams({ taxon_id: sp.taxa.map(t => t.taxon).join(","), without_field: INAT_FIELD, geoprivacy: "open", taxon_geoprivacy: "open",
         ...(allObs ? {} : { acc_below: INAT_ACC + 1 }), swlat: b.getSouth(), swlng: b.getWest(), nelat: b.getNorth(), nelng: b.getEast(),
         per_page: INAT_MAX, order_by: "id", order: "desc",
-        fields: "(id:!t,location:!t,positional_accuracy:!t,observed_on:!t,user:(login:!t,preferences:(prefers_observation_fields_by:!t)),photos:(url:!t),ofvs:(field_id:!t,value:!t)"
+        fields: "(id:!t,location:!t,positional_accuracy:!t,observed_on:!t,user:(login:!t,preferences:(prefers_observation_fields_by:!t)),photos:(url:!t),ofvs:(field_id:!t)"
           + (sp.all ? ",taxon:(id:!t,ancestor_ids:!t))" : ")") });
       let r = null;
       try { r = await fetch("https://api.inaturalist.org/v2/observations?" + q).then(x => x.ok ? x.json() : null); } catch (e) {}
       if (my !== seq) return;                          // nel frattempo la mappa si è spostata
       if (!r) { obs = []; lastKey = ""; state = "error"; classify(); return; }
       total = r.total_results || 0;
-      const skipped = allObs ? 0 : (r.results || []).filter(inatSkipped).length;
+      const skipped = (r.results || []).filter(allObs ? hasSkip : inatSkipped).length;
       total = Math.max(0, total - skipped);   // le scartate non contano (solo quelle di questa pagina di risultati)
-      obs = (r.results || []).filter(o => o.location && (allObs || (o.positional_accuracy != null && !inatSkipped(o)))).map(o => {
+      obs = (r.results || []).filter(o => o.location && !hasSkip(o) && (allObs || (o.positional_accuracy != null && !inatSkipped(o)))).map(o => {
         const [lat, lon] = o.location.split(",").map(Number);
         return { id: o.id, c: [lon, lat], acc: o.positional_accuracy, date: o.observed_on || "", user: o.user?.login || "",
-          photo: o.photos?.[0]?.url || "", sp: spOfObs(o.taxon), hid: hidWhy(o), skipV: skipVal(o) };
+          photo: o.photos?.[0]?.url || "", sp: spOfObs(o.taxon), hid: hidWhy(o) };
       }).filter(o => !open || inGeometry(o.c, open.geometry));   // fuori dalla regione non ci sono alberi da confrontare
       // in memoria per i ritagli (full: la risposta le contiene tutte, non solo le prime INAT_MAX); al massimo 20 viste
       inatCache.unshift({ region: current, all: allObs, box: vb, full: total <= INAT_MAX, obs: obs.map(o => ({ ...o })) });
@@ -5647,7 +5644,7 @@ map.on("load", async () => {
         ${o.photo ? `<a href="${obsLink(o.id)}" target="_blank" rel="noopener"><img src="${esc(o.photo.replace("/square.", "/small."))}" alt=""></a>` : ""}
         <h3>${link(obsLink(o.id), "iNaturalist " + o.id)}</h3>${sp.all ? `<div><i>${esc(o.sp.name)}</i></div>` : ""}
         <div>${esc(L.inat.by(o.user, o.date))} · ${esc(o.acc == null ? L.inat.noAcc : L.inat.acc(o.acc))}</div>
-        ${o.hid ? `<h4>${esc(L.inat.hidTitle)}</h4><div class="note">${esc(L.inat.hidWhy(o.hid, INAT_ACC, o.skipV))}</div>`
+        ${o.hid ? `<h4>${esc(L.inat.hidTitle)}</h4><div class="note">${esc(L.inat.hidWhy(o.hid, INAT_ACC))}</div>`
           : o.ref ? `<h4>${esc(L.inat.refTitle)}</h4><div class="note">${esc(L.inat.refText)}</div>${cands}`
           : cands ? `<h4>${esc(L.inat.candTitle(o.sp.name, rOf(o)))}</h4>${cands}` : `<h4>${esc(L.inat.noCandTitle(o.sp.name, rOf(o)))}</h4>`}
         <div>${L.inat.openAt(link(`https://www.openstreetmap.org/#map=20/${o.c[1].toFixed(6)}/${o.c[0].toFixed(6)}`, "OSM"),
@@ -5688,9 +5685,9 @@ map.on("load", async () => {
     };
     function renderInat() {
       if (!box.open) return;
-      const item = o => `<li>${o.ref ? `<span class="inat-star" style="color:${INAT_STAR}">★</span>` : dot(o.hid ? INAT_HID : INAT_CLS[o.cls].col)}<a href="#" data-obs="${o.id}">${o.id}</a>${sp.all ? ` <i>${esc(o.sp.name)}</i>` : ""} <span class="note">${esc(o.hid ? L.inat.hidShort(o.hid, o.acc, o.skipV) : o.ref ? L.inat.refShort(o.ref.properties.id)
+      const item = o => `<li>${o.ref ? `<span class="inat-star" style="color:${INAT_STAR}">★</span>` : dot(o.hid ? INAT_HID : INAT_CLS[o.cls].col)}<a href="#" data-obs="${o.id}">${o.id}</a>${sp.all ? ` <i>${esc(o.sp.name)}</i>` : ""} <span class="note">${esc(o.hid ? L.inat.hidShort(o.hid, o.acc) : o.ref ? L.inat.refShort(o.ref.properties.id)
         : o.cand.length ? L.inat.cand(o.cand.length, Math.round(o.cand[0].d)) : L.inat.noCandShort)}</span></li>`;
-      // da collegare: prima le più precise (accuratezza in metri, poi meno alberi nel raggio); le scartate (tasto A) a parte
+      // da collegare: prima le più precise (accuratezza in metri, poi meno alberi nel raggio); le nascoste (tasto H) a parte
       const hidd = obs.filter(o => o.hid), shown = obs.filter(o => !o.hid);
       const refd = shown.filter(o => o.ref), near = shown.filter(o => !o.ref && o.cand.length)
         .sort((a, b) => a.acc - b.acc || a.cand.length - b.cand.length), far = shown.filter(o => !o.cand.length);
@@ -5724,9 +5721,9 @@ map.on("load", async () => {
       fitSideLists();
     }
     onInatToggle = renderInat;
-    // tasto A: accende e spegne allObs (non si ricorda: alla prossima apertura è spento); la vista si ricarica subito
+    // tasto H: accende e spegne allObs (non si ricorda: alla prossima apertura è spento); la vista si ricarica subito
     addEventListener("keydown", e => {
-      if (e.key.toLowerCase() !== "a" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "h" || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target.closest?.("input, select, textarea, [contenteditable], dialog") || document.querySelector("dialog[open]")) return;
       allObs = !allObs; document.body.classList.toggle("expert", allObs);
       if (popup) popup.remove();
