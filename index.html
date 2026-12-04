@@ -2791,13 +2791,15 @@ const indexP = getJSON(BASE + (WORLD ? "data/world/index.json" : "data/index.jso
 // 2 fino a 10 m (giallo), 3 fino a 5 m (viola)
 const INAT_COLS = ["#c62828", "#ef6c00", "#f9a825", "#8e24aa"];
 const inatTodoP = !INAT_SP ? Promise.resolve(null) : Promise.all((INAT_SP.all ? Object.keys(INAT_TAXA) : [INAT_PAGE])
-  .map(k => getJSON(`data/inat/${encodeURIComponent(k)}.json`).catch(() => null))).then(list => {
+  .map(k => getJSON(`data/inat/${encodeURIComponent(k)}.json`).then(d => (d.page = k, d)).catch(() => null))).then(list => {
     const ok = list.filter(Boolean);
     if (!ok.length) return null;
     const out = { updated: ok.map(d => d.updated).sort()[0], regions: {}, points: {}, dates: {}, best: {} };
     for (const d of ok) {
       for (const [s, n] of Object.entries(d.regions || {})) out.regions[s] = (out.regions[s] || 0) + n;
-      for (const [s, p] of Object.entries(d.points || {})) out.points[s] = (out.points[s] || []).concat(p);
+      // ogni punto si porta dietro la sua scheda ([lon, lat, acc, scheda]): la mappa lo confronta solo con gli alberi
+      // della sua specie (refreshPts), non con quelli delle altre specie dell'elenco
+      for (const [s, p] of Object.entries(d.points || {})) out.points[s] = (out.points[s] || []).concat(p.map(q => [q[0], q[1], q[2], d.page]));
       for (const s of Object.keys(d.points || {})) { const b = (d.best || {})[s];
         out.best[s] = b == null || out.best[s] === null ? null : Math.max(out.best[s] ?? 0, b); }
     }
@@ -5488,12 +5490,15 @@ map.on("load", async () => {
       const K = 1000, grid = new Map(), cell = (x, y) => Math.floor(x * K) + "," + Math.floor(y * K);
       for (const f of spTrees) {
         const k = cell(...f.geometry.coordinates);
-        (grid.get(k) || grid.set(k, []).get(k)).push(f.geometry.coordinates);
+        (grid.get(k) || grid.set(k, []).get(k)).push({ c: f.geometry.coordinates, p: f.properties });
       }
+      // con ?inat=all contano solo gli alberi della specie del punto (p[3], la sua scheda), come in classify
       const near = p => {
         const c = [p[0], p[1]], acc = p[2] ?? INAT_ACC, r = rOf({ acc }), gx = Math.floor(p[0] * K), gy = Math.floor(p[1] * K);
+        const t0 = sp.taxa.length > 1 && INAT_TAXA[p[3]];
         for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++)
-          for (const t of grid.get((gx + i) + "," + (gy + j)) || []) if (distM(c, t) <= r) return accCls(acc);
+          for (const t of grid.get((gx + i) + "," + (gy + j)) || [])
+            if ((!t0 || isSpOf(t0, t.p)) && distM(c, t.c) <= r) return accCls(acc);
         return 0;
       };
       map.getSource("inat-pts").setData(fc(list.map(p => pt([p[0], p[1]], { near: near(p) }))));
