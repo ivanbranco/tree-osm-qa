@@ -10,6 +10,8 @@ Map of OpenStreetMap trees (`natural=tree`, and stumps `natural=tree_stump`), di
 
 <img src="everydoor/icon.svg" alt="" width="20" height="20"> **Every Door plugin**: https://plugins.every-door.app/dendrosm
 
+**Mastodon**: [@DendrOSM@en.osm.town](https://en.osm.town/@DendrOSM)
+
 ![Trees on DendrOSM: lobed and polygonal crowns, trunks, monumental trees with a yellow outline, stumps](docs/img/map-example.png)
 
 *OpenStreetMap and OSM are trademarks of the OpenStreetMap Foundation. DendrOSM is not endorsed by or affiliated with the OpenStreetMap Foundation.*

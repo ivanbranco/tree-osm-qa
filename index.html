@@ -233,8 +233,9 @@
   #scale{display:flex;align-items:center;gap:6px;font-size:11px;color:#777;margin-top:6px}
   #scale[hidden]{display:none}
   #scale i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#2e9e45,#f0a020,#d00020);opacity:.8}
-  #gh{color:#999;display:flex;position:relative;top:.5px}   /* più in basso: centrato sulle maiuscole di «IT · EN» */
-  #gh:hover{color:#222}
+  #gh,#md{color:#999;display:flex;position:relative;top:.5px}   /* più in basso: centrato sulle maiuscole di «IT · EN» */
+  #gh:hover,#md:hover{color:#222}
+  /* #md: account Mastodon; rel="me" fa comparire la spunta verde sul link del sito nel profilo */
   #panel label{display:block;margin:2px 0}
   #panel select{width:100%;margin-bottom:6px}
   #panel select:disabled{opacity:.45;cursor:not-allowed}   /* menu senza alberi da filtrare (nessuna regione) */
@@ -419,7 +420,7 @@
 <body>
 <div id="side">
 <div id="panel" class="box">
-  <h1><span><a id="home"><span data-i18n="title">DendrOSM</span></a><span id="crumb" hidden>›<img alt=""></span></span><span class="hdr"><span id="lang"><a href="#" data-lang="it">IT</a> · <a href="#" data-lang="en">EN</a> · <a href="#" data-lang="fr">FR</a><span id="units" hidden> | <a href="#" data-units="m">m</a> · <a href="#" data-units="ft">ft</a></span></span><a id="gh" href="https://github.com/ivanbranco/tree-osm-qa" target="_blank" rel="noopener"><svg width="16" height="14" viewBox="0 0 18 16" aria-hidden="true"><path d="M5.5 3.5L1.5 8l4 4.5M12.5 3.5l4 4.5-4 4.5M10.5 2L7.5 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></h1>
+  <h1><span><a id="home"><span data-i18n="title">DendrOSM</span></a><span id="crumb" hidden>›<img alt=""></span></span><span class="hdr"><span id="lang"><a href="#" data-lang="it">IT</a> · <a href="#" data-lang="en">EN</a> · <a href="#" data-lang="fr">FR</a><span id="units" hidden> | <a href="#" data-units="m">m</a> · <a href="#" data-units="ft">ft</a></span></span><a id="gh" href="https://github.com/ivanbranco/tree-osm-qa" target="_blank" rel="noopener"><svg width="16" height="14" viewBox="0 0 18 16" aria-hidden="true"><path d="M5.5 3.5L1.5 8l4 4.5M12.5 3.5l4 4.5-4 4.5M10.5 2L7.5 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a id="md" href="https://en.osm.town/@DendrOSM" title="Mastodon" target="_blank" rel="me noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 13.6c-.7.3-1.5.4-2.5.4-3 0-5-1.5-5-5V4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 14 4v5.5a1.5 1.5 0 0 1-1.5 1.5H8.5M5.2 8.5V6.4a1.4 1.4 0 0 1 2.8 0v1.4m0 0V6.4a1.4 1.4 0 0 1 2.8 0v2.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></h1>
   <div id="subtitle" data-i18n="subtitle">Controllo qualità degli alberi di OpenStreetMap</div>
   <!-- il tasto con le quattro frecce verso gli angoli (c'è solo con una nazione o una regione aperta) torna alla vista di tutte le nazioni;
        non il globo, che è già il link alla mappa dei monumentali -->
