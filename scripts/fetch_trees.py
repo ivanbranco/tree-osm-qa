@@ -131,7 +131,7 @@ out meta qt;
 (
 {sel('way["natural"="tree_row"]')}
 );
-out geom qt;"""   # meta: serve solo la data dell'ultima modifica (to_feature, "ts"); utente e changeset non si salvano
+out geom qt;"""   # meta: data dell'ultima modifica (to_feature, "ts"); utente e changeset solo per il feed (save_feed)
     # filari (issue #56, tree_rows): con geom ogni way ha i tag, gli id dei nodi ("nodes") e le coordinate ("geometry")
 
 
@@ -1455,26 +1455,32 @@ def update_url_cache(elements):
             break
         i += len(batch)
     # coordinate dei file di Commons collegati (check commons_far): "geo:File:…" → {"c": [lat, lon, tipo] o
-    # [], "d": data}; tipo "object" (posizione del soggetto, se c'è) o "camera" (posizione di scatto)
+    # [], "t": giorno di scatto o "", "d": data}; tipo "object" (posizione del soggetto, se c'è) o "camera" (posizione
+    # di scatto); il giorno di scatto (DateTimeOriginal, photo_day) serve alle foto recenti del feed (save_feed)
     # anche le foto (P18) degli elementi di wikidata=* senza coordinate proprie (check wikidata_photo_far)
-    geo = sorted({f for t in tags for f in commons_photo_files(t) + [f for _, f in wikidata_photos(t)] if stale("geo:" + f)})
+    # le voci scritte prima del giorno di scatto (senza "t") si rileggono subito
+    geo = sorted({f for t in tags for f in commons_photo_files(t) + [f for _, f in wikidata_photos(t)]
+                  if stale("geo:" + f) or "t" not in URL_STATUS["geo:" + f]})
     i = 0   # file già chiesti
     for batch in title_batches(geo):
         try:
             r = requests.get(COMMONS_API, headers=HEADERS, timeout=60, params={
-                "action": "query", "titles": "|".join(batch), "prop": "coordinates", "coprimary": "all",
-                "colimit": "max", "format": "json", "formatversion": 2})
+                "action": "query", "titles": "|".join(batch), "prop": "coordinates|imageinfo", "coprimary": "all",
+                "colimit": "max", "iiprop": "extmetadata", "iiextmetadatafilter": "DateTimeOriginal", "uselang": "en",
+                "format": "json", "formatversion": 2})
             r.raise_for_status()
             q = r.json()["query"]
             back = {n["to"]: n["from"] for n in q.get("normalized", [])}
-            found = {}
+            found, taken = {}, {}
             for pg in q.get("pages", []):
                 cs = pg.get("coordinates", [])
                 c = next((x for x in cs if not x.get("primary")), None) or next(iter(cs), None)
                 if c:
                     found[back.get(pg["title"], pg["title"])] = [c["lat"], c["lon"], "camera" if c.get("primary") else "object"]
+                meta = ((pg.get("imageinfo") or [{}])[0].get("extmetadata") or {}).get("DateTimeOriginal") or {}
+                taken[back.get(pg["title"], pg["title"])] = photo_day(meta.get("value"))
             for f in batch:
-                URL_STATUS["geo:" + f] = {"c": found.get(f, []), "d": today.isoformat()}
+                URL_STATUS["geo:" + f] = {"c": found.get(f, []), "t": taken.get(f, ""), "d": today.isoformat()}
         except Exception as e:
             warn(f"Commons non risponde ({str(e)[:150]}): coordinate di {len(geo) - i} file restano da leggere")
             break
@@ -1488,7 +1494,31 @@ def update_url_cache(elements):
     if left:
         print(f" link rimandati al prossimo aggiornamento (al massimo {URL_HOST_MAX} per sito): "
               + ", ".join(f"{h} {n}" for h, n in sorted(left.items(), key=lambda x: -x[1])))
+    if urls or files or geo:
         URL_FILE.write_text(json.dumps(URL_STATUS, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def photo_day(v):
+    """Giorno di scatto (AAAA-MM-GG) da una data com'è scritta da Commons (DateTimeOriginal, anche con HTML attorno o
+    «2023:05:12 10:22»), Panoramax o Fotoshi; "" se non c'è o non è plausibile (prima del 1990 o nel futuro)."""
+    s = re.sub(r"<[^>]*>", " ", str(v or ""))
+    try:
+        if m := re.search(r"((?:19|20)\d\d)[-:/.](\d\d)[-:/.](\d\d)", s):
+            d = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        # Commons in inglese (uselang=en): «17 May 2024», «May 17, 2024»
+        elif m := re.search(r"\b(\d{1,2}) ([A-Za-z]{3,9}),? ((?:19|20)\d\d)\b", s):
+            d = datetime.date(int(m.group(3)), MONTHS_EN[m.group(2)[:3].lower()], int(m.group(1)))
+        elif m := re.search(r"\b([A-Za-z]{3,9}) (\d{1,2}),? ((?:19|20)\d\d)\b", s):
+            d = datetime.date(int(m.group(3)), MONTHS_EN[m.group(1)[:3].lower()], int(m.group(2)))
+        else:
+            return ""
+    except (ValueError, KeyError):
+        return ""
+    return d.isoformat() if datetime.date(1990, 1, 1) <= d <= datetime.date.today() + datetime.timedelta(days=1) else ""
+
+
+MONTHS_EN = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
+                                         "dec"), 1)}
 
 
 # Autore e licenza delle foto di Fotoshi (image:fotoshi): dalla descrizione della pagina della foto
@@ -1528,6 +1558,70 @@ def update_fotoshi_cache(elements):
         time.sleep(URL_PAUSE)
     if ids:
         FOTOSHI_FILE.write_text(json.dumps(FOTOSHI, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+# Giorno di scatto delle foto di Fotoshi degli alberi OSM, per le foto recenti del feed (save_feed): dalla ricerca STAC
+# ufficiale (properties.capture_date), che senza chiave dà 20 foto per richiesta, 30 richieste al minuto e 200 al giorno.
+# Resta in data/fotoshi.json come "c" (AAAA-MM-GG o "" se manca), letto una volta sola. Non per i candidati di
+# update_fotoshi_candidates.py (alberi non su OSM: il feed non li mostra)
+FOTOSHI_STAC = "https://api.fotoshi.com/v1/stac/search"
+FOTOSHI_STAC_BATCH = 20
+FOTOSHI_STAC_PAUSE = 2.1   # s: 30 richieste al minuto
+
+
+def update_fotoshi_dates(elements):
+    """Legge il giorno di scatto delle foto di Fotoshi già in cache (update_fotoshi_cache) che non lo hanno."""
+    ids = sorted(v for v in {fotoshi_tag(el.get("tags", {}))[1] for el in elements}
+                 if v in FOTOSHI and "c" not in FOTOSHI[v])
+    done = 0
+    for k in range(0, len(ids), FOTOSHI_STAC_BATCH):
+        batch = ids[k:k + FOTOSHI_STAC_BATCH]
+        try:
+            r = requests.get(FOTOSHI_STAC, headers=HEADERS, timeout=30, params={"ids": ",".join(batch), "limit": len(batch)})
+            r.raise_for_status()
+            got = {f.get("id"): photo_day((f.get("properties") or {}).get("capture_date")) for f in r.json().get("features") or []}
+        except Exception as e:
+            warn(f"Fotoshi (STAC) non risponde ({str(e)[:120]}): {len(ids) - k} giorni di scatto restano da leggere")
+            break
+        for i in batch:
+            FOTOSHI[i]["c"] = got.get(i, "")
+        done += len(batch)
+        time.sleep(FOTOSHI_STAC_PAUSE)
+    if done:
+        print(f" Fotoshi: giorno di scatto letto per {done} foto")
+        FOTOSHI_FILE.write_text(json.dumps(FOTOSHI, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+# Giorno di scatto delle foto di Panoramax (panoramax=*), per le foto recenti del feed (save_feed): dalla ricerca
+# dell'API (properties.datetimetz, l'ora del luogo, o datetime), fino a PANORAMAX_BATCH foto per richiesta. Resta in
+# data/panoramax.json ({"<uuid>": "AAAA-MM-GG" o "" se l'API non la dà o non trova la foto}), letto una volta sola
+PANORAMAX_FILE = DATA / "panoramax.json"
+PANORAMAX = load_json(PANORAMAX_FILE)
+PANORAMAX_API = "https://api.panoramax.xyz/api/search"
+PANORAMAX_BATCH = 50
+
+
+def update_panoramax_cache(elements):
+    """Legge il giorno di scatto delle foto di Panoramax non ancora in cache; aggiorna e salva data/panoramax.json."""
+    ids = sorted({i for el in elements for i in panoramax_ids(el.get("tags", {}))} - PANORAMAX.keys())
+    done = 0
+    for k in range(0, len(ids), PANORAMAX_BATCH):
+        batch = ids[k:k + PANORAMAX_BATCH]
+        try:
+            r = requests.get(PANORAMAX_API, headers=HEADERS, timeout=60, params={"ids": ",".join(batch), "limit": len(batch)})
+            r.raise_for_status()
+            got = {str(f.get("id") or "").lower(): photo_day((p := f.get("properties") or {}).get("datetimetz") or p.get("datetime"))
+                   for f in r.json().get("features") or []}
+        except Exception as e:
+            warn(f"Panoramax non risponde ({str(e)[:120]}): {len(ids) - k} foto restano da leggere")
+            break
+        for i in batch:
+            PANORAMAX[i] = got.get(i, "")
+        done += len(batch)
+        time.sleep(URL_PAUSE)
+    if done:
+        print(f" Panoramax: giorno di scatto letto per {done} foto")
+        PANORAMAX_FILE.write_text(json.dumps(PANORAMAX, indent=0, sort_keys=True) + "\n", encoding="utf-8")
 
 
 # Foto di Google Foto in image=* (photos.app.goo.gl, photos.google.com, un solo valore): il sito non può leggere la
@@ -5783,6 +5877,139 @@ def write_records(rec, path=None):
         for k, v in sorted(rec.items())) + "\n}\n", encoding="utf-8")
 
 
+# Scheda «Feed» del sito: a ogni aggiornamento di una regione, gli alberi modificati negli ultimi FEED_DAYS giorni
+# (giorno, utente e changeset dell'ultima versione, da «out meta» di Overpass), raggruppati per giorno, utente e
+# changeset di DendrOSM o no, e le foto degli alberi scattate negli ultimi FEED_DAYS giorni (FEED_PHOTOS_MAX al
+# massimo, le più recenti). Due file, perché gli id degli alberi sono troppi per un file solo (330 000 alberi
+# modificati in 30 giorni nel test del 5/12/2026, 96 000 in Occitania):
+# - FEED_FILE (data/feed.json, una regione per riga come records.json), per la vista senza regione e per le foto:
+#   {"<regione>": {"d": giorno dell'aggiornamento, "e": [[giorno, utente, 1 se di DendrOSM o 0, alberi, alberi con
+#   errori, [ovest, sud, est, nord], [changeset]]], "p": [[giorno di scatto, id del nodo, lon, lat, fonte, foto, …]]}};
+#   fonte "c" = Commons (foto = nome del file senza «File:»), "x" = Panoramax (uuid), "f" = Fotoshi (id), "i" =
+#   iNaturalist (foto = "<id>.<estensione>", poi l'id dell'osservazione); solo righe degli ultimi FEED_DAYS giorni;
+# - FEED_DIR/<regione>.json (data/feed/), con la regione aperta, per raggruppare i suoi alberi:
+#   {"d": giorno, "e": [[giorno, utente, 1 o 0, [changeset], [id dei nodi: il primo, poi le differenze]]]}.
+# Giorni in UTC, come "ts" degli alberi.
+FEED_FILE = DATA / "feed.json"
+FEED_DIR = DATA / "feed"
+FEED_DAYS = 30
+FEED_PHOTOS_MAX = 200
+
+# Changeset «di DendrOSM»: con l'hashtag #DendrOSM (hashtags=*, o nel commento) o con la fonte del sito (source con
+# «tree-osm-qa»), come i due filtri salvati di OSMCha del feed. I tag si leggono dall'API di OSM, fino a 100 changeset
+# per richiesta, e restano in CHANGESETS_FILE ({"<id>": [giorno di apertura, 1 se di DendrOSM o 0]}): un changeset
+# chiuso non cambia più. Le voci aperte da più di CHANGESET_KEEP_DAYS giorni si tolgono.
+CHANGESETS_FILE = DATA / "changesets.json"
+CHANGESETS = load_json(CHANGESETS_FILE)
+OSM_CHANGESETS_API = "https://api.openstreetmap.org/api/0.6/changesets.json"
+CHANGESET_BATCH = 100
+CHANGESET_KEEP_DAYS = 60
+
+
+def is_dendrosm(tags):
+    """True se i tag di un changeset indicano DendrOSM (hashtag dendrosm, #dendrosm nel commento, fonte del sito)."""
+    tags = {k: str(v).casefold() for k, v in (tags or {}).items()}
+    return ("dendrosm" in {x.strip().lstrip("#") for x in tags.get("hashtags", "").split(";")}
+            or re.search(r"#dendrosm\b", tags.get("comment", "")) is not None
+            or "tree-osm-qa" in tags.get("source", ""))
+
+
+def update_changesets(ids):
+    """Legge i tag dei changeset non ancora in CHANGESETS_FILE; toglie le voci vecchie e salva il file."""
+    need = sorted({str(i) for i in ids if i} - CHANGESETS.keys(), key=int)
+    done = 0
+    for k in range(0, len(need), CHANGESET_BATCH):
+        batch = need[k:k + CHANGESET_BATCH]
+        try:
+            r = requests.get(OSM_CHANGESETS_API, headers=HEADERS, timeout=60,
+                             params={"changesets": ",".join(batch), "limit": len(batch)})
+            r.raise_for_status()
+            for c in r.json().get("changesets") or []:
+                CHANGESETS[str(c["id"])] = [str(c.get("created_at") or "")[:10], int(is_dendrosm(c.get("tags")))]
+        except Exception as e:
+            warn(f"API di OSM non risponde ({str(e)[:120]}): {len(need) - k} changeset restano da leggere (nel feed "
+                 f"non risultano di DendrOSM)")
+            break
+        done += len(batch)
+        time.sleep(URL_PAUSE)
+    cut = (utc_today() - datetime.timedelta(days=CHANGESET_KEEP_DAYS)).isoformat()
+    old = [i for i, v in CHANGESETS.items() if v[0] < cut]
+    for i in old:
+        del CHANGESETS[i]
+    if done or old:
+        CHANGESETS_FILE.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in
+                                                      sorted(CHANGESETS.items(), key=lambda x: int(x[0]))) + "\n}\n",
+                                   encoding="utf-8")
+
+
+def utc_today():
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
+def tree_photos(t):
+    """Foto dell'albero con il giorno di scatto noto: [(giorno, fonte, foto, altro)], fonti come in FEED_FILE."""
+    out = []
+    for f in commons_photo_files(t):
+        out.append(((URL_STATUS.get("geo:" + f) or {}).get("t") or "", "c", f[5:], []))
+    for i in panoramax_ids(t):
+        out.append((PANORAMAX.get(i) or "", "x", i, []))
+    if (v := fotoshi_tag(t)[1]) and FOTOSHI_ID.match(v):
+        out.append(((FOTOSHI.get(v) or {}).get("c") or "", "f", v, []))
+    obs = INAT.get("obs", {})
+    for i in inat_ids(t):
+        rec = obs.get(i) or {}
+        if img := (rec.get("o") or rec.get("n") or [None])[0]:
+            out.append((rec.get("od") or "", "i", img, [int(i)]))
+    return [x for x in out if x[0]]
+
+
+def save_feed(slug, els, feats):
+    """Scrive le righe della regione in FEED_FILE e FEED_DIR/<regione>.json (vedi FEED_FILE)."""
+    today = utc_today()
+    cut = (today - datetime.timedelta(days=FEED_DAYS)).isoformat()
+    by_id = {f["properties"]["id"]: f for f in feats if isinstance(f["properties"].get("id"), int)}
+    recent = {el["id"]: el for el in els if el["id"] in by_id and str(el.get("timestamp") or "")[:10] >= cut}
+    update_changesets({el.get("changeset") for el in recent.values()})
+    groups = {}
+    for el in recent.values():
+        cs = el.get("changeset")
+        key = (el["timestamp"][:10], el.get("user") or "", (CHANGESETS.get(str(cs)) or ["", 0])[1])
+        g = groups.setdefault(key, (set(), []))
+        if cs:
+            g[0].add(cs)
+        g[1].append(el["id"])
+    rows, full = [], []
+    for (day, user, dos), (cs, ids) in sorted(groups.items(), key=lambda x: (x[0][0], len(x[1][1])), reverse=True):
+        ids.sort()
+        pts = [by_id[i]["geometry"]["coordinates"] for i in ids]
+        box = [round(min(p[0] for p in pts), 5), round(min(p[1] for p in pts), 5),
+               round(max(p[0] for p in pts), 5), round(max(p[1] for p in pts), 5)]
+        err = sum(1 for i in ids if by_id[i]["properties"].get("issues", "|") != "|")
+        rows.append([day, user, dos, len(ids), err, box, sorted(cs)])
+        full.append([day, user, dos, sorted(cs), [ids[0]] + [b - a for a, b in zip(ids, ids[1:])]])
+    photos, seen = [], set()
+    for el in els:
+        if el["id"] not in by_id:
+            continue
+        lon, lat = by_id[el["id"]]["geometry"]["coordinates"][:2]
+        for day, kind, pid, extra in tree_photos(el.get("tags", {})):
+            if cut <= day and (kind, pid) not in seen:
+                seen.add((kind, pid))
+                photos.append([day, el["id"], round(lon, 6), round(lat, 6), kind, pid, *extra])
+    photos = sorted(photos, key=lambda p: (p[0], p[1]), reverse=True)[:FEED_PHOTOS_MAX]
+    feed = load_json(FEED_FILE)
+    for v in feed.values():   # le righe vecchie delle altre regioni, che il sito non mostra più
+        for k in ("e", "p"):
+            if k in v:
+                v[k] = [x for x in v[k] if x[0] >= cut]
+    feed[slug] = {"d": today.isoformat(), "e": rows, "p": photos}
+    write_records(feed, FEED_FILE)
+    FEED_DIR.mkdir(parents=True, exist_ok=True)
+    (FEED_DIR / f"{slug}.json").write_text(json.dumps({"d": today.isoformat(), "e": full}, separators=(",", ":"),
+                                                      ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f" feed: {len(recent)} alberi modificati dal {cut} in {len(rows)} gruppi, {len(photos)} foto recenti")
+
+
 # «Dentro un edificio» (check in_building): alberi (natural=tree) il cui nodo è dentro un edificio, cioè una way o una
 # relazione con building=* (non building=no; gli edifici mappati come nodi non contano). Come «Più isolato» si calcola
 # con QLever, che le Action non possono usare (QLEVER_OFF): in locale con
@@ -6077,6 +6304,8 @@ def update_region(region, regions_index):
     update_wikidata_cache(els)   # prima dei check: servono ai check su Wikidata (taxon e distanza)
     update_url_cache(els)        # e al check sui link rotti
     update_fotoshi_cache(els)    # autore e licenza delle foto di Fotoshi, per la scheda
+    update_fotoshi_dates(els)    # giorno di scatto delle foto di Fotoshi e di Panoramax, per il feed
+    update_panoramax_cache(els)
     update_gphotos_cache(els)    # indirizzo delle foto di Google Foto, per la scheda
     update_inat_cache(els)       # osservazioni e foto di iNaturalist, per la scheda e Completezza
     MASAF_GROUPS = load_masaf_groups(region, path) if IN_ITALY else {}   # insiemi omogenei MASAF, solo in Italia
@@ -6090,6 +6319,7 @@ def update_region(region, regions_index):
     # primati della regione, anche quando i dati non cambiano; «Più isolato» resta quello già nel file (si calcola in
     # locale con --isolated, vedi QLEVER_OFF)
     save_records(slug, fc["features"])
+    save_feed(slug, els, fc["features"])   # scheda «Feed»: alberi modificati e foto recenti, anche senza modifiche
     if regions_index.get(slug, {}).get("sha1") == digest and path.exists():
         regions_index[slug]["errors"] = errors  # per gli indici scritti prima che esistesse il conteggio
         regions_index[slug].pop("diam", None)   # campo non più usato (era per fixDiameter, tolto da index.html)

@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Parti del feed (scheda «Feed» di index.html) che si aggiornano ogni giorno, in tutto il mondo, con poche richieste.
+Lo lancia ogni giorno l'Action «Update feed» (si può lanciare anche a mano: python.exe -I scripts\\fetch_feed.py).
+Scrive data/feed_daily.json:
+
+    {"updated": "AAAA-MM-GGThh:mm:ssZ",
+     "cs": {"<changeset>": [ora di chiusura ISO, utente, commento, [ovest, sud, est, nord]]},
+     "obs": [[giorno di caricamento, scheda, regione, osservazioni]]}
+
+- "cs": i changeset dei due feed RSS di OSMCha del sito (OSMCHA_FEEDS, gli stessi che il sito legge dal vivo), che
+  danno solo gli ultimi 50 changeset ciascuno (3-6 giorni): conservati qui per DAYS giorni, il sito li unisce a quelli
+  dal vivo. Un changeset già nel file non si riscrive.
+- "obs": le osservazioni di iNaturalist da collegare caricate negli ultimi DAYS giorni, delle specie di INAT_TAXA, con
+  gli stessi filtri della mappa (senza il campo «OpenStreetMap (OSM)», posizione pubblica, accuratezza nota fino a
+  20 m, non segnate «DendrOSM unmatchable», autore che permette i campi a tutti: vedi fetch_inat_todo.py), contate per
+  giorno di caricamento (UTC), specie e regione (dentro il confine di data/regions_boundaries.geojson). Ogni volta si
+  rileggono gli ultimi INAT_REREAD giorni (un'osservazione caricata in ritardo o collegata nel frattempo cambia il
+  numero); i giorni prima restano come erano. Il conteggio non guarda se c'è un albero della specie vicino (lo fa la
+  mappa a regione aperta).
+"""
+import datetime
+import json
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fetch_inat_todo as fi   # noqa: E402  (INAT_TAXA, filtri, regioni e richieste all'API di iNaturalist)
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+OUT = DATA / "feed_daily.json"
+DAYS = 30            # come FEED_DAYS in index.html
+INAT_REREAD = 3      # giorni di osservazioni riletti a ogni lancio
+OSMCHA_FEEDS = [f"https://osmcha.org/api/v1/aoi/{u}/changesets/feed/" for u in
+                ("02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7", "25c888a4-2b02-4df2-8f43-1f6258e39dc1")]   # hashtag, fonte
+GEORSS = "{http://www.georss.org/georss}polygon"
+
+
+def osmcha(cs):
+    """Aggiunge a cs i changeset dei feed di OSMCha; restituisce quanti sono nuovi. Un feed che non risponde si salta."""
+    new = 0
+    for url in OSMCHA_FEEDS:
+        try:
+            r = requests.get(url, headers=fi.HEADERS, timeout=60)
+            r.raise_for_status()
+            items = ET.fromstring(r.content).iter("item")
+        except (requests.RequestException, ET.ParseError) as e:
+            print(f"OSMCha non risponde ({str(e)[:100]}): {url}")
+            continue
+        for it in items:
+            m = re.fullmatch(r"Changeset (\d+) by (.+)", (it.findtext("title") or "").strip())
+            if not m or m.group(1) in cs:
+                continue
+            try:
+                when = datetime.datetime.strptime((it.findtext("pubDate") or "").strip(), "%a, %d %b %Y %H:%M:%S %z")
+            except ValueError:
+                continue
+            v = [float(x) for x in (it.findtext(GEORSS) or "").split()]
+            lats, lons = v[0::2], v[1::2]
+            box = [round(min(lons), 5), round(min(lats), 5), round(max(lons), 5), round(max(lats), 5)] if lons else []
+            comment = (it.findtext("description") or "").split("<br>")[0].strip()
+            cs[m.group(1)] = [when.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), m.group(2), comment, box]
+            new += 1
+    return new
+
+
+def inat(since):
+    """{(giorno, scheda, regione): osservazioni} delle osservazioni da collegare caricate dal giorno since."""
+    regs = [(slug, box, g) for slug, box, g in fi.regions()]
+    by_taxon = {v: k for k, v in fi.INAT_SPECIES.items()}
+    out, above = {}, 0
+    while True:
+        res = fi.get({"taxon_id": ",".join(map(str, by_taxon)), "created_d1": since, "order_by": "id", "order": "asc",
+                      "id_above": above, "per_page": fi.PER_PAGE,
+                      "fields": "(id:!t,location:!t,created_at:!t,taxon:(id:!t,ancestor_ids:!t),ofvs:(field_id:!t),"
+                                "user:(preferences:(prefers_observation_fields_by:!t)))"}).get("results") or []
+        for o in res:
+            if not o.get("location") or fi.skipped(o):
+                continue
+            t = o.get("taxon") or {}
+            page = next((by_taxon[x] for x in [t.get("id"), *(t.get("ancestor_ids") or [])][::-1] if x in by_taxon), None)
+            if not page:
+                continue
+            lat, lon = map(float, o["location"].split(","))
+            for slug, (w, s, e, n), g in regs:
+                if s <= lat <= n and (w <= lon <= e if w <= e else lon >= w or lon <= e) and fi.in_geometry(lon, lat, g):
+                    day = datetime.datetime.fromisoformat(o["created_at"]).astimezone(datetime.timezone.utc).date().isoformat()
+                    out[(day, page, slug)] = out.get((day, page, slug), 0) + 1
+                    break
+        if len(res) < fi.PER_PAGE:
+            return out
+        above = res[-1]["id"]
+
+
+def write(d):
+    """Una voce per riga, come gli altri file di data/."""
+    cs = sorted(d["cs"].items(), key=lambda kv: kv[1][0], reverse=True)
+    OUT.write_text('{"updated": ' + json.dumps(d["updated"]) + ',\n"cs": {\n'
+                   + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in cs)
+                   + '\n},\n"obs": [\n' + ",\n".join(json.dumps(r, ensure_ascii=False) for r in d["obs"]) + "\n]}\n",
+                   encoding="utf-8")
+
+
+def main():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cut = (now - datetime.timedelta(days=DAYS)).date().isoformat()
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    cs = {k: v for k, v in (old.get("cs") or {}).items() if v[0][:10] >= cut}
+    new = osmcha(cs)
+    since = (now - datetime.timedelta(days=INAT_REREAD - 1)).date().isoformat()
+    obs = [r for r in old.get("obs") or [] if cut <= r[0] < since]
+    try:
+        got = inat(since)
+        # created_d1 non è in UTC: le osservazioni caricate poco dopo la mezzanotte locale del primo giorno cadono il
+        # giorno prima in UTC, già contato dal lancio precedente
+        obs += [[day, page, slug, n] for (day, page, slug), n in got.items() if day >= since]
+        print(f"iNaturalist: {sum(got.values())} osservazioni da collegare caricate dal {since} nelle regioni")
+    except requests.RequestException as e:
+        # iNaturalist non risponde: restano le righe di prima, anche quelle degli ultimi giorni
+        print(f"iNaturalist non risponde ({str(e)[:100]}): le osservazioni restano quelle del lancio precedente")
+        obs = [r for r in old.get("obs") or [] if r[0] >= cut]
+    obs.sort(key=lambda r: (r[0], r[3], r[1], r[2]), reverse=True)
+    write({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "cs": cs, "obs": obs})
+    print(f"OSMCha: {new} changeset nuovi, {len(cs)} negli ultimi {DAYS} giorni")
+
+
+if __name__ == "__main__":
+    main()
