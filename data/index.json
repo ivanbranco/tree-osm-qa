@@ -83,12 +83,12 @@
   },
   "armenia": {
    "count": 25833,
-   "errors": 2252,
+   "errors": 2170,
    "name": "Armenia",
-   "osm_base": "2026-12-02T11:56:58Z",
-   "sha1": "a6ff83fc8534e648af7fb3d9404636349eaae8cb",
-   "tried": "2026-12-02",
-   "updated": "2026-12-02T11:59:08Z"
+   "osm_base": "2026-12-05T19:13:06Z",
+   "sha1": "360c04676aeea15df93460f7aef10ebfaac1c6d3",
+   "tried": "2026-12-05",
+   "updated": "2026-12-05T19:15:44Z"
   },
   "asturie": {
    "count": 10610,
@@ -130,9 +130,9 @@
    "count": 35885,
    "errors": 108,
    "name": "Bosnia ed Erzegovina",
-   "osm_base": "2026-12-03T09:28:37Z",
+   "osm_base": "2026-12-05T19:16:08Z",
    "sha1": "1078d4184159dffeaa581a52cf9e638388607e0c",
-   "tried": "2026-12-03",
+   "tried": "2026-12-05",
    "updated": "2026-12-03T09:30:36Z"
   },
   "bretagna": {
@@ -463,27 +463,27 @@
    "count": 167,
    "errors": 2,
    "name": "Isole Falkland",
-   "osm_base": "2026-12-01T19:20:08Z",
+   "osm_base": "2026-12-05T19:12:03Z",
    "sha1": "edadafcdb3a8070288df5221f3dbf5565ab71d94",
-   "tried": "2026-12-01",
+   "tried": "2026-12-05",
    "updated": "2026-12-01T19:21:20Z"
   },
   "isole-faroe": {
    "count": 194,
    "errors": 0,
    "name": "Isole Fær Øer",
-   "osm_base": "2026-12-01T19:20:08Z",
+   "osm_base": "2026-12-05T19:12:03Z",
    "sha1": "2cf9727e640fc9a754a94dc88a83c253f0eb4c5e",
-   "tried": "2026-12-01",
+   "tried": "2026-12-05",
    "updated": "2026-11-26T19:03:08Z"
   },
   "kosovo": {
    "count": 5568,
    "errors": 87,
    "name": "Kosovo",
-   "osm_base": "2026-12-03T09:30:48Z",
+   "osm_base": "2026-12-05T19:17:10Z",
    "sha1": "f553ed87ec7b234cdb690fe27d69cab80147f87b",
-   "tried": "2026-12-03",
+   "tried": "2026-12-05",
    "updated": "2026-12-03T09:32:29Z"
   },
   "kujawsko-pomorskie": {
@@ -616,9 +616,9 @@
    "count": 2204,
    "errors": 0,
    "name": "Macedonia del Nord",
-   "osm_base": "2026-12-03T09:29:42Z",
+   "osm_base": "2026-12-05T19:16:08Z",
    "sha1": "fb51c697aa5fd4b3ea2d37af32e5fcf46a1d0a1f",
-   "tried": "2026-12-03",
+   "tried": "2026-12-05",
    "updated": "2026-12-03T09:31:44Z"
   },
   "malopolskie": {
@@ -685,13 +685,13 @@
    "updated": "2026-12-05T00:19:27Z"
   },
   "moldavia": {
-   "count": 130141,
+   "count": 130150,
    "errors": 546,
    "name": "Moldavia",
-   "osm_base": "2026-12-01T19:20:08Z",
-   "sha1": "23555a78758917aca543c2c0f67d1cfaa725e0f6",
-   "tried": "2026-12-01",
-   "updated": "2026-12-01T19:22:26Z"
+   "osm_base": "2026-12-05T19:12:03Z",
+   "sha1": "831ee8573d15ed5abce348380c50453fb989c5f5",
+   "tried": "2026-12-05",
+   "updated": "2026-12-05T19:14:09Z"
   },
   "molise": {
    "count": 57854,
@@ -715,9 +715,9 @@
    "count": 10951,
    "errors": 34,
    "name": "Mongolia",
-   "osm_base": "2026-12-02T11:57:58Z",
+   "osm_base": "2026-12-05T19:14:04Z",
    "sha1": "d6056b32d06cab5102963512d2182564bfbda7df",
-   "tried": "2026-12-02",
+   "tried": "2026-12-05",
    "updated": "2026-12-02T11:59:16Z"
   },
   "montenegro": {
@@ -976,10 +976,10 @@
    "count": 40332,
    "errors": 615,
    "name": "Serbia",
-   "osm_base": "2026-12-02T11:57:58Z",
-   "sha1": "ac83e72a30aa72240605f703458cd272bf9d129e",
-   "tried": "2026-12-02",
-   "updated": "2026-12-02T12:01:04Z"
+   "osm_base": "2026-12-05T19:14:04Z",
+   "sha1": "447230652ec4c455f75ddf6ff42dabdd82245e7e",
+   "tried": "2026-12-05",
+   "updated": "2026-12-05T19:16:57Z"
   },
   "sicilia": {
    "count": 49658,
@@ -1180,13 +1180,13 @@
    "updated": "2026-12-05T00:09:45Z"
   },
   "vienna": {
-   "count": 173329,
-   "errors": 7368,
+   "count": 173335,
+   "errors": 7375,
    "name": "Vienna",
-   "osm_base": "2026-12-01T16:50:35Z",
-   "sha1": "02027a5b23afabbd20af4aebec8bb0c0c5e8dfe3",
-   "tried": "2026-12-01",
-   "updated": "2026-12-01T16:52:06Z"
+   "osm_base": "2026-12-05T19:11:04Z",
+   "sha1": "a6462e226e7c3462dcbaf718cbefd089dc897e35",
+   "tried": "2026-12-05",
+   "updated": "2026-12-05T19:13:32Z"
   },
   "vorarlberg": {
    "count": 12309,
