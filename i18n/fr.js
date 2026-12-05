@@ -73,7 +73,7 @@ window.DENDROSM_I18N = {
       legNoLeaf: "leaf_type manquant et non estimé" }, legBroad: "Feuillu", legPalm: "Palmier",
     legNeedle: "Conifère", legNoLeaf: "Type de feuillage non précisé",
     legDeciduous: "Caducifolié", legEvergreen: "Persistant", legNoCycle: "Cycle foliaire non précisé", legNote: "Tronc et formes à partir du zoom 16",
-    rank: "Classement des erreurs", rankWas: (n, d) => `${n}ᵉ place le ${d}`,
+    rank: "Stats Erreurs", rankWas: (n, d) => `${n}ᵉ place le ${d}`,
     rankByN: "Trier par nombre d'arbres avec erreurs", rankByP: "Trier par pourcentage d'arbres avec erreurs",
     trends: "Évolutions", chart: "Évolution des erreurs", chartTrees: "Évolution des arbres", chartAll: "Toutes les régions",
     chartNote: "Part des arbres avec au moins une erreur, à chaque mise à jour.",
