@@ -724,7 +724,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "inat/intro": (sp, field, acc) => `Observations of <i>${sp}</i> on iNaturalist without the field “${field}”, with a public location and a known accuracy of up to ${acc} m. An observation no longer appears when the field contains the link of the node.`,
     // TODO translate
-    "inat/noRegion": "Choose a region: the observations are shown only in the covered regions. In green those with observations to link.",
+    "inat/noRegion": "Choose a region: the observations are shown only in the covered regions. The regions with observations to link have the colour of the most accurate one with a tree of the species nearby (red when none has one; green when the colour has not been worked out yet), those without are grey.",
     // TODO translate
     "inat/topTitle": "Regions with the most observations to link",
     // TODO translate
@@ -742,7 +742,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "inat/refShort": id => `node ${id}`,
     // TODO translate
-    "inat/clusterHint": "The circles with a number group the observations to link (from the counts), orange when at least one has a tree of the species nearby: a click zooms in.",
+    "inat/clusterHint": "The circles with a number group the observations to link (from the counts), in the colour of the most accurate one with a tree of the species nearby (red when none has one): a click zooms in.",
     // TODO translate
     "inat/tip": (name, n) => `${name} · ${n === 1 ? "1 observation" : `${fmtN(n)} observations`} to link`,
     // TODO translate
@@ -759,6 +759,7 @@ window.DENDROSM_I18N = {
     "inat/near": "To link",
     "inat/far": "Pas d'arbres à proximité",
     "inat/legTree": sp => `${sp} sur OSM (ou seulement le genre)`,
+    // TODO check "inat/legNear": the English text changed and is now: "observation with trees nearby, by accuracy"
     "inat/legNear": "observation avec des arbres à proximité",
     "inat/legFar": "observation sans arbre à proximité",
     "inat/cand": (n, d) => n === 1 ? `1 arbre à ${d} m` : `${n} arbres, le plus proche à ${d} m`,
@@ -766,7 +767,6 @@ window.DENDROSM_I18N = {
     "inat/by": (user, date) => `par ${user}${date ? ", " + date : ""}`,
     "inat/acc": m => `précision ${m} m`,
     "inat/candTitle": (sp, r) => `${sp} sur OSM dans un rayon de ${r} m`,
-    "inat/noCand": "Aucun arbre de cette espèce (ou seulement du genre) sur OSM à cette distance.",
     "inat/genusOnly": "sans espèce",
     "inat/copy": "Copier le lien du point OSM",
     "inat/copied": "Copié",
@@ -789,15 +789,9 @@ window.DENDROSM_I18N = {
 
     // ---- Added in English on 2026-11-30 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
-    "keyEInat": "Switches from the chosen species to all species, and back",
+    "keyEInat": "Expert mode: also shows in black the observations that usually do not appear",
     // TODO translate
     "inat/allName": "all species",
-    // TODO translate
-    "inat/one": "Only one tree nearby",
-    // TODO translate
-    "inat/oneNote": acc => `Accuracy of up to ${acc} m and only one tree of the species (or only of the genus) within the radius. Compare the photo anyway.`,
-    // TODO translate
-    "inat/legOne": acc => `solid line: only one tree nearby, accuracy of up to ${acc} m`,
     // TODO translate
     "hint/inatAg": (ag, k) => k > 1 ? ` (agreeing identifications: up to ${ag})` : ` (agreeing identifications: ${ag})`,
     // TODO translate
@@ -957,4 +951,90 @@ window.DENDROSM_I18N = {
     // ---- Added in English on 2026-12-02 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
     "hint/genusLang": (kv, g, many) => `No genus=*, but ${kv} ${many ? "are common names" : "is the common name"} of the genus ${g}: genus=${g} could be added`,
+
+    // ---- Added in English on 2026-12-05 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "keySInat": "Switches from the chosen species to all species, and back",
+    // TODO translate
+    "backTo": n => `Back to ${n}`,
+    // TODO translate
+    "inat/legTreeAll": "tree on OSM of the species of the open observation (or only of the genus)",
+    // TODO translate
+    "inat/legAcc": m => `up to ${m} m`,
+    // TODO translate
+    "inat/legAccOver": m => `over ${m} m`,
+    // TODO translate
+    "inat/noAcc": "accuracy not given",
+    // TODO translate
+    "inat/allOn": "Hidden ones too (E key): the observations that usually do not appear are shown in black.",
+    // TODO translate
+    "inat/legHid": "observation that usually does not appear",
+    // TODO translate
+    "inat/hidList": "Usually not shown",
+    // TODO translate
+    "inat/hidTitle": "Usually not shown",
+    // TODO translate
+    "inat/hidWhy": (why, max) => why === "noAcc" ? "The observation does not give the accuracy of its location."
+        : why === "acc" ? `The accuracy of the location is over ${max} m.`
+        : "The observer allows only curators, or only themselves, to add fields.",
+    // TODO translate
+    "inat/hidShort": (why, acc) => why === "noAcc" ? "accuracy not given" : why === "acc" ? `accuracy ${acc} m` : "fields not allowed",
+    // TODO translate
+    "inat/noCandTitle": (sp, r) => `No ${sp} tree (or genus only) on OSM within ${r} m`,
+    // TODO translate
+    "inat/skip": "Can't be matched?",
+    // TODO translate
+    "inat/skipTitle": "Observation impossible to match",
+    // TODO translate
+    "inat/skipIntro": "If the tree of this observation is impossible to identify, mark it on iNaturalist: it will no longer appear among those to match.",
+    // TODO translate
+    "inat/skipSure": "Use it only if you are sure.",
+    // TODO translate
+    "inat/skipSureText": "Identifying it must be impossible, not hard: fences, buildings, street lamps or benches in the background may be enough for someone surveying on the ground.",
+    // TODO translate
+    "inat/skipHow": "How:",
+    // TODO translate
+    "inat/skipSteps": (obs, field) => `open ${obs} → <i>Observation Fields</i> → search <b>${field}</b> → choose the value:`,
+    // TODO translate
+    "inat/skipObs": "the observation on iNaturalist",
+    // TODO translate
+    "inat/skipValues/ambiguous": "there are several trees of the same species nearby and the photo doesn't show which one it is (only a leaf, a fruit, the bark…).",
+    // TODO translate
+    "inat/skipValues/tree gone": "the tree is no longer there.",
+    // TODO translate
+    "inat/skipValues/not in place": "the photo doesn't show a tree rooted there (fruit or branch photographed elsewhere, potted plant, cut wood).",
+    // TODO translate
+    "inat/skipValues/wrong location": "there is no tree nearby matching the photo.",
+    // TODO translate
+    "inat/skipValues/in forest": "the tree is in a forest, where trees are usually not mapped one by one and it would be hard to tell it from the others.",
+    // TODO translate
+    "hint/heightRange": v => `height=${v} is a range: height=* is a single measurement, a range of heights can be written in height:range=*`,
+    // TODO translate
+    "gal/pick": n => `All photos (${n})`,
+    // TODO translate
+    "gal/title": "Photos of the tree",
+    // TODO translate
+    "gal/close": "Close",
+    // TODO translate
+    "gal/prev": "Previous photo",
+    // TODO translate
+    "gal/next": "Next photo",
+    // TODO translate
+    "gal/all": "All",
+    // TODO translate
+    "gal/noDate": "No date",
+    // TODO translate
+    "gal/loading": "Loading photos…",
+    // TODO translate
+    "gal/seasons/spring": "Spring",
+    // TODO translate
+    "gal/seasons/summer": "Summer",
+    // TODO translate
+    "gal/seasons/autumn": "Autumn",
+    // TODO translate
+    "gal/seasons/winter": "Winter",
+    // TODO translate
+    "gal/tropics": "In the tropics photos are not split by season.",
+    // TODO translate
+    "gal/seasonNote": "Meteorological seasons at the tree's latitude (shifted by six months in the southern hemisphere), from the date the photo was taken.",
 };
