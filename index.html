@@ -35,13 +35,14 @@
      toccare l'ordine nella pagina: richiusa, torna al suo posto. Se le chiuse sono dispari, l'ultima è sola sulla sua
      riga e la occupa tutta. Il Feed no (l'icona di Mastodon resterebbe lontana dal titolo): se toccherebbe a lui, la
      riga intera la prende la scheda chiusa prima di lui, spostata dopo (order:1; la aperta order:2), e il Feed sta
-     accanto all'altra */
+     accanto all'altra. Se è l'unica chiusa (modalità iNat: le altre sono nascoste), la riga intera la prende lui */
   #tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #tabs>details{min-width:0;padding:0;box-sizing:border-box}
   #tabs>details[hidden]{display:none}
   #tabs>details:not(#feed-box):nth-child(odd of :not([hidden],[open])):nth-last-child(1 of :not([hidden],[open])){grid-column:1/-1}
   body:not(.world) #tabs:has(>#feed-box:nth-child(odd of :not([hidden],[open])):nth-last-child(1 of :not([hidden],[open])))
     >details:not([hidden],[open]):has(~#feed-box):not(:has(~details:not([hidden],[open])~#feed-box)){grid-column:1/-1;order:1}
+  #tabs>#feed-box:nth-child(1 of :not([hidden],[open])):nth-last-child(1 of :not([hidden],[open])){grid-column:1/-1}
   #tabs>details>summary{font-weight:600;font-size:12.5px;cursor:pointer;list-style:none;padding:6px 4px;border-radius:6px;text-align:center;white-space:nowrap}
   #tabs>details>summary::-webkit-details-marker{display:none}
   #tabs>details:not([open])>summary:hover{background:#f2f2f2}
