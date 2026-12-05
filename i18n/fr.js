@@ -113,7 +113,7 @@ window.DENDROSM_I18N = {
         circumference: k => `${k("circumference")} : circonférence du tronc en mètres, mesurée à 1,30 m du sol avec un mètre ruban (ex. circumference=2.4). Un arbre avec ${k("diameter")} compte aussi.`,
         diameter_crown: k => `${k("diameter_crown")} : diamètre du houppier en mètres (ex. diameter_crown=8). Se mesure au sol, d'un bord à l'autre du houppier en passant par le tronc.`,
         photo: k => `Une photo de l'arbre : ${k("wikimedia_commons")} (File:… ou Category:…), ${k("panoramax")}, fotoshi:photo=* (ou image:fotoshi=* ou fotoshi=*) ou ${k("image")}. La photo (P18) de l'élément Wikidata de ${k("wikidata")} compte aussi, et une photo iNaturalist avec licence ouverte (CC0, CC BY ou CC BY-SA) d'une observation dans ref:inaturalist.org=* ou liée à l'arbre dans iNaturalist.` } },
-    rec: "Arbres de record",
+    rec: "Arbres records",
     rc: { names: { height: "Le plus haut", trunk: "Tronc le plus épais", slender: "Le plus élancé", stocky: "Le plus trapu", crown: "Houppier le plus large", oldest: "Le plus vieux", elevation: "Altitude la plus haute", isolated: "Le plus isolé" },
       how: { height: "La plus grande valeur de height=*.",
         trunk: "La plus grande circonférence du tronc : circumference=* ; à défaut, diameter=* (sans unité, en millimètres) multiplié par π. Les valeurs de multi_stemmed=* ne sont pas utilisées.",
