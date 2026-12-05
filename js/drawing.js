@@ -151,17 +151,24 @@ function stSide(cx, gy, s, c, st, est) {
     + `<image href="${stSideImg(st)}" x="${f(x0)}" y="${f(gy - v.side.gy * u * s)}" width="${f(iw)}" height="${f(ih)}" preserveAspectRatio="none"/>`
     + (trunk ? `<clipPath id="${id}c"><rect x="0" y="${f(yb)}" width="9999" height="${f(gy - yb + 1)}"/></clipPath><g clip-path="url(#${id}c)">${trunk}</g>` : "");
 }
-// legno della sezione a 1,3 m: cerchio della circonferenza mappata, con qualche anello
-const stWood = (cx, cy, R) => { const f = x => +x.toFixed(2), id = `st${++stUid}w`;
+// legno della sezione a 1,3 m: cerchio della circonferenza mappata, con qualche anello. Le palme (rings 0 nel
+// manifest) non hanno anelli annuali: al loro posto i fasci vascolari sparsi, puntini più fitti verso il bordo
+const stWood = (cx, cy, R, rings = 1) => { const f = x => +x.toFixed(2), id = `st${++stUid}w`;
+  let inner = "";
+  if (R >= 6 && rings) inner = [0.3, 0.55, 0.78].map(k => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R * k)}" fill="none" stroke="#a87a43" stroke-opacity=".45" stroke-width=".7"/>`).join("");
+  else if (R >= 6) {   // punti su una spirale (angolo aureo), sempre gli stessi: niente casuale
+    const n = Math.min(160, Math.round(R * R / 9)), d = Math.max(0.5, Math.min(1.3, R / 40));
+    for (let i = 1; i <= n; i++) { const r = R * 0.93 * Math.pow(i / n, 0.42), a = i * 2.39996;
+      inner += `<circle cx="${f(cx + r * Math.cos(a))}" cy="${f(cy + r * Math.sin(a))}" r="${f(d)}" fill="#8a5f30" fill-opacity=".5"/>`; }
+  }
   return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#e6c690"/><stop offset=".85" stop-color="#d4ad72"/><stop offset="1" stop-color="#b98a4e"/></radialGradient></defs>`
-    + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}" fill="url(#${id})" stroke="#5a3514" stroke-width="1"/>`
-    + (R >= 6 ? [0.3, 0.55, 0.78].map(k => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R * k)}" fill="none" stroke="#a87a43" stroke-opacity=".45" stroke-width=".7"/>`).join("") : ""); };
+    + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}" fill="url(#${id})" stroke="#5a3514" stroke-width="1"/>` + inner; };
 // tronco tagliato a 1,3 m visto dall'alto, raggio R px (la circonferenza mappata): la corteccia del modello sotto 1,3 m
 // (l'allargamento alla base), ritagliata a 1,5 R (i rami che partono più in basso non si vedono), e il legno
 function stCut(cx, cy, R, st) {
   const S = st.S, iw = S.cut.span / S.cut.r * R, id = `st${++stUid}k`, f = x => +x.toFixed(2);
   return `<clipPath id="${id}"><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R * 1.5)}"/></clipPath>`
-    + `<image href="${stImg(S, "cut")}" x="${f(cx - iw / 2)}" y="${f(cy - iw / 2)}" width="${f(iw)}" height="${f(iw)}" clip-path="url(#${id})"/>` + stWood(cx, cy, R);
+    + `<image href="${stImg(S, "cut")}" x="${f(cx - iw / 2)}" y="${f(cy - iw / 2)}" width="${f(iw)}" height="${f(iw)}" clip-path="url(#${id})"/>` + stWood(cx, cy, R, S.rings ?? 1);
 }
 // chioma vista dall'alto, centrata, larga in media quanto il diameter_crown w (px)
 function stTop(cx, cy, Wpx, st) {

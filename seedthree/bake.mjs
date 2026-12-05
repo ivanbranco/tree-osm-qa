@@ -8,7 +8,8 @@
 // 3. Disegna con Chrome senza finestra le varianti che mancano (di lato e dall'alto, con il tronco sottile: quello
 //    vero lo disegna la pagina), il tronco tagliato a 1,3 m di ogni specie e la corteccia; toglie le varianti che non
 //    servono più. Scrive seedthree/img/<specie>/… e seedthree/img/manifest.json, letto dalla pagina.
-// Opzioni: --all rifà tutte le immagini (per esempio dopo aver cambiato la versione di SeedThree).
+// Opzioni: --all rifà tutte le immagini (per esempio dopo aver cambiato la versione di SeedThree); --only=datePalm,olive
+// lavora solo su quelle specie (chiavi di SeedThree), le altre restano come sono nel manifest.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -23,6 +24,7 @@ const CFG = JSON.parse(fs.readFileSync(path.join(HERE, 'species.json'), 'utf8'))
 const SHA = CFG.commit, VENDOR = path.join(HERE, 'vendor', `SeedThree-${SHA.slice(0, 12)}`), IMG = path.join(HERE, 'img');
 const MAN = path.join(IMG, 'manifest.json');
 const ALL = process.argv.includes('--all');
+const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',').filter(Boolean) ?? null;
 // classi: altezza a passi di ×1,6, chioma/altezza a passi di ×1,25 (la pagina usa le stesse: STEPS nel manifest)
 const STEPS = { h: 1.6, wh: 1.25 };
 const LIMITS = { h: [2, 120], wh: [0.1, 4] };   // fuori da qui niente variante: l'albero resta schematico
@@ -55,7 +57,8 @@ function presets() {
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
     const s = fs.readFileSync(path.join(dir, f), 'utf8'), key = s.match(/export const (\w+) = \{/)?.[1];
     const g = (k) => s.match(new RegExp(`\\n\\s+${k}: '([^']+)'`))?.[1];
-    if (key && g('latin')) out[key] = { key, latin: g('latin'), bark: g('bark'), leaf: g('leaf'), tile: Number(s.match(/tileWorldSize: ([\d.]+)/)?.[1]) || 1.5 };
+    if (key && g('latin')) out[key] = { key, latin: g('latin'), bark: g('bark'), leaf: g('leaf'), tile: Number(s.match(/tileWorldSize: ([\d.]+)/)?.[1]) || 1.5,
+      palm: g('foliageType') === 'fronds' };
   }
   return out;
 }
@@ -174,6 +177,15 @@ const trees = readTrees([...new Set([...latins, ...allLatin])]);
 const old = exists(MAN) ? JSON.parse(fs.readFileSync(MAN, 'utf8')) : null;
 const reuse = old && old.seedthree === SHA && !ALL;
 const man = { seedthree: SHA, steps: STEPS, limits: LIMITS, thin: THIN_HC, stocky: STOCKY_HC, species: {} };
+if (ONLY) {
+  const bad = ONLY.filter((k) => !Object.values(CFG.species).includes(k));
+  if (bad.length) throw new Error(`--only: ${bad.join(', ')} non è in species.json`);
+  if (!reuse) throw new Error('--only serve un manifest della stessa versione di SeedThree (senza --all)');
+}
+const todo = ONLY ? latins.filter((l) => ONLY.includes(CFG.species[l])) : latins;
+// specie del manifest nell'ordine di species.json: quelle rifatte e, con --only o se il comando si interrompe, le altre
+// com'erano
+const merged = () => Object.fromEntries(latins.map((l) => [l, man.species[l] ?? (reuse ? old.species[l] : null)]).filter(([, v]) => v));
 
 const server = await createServer({
   configFile: false, root: path.join(HERE, 'bake'), publicDir: path.join(VENDOR, 'assets'), logLevel: 'warn', clearScreen: false,
@@ -187,7 +199,7 @@ try {
   await page.goto(server.resolvedUrls.local[0], { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction('window.bakeReady === true', { timeout: 300000 });
   const typ = typicalTrees();
-  for (const latin of latins) {
+  for (const latin of todo) {
     const key = CFG.species[latin], sp = P[key], dir = path.join(IMG, key), pl = plan(trees[latin]);
     // la variante dell'albero tipico della scheda, se le sue misure sono dentro i limiti (come plan)
     const ty = typ[norm(latin)];
@@ -200,6 +212,7 @@ try {
     // caducifoglie: anche la vista dall'alto spoglia (<k>_bare.webp), per le chiome dettagliate della mappa d'inverno
     const deci = !(CFG.evergreen ?? []).includes(key);
     if (deci) S.bare = 1;
+    if (sp.palm) S.rings = 0;   // palme: legno senza anelli annuali nel tronco tagliato (stWood di js/drawing.js)
     let made = 0, kept = 0;
     for (const k of [...pl.need].sort()) {
       if (prev?.v?.[k] && exists(path.join(dir, `${k}_side.webp`)) && exists(path.join(dir, `${k}_top.webp`))
@@ -249,7 +262,7 @@ try {
     log(`${latin}: ${pl.n} alberi con altezza, ${pl.need.size} varianti (${usable} usabili): ${made} nuove, ${kept} già pronte, ${removed} tolte`);
     // manifest dopo ogni specie (con le specie non ancora rifatte com'erano): se il comando si interrompe, le varianti
     // già disegnate restano buone per la volta dopo
-    fs.writeFileSync(MAN, JSON.stringify({ ...man, species: { ...(reuse ? old.species : {}), ...man.species } }));
+    fs.writeFileSync(MAN, JSON.stringify({ ...man, species: merged() }));
   }
 } finally {
   await browser.close();
@@ -259,7 +272,7 @@ try {
 for (const f of fs.readdirSync(IMG, { withFileTypes: true })) {
   if (f.isDirectory() && !Object.values(CFG.species).includes(f.name)) { fs.rmSync(path.join(IMG, f.name), { recursive: true }); log(`Tolta la cartella ${f.name}`); }
 }
-fs.writeFileSync(MAN, JSON.stringify(man));
+fs.writeFileSync(MAN, JSON.stringify(ONLY ? { ...man, species: merged() } : man));
 fs.copyFileSync(path.join(VENDOR, 'LICENSE'), path.join(IMG, 'SeedThree-LICENSE.txt'));   // licenza MIT di SeedThree, con le immagini
 const kb = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((a, f) => a + (f.isDirectory() ? kb(path.join(d, f.name)) : fs.statSync(path.join(d, f.name)).size), 0);
 log(`Immagini in seedthree/img: ${(kb(IMG) / 1048576).toFixed(1)} MB`);

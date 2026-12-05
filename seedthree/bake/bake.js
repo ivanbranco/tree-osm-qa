@@ -5,6 +5,8 @@
 import * as THREE from 'three/webgpu';
 import { generate, buildAssets, placeholderAssets, setWind } from '@st/api/seedthree.js';
 import { generateSkeleton } from '@st/core/weber-penn.js';
+import { generateDichotomous } from '@st/core/dichotomous.js';
+import { individualizePalm } from '@st/core/tree.js';
 import { Rng } from '@st/core/rng.js';
 import { SPECIES } from '@st/species/index.js';
 
@@ -33,13 +35,32 @@ const loadTexture = async (path, { srgb }) => {
 const assetsFor = async (species) => assetCache[species] ??= await buildAssets({ species, loadTexture, assetsDir: '' });
 const lod0 = (group) => (group.levels.find((l) => l.object.userData?.lodName === 'LOD0') ?? group.levels[0]).object;
 
+// palme (foglie «fronds», per ora solo datePalm): un fusto senza rami con un ciuffo di foglie in cima. Non hanno livelli
+// di rami da allungare o aprire: si adattano con le loro manopole (fitPalm)
+const isPalm = (species) => SPECIES[species]?.foliageType === 'fronds';
+// tronco della palma, come lo fa SeedThree (individualizePalm + generateDichotomous, lo stesso seme): una catena di
+// segmenti di livello 0, uniti in una sola linea
+function palmTrunk(shaped, seed) {
+  const ind = individualizePalm(shaped, seed);
+  const segs = generateDichotomous(ind.params, new Rng(`${shaped.name}:${seed}`)).stems.filter((s) => s.level === 0);
+  const points = [], radii = [];
+  segs.forEach((s, j) => s.points.forEach((p, i) => { if (j && !i) return; points.push(p); radii.push(s.radii[i]); }));
+  let length = 0;
+  for (let i = 1; i < points.length; i++) length += points[i].distanceTo(points[i - 1]);
+  return { points, radii, length };
+}
 // tronco dallo scheletro (lo stesso che SeedThree usa per la mesh): raggio e centro all'altezza y, raggio alla base,
-// lunghezza, cima e base della chioma (il primo ramo principale)
+// lunghezza, cima e base della chioma (il primo ramo principale; nelle palme la mette measure, dalle foglie)
 function trunkAt(shaped, seed, y) {
-  const { stems } = generateSkeleton(shaped.params, new Rng(`${shaped.name}:${seed}`));
-  const t = stems.find((s) => s.level === 0);
-  const hb = Math.min(...stems.filter((s) => s.level === 1).map((s) => s.points[0].y), Infinity);
-  const extra = { rBase: t.radii[0], trunkLen: t.length, hb: isFinite(hb) ? hb : t.points.at(-1).y * 0.3, top: t.points.at(-1).y };
+  let t, hb = Infinity;
+  if (shaped.foliageType === 'fronds') t = palmTrunk(shaped, seed);
+  else {
+    const { stems } = generateSkeleton(shaped.params, new Rng(`${shaped.name}:${seed}`));
+    t = stems.find((s) => s.level === 0);
+    hb = Math.min(...stems.filter((s) => s.level === 1).map((s) => s.points[0].y), Infinity);
+  }
+  const extra = { rBase: t.radii[0], trunkLen: t.length, hb: isFinite(hb) ? hb : t.points.at(-1).y * 0.3, top: t.points.at(-1).y,
+    rTop: t.radii.at(-1) };
   for (let i = 1; i < t.points.length; i++) {
     const a = t.points[i - 1], b = t.points[i];
     if (b.y >= y) {
@@ -51,8 +72,11 @@ function trunkAt(shaped, seed, y) {
 }
 const bbox = (obj) => { obj.updateMatrixWorld(true); return new THREE.Box3().setFromObject(obj, true); };
 function measure(res, seed) {
-  const b = bbox(lod0(res.group));
-  return { H: b.max.y, Wx: b.max.x - b.min.x, Wz: b.max.z - b.min.z, box: b, tr: trunkAt(res.shaped, seed, 1.3) };
+  const b = bbox(lod0(res.group)), tr = trunkAt(res.shaped, seed, 1.3);
+  // palma: la chioma comincia dove sono attaccate le foglie più basse (crownDepth sotto la cima del fusto), non dove
+  // arrivano (quelle vecchie e secche pendono fino a terra)
+  if (res.shaped.foliageType === 'fronds') tr.hb = Math.max(0, tr.top - (res.shaped.foliage?.crownDepth ?? 1.5));
+  return { H: b.max.y, Wx: b.max.x - b.min.x, Wz: b.max.z - b.min.z, box: b, tr };
 }
 
 // valori della specie: il modello predefinito (altezza H0, chioma W0) e il preset, per tarare la densità
@@ -134,6 +158,33 @@ function fit(job) {
   return { ctl, forced: ang - B.p.downAngle[1] > 30 };
 }
 
+// Adatta la palma: altezza con l'altezza del fusto (le foglie in cima aggiungono quasi la stessa altezza a ogni fusto),
+// chioma con la lunghezza delle foglie (limitata a 1-8 m: oltre, la variante esce fuori misura e bake.mjs non la usa),
+// tronco come gli altri alberi. Dritta (lean 0: la pagina disegna il tronco verticale) e senza la variazione
+// d'altezza per seme
+const PALM_FROND = [1, 8];
+function fitPalm(job) {
+  const { species, seed = 1, h, c, w } = job;
+  const ph = placeholderAssets(species), F = SPECIES[species].foliage;
+  const ctl = { lean: 0, heightVar: 0, trunkHeight: Math.max(1, h - F.frondLength * 0.5), frondLength: F.frondLength, trunkThickness: 1 };
+  let res, m;
+  const run = () => { res = generate({ species, seed, controls: ctl, assets: ph, lod: {} }); m = measure(res, seed); };
+  const N = 14;
+  for (let it = 0; it < N; it++) {
+    run();
+    const W = (m.Wx + m.Wz) / 2;
+    if (Math.abs(m.H / h - 1) < 0.01 && Math.abs(W / w - 1) < 0.02) break;
+    ctl.trunkHeight = Math.max(1, ctl.trunkHeight + (h - m.H));
+    ctl.frondLength = Math.min(PALM_FROND[1], Math.max(PALM_FROND[0], ctl.frondLength * Math.pow(w / W, 0.9)));
+    if (it === N - 1) run();
+  }
+  ctl.trunkThickness *= (c / (2 * Math.PI)) / m.tr.r;
+  // grappoli di datteri: hanno misure fisse (1 m, su gambi di 2,3 m), con le foglie corte sarebbero più grandi della
+  // chioma: senza, sotto i 3 m di foglia
+  if (ctl.frondLength < 3) ctl.dates = 0;
+  return { ctl, forced: false };
+}
+
 // rotazione attorno al tronco: di lato si vede la larghezza più vicina a quella voluta (la chioma non è tonda)
 function bestTurn(obj, w) {
   let best = 0, err = Infinity;
@@ -157,7 +208,8 @@ const r3 = (v) => +v.toFixed(3);
 
 window.bake = async (job) => {
   const { species, seed = 1, w } = job;
-  const { ctl, forced } = fit(job);
+  const palm = isPalm(species);
+  const { ctl, forced } = palm ? fitPalm(job) : fit(job);
   const assets = await assetsFor(species);
   ctl.paramOverrides = { ...ctl.paramOverrides, radialSegments: { 0: 32, 1: 10 } };   // tronco rotondo: solo la mesh
   const LOD = { meshQuality: 1 };
@@ -170,9 +222,14 @@ window.bake = async (job) => {
   const turn = bestTurn(tree, w);
   const m = measure(res, seed);
   { const ca = Math.cos(turn), sa = Math.sin(turn), { x, z } = m.tr; m.tr.x = x * ca + z * sa; m.tr.z = -x * sa + z * ca; }
+  // la pagina disegna il tronco come un cono lungo L (raggio zero in cima), allargato alla base nel 15% più basso di L.
+  // Il fusto della palma quasi non si assottiglia: L è la lunghezza del cono che a 1,3 m e in cima ha i suoi raggi
+  // (al massimo 50 volte il fusto), e niente allargamento (con L così lungo coprirebbe tutto il fusto)
+  const q = Math.min(0.98, m.tr.rTop / m.tr.r);   // (L - cima) / (L - 1,3) = q
+  const L = palm ? Math.min(50 * m.tr.top, Math.max(m.tr.top, (m.tr.top - 1.3 * q) / (1 - q))) : m.tr.trunkLen;
   const b = m.box, images = {}, meta = {
-    H: r3(m.H), Wx: r3(m.Wx), Wz: r3(m.Wz), c: r3(2 * Math.PI * m.tr.r), L: r3(m.tr.trunkLen), top: r3(m.tr.top), hb: r3(m.tr.hb),
-    flare: res.shaped.params.flare || 0, tile: res.shaped.tileWorldSize ?? SPECIES[species].tileWorldSize ?? 1.5, forced,
+    H: r3(m.H), Wx: r3(m.Wx), Wz: r3(m.Wz), c: r3(2 * Math.PI * m.tr.r), L: r3(L), top: r3(m.tr.top), hb: r3(m.tr.hb),
+    flare: palm ? 0 : res.shaped.params.flare || 0, tile: res.shaped.tileWorldSize ?? SPECIES[species].tileWorldSize ?? 1.5, forced,
   };
   if (job.views.includes('side')) {   // di lato, guardando lungo -z; terreno in basso (y = 0); 2 px di margine
     const S = 900 / b.max.y, x0 = b.min.x - 2 / S, y1 = b.max.y + 2 / S;

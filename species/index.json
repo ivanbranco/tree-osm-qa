@@ -46,6 +46,7 @@
   "malus domestica": "malus-domestica",
   "morus alba": "morus-alba",
   "olea europaea": "olea-europaea",
+  "phoenix dactylifera": "phoenix-dactylifera",
   "picea abies": "picea-abies",
   "picea pungens": "picea-pungens",
   "pinus mugo": "pinus-mugo",
@@ -589,6 +590,17 @@
    "lt": "broadleaved",
    "lc": "evergreen",
    "img": "Olea_europaea_cuspidata-africana_Cape_Town.JPG"
+  },
+  {
+   "name": "Phoenix dactylifera",
+   "slug": "phoenix-dactylifera",
+   "it": "Palma da datteri",
+   "en": "Date palm",
+   "n": 1606,
+   "mon": 255,
+   "lt": "broadleaved",
+   "lc": "evergreen",
+   "img": "Dates005.jpg"
   },
   {
    "name": "Picea abies",

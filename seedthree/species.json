@@ -28,16 +28,16 @@
     "Pinus taeda": "loblolly",
     "Quercus alba": "whiteOak",
     "Fagus grandifolia": "americanBeech",
-    "Populus tremuloides": "quakingAspen"
+    "Populus tremuloides": "quakingAspen",
+    "Phoenix dactylifera": "datePalm"
   },
-  "_skip": "Preset di SeedThree che non sono un albero a un tronco con livelli di rami (ceppaia, arbusto, palma): il bake non li sa portare alle misure. Non li segnalano come mancanti bake.mjs, scripts/status.py e scripts/seedthree_report.py",
+  "_skip": "Preset di SeedThree che non sono un albero a un tronco (ceppaia, arbusto, cactus): il bake non li sa portare alle misure (le palme sì, con fitPalm di bake/bake.js). Non li segnalano come mancanti bake.mjs, scripts/status.py e scripts/seedthree_report.py",
   "skip": {
     "commonHornbeam": "Carpinus betulus: ceppaia governata a ceduo (shrub)",
     "commonJuniper": "Juniperus communis: arbusto (shrub)",
-    "datePalm": "Phoenix dactylifera: palma, senza livelli di rami",
     "raspberry": "Rubus idaeus: arbusto",
     "saguaro": "Carnegiea gigantea: cactus"
   },
   "_evergreen": "Specie sempreverdi (chiavi di SeedThree): niente immagine spoglia per le chiome dettagliate della mappa",
-  "evergreen": ["douglasFir", "olive", "pine", "loblolly"]
+  "evergreen": ["douglasFir", "olive", "pine", "loblolly", "datePalm"]
 }
