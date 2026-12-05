@@ -41,6 +41,8 @@
   #tabs>details>summary{font-weight:600;font-size:12.5px;cursor:pointer;list-style:none;padding:6px 4px;border-radius:6px;text-align:center;white-space:nowrap}
   #tabs>details>summary::-webkit-details-marker{display:none}
   #tabs>details:not([open])>summary:hover{background:#f2f2f2}
+  /* da chiusa, un titolo troppo lungo per il bottone (altre lingue) finisce con «…» invece di uscirne */
+  #tabs>details:not([open])>summary{overflow:hidden;text-overflow:ellipsis}
   #tabs>details[open]{order:1;grid-column:1/-1;padding:0 12px 10px}
   #tabs>details[open]>summary{font-size:14px;padding:10px 0 0;text-align:left;white-space:normal;border-radius:0}
   #tabs>details[open]>summary::before{content:"▾";display:inline-block;width:14px;color:#888}
@@ -2850,6 +2852,10 @@ const DIO_SPECIES = ["Acer negundo", "Ailanthus altissima", "Araucaria araucana"
 const isDio = p => { const sp = String(p.species || "");
   return DIO_GENERA.includes(p.genus) || DIO_GENERA.includes(sp.split(" ")[0]) || DIO_SPECIES.some(s => sp === s || sp.startsWith(s + " ")); };
 
+// Due worker invece di uno (il predefinito qui): le sorgenti si dividono tra i worker, e i riquadri del file ridotto
+// ("trees-min", gli alberi con errori) non aspettano più in coda dietro a quelli del file completo ("trees"), che nelle
+// regioni grandi richiedono anche più di 10 secondi a ogni nuovo zoom (misurato su Abruzzo, 5/12/2026)
+maplibregl.setWorkerCount(2);
 const map = new maplibregl.Map({
   // zoom massimo 19: le tessere di openstreetmap.org arrivano a 19, oltre lo sfondo è solo ingrandito e sfocato
   container: "map", center: [12.5, 42.0], zoom: 5, maxZoom: 19,
@@ -3024,6 +3030,7 @@ map.on("load", async () => {
   let partial = false;                              // true finché del file della regione c'è solo la parte ridotta
   // due sorgenti: "trees-min" con i soli alberi visibili a zoom basso (con errori e monumentali), che MapLibre prepara in
   // un attimo, e "trees" con tutti gli alberi, che per le regioni grandi richiede decine di secondi e serve da zoom 10
+  // per quelli senza errori (gli altri si disegnano sempre da "trees-min", vedi TIERS)
   map.addSource("trees", { type: "geojson", data: EMPTY });
   map.addSource("trees-min", { type: "geojson", data: EMPTY });
   // denotation può avere più valori (natural_monument;landmark): si cerca ";valore;" in ";denotation;", come fa
@@ -3549,13 +3556,18 @@ map.on("load", async () => {
   const TRUNK_STROKE = { "circle-stroke-color": ["case", BIG_TRUNK_ISSUE, "#d00020", "#8a8a8a"],
     "circle-stroke-width": ["case", BIG_TRUNK_ISSUE, 2, WHITE_BARK, 0.8, ALBA_YOUNG, 0.8, 0] };
 
-  // Due livelli di layer: prima tutti gli alberi, poi i monumentali, che restano sopra agli altri
+  // Tre livelli di layer: prima gli alberi senza errori, poi quelli con errori, poi i monumentali, che restano sopra
+  // agli altri
   const TREE = ["!", ["has", "stump"]];   // i ceppi (natural=tree_stump) hanno un layer a parte
   const MON = hasDen("natural_monument");
-  // i monumentali (livello "-top") stanno tutti nella sorgente ridotta
-  // mappa mondiale: il livello di base disegna, sotto FULL_Z, il file ridotto (sorgente "trees") secondo "mz"
+  const HAS_ISSUES = ["!=", ["get", "issues"], "|"];
+  // i monumentali (livello "-top") e gli alberi con errori (livello "-iss") stanno tutti nella sorgente ridotta: da
+  // ALL_Z restano sulla mappa mentre MapLibre prepara i riquadri del file completo per il nuovo zoom o la nuova zona
+  // mappa mondiale: il livello di base disegna, sotto FULL_Z, il file ridotto (sorgente "trees") secondo "mz"; niente
+  // livello degli errori
   const TIERS = [{ suf: "", cond: WORLD ? ["all", TREE, ["<", ["zoom"], FULL_Z], [">=", ["zoom"], ["coalesce", ["get", "mz"], 99]]]
-      : ["all", TREE, ["!", MON]], minZ: ALL_Z, src: "trees" },
+      : ["all", TREE, ["!", MON], ["!", HAS_ISSUES]], minZ: ALL_Z, src: "trees" },
+    ...(WORLD ? [] : [{ suf: "-iss", cond: ["all", TREE, ["!", MON], HAS_ISSUES], minZ: ALL_Z, src: "trees-min" }]),
     // iNaturalist: i monumentali compaiono con gli altri alberi (da ALL_Z), non prima
     { suf: "-top", cond: ["all", TREE, MON], minZ: INAT_SP ? ALL_Z : MON_Z, src: "trees-min" }];
   const DEFS = [
@@ -3925,11 +3937,6 @@ map.on("load", async () => {
   const ISSUE_MID = ["all", ISSUE, ["!", MON]];
   map.addLayer({ id: "crown-issues", type: "circle", source: "trees-min", maxzoom: MON_Z, filter: ISSUE, paint: issuePaint() });
   map.addLayer({ id: "crown-issues-mid", type: "circle", source: "trees-min", minzoom: MON_Z, maxzoom: ALL_Z, filter: ISSUE_MID, paint: issuePaint() });
-  // Da zoom 10 gli alberi con errori (non monumentali) arrivano dal file completo: finché non è pronto li disegna questo
-  // livello dal file ridotto, con l'aspetto definitivo; poi si nasconde (regioni piccole come Vienna si aprono già da zoom 10)
-  map.addLayer({ id: "crown-issues-wait", type: "circle", source: "trees-min", minzoom: ALL_Z, filter: ISSUE_MID,
-    layout: { visibility: "none" }, paint: circlePaint() });
-  const setWait = on => map.setLayoutProperty("crown-issues-wait", "visibility", on && !WORLD ? "visible" : "none");
   // mappe mondiali e osservazioni di iNaturalist: niente livelli degli errori
   if (WORLD || INAT_SP) for (const id of ["crown-issues", "crown-issues-mid"]) map.setLayoutProperty(id, "visibility", "none");
 
@@ -3978,7 +3985,6 @@ map.on("load", async () => {
     map.setFilter("stumps", ["all", STUMP, ...rest]);
     map.setFilter("crown-issues", ["all", ISSUE, ...rest]);
     map.setFilter("crown-issues-mid", ["all", ISSUE_MID, ...rest]);
-    map.setFilter("crown-issues-wait", ["all", ISSUE_MID, ...rest]);
     for (const id of ["masaf", "masaf-fill", "masaf-shape", "masaf-shape-line", "masaf-hl"])   // alberi MASAF: genere e specie
       if (map.getLayer(id)) map.setFilter(id, rest.length ? ["all", ...rest] : null);
     if (map.getLayer("masaf-palm")) map.setFilter("masaf-palm", ["all", PALM, ...rest]);
@@ -4851,7 +4857,7 @@ map.on("load", async () => {
   });
   // anche i tronchi (singoli e multipli) aprono la scheda: da zoom 16 sono disegnati sopra la chioma
   for (const id of [...CROWN_IDS, ...TIERS.map(t => "crown-palm" + t.suf), ...TIERS.map(t => "trunk" + t.suf), ...TIERS.map(t => "stem" + t.suf),
-    "stumps", "crown-issues", "crown-issues-mid", "crown-issues-wait"]) {
+    "stumps", "crown-issues", "crown-issues-mid"]) {
     // il punto dell'albero si prende dai dati caricati (ALL), come per #node= dell'indirizzo (issue #86): la geometria
     // di e.features viene dalle tessere che MapLibre ricava dal GeoJSON, con le coordinate arrotondate alla griglia
     // della tessera (a zoom basso anche di qualche metro), e per le sagome (poligoni) è il punto del clic. Scheda, link
@@ -5052,7 +5058,7 @@ map.on("load", async () => {
     taxSel.value = ""; taxSig = "";                   // l'elenco genus/specie dipende dalla regione
     info.innerHTML = r.updated ? esc(L.updated(new Date(r.updated).toLocaleDateString(LOC))) + (WORLD ? "" : oldNote(regionName(slug), r.updated)) : "";
     map.getSource("trees").setData(EMPTY);            // gli alberi della regione precedente
-    if (min) { partial = true; apply(); fitTo(min.features); show(min, "trees-min"); setWait(true); }
+    if (min) { partial = true; apply(); fitTo(min.features); show(min, "trees-min"); }
     else map.getSource("trees-min").setData(EMPTY);
     let fc;
     try { fc = await fullP; }
@@ -5065,8 +5071,6 @@ map.on("load", async () => {
     if (!min) { apply(); map.getSource("trees-min").setData(reduce(fc)); }
     fitTo(fc.features);
     show(fc, "trees");
-    // quando MapLibre ha preparato il file completo (mappa ferma) gli alberi con errori li disegna lui
-    map.once("idle", () => { if (seq === loadSeq) setWait(false); });
   };
   const selectRegion = slug => {
     closeCard();
@@ -5079,7 +5083,6 @@ map.on("load", async () => {
     loadSeq++;
     if (map.getLayer("fotoshi")) setCands([]);
     partial = false;
-    setWait(false);
     ALL = []; SHAPED = []; DECO = []; setRows([], null);
     map.getSource("trees").setData(EMPTY); map.getSource("trees-min").setData(EMPTY);
     setCurrent(null); regSel.value = ""; info.textContent = "";
@@ -5430,7 +5433,7 @@ map.on("load", async () => {
       if (e.features[0].layer.id === "uncovered-fill" && underRegion(e)) return;
       e.originalEvent._region = true;
       // se il clic cade su un albero (la chioma può sconfinare in una regione vicina) vale la scheda dell'albero
-      if (map.queryRenderedFeatures(e.point, { layers: [...CROWN_IDS, "stumps", "crown-issues", "crown-issues-mid", "crown-issues-wait"] }).length) return;
+      if (map.queryRenderedFeatures(e.point, { layers: [...CROWN_IDS, "stumps", "crown-issues", "crown-issues-mid"] }).length) return;
       const p = e.features[0].properties;
       hover(null); tip.style.display = "none";
       if (p.country) openCountry(p.group);
@@ -5781,7 +5784,7 @@ map.on("load", async () => {
   map.on("click", async e => {
     // clic già gestito da una regione o zona (aprendo gli Stati Uniti la mappa si sposta e qui il punto cadrebbe altrove)
     if (map.getZoom() >= ALL_Z || e.originalEvent._region) return;
-    const layers = ["regions-fill", "uncovered-fill", ...CROWN_IDS, "stumps", "crown-issues", "crown-issues-mid", "crown-issues-wait"].filter(l => map.getLayer(l));
+    const layers = ["regions-fill", "uncovered-fill", ...CROWN_IDS, "stumps", "crown-issues", "crown-issues-mid"].filter(l => map.getLayer(l));
     if (map.queryRenderedFeatures(e.point, { layers }).length) return;
     // la regione aperta non è disegnata come zona cliccabile: un clic al suo interno non è fuori dalle regioni coperte
     const open = current && boundaries && boundaries.features.find(f => f.properties.key === current);
