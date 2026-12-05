@@ -6,6 +6,7 @@
   "acer pseudoplatanus": "acer-pseudoplatanus",
   "acer rubrum": "acer-rubrum",
   "acer saccharinum": "acer-saccharinum",
+  "acer saccharum": "acer-saccharum",
   "adansonia digitata": "adansonia-digitata",
   "aesculus hippocastanum": "aesculus-hippocastanum",
   "alnus glutinosa": "alnus-glutinosa",
@@ -20,6 +21,7 @@
   "celtis australis": "celtis-australis",
   "cercis siliquastrum": "cercis-siliquastrum",
   "cinnamomum camphora": "cinnamomum-camphora",
+  "cocos nucifera": "cocos-nucifera",
   "cornus florida": "cornus-florida",
   "corylus colurna": "corylus-colurna",
   "crataegus laevigata": "crataegus-laevigata",
@@ -28,9 +30,11 @@
   "fagus sylvatica": "fagus-sylvatica",
   "ficus carica": "ficus-carica",
   "ficus macrophylla": "ficus-macrophylla",
+  "fraxinus americana": "fraxinus-americana",
   "fraxinus angustifolia": "fraxinus-angustifolia",
   "fraxinus excelsior": "fraxinus-excelsior",
   "fraxinus ornus": "fraxinus-ornus",
+  "fraxinus pennsylvanica": "fraxinus-pennsylvanica",
   "ginkgo biloba": "ginkgo-biloba",
   "gleditsia triacanthos": "gleditsia-triacanthos",
   "hedlundia intermedia": "hedlundia-intermedia",
@@ -43,6 +47,7 @@
   "morus alba": "morus-alba",
   "olea europaea": "olea-europaea",
   "picea abies": "picea-abies",
+  "picea pungens": "picea-pungens",
   "pinus mugo": "pinus-mugo",
   "pinus nigra": "pinus-nigra",
   "pinus pinea": "pinus-pinea",
@@ -74,6 +79,7 @@
   "sequoia sempervirens": "sequoia-sempervirens",
   "sequoiadendron giganteum": "sequoiadendron-giganteum",
   "sorbus aucuparia": "sorbus-aucuparia",
+  "styphnolobium japonicum": "styphnolobium-japonicum",
   "taxus baccata": "taxus-baccata",
   "tilia cordata": "tilia-cordata",
   "tilia platyphyllos": "tilia-platyphyllos",
@@ -146,6 +152,17 @@
    "lt": "broadleaved",
    "lc": "deciduous",
    "img": "Silber-Ahorn_(Acer_saccharinum).jpg"
+  },
+  {
+   "name": "Acer saccharum",
+   "slug": "acer-saccharum",
+   "it": "Acero canadese",
+   "en": "Sugar maple",
+   "n": 474,
+   "mon": 263,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "Acer_saccharum_1-jgreenlee_(5098070608).jpg"
   },
   {
    "name": "Adansonia digitata",
@@ -304,6 +321,17 @@
    "img": "Cinnamomum_camphora20050314.jpg"
   },
   {
+   "name": "Cocos nucifera",
+   "slug": "cocos-nucifera",
+   "it": "Palma da cocco",
+   "en": "Coconut palm",
+   "n": 990,
+   "mon": 0,
+   "lt": "palm",
+   "lc": "evergreen",
+   "img": "Starr_031209-0059_Cocos_nucifera.jpg"
+  },
+  {
    "name": "Cornus florida",
    "slug": "cornus-florida",
    "en": "Flowering dogwood",
@@ -388,6 +416,17 @@
    "img": "Moretonbayfigfrom1850.JPG"
   },
   {
+   "name": "Fraxinus americana",
+   "slug": "fraxinus-americana",
+   "it": "Frassino bianco americano",
+   "en": "White ash",
+   "n": 2714,
+   "mon": 0,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "Fraxinus_americana_002.jpg"
+  },
+  {
    "name": "Fraxinus angustifolia",
    "slug": "fraxinus-angustifolia",
    "en": "Narrow-leafed ash",
@@ -418,6 +457,16 @@
    "lt": "broadleaved",
    "lc": "deciduous",
    "img": "Fraxinus_ornus_JPG2.jpg"
+  },
+  {
+   "name": "Fraxinus pennsylvanica",
+   "slug": "fraxinus-pennsylvanica",
+   "en": "Green ash",
+   "n": 1222,
+   "mon": 8,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "Fraxinus_pensylvanica_a1.jpg"
   },
   {
    "name": "Ginkgo biloba",
@@ -554,6 +603,17 @@
    "lt": "needleleaved",
    "lc": "evergreen",
    "img": "Kuusk_Keila-Paldiski_rdt_ääres.jpg"
+  },
+  {
+   "name": "Picea pungens",
+   "slug": "picea-pungens",
+   "it": "Peccio del Colorado",
+   "en": "Blue spruce",
+   "n": 940,
+   "mon": 9,
+   "lt": "needleleaved",
+   "lc": "evergreen",
+   "img": "Blue_Spruce_(15905530369).jpg"
   },
   {
    "name": "Pinus mugo",
@@ -901,6 +961,19 @@
    "lt": "broadleaved",
    "lc": "deciduous",
    "img": "Rowan_tree_20081002b.jpg"
+  },
+  {
+   "name": "Styphnolobium japonicum",
+   "slug": "styphnolobium-japonicum",
+   "it": "Sofora del Giappone",
+   "syn": [
+    "Sophora japonica"
+   ],
+   "n": 18594,
+   "mon": 35,
+   "lt": "broadleaved",
+   "lc": "deciduous",
+   "img": "Sophora_japonica_JPG2Aa.jpg"
   },
   {
    "name": "Taxus baccata",
