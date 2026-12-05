@@ -745,7 +745,7 @@ const I18N = {
     fd: { title: f => `Feed: ${f}`, f: { all: "tutto", post: "post", cs: "modifiche", tree: "alberi", photo: "foto", obs: "osservazioni" },
       btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche fatte con DendrOSM", tree: "Alberi modificati", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
       kind: { post: "Post", cs: "Modifiche", tree: "Alberi", photo: "Foto", obs: "iNaturalist" },
-      dosTitle: "Modifiche fatte con DendrOSM", inRegions: s => `in ${s}`,
+      dosTitle: "Modifiche fatte con DendrOSM", inRegions: s => `in ${s}`, byUsers: n => `da ${fmtN(n)} utenti`,
       regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`, allPhotos: "Mostra tutte le foto",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Oggi", yesterday: "Ieri", everywhere: "Tutte le regioni", lastDays: n => `ultimi ${n} giorni`,
@@ -1631,7 +1631,7 @@ const I18N = {
     fd: { title: f => `Feed: ${f}`, f: { all: "all", post: "posts", cs: "edits", tree: "trees", photo: "photos", obs: "observations" },
       btn: { all: "All", post: "Posts on Mastodon", cs: "Edits made with DendrOSM", tree: "Edited trees", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
       kind: { post: "Post", cs: "Edits", tree: "Trees", photo: "Photos", obs: "iNaturalist" },
-      dosTitle: "Edits made with DendrOSM", inRegions: s => `in ${s}`,
+      dosTitle: "Edits made with DendrOSM", inRegions: s => `in ${s}`, byUsers: n => `by ${fmtN(n)} users`,
       regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`, allPhotos: "Show all photos",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Today", yesterday: "Yesterday", everywhere: "All regions", lastDays: n => `last ${n} days`,
@@ -5977,7 +5977,8 @@ map.on("load", async () => {
         const R = live("rf:" + current, () => loadRegionFile(current));
         if (R.done && !partial) out.push(...regionTrees(cut, R.data));
       } else if (want.includes("tree")) {
-        // tutte le regioni: un gruppo per giorno, utente e DendrOSM o no, con le regioni (prima quella con più alberi)
+        // tutte le regioni: un gruppo per giorno e regione, con gli utenti e il riquadro di tutti i loro alberi (la
+        // regione aperta li mostra per utente); prima la regione con più alberi
         const groups = new Map();
         for (const [slug, v] of Object.entries(F)) {
           if (!idx[slug]) continue;
@@ -5985,14 +5986,17 @@ map.on("load", async () => {
             if (date < cut) continue;
             const g0 = dos && cs.length && cs.every(c => csById.has(String(c))) ? csById.get(String(cs[0])) : null;
             if (g0) { g0.trees += n; g0.err += err; continue; }
-            const k = date + "|" + user + "|" + dos;
-            if (!groups.has(k)) groups.set(k, { type: "tree", date, user, dos, n: 0, err: 0, regions: [] });
+            const k = date + "|" + slug;
+            if (!groups.has(k)) groups.set(k, { type: "tree", date, slug, n: 0, err: 0, users: new Map(), box: [...box] });
             const g = groups.get(k);
-            g.n += n; g.err += err; g.regions.push({ slug, n, box });
+            g.n += n; g.err += err; g.users.set(user, g.users.get(user) || dos);
+            g.box = [Math.min(g.box[0], box[0]), Math.min(g.box[1], box[1]), Math.max(g.box[2], box[2]), Math.max(g.box[3], box[3])];
           }
         }
-        for (const g of groups.values()) g.regions.sort((a, b) => b.n - a.n), out.push(g);
+        out.push(...[...groups.values()].filter(g => !errOnly || g.err).sort((a, b) => b.n - a.n));
       }
+      // «Solo con errori» senza regione: anche le modifiche, solo quelle con alberi segnalati
+      if (errOnly) for (let j = out.length - 1; j >= 0; j--) if (out[j].type === "cs" && !out[j].err) out.splice(j, 1);
       if (want.includes("photo") && !errOnly) {
         const days = new Map();
         for (const [slug, v] of Object.entries(F)) {
@@ -6005,7 +6009,7 @@ map.on("load", async () => {
         }
         for (const [date, list] of days) out.push({ type: "photo", date, list });
       }
-      if (want.includes("obs") && !current) {
+      if (want.includes("obs") && !current && !errOnly) {
         // senza regione: le osservazioni caricate ogni giorno (data/feed_daily.json): nel tool QA, in «Tutto», una riga
         // per giorno; con il pulsante delle osservazioni o nella modalità iNat (solo la sua specie), una riga per
         // giorno e regione, con le specie sommate
@@ -6023,7 +6027,7 @@ map.on("load", async () => {
           for (const r of rows) { if (!days.has(r[0])) days.set(r[0], []); days.get(r[0]).push(r); }
           for (const [date, rs] of days) out.push({ type: "obs", date, rows: rs, n: rs.reduce((a, r) => a + r[3], 0) });
         }
-      } else if (want.includes("obs") && !errOnly) {
+      } else if (want.includes("obs") && current && !errOnly) {
         const taxa = INAT_SP ? INAT_SP.taxa : Object.values(INAT_TAXA);
         const O = live("obs:" + current + ":" + (INAT_PAGE || ""), () => loadObs(current, taxa));
         if (O.data && !partial) {
@@ -6092,10 +6096,11 @@ map.on("load", async () => {
             () => window.open(`https://www.openstreetmap.org/changeset/${i.list[0].id}`, "_blank", "noopener"));   // quello del commento
         }
         case "tree": {
-          if (i.regions) {   // tutte le regioni (data/feed.json): un tocco apre la regione con più alberi, sulla loro zona
-            const r = i.regions[0];
-            return row("tree", `<div>${who(i)}${esc(L.fd.trees(i.n))} ${esc(L.fd.inRegions(nameList(i.regions.map(x => regionName(x.slug)), 50)))}</div>${errLine(i.err)}`,
-              () => openBox(r.slug, r.box));
+          if (i.users) {   // tutte le regioni (data/feed.json): un tocco apre la regione sulla zona dei suoi alberi
+            const [[user, dos]] = i.users, one = i.users.size === 1;
+            return row("tree", `<div>${one ? who({ user, dos }) : ""}${esc(L.fd.trees(i.n))} ${esc(L.fd.inRegions(regionName(i.slug)))}`
+              + `${one ? "" : " " + esc(L.fd.byUsers(i.users.size))}</div>${errLine(i.err)}`,
+              () => { el.scrollTop = 0; openBox(i.slug, i.box); });
           }
           if (i.list.length === 1) {
             const f = i.list[0], p = f.properties, code = p.issues.split("|").filter(Boolean)[0];
@@ -6164,12 +6169,10 @@ map.on("load", async () => {
       bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; shown = FEED_PAGE; photoOpen.clear(); render(); });
       const list = filter === "all" ? all : all.filter(i => i.type === filter);
       const frag = document.createDocumentFragment();
-      if (current) {
-        const lab = document.createElement("label"); lab.className = "fd-err";
-        lab.innerHTML = `<input type="checkbox"${errOnly ? " checked" : ""}> ${esc(L.fd.errOnly)}`;
-        lab.querySelector("input").onchange = e => { errOnly = e.target.checked; shown = FEED_PAGE; render(); };
-        frag.append(lab);
-      }
+      const lab = document.createElement("label"); lab.className = "fd-err";
+      lab.innerHTML = `<input type="checkbox"${errOnly ? " checked" : ""}> ${esc(L.fd.errOnly)}`;
+      lab.querySelector("input").onchange = e => { errOnly = e.target.checked; shown = FEED_PAGE; render(); };
+      frag.append(lab);
       // stato: dove, quanti giorni, data dei dati della regione, fonti che non rispondono o in arrivo
       const failed = Object.entries(src).filter(([k, s]) => s.err && (k !== "cs" || want.includes("cs"))).map(([k]) => L.fd.src[k.split(":")[0]]);
       const waiting = Object.values(src).some(s => !s.done);
