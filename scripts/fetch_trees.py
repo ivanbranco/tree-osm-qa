@@ -6373,12 +6373,13 @@ def last_run(slug, regions_index, hist):
     return max(rows[-1][0] if rows else "", regions_index.get(slug, {}).get("tried", ""))
 
 
-OLDEST = {"oldest": 1, "three-oldest": 3}   # nome -> quanti paesi o regioni senza gruppo
+# nome -> quanti ne scarica: "oldest" sceglie un paese intero (o una regione senza gruppo), gli altri singole regioni
+OLDEST = {"oldest": 1, "three-oldest": 3, "ten-oldest": 10}
 
 
 def downloaded(regions_index):
     """Le regioni di regions.json già in data/index.json. Quelle mai scaricate (es. le regioni russe aggiunte senza
-    dati) non entrano in "oldest", "three-oldest" e "all-but-recent": si scaricano solo chiamandole per nome o con il
+    dati) non entrano in "oldest", "three-oldest", "ten-oldest" e "all-but-recent": si scaricano solo chiamandole per nome o con il
     loro gruppo, come gli stati USA che si aggiungono quando qualcuno li chiede."""
     out = [r for r in REGIONS if r["slug"] in regions_index]
     if len(out) < len(REGIONS):
@@ -6388,13 +6389,17 @@ def downloaded(regions_index):
 
 
 def oldest(groups, regions_index, n=1):
-    """Per "oldest" / "three-oldest": gli n paesi (tutte le loro regioni già scaricate) o regioni senza gruppo
-    scaricati meno di recente. La data di un paese è quella della sua regione scaricata meno di recente; a parità di
-    data vale l'ordine di regions.json (sorted è stabile)."""
+    """Per "oldest" (n=1): il paese (tutte le sue regioni già scaricate) o la regione senza gruppo scaricati meno di
+    recente; la data di un paese è quella della sua regione scaricata meno di recente. Per "three-oldest" /
+    "ten-oldest" (n>1): le n regioni scaricate meno di recente, ognuna per conto suo (anche dello stesso paese).
+    A parità di data vale l'ordine di regions.json (sorted è stabile)."""
     hist = load_json(HISTORY)
     ok = {r["slug"] for r in downloaded(regions_index)}
-    units = [u for u in ([[r for r in g if r["slug"] in ok] for g in groups.values()]
-                         + [[r] for r in REGIONS if not r.get("group") and r["slug"] in ok]) if u]
+    if n > 1:
+        units = [[r] for r in REGIONS if r["slug"] in ok]
+    else:
+        units = [u for u in ([[r for r in g if r["slug"] in ok] for g in groups.values()]
+                             + [[r] for r in REGIONS if not r.get("group") and r["slug"] in ok]) if u]
     dates = [min(last_run(r["slug"], regions_index, hist) for r in u) for u in units]
     out = []
     for i in sorted(range(len(units)), key=lambda k: dates[k])[:n]:
@@ -6422,7 +6427,7 @@ def all_but_recent(regions_index):
 
 def main(argv):
     # regioni separate da spazi o virgole; "all" = tutte; il nome di un gruppo (es. "italia") = tutte le sue regioni;
-    # "oldest" = il paese o la regione senza gruppo scaricati meno di recente; "three-oldest" = i tre;
+    # "oldest" = il paese o la regione senza gruppo scaricati meno di recente; "three-oldest" / "ten-oldest" = le tre / dieci regioni scaricate meno di recente;
     # "all-but-recent" = tutte tranne quelle scaricate negli ultimi 7 giorni
     names = [x.lower() for a in argv for x in re.split(r"[\s,]+", a) if x] or ["all"]
     by_slug = {r["slug"]: r for r in REGIONS}
