@@ -33,17 +33,21 @@
   /* schede richiudibili (legenda, classifica, andamento, completezza): quelle chiuse stanno su due colonne uguali,
      così hanno tutte la stessa larghezza; quella aperta sotto, a tutta larghezza. La sposta in fondo "order", senza
      toccare l'ordine nella pagina: richiusa, torna al suo posto. Se le chiuse sono dispari, l'ultima è sola sulla sua
-     riga e la occupa tutta */
+     riga e la occupa tutta. Il Feed no (l'icona di Mastodon resterebbe lontana dal titolo): se toccherebbe a lui, la
+     riga intera la prende la scheda chiusa prima di lui, spostata dopo (order:1; la aperta order:2), e il Feed sta
+     accanto all'altra */
   #tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #tabs>details{min-width:0;padding:0;box-sizing:border-box}
   #tabs>details[hidden]{display:none}
-  #tabs>details:nth-child(odd of :not([hidden],[open])):nth-last-child(1 of :not([hidden],[open])){grid-column:1/-1}
+  #tabs>details:not(#feed-box):nth-child(odd of :not([hidden],[open])):nth-last-child(1 of :not([hidden],[open])){grid-column:1/-1}
+  body:not(.world) #tabs:has(>#feed-box:nth-child(odd of :not([hidden],[open])):nth-last-child(1 of :not([hidden],[open])))
+    >details:not([hidden],[open]):has(~#feed-box):not(:has(~details:not([hidden],[open])~#feed-box)){grid-column:1/-1;order:1}
   #tabs>details>summary{font-weight:600;font-size:12.5px;cursor:pointer;list-style:none;padding:6px 4px;border-radius:6px;text-align:center;white-space:nowrap}
   #tabs>details>summary::-webkit-details-marker{display:none}
   #tabs>details:not([open])>summary:hover{background:#f2f2f2}
   /* da chiusa, un titolo troppo lungo per il bottone (altre lingue) finisce con «…» invece di uscirne */
   #tabs>details:not([open])>summary{overflow:hidden;text-overflow:ellipsis}
-  #tabs>details[open]{order:1;grid-column:1/-1;padding:0 12px 10px}
+  #tabs>details[open]{order:2;grid-column:1/-1;padding:0 12px 10px}
   #tabs>details[open]>summary{font-size:14px;padding:10px 0 0;text-align:left;white-space:normal;border-radius:0}
   #tabs>details[open]>summary::before{content:"▾";display:inline-block;width:14px;color:#888}
   /* scelta dell'ordine della classifica (numero di alberi con errori o percentuale) e, negli Andamenti, icona per
@@ -55,6 +59,17 @@
   #chart-box[open]>summary{padding-right:28px}
   #chart-mode{display:flex;padding:1px 3px;border:1px solid #ccc;border-radius:3px;background:#fff;color:#555;cursor:pointer}
   #chart-mode:hover{color:#1a5fb4;border-color:#1a5fb4}
+  /* Feed: account Mastodon a destra del titolo, anche da chiusa. Sta dentro il <summary> per restare visibile da
+     chiusa: un link lì dentro si apre senza aprire o chiudere la scheda. Deve restare nell'HTML statico: rel="me" fa
+     comparire la spunta verde sul link del sito nel profilo di @DendrOSM */
+  #feed-box{position:relative}
+  #feed-box:not([open])>summary:has(#feed-md:hover){background:none}
+  #feed-box[open]>summary{padding-right:28px}
+  /* da chiusa subito dopo «Feed» (centrati insieme), un po' più in basso per stare al centro delle lettere; da
+     aperta tutta a destra */
+  #feed-md{display:inline-flex;vertical-align:-3px;margin-left:5px;color:#999}
+  #feed-box[open] #feed-md{position:absolute;top:10px;right:12px;margin:0}
+  #feed-md:hover{color:#222}
   /* scheda Completezza: una barra per voce (quanti alberi in vista hanno quel dato); un tocco sulla riga evidenzia
      sulla mappa gli alberi a cui manca */
   #comp{margin-top:8px;font-size:13px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
@@ -255,9 +270,8 @@
   #scale{display:flex;align-items:center;gap:6px;font-size:11px;color:#777;margin-top:6px}
   #scale[hidden]{display:none}
   #scale i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#2e9e45,#f0a020,#d00020);opacity:.8}
-  #gh,#md{color:#999;display:flex;position:relative;top:.5px}   /* più in basso: centrato sulle maiuscole di «IT · EN» */
-  #gh:hover,#md:hover{color:#222}
-  /* #md: account Mastodon; rel="me" fa comparire la spunta verde sul link del sito nel profilo */
+  #gh{color:#999;display:flex;position:relative;top:.5px}   /* più in basso: centrato sulle maiuscole di «IT · EN» */
+  #gh:hover{color:#222}
   #panel label{display:block;margin:2px 0}
   #panel select{width:100%;margin-bottom:6px}
   #panel select:disabled{opacity:.45;cursor:not-allowed}   /* menu senza alberi da filtrare (nessuna regione) */
@@ -442,7 +456,7 @@
 <body>
 <div id="side">
 <div id="panel" class="box">
-  <h1><span><a id="home"><span data-i18n="title">DendrOSM</span></a><span id="crumb" hidden>›<img alt=""></span></span><span class="hdr"><span id="lang"><a href="#" data-lang="it">IT</a> · <a href="#" data-lang="en">EN</a> · <a href="#" data-lang="fr">FR</a><span id="units" hidden> | <a href="#" data-units="m">m</a> · <a href="#" data-units="ft">ft</a></span></span><a id="gh" href="https://github.com/ivanbranco/tree-osm-qa" target="_blank" rel="noopener"><svg width="16" height="14" viewBox="0 0 18 16" aria-hidden="true"><path d="M5.5 3.5L1.5 8l4 4.5M12.5 3.5l4 4.5-4 4.5M10.5 2L7.5 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a id="md" href="https://en.osm.town/@DendrOSM" title="Mastodon" target="_blank" rel="me noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 13.6c-.7.3-1.5.4-2.5.4-3 0-5-1.5-5-5V4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 14 4v5.5a1.5 1.5 0 0 1-1.5 1.5H8.5M5.2 8.5V6.4a1.4 1.4 0 0 1 2.8 0v1.4m0 0V6.4a1.4 1.4 0 0 1 2.8 0v2.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></h1>
+  <h1><span><a id="home"><span data-i18n="title">DendrOSM</span></a><span id="crumb" hidden>›<img alt=""></span></span><span class="hdr"><span id="lang"><a href="#" data-lang="it">IT</a> · <a href="#" data-lang="en">EN</a> · <a href="#" data-lang="fr">FR</a><span id="units" hidden> | <a href="#" data-units="m">m</a> · <a href="#" data-units="ft">ft</a></span></span><a id="gh" href="https://github.com/ivanbranco/tree-osm-qa" target="_blank" rel="noopener"><svg width="16" height="14" viewBox="0 0 18 16" aria-hidden="true"><path d="M5.5 3.5L1.5 8l4 4.5M12.5 3.5l4 4.5-4 4.5M10.5 2L7.5 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></h1>
   <div id="subtitle" data-i18n="subtitle">Controllo qualità degli alberi di OpenStreetMap</div>
   <!-- il tasto con le quattro frecce verso gli angoli (c'è solo con una nazione o una regione aperta) torna alla vista di tutte le nazioni;
        non il globo, che è già il link alla mappa dei monumentali -->
@@ -525,7 +539,7 @@
   <!-- Feed: novità degli ultimi 30 giorni (post, changeset DendrOSM, alberi modificati, osservazioni iNat), in un'unica
        lista per giorno; titolo dallo script («Feed», da aperta «Feed: <filtro>»); riempita da renderFeed -->
   <details id="feed-box" class="box qa-only">
-    <summary><span id="feed-name" data-i18n="feed">Feed</span></summary>
+    <summary><span id="feed-name" data-i18n="feed">Feed</span><a id="feed-md" href="https://en.osm.town/@DendrOSM" title="@DendrOSM · Mastodon" target="_blank" rel="me noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 13.6c-.7.3-1.5.4-2.5.4-3 0-5-1.5-5-5V4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 14 4v5.5a1.5 1.5 0 0 1-1.5 1.5H8.5M5.2 8.5V6.4a1.4 1.4 0 0 1 2.8 0v1.4m0 0V6.4a1.4 1.4 0 0 1 2.8 0v2.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></summary>
     <div id="feed-bar"></div>
     <div id="feed"></div>
   </details>
