@@ -210,7 +210,11 @@
   .fd-err{display:flex;align-items:center;gap:4px;font-size:12px;color:#555;margin:6px 0 2px;cursor:pointer}
   #feed h4{margin:10px 0 3px;font-size:12px;font-weight:600;color:#444;text-transform:uppercase;letter-spacing:.03em}
   .fd-it{border-left:3px solid var(--c);padding:3px 6px 3px 7px;margin:3px 0;border-radius:0 4px 4px 0;cursor:pointer;overflow-wrap:anywhere}
-  .fd-it:hover{background:#f2f2f2}
+  .fd-it:not(.fd-st):hover{background:#f2f2f2}
+  .fd-it.fd-st{cursor:default}
+  .fd-ph img,.fd-ph span{cursor:pointer}
+  .fd-ph span:hover{background:#ddd}
+  .fd-ph img:focus-visible,.fd-ph span:focus-visible{outline:2px solid #1a5fb4;outline-offset:-2px}
   .fd-it:focus-visible{outline:2px solid #1a5fb4;outline-offset:-2px}
   .fd-k{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.03em}
   .fd-k svg{width:12px;height:12px}
@@ -742,7 +746,7 @@ const I18N = {
       btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche fatte con DendrOSM", tree: "Alberi modificati", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
       kind: { post: "Post", cs: "Modifiche", tree: "Alberi", photo: "Foto", obs: "iNaturalist" },
       dosTitle: "Modifiche fatte con DendrOSM", inRegions: s => `in ${s}`,
-      regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`,
+      regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`, allPhotos: "Mostra tutte le foto",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Oggi", yesterday: "Ieri", everywhere: "Tutte le regioni", lastDays: n => `ultimi ${n} giorni`,
       treesAt: d => `alberi: dati al ${d}`, loading: "carico…", fail: s => `${s} non risponde`,
@@ -1628,7 +1632,7 @@ const I18N = {
       btn: { all: "All", post: "Posts on Mastodon", cs: "Edits made with DendrOSM", tree: "Edited trees", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
       kind: { post: "Post", cs: "Edits", tree: "Trees", photo: "Photos", obs: "iNaturalist" },
       dosTitle: "Edits made with DendrOSM", inRegions: s => `in ${s}`,
-      regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`,
+      regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`, allPhotos: "Show all photos",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Today", yesterday: "Yesterday", everywhere: "All regions", lastDays: n => `last ${n} days`,
       treesAt: d => `trees: data as of ${d}`, loading: "loading…", fail: s => `${s} not responding`,
@@ -5815,6 +5819,7 @@ map.on("load", async () => {
     const box = document.getElementById("feed-box"), bar = document.getElementById("feed-bar"), el = document.getElementById("feed");
     const nameEl = document.getElementById("feed-name");
     let filter = "all", errOnly = false, shown = FEED_PAGE;
+    const photoOpen = new Set();   // giorni delle foto mostrate tutte («+N»), finché non cambiano filtro o regione
     // giorno locale (AAAA-MM-GG) di un istante; il primo giorno della finestra
     const pad = n => String(n).padStart(2, "0");
     const localDay = s => { const d = new Date(s); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -6067,8 +6072,10 @@ map.on("load", async () => {
     const slugOf = t => Object.keys(INAT_TAXA).find(k => INAT_TAXA[k] === t);
     const row = (type, html, act) => {
       const d = document.createElement("div");
-      d.className = "fd-it"; d.style.setProperty("--c", FEED_COL[type]); d.tabIndex = 0;
+      d.className = "fd-it"; d.style.setProperty("--c", FEED_COL[type]);
       d.innerHTML = `<div class="fd-k">${icon(type)}${esc(L.fd.kind[type])}</div>${html}`;
+      if (!act) { d.classList.add("fd-st"); return d; }   // senza azione (foto): la riga non si tocca
+      d.tabIndex = 0;
       d.onclick = e => { if (!e.target.closest("a")) act(); };
       d.onkeydown = e => { if (e.key === "Enter" && e.target === d) act(); };
       return d;
@@ -6099,17 +6106,26 @@ map.on("load", async () => {
             () => fit(i.list.map(f => f.geometry.coordinates)));
         }
         case "photo": {
-          // un tocco su una miniatura apre la scheda dell'albero; sul resto, la zona delle foto
-          const slugs = [...new Set(i.list.map(x => x.slug))], b = bboxOf(i.list.map(x => x.c));
-          const d = row("photo", `<div>${esc(L.fd.photos(i.list.length))}${current ? "" : " " + esc(L.fd.inRegions(nameList(slugs.map(regionName), 50)))}</div><div class="fd-ph"></div>`,
-            () => slugs.length === 1 ? openBox(slugs[0], [b[0][0], b[0][1], b[1][0], b[1][1]]) : fit(i.list.map(x => x.c)));
+          // la riga non si tocca: solo le miniature, che aprono la scheda del loro albero (anche con Invio); oltre
+          // FEED_PHOTOS_ROW l'ultima casella «+N» mostra tutte le foto del giorno (aperte restano tali fino al cambio
+          // di filtro o di regione: photoOpen)
+          const slugs = [...new Set(i.list.map(x => x.slug))];
+          const d = row("photo", `<div>${esc(L.fd.photos(i.list.length))}${current ? "" : " " + esc(L.fd.inRegions(nameList(slugs.map(regionName), 50)))}</div><div class="fd-ph"></div>`);
           const g = d.querySelector(".fd-ph"), more = i.list.length - FEED_PHOTOS_ROW;
-          for (const x of i.list.slice(0, more > 0 ? FEED_PHOTOS_ROW - 1 : FEED_PHOTOS_ROW)) {
-            const im = Object.assign(document.createElement("img"), { src: thumb(x), alt: "", loading: "lazy", referrerPolicy: "no-referrer" });
-            im.onclick = e => { e.stopPropagation(); openTree(x.slug, x.id, x.c); };
-            g.append(im);
+          const add = xs => g.append(...xs.map(x => {
+            const im = Object.assign(document.createElement("img"), { src: thumb(x), alt: "", loading: "lazy", referrerPolicy: "no-referrer", tabIndex: 0 });
+            im.onclick = () => openTree(x.slug, x.id, x.c);
+            im.onkeydown = e => { if (e.key === "Enter") openTree(x.slug, x.id, x.c); };
+            return im;
+          }));
+          if (more <= 0 || photoOpen.has(current + "|" + i.date)) add(i.list);
+          else {
+            add(i.list.slice(0, FEED_PHOTOS_ROW - 1));
+            const s = Object.assign(document.createElement("span"), { textContent: "+" + fmtN(more + 1), tabIndex: 0, title: L.fd.allPhotos });
+            s.onclick = () => { photoOpen.add(current + "|" + i.date); s.remove(); add(i.list.slice(FEED_PHOTOS_ROW - 1)); };
+            s.onkeydown = e => { if (e.key === "Enter") { s.onclick(); g.children[FEED_PHOTOS_ROW - 1]?.focus(); } };
+            g.append(s);
           }
-          if (more > 0) g.append(Object.assign(document.createElement("span"), { textContent: "+" + fmtN(more + 1) }));
           return d;
         }
         case "obs": {
@@ -6145,7 +6161,7 @@ map.on("load", async () => {
       const all = items(detail), sum = detail ? items(false) : all;
       const count = t => t === "all" ? sum.length : t === "obs" ? items(true).filter(i => i.type === "obs").length : all.filter(i => i.type === t).length;
       bar.innerHTML = want.map(t => `<button type="button" data-f="${t}" class="${t === filter ? "on" : ""}" title="${esc(L.fd.btn[t])}" aria-pressed="${t === filter}">${icon(t)}${fmtN(count(t))}</button>`).join("");
-      bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; shown = FEED_PAGE; render(); });
+      bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; shown = FEED_PAGE; photoOpen.clear(); render(); });
       const list = filter === "all" ? all : all.filter(i => i.type === filter);
       const frag = document.createDocumentFragment();
       if (current) {
