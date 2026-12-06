@@ -26,12 +26,18 @@ jobs:
       - name: Download the lists from the OSM wiki and Taginfo
         if: ${{ github.event_name != 'schedule' }}
         run: python scripts/update_reference_lists.py
+      # nomi giapponesi delle specie dai preset JOSM di maripo/OSM_tree_preset (issue #127): entrano nelle tabelle dei
+      # nomi al prossimo aggiornamento di una regione; se GitHub non risponde resta il file di prima
+      - name: Download the Japanese names from the JOSM tree presets
+        if: ${{ github.event_name != 'schedule' }}
+        continue-on-error: true
+        run: python scripts/fetch_names_ja.py
       - name: Commit
         if: ${{ github.event_name != 'schedule' }}
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add scripts/species_list.json scripts/genus_list.json scripts/denotation_values.json scripts/access_values.json
+          git add scripts/species_list.json scripts/genus_list.json scripts/denotation_values.json scripts/access_values.json scripts/names_ja.json
           git diff --cached --quiet || (git commit -m "Update reference lists" && git pull --rebase && git push)
       # specie dei modelli di SeedThree (versione più recente su GitHub) con alberi nei dati ma senza disegni
       # dettagliati, e se c'è una versione più recente di quella usata: solo nel riepilogo, non cambia nulla

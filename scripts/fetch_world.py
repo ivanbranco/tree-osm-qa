@@ -421,6 +421,7 @@ def update_map(key, index):
     fc["features"] += implicit + groups
     print(f"{key}: {len(implicit)} alberi monumentali solo per altre fonti (dalle regioni del tool QA), "
           f"{n_ms} dei quali solo per la soglia MASAF; {len(groups)} solo come membri di un insieme omogeneo MASAF")
+    ft.save_species_names("world/" + key, fc["features"])   # nomi comuni delle specie (data/species-names/)
     n_low = add_min_zoom(fc)
     raw = json.dumps(fc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     path = WORLD_DIR / f"{key}.geojson.gz"

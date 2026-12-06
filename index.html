@@ -2912,6 +2912,14 @@ const historyP = WORLD ? Promise.resolve(null) : getJSON("data/history.json").ca
 // (o se manca) nelle schede degli alberi la specie non è un link
 let SPECIES_PAGES = {};
 getJSON(BASE + "species/index.json").then(d => { SPECIES_PAGES = d.pages || {}; }).catch(() => {});
+// nomi comuni delle specie nella lingua del sito: data/species-names/<lingua>.json = { QID: nome } (save_species_names
+// in fetch_trees.py), per il QID "sp_q" degli alberi. Le regioni e le mappe si mostrano dopo che è arrivata (o è
+// mancata: una lingua senza tabella non ha nomi comuni, resta il nome scientifico)
+let SP_NAMES = {};
+const spNamesP = getJSON(`${BASE}data/species-names/${LANG}.json`).then(d => { SP_NAMES = d; }).catch(() => {});
+// nome comune della specie di un albero: dalla tabella, o "sp_<lingua>" dei file scritti prima della tabella (solo
+// it ed en), finché la regione non si aggiorna
+const spCommon = p => (p.sp_q && SP_NAMES[p.sp_q]) || p["sp_" + LANG];
 // pagina della specie dell'albero, se c'è: col nome della lista wiki (sp_key, per i sinonimi) o con species com'è scritto.
 // Per un albero (p.id) il link porta con sé l'albero, ?region=<slug>&node=<id> (mappa dei monumentali: ?node=<id>):
 // nella pagina della specie «DendrOSM» in alto riporta lì (FROM in scripts/species_template.html)
@@ -4675,7 +4683,7 @@ map.on("load", async () => {
       const src = ev && (ev["wiki_" + LANG] || ev.wiki_en);
       return `<div class="rc-row" role="button" tabindex="0" data-k="${k}" data-i="${i}" title="${esc(L.rc.rowTitle)}">`
         + `<div class="rc-top">` + (t.rank > 1 ? `<span class="rc-pos">${t.rank}.</span>` : "")
-        + `<span class="rc-name">${title({ ...p, sp_common: p["sp_" + LANG] })[0]}</span>`
+        + `<span class="rc-name">${title({ ...p, sp_common: spCommon(p) })[0]}</span>`
         + (w.length ? tip("rc-warn", "⚠", `${L.rc.warn}: ${w.map(c => L.issueOpts[c] || c).join("; ")}`) : "")
         + (ev ? `<button type="button" class="rc-ev" data-ev="${esc(p.id)}" aria-expanded="${!!evOpen}" title="${esc(L.rc.evBtn)}" aria-label="${esc(L.rc.evBtn)}">${REC_EV_ICON}</button>` : "")
         + `<span class="rc-val" title="${esc(val)}">${esc(val)}</span></div>`
@@ -5127,7 +5135,8 @@ map.on("load", async () => {
     };
     fitTo([]);                                        // col confine noto si inquadra subito, senza aspettare i dati
     // mappa mondiale: il file completo (data/world/<mappa>.geojson.gz) e quello ridotto per gli zoom bassi (.low)
-    const fullP = getGz(WORLD ? `${BASE}data/world/${slug}.geojson.gz` : `data/regions/${slug}.geojson.gz`);
+    const fullP = Promise.all([getGz(WORLD ? `${BASE}data/world/${slug}.geojson.gz` : `data/regions/${slug}.geojson.gz`), spNamesP])
+      .then(([fc]) => fc);   // con i nomi comuni (SP_NAMES) già arrivati, per la scheda aperta dall'indirizzo
     fullP.catch(() => {});
     if (WORLD) getGz(`${BASE}data/world/${slug}.low.geojson.gz`)
       .then(low => { if (seq === loadSeq) { map.getSource("trees").setData(markColors(low)); update(); } }).catch(() => {});
@@ -8090,7 +8099,7 @@ function card(p, pos) {
   // varietà e cultivar: il tag se c'è, altrimenti quello che è scritto in species; la riga «Specie» mostra species
   // senza e con il genere per esteso (sp_base). Con genere e cultivar (sp_gen) al posto della riga «Specie» c'è
   // «Genere». Il titolo, se è la specie, resta il valore intero
-  p = { ...p, sp_common: p["sp_" + LANG], iv_ssp: p["taxon:subspecies"] || p.sp_ssp, iv_var: p["taxon:variety"] || p.variety || p.sp_var,
+  p = { ...p, sp_common: spCommon(p), iv_ssp: p["taxon:subspecies"] || p.sp_ssp, iv_var: p["taxon:variety"] || p.variety || p.sp_var,
     iv_cv: p["taxon:cultivar"] || p.cultivar || p.sp_cv, iv_gen: p.genus ? undefined : p.sp_gen };
   let [titleHtml, titleKey] = title(p);
   // la specie (riga «Specie» o titolo, se fa da titolo) porta alla sua pagina in species/, se c'è
@@ -8515,7 +8524,7 @@ function compareTopData(list) {
     const m = recMeasure(p), est = !(m.c > 0) && Number(p.tr) > 0 && !!p.tr_est;
     const c = m.c > 0 ? m.c : Number(p.tr) > 0 ? 2 * Math.PI * Number(p.tr) : 0;
     return { h: m.h, c, est, s: p.species || "", fd: m.c > 0 && m.fromD ? 1 : 0, warn: recWarn("height", p, m).length ? 1 : 0,
-      name: title({ ...p, sp_common: p["sp_" + LANG] })[0], k: stKey(p), w: m.cd > 0 ? m.cd : 0 };
+      name: title({ ...p, sp_common: spCommon(p) })[0], k: stKey(p), w: m.cd > 0 ? m.cd : 0 };
   }) };
 }
 function openCompareTop(btn, list) {
@@ -8849,7 +8858,7 @@ function openPlanTop(btn, k, list) {
   });
   const rings = trees.map(t => ({ d: t.d, n: t.n, mode: crown ? "crown" : "trunk", s: t.p.species || "", kind: crown ? planKind(t.p) : null, id: t.p.id,
     t: `<tspan font-weight="600">${t.n}</tspan> · ${t.warn ? "⚠ " : ""}<tspan class="m">⌀ ${esc(crown ? cmpM(t.d) : cmpD(t.d))}</tspan>` }));
-  const lines = trees.map(t => `<p>${t.n}. ${t.warn ? "⚠ " : ""}${title({ ...t.p, sp_common: t.p["sp_" + LANG] })[0]}: `
+  const lines = trees.map(t => `<p>${t.n}. ${t.warn ? "⚠ " : ""}${title({ ...t.p, sp_common: spCommon(t.p) })[0]}: `
     + esc(crown ? P.topCrown(cmpM(t.d), t.lt ? tr(L.leafType, t.lt) : "") : P.topTrunk(cmpM(t.m.c) + (t.m.fromD ? L.fromDiameter : ""), cmpD(t.d))) + `</p>`);
   // D.sds: il disegno dettagliato di ogni albero (null: resta schematico); dettagliati, affiancati invece che uno
   // dentro l'altro (stPlanRow)

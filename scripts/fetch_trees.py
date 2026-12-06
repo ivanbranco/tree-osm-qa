@@ -571,8 +571,8 @@ def access_class(v):
 #   etichetta en, QID] di P1435 "tutela"; le voci scritte prima hanno solo le etichette],"wp": {"it": url, "en": url} (voci di Wikipedia), "mt": id di monumentaltrees.com
 #   (P9704), "mon": true se è istanza diretta (P31) di "pianta monumentale" (Q811534)}}
 # data/wikidata_taxa.json, elementi di species:wikidata, genus:wikidata e delle specie di P10241: {"Q…": {"taxon": bool,
-#   "names": [P225 nome scientifico], "ranks": [QID di P105 rango], "it": etichetta, "en": etichetta,
-#   "alias": {"it": [alias nell'ordine di Wikidata], "en": […]}}}; ci sono anche le specie di species_list.json usate
+#   "names": [P225 nome scientifico], "ranks": [QID di P105 rango], "it": etichetta, "en": etichetta (e le altre
+#   lingue di NAME_LANGS), "alias": {"it": [alias nell'ordine di Wikidata], "en": […], …}}}; ci sono anche le specie di species_list.json usate
 #   negli alberi, per il nome comune (le etichette italiane delle piante sono quasi sempre il nome scientifico: i
 #   nomi comuni stanno negli alias, es. Cercis siliquastrum -> "Siliquastro", "Albero di Giuda")
 WD_ITEMS_FILE = DATA / "wikidata_items.json"
@@ -587,6 +587,9 @@ COMMONS_MAX_DIST = 500   # m: oltre, l'albero è "lontano" dalle coordinate del 
                          # posizione di scatto può distare qualche decina di metri dall'albero)
 POINT = re.compile(r"Point\(([-\d.eE]+) ([-\d.eE]+)\)")
 WP_SITES = {"it": "https://it.wikipedia.org/", "en": "https://en.wikipedia.org/"}
+# lingue dei nomi comuni delle specie (tabelle data/species-names/<lingua>.json, vedi save_species_names): anche quelle
+# non ancora sul sito, per prepararle. Una lingua nuova arriva in tutte le specie al primo aggiornamento di una regione
+NAME_LANGS = ("it", "en", "fr", "ja")
 # ranghi (P105): species:wikidata non deve puntare a un genere o più su, genus:wikidata non a una specie o più giù
 RANK_GENUS_OR_ABOVE = {"Q34740", "Q3238261", "Q3181348", "Q5998839", "Q3025161", "Q227936", "Q164280", "Q35409", "Q36602"}
 RANK_SPECIES_OR_BELOW = {"Q7432", "Q68947", "Q767728", "Q279749"}
@@ -680,7 +683,7 @@ def store_taxa_info(batch, rows):
             add(e["ranks"], qid_of(b, "rank"))
         if "bas" in b:
             add(e.setdefault("basionyms", []), b["bas"]["value"])
-        for lang in ("it", "en"):
+        for lang in NAME_LANGS:
             if lang in b:
                 e[lang] = b[lang]["value"]
     WD_TAXA.update(found)
@@ -692,32 +695,55 @@ def list_qid(sp):
     return SPECIES_REF.get(norm_species(sp), {}).get("wikidata") if sp and ";" not in sp else None
 
 
+def alias_missing(q):
+    """Vero se la specie della cache non ha ancora gli alias di tutte le lingue di NAME_LANGS (anche una lingua
+    aggiunta dopo)."""
+    return q in WD_TAXA and not set(NAME_LANGS) <= set(WD_TAXA[q].get("alias", {}))
+
+
 def fetch_aliases(todo):
-    """Alias in italiano e inglese, nell'ordine di Wikidata (l'API li dà ordinati, SPARQL no), a blocchi di 50.
-    Se Wikidata non risponde si ferma: i QID rimasti si chiedono al prossimo aggiornamento."""
+    """Etichette e alias nelle lingue di NAME_LANGS, gli alias nell'ordine di Wikidata (l'API li dà ordinati, SPARQL
+    no), a blocchi di 50. Le etichette servono alle lingue aggiunte dopo, per le specie che non si sono rilette.
+    Se Wikidata non risponde si ferma: i QID rimasti si chiedono al prossimo aggiornamento. Vero se ha scritto qualcosa."""
     for i in range(0, len(todo), 50):
         batch = todo[i:i + 50]
         try:
             r = requests.get("https://www.wikidata.org/w/api.php", timeout=60, headers=HEADERS, params={
-                "action": "wbgetentities", "ids": "|".join(batch), "props": "aliases", "languages": "it|en",
-                "format": "json"})
+                "action": "wbgetentities", "ids": "|".join(batch), "props": "labels|aliases",
+                "languages": "|".join(NAME_LANGS), "format": "json"})
             r.raise_for_status()
             ents = r.json()["entities"]
         except Exception as e:
             warn(f"Wikidata non risponde ({str(e)[:150]}): {len(todo) - i} QID restano senza alias")
-            return
+            return i > 0
         for q in batch:   # i QID reindirizzati compaiono col QID di destinazione: restano senza alias
-            al = ents.get(q, {}).get("aliases", {})
-            WD_TAXA[q]["alias"] = {lang: [a["value"] for a in al.get(lang, [])] for lang in ("it", "en")}
+            ent = ents.get(q, {})
+            al, lab = ent.get("aliases", {}), ent.get("labels", {})
+            WD_TAXA[q]["alias"] = {lang: [a["value"] for a in al.get(lang, [])] for lang in NAME_LANGS}
+            if "labels" in ent:
+                for lang in NAME_LANGS:
+                    if lang in lab:
+                        WD_TAXA[q][lang] = lab[lang]["value"]
+                    else:
+                        WD_TAXA[q].pop(lang, None)
         time.sleep(1)
+    return bool(todo)
 
 
-def common_name(q, lang, sp):
+@functools.lru_cache(maxsize=None)
+def _ja_names():
+    """Nomi giapponesi del preset JOSM (scripts/names_ja.json, fetch_names_ja.py): {QID: nome}."""
+    return load_json(HERE / "names_ja.json").get("names", {})
+
+
+def common_name(q, lang):
     """Nome comune di una specie: l'etichetta di Wikidata nella lingua, se non è un nome scientifico, altrimenti il
-    primo alias che non lo è (non è un nome scientifico dell'elemento o della species, non inizia con un genere noto,
-    non ha il segno di ibrido). Con l'iniziale maiuscola; None se non c'è."""
+    primo alias che non lo è (non è un nome scientifico dell'elemento, non inizia con un genere noto, non ha il segno
+    di ibrido). Con l'iniziale maiuscola; None se non c'è. In giapponese prima il nome del preset JOSM (_ja_names)."""
+    if lang == "ja" and (n := _ja_names().get(q)):
+        return n
     e = WD_TAXA.get(q, {})
-    sci = {binomial(n) for n in e.get("names", [])} | ({binomial(sp)} if sp else set())
+    sci = {binomial(n) for n in e.get("names", [])}
     for c in [e.get(lang)] + e.get("alias", {}).get(lang, []):
         c = (c or "").strip()
         if not c or "×" in c or binomial(c) in sci or c.split()[0].casefold() in KNOWN_GENERA:
@@ -855,15 +881,14 @@ def update_wikidata_cache(elements):
     todo_taxa = sorted(({q for t in tags for k in ("species:wikidata", "genus:wikidata") for q in qids(t, k)}
                         | {x for q in wd for x in WD_ITEMS.get(q, {}).get("taxa", [])} | listed | from_wp)
                        - WD_TAXA_ASKED)
-    ask_wikidata(todo_taxa, lambda v: "SELECT ?item ?name ?rank ?it ?en ?bas WHERE { VALUES ?item { " + v + " } "
+    ask_wikidata(todo_taxa, lambda v: f"SELECT ?item ?name ?rank {' '.join('?' + l for l in NAME_LANGS)} ?bas WHERE {{ VALUES ?item {{ " + v + " } "
                  f"OPTIONAL {{ ?item {wd_prop('P225')} ?name }} OPTIONAL {{ ?item {wd_prop('P105')} ?rank }} "
                  f"OPTIONAL {{ ?item {wd_prop('P566')} ?b . ?b wdt:P225 ?bas }} "   # basionimo (nome scientifico)
-                 "OPTIONAL { ?item rdfs:label ?it FILTER(LANG(?it) = 'it') } "
-                 "OPTIONAL { ?item rdfs:label ?en FILTER(LANG(?en) = 'en') } }", store_taxa_info, "specie",
-                 WD_TAXA_ASKED)
+                 + "".join(f"OPTIONAL {{ ?item rdfs:label ?{l} FILTER(LANG(?{l}) = '{l}') }} " for l in NAME_LANGS)
+                 + "}", store_taxa_info, "specie", WD_TAXA_ASKED)
     # alias (nomi comuni) delle specie: species:wikidata e lista wiki
     todo_alias = sorted(q for q in ({q for t in tags for q in qids(t, "species:wikidata")} | listed)
-                        if q in WD_TAXA and "alias" not in WD_TAXA[q])
+                        if alias_missing(q))
     fetch_aliases(todo_alias)
     for todo, path, cache in ((todo_items, WD_ITEMS_FILE, WD_ITEMS), (todo_taxa or todo_alias, WD_TAXA_FILE, WD_TAXA)):
         if todo:
@@ -1271,16 +1296,16 @@ def wikidata_heritage(t):
 
 
 def wikidata_extras(t, wd_ok=True):
-    """Proprietà per la scheda: nome comune della specie in it/en (vedi common_name) e voci di Wikipedia dell'albero
-    (elemento di wikidata=*). La specie è quella di species:wikidata se è corretto (wd_ok), altrimenti quella della
-    lista wiki per il valore di species."""
+    """Proprietà per la scheda: "sp_q", il QID della specie da cui il sito prende il nome comune nelle tabelle
+    data/species-names/<lingua>.json (save_species_names), se ha un nome comune in almeno una lingua di NAME_LANGS, e
+    voci di Wikipedia dell'albero (elemento di wikidata=*). La specie è quella di species:wikidata se è corretto
+    (wd_ok), altrimenti quella della lista wiki per il valore di species. I file scritti prima hanno al posto di
+    sp_q i nomi "sp_it" e "sp_en": la pagina li usa ancora finché la regione non si aggiorna."""
     p = {}
     sp = (t.get("species") or "").strip()
     q = (qids(t, "species:wikidata")[:1] if wd_ok else []) or [list_qid(sp)]
-    if q[0]:
-        for lang in ("it", "en"):
-            if name := common_name(q[0], lang, sp):
-                p["sp_" + lang] = name
+    if q[0] and any(common_name(q[0], lang) for lang in NAME_LANGS):
+        p["sp_q"] = q[0]
     for q in qids(t, "wikidata")[:1]:
         for lang, url in WD_ITEMS.get(q, {}).get("wp", {}).items():
             p["wp_" + lang] = url
@@ -5281,7 +5306,7 @@ RECORD_TOP = 10        # alberi scritti nel file per ogni primato di una regione
 RECORD_LOW = {"stocky", "oldest"}   # primati in cui vince il valore più basso
 # tr e tr_est: il tronco disegnato sulla mappa, per il confronto dei primi tre più alti quando manca la circonferenza
 # leaf_type e lt (stimato) servono alla sagoma delle chiome nel confronto dall'alto di «Chioma più larga» (issue #60)
-RECORD_KEEP = ("id", "name", "species", "sp_it", "sp_en", "genus", "height", "circumference", "diameter",
+RECORD_KEEP = ("id", "name", "species", "sp_q", "genus", "height", "circumference", "diameter",
                "diameter_crown", "start_date", "planted_date", "issues", "comma", "unit_fix", "eq_keys", "tr", "tr_est", "leaf_type", "lt",
                "elev")
 # Frasi sull'anno per «Più vecchio» (pulsante nella riga del sito): una voce per anno, decennio o secolo, scritta a
@@ -6320,6 +6345,7 @@ def update_region(region, regions_index):
     # locale con --isolated, vedi QLEVER_OFF)
     save_records(slug, fc["features"])
     save_feed(slug, els, fc["features"])   # scheda «Feed»: alberi modificati e foto recenti, anche senza modifiche
+    save_species_names(slug, fc["features"])   # nomi comuni delle specie (data/species-names/)
     if regions_index.get(slug, {}).get("sha1") == digest and path.exists():
         regions_index[slug]["errors"] = errors  # per gli indici scritti prima che esistesse il conteggio
         regions_index[slug].pop("diam", None)   # campo non più usato (era per fixDiameter, tolto da index.html)
@@ -6357,6 +6383,38 @@ def record_history(slug, count, errors):
         rows.append([today, count, errors])
     HISTORY.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}"
                                           for k, v in sorted(hist.items())) + "\n}\n", encoding="utf-8")
+
+
+# Nomi comuni delle specie per il sito, una tabella per lingua di NAME_LANGS: data/species-names/<lingua>.json =
+# {"Q…": nome} (common_name), per i QID "sp_q" degli alberi. Gli alberi portano solo il QID: una lingua nuova arriva
+# riscrivendo le tabelle, senza riaggiornare le regioni. data/species-names/used.json = {regione o "world/<mappa>":
+# [QID usati dai suoi alberi]}: le tabelle hanno solo questi, e un QID che nessuna regione usa più sparisce alla
+# riscrittura successiva (come le regioni tolte da regions.json).
+SPECIES_NAMES_DIR = DATA / "species-names"
+SPECIES_NAMES_USED = SPECIES_NAMES_DIR / "used.json"
+
+
+def qid_num(q):
+    return int(q[1:])
+
+
+def save_species_names(key, feats):
+    """Segna i QID sp_q degli alberi di key (slug della regione, "world/<mappa>" per fetch_world.py) e riscrive le
+    tabelle dei nomi. Le specie senza le etichette e gli alias di una lingua di NAME_LANGS (una lingua aggiunta) li
+    chiedono prima a Wikidata."""
+    used = load_json(SPECIES_NAMES_USED)
+    used[key] = sorted({q for f in feats if (q := f["properties"].get("sp_q"))}, key=qid_num)
+    slugs = {r["slug"] for r in REGIONS}
+    used = {k: v for k, v in sorted(used.items()) if k.startswith("world/") or k in slugs}
+    qs = sorted(set().union(*used.values()), key=qid_num)
+    if fetch_aliases([q for q in qs if alias_missing(q)]):
+        WD_TAXA_FILE.write_text(json.dumps(WD_TAXA, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    SPECIES_NAMES_DIR.mkdir(parents=True, exist_ok=True)
+    for lang in NAME_LANGS:
+        rows = [f"{json.dumps(q)}:{json.dumps(n, ensure_ascii=False)}" for q in qs if (n := common_name(q, lang))]
+        (SPECIES_NAMES_DIR / f"{lang}.json").write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
+    SPECIES_NAMES_USED.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}"
+                                                     for k, v in used.items()) + "\n}\n", encoding="utf-8")
 
 
 def save_index(regions_index):

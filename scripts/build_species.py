@@ -47,6 +47,8 @@ GROUP_EN = {"Italia": "Italy", "Austria": "Austria", "Francia": "France", "Spagn
 # nome della lista wiki (con maiuscole) per ogni voce di species_limits.json
 RAW_NAMES = {" ".join(k.split()).lower(): k for k in ft._RAW_LIMITS if not k.startswith("_")}
 BY_OBJ = {id(v): k for k, v in ft.SPECIES_LIMITS.items()}
+# nomi comuni per il QID sp_q degli alberi (fetch_trees.save_species_names), in italiano e inglese come le schede
+SP_NAMES = {k: ft.load_json(ft.SPECIES_NAMES_DIR / f"{k}.json") for k in ("it", "en")}
 
 
 def wiki_name(props):
@@ -369,9 +371,9 @@ def main(names, keep_isolated=False):
             s["lc"][pr.get("leaf_cycle") if pr.get("leaf_cycle") in ft.LEAF_CYCLE else pr.get("lc")] += 1
             if pr.get("fruit"):
                 s["fruit"][(pr["fruit"], pr.get("fm") or "")] += 1
-            for k in ("it", "en"):
-                if pr.get("sp_" + k):
-                    s[k][pr["sp_" + k]] += 1
+            for k in ("it", "en"):   # dalla tabella dei nomi (sp_q) o, nei file scritti prima, sp_it / sp_en
+                if nm := pr.get("sp_" + k) or SP_NAMES[k].get(pr.get("sp_q")):
+                    s[k][nm] += 1
             if pr.get("sex"):
                 s["sex"][pr["sex"]] += 1
             if pr.get("hint_sw"):
