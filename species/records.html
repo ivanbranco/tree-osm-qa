@@ -185,7 +185,7 @@
   <div class="controls" id="ctl-table"><span id="grpbox"><label class="ctl-l" for="grp" id="grp-l"></label><select id="grp"></select></span></div>
   <div class="controls" id="ctl-chart">
     <span class="ctl-l" id="m-l"></span><span class="seg" id="m"><button type="button" data-k="height"></button><button type="button" data-k="trunk"></button><button type="button" data-k="crown"></button><button type="button" data-k="elev"></button><button type="button" data-k="lat"></button></span>
-    <span class="ctl-l" id="cs-l"></span><span class="seg" id="cs"><button type="button" data-k="med"></button><button type="button" data-k="max"></button><button type="button" data-k="min"></button></span>
+    <span class="ctl-l" id="cs-l"></span><span class="seg" id="cs"><button type="button" data-k="med"></button><button type="button" data-k="max"></button><button type="button" data-k="min"></button><button type="button" data-k="range"></button></span>
   </div>
   <div id="out"></div>
 </main>
@@ -231,7 +231,7 @@ const I18N = {
     isoNear: { tree: "Il più vicino: un albero", wood: "Il più vicino: un bosco", forest: "Il più vicino: una foresta", tree_row: "Il più vicino: un filare" },
     isoCap: "Nessun albero, bosco o filare entro 50 km",
     measure: "Misura", sortBy: "Ordina per", m: { height: "Altezza", trunk: "Circonferenza", crown: "Chioma", elev: "Quota", lat: "Latitudine" },
-    cs: { med: "Mediana", min: "Più a sud" }, csMax: { height: "Più alto", trunk: "Più spesso", crown: "Più larga", elev: "Quota massima", lat: "Più a nord" },
+    cs: { med: "Mediana", min: "Più a sud", range: "Range maggiore" }, csMax: { height: "Più alto", trunk: "Più spesso", crown: "Più larga", elev: "Quota massima", lat: "Più a nord" },
     vals: { height: "mediana · più alto (m)", trunk: "mediana · più spesso (m)", crown: "mediana · più larga (m)", elev: "mediana · più alta (m s.l.m.)" },
     lgMed: "mediana", lgBar: "fino al più alto non segnalato", lgElev: "dalla quota più bassa alla più alta (senza lo 0,5% più basso e lo 0,5% più alto)",
     elevOn: n => `quota di ${n} alberi delle regioni`, noElev: "Troppo pochi alberi con la quota", lgRef: "record di riferimento", lgW: "primo posto segnalato", lgOvf: "fuori scala",
@@ -268,7 +268,7 @@ const I18N = {
     isoNear: { tree: "Nearest: a tree", wood: "Nearest: a wood", forest: "Nearest: a forest", tree_row: "Nearest: a tree row" },
     isoCap: "No tree, wood or tree row within 50 km",
     measure: "Measure", sortBy: "Sort by", m: { height: "Height", trunk: "Circumference", crown: "Crown", elev: "Elevation", lat: "Latitude" },
-    cs: { med: "Median", min: "Southernmost" }, csMax: { height: "Tallest", trunk: "Thickest", crown: "Widest", elev: "Highest", lat: "Northernmost" },
+    cs: { med: "Median", min: "Southernmost", range: "Widest range" }, csMax: { height: "Tallest", trunk: "Thickest", crown: "Widest", elev: "Highest", lat: "Northernmost" },
     vals: { height: "median · tallest (m)", trunk: "median · thickest (m)", crown: "median · widest (m)", elev: "median · highest (m a.s.l.)" },
     lgMed: "median", lgBar: "up to the largest unflagged value", lgElev: "from the lowest to the highest elevation (leaving out the lowest 0.5% and the highest 0.5%)",
     elevOn: n => `elevation of ${n} trees of the regions`, noElev: "Too few trees with an elevation", lgRef: "reference record", lgW: "flagged first place", lgOvf: "off the scale",
@@ -441,7 +441,8 @@ function latChartHtml(rows) {
   lo = Math.floor(lo / 10) * 10; hi = Math.ceil(hi / 10) * 10;
   if (hi - lo < 20) { lo -= 10; hi += 10; }
   const y = v => (LAT_TOP + (hi - v) / (hi - lo) * LAT_H).toFixed(2);
-  const val = { med: r => r.lat?.med ?? null, max: r => has(r) ? ends(r)[1].v : null, min: r => has(r) ? ends(r)[0].v : null }[S.cs];
+  const val = { med: r => r.lat?.med ?? null, max: r => has(r) ? ends(r)[1].v : null, min: r => has(r) ? ends(r)[0].v : null,
+    range: r => has(r) ? ends(r)[1].v - ends(r)[0].v : null }[S.cs];   // gradi fra il più a sud e il più a nord (le due tacche)
   sortBy(rows, val, S.cs === "min" ? "asc" : "desc");
   // larghezza delle colonne: tutte nella larghezza della pagina se ci stanno (da 16 a 44 px), se no scorrono
   const avail = Math.min(document.querySelector("main").clientWidth, 1480) - 34 - LAT_AX, lm = LAT_NAMES / 2;
@@ -571,9 +572,12 @@ document.addEventListener("pointerdown", e => { ptrXY = [e.clientX, e.clientY]; 
 function placeTip() {
   const a = tipFor.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = document.documentElement.clientWidth;
   if (!tipFor.isConnected || a.bottom < 0 || a.top > window.innerHeight) { hideTip(); return; }
-  if (tipFor.classList.contains("lcol") && ptrXY && lastPtr !== "key") {   // accanto al puntatore, dentro la finestra
-    tip.style.left = Math.max(8, Math.min(vw - w - 8, ptrXY[0] + 14)) + "px";
-    tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, ptrXY[1] - h / 2)) + "px";
+  if (tipFor.classList.contains("lcol") && ptrXY && lastPtr !== "key") {
+    // sotto il puntatore (sopra se sotto non c'è posto), non di lato: andando a destra o a sinistra sulle colonne il
+    // puntatore non ci finisce sopra, e per raggiungere i link si scende lungo la stessa colonna
+    const below = ptrXY[1] + 10, above = ptrXY[1] - 10 - h;
+    tip.style.left = Math.max(8, Math.min(vw - w - 8, ptrXY[0] - w / 2)) + "px";
+    tip.style.top = (below + h <= window.innerHeight - 8 || above < 8 ? below : above) + "px";
     return;
   }
   const left = Math.max(8, Math.min(vw - w - 8, a.left + a.width / 2 - w / 2));
@@ -588,6 +592,7 @@ const out = document.getElementById("out");
 out.addEventListener("mouseover", e => {
   if (lastPtr !== "mouse") return;
   const el = e.target.closest("[data-tip]");
+  ptrXY = [e.clientX, e.clientY];   // mouseover arriva prima di pointermove: senza, la scheda andrebbe dov'era il puntatore prima
   if (el && el !== tipFor) showTip(el); else if (el) clearTimeout(hideT);
 });
 out.addEventListener("mouseout", e => {
@@ -597,6 +602,14 @@ out.addEventListener("mouseout", e => {
 });
 tip.addEventListener("mouseenter", () => clearTimeout(hideT));
 tip.addEventListener("mouseleave", () => { if (lastPtr === "mouse") laterHide(); });
+// la scheda non sta dentro il grafico «Latitudine»: lo scorrimento di lato (due dita sul trackpad) fatto sopra la
+// scheda lo passa alle colonne; quello in verticale lo fa già la pagina
+tip.addEventListener("wheel", e => {
+  const sc = tipFor?.classList.contains("lcol") && tipFor.closest(".lsc");
+  if (!sc || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  sc.scrollLeft += e.deltaX;
+}, { passive: false });
 out.addEventListener("focusin", e => { const el = e.target.closest("[data-tip]"); if (el && lastPtr === "key") showTip(el); });
 out.addEventListener("focusout", e => { if (lastPtr === "key" && !tip.contains(e.relatedTarget)) laterHide(); });
 // al tocco il primo tocco su un valore mostra la sua scheda, il secondo apre il link (anche dal link nella scheda)
@@ -654,7 +667,7 @@ function readHash() {
   S.q = h.get("q") || "";
   S.grp = pick("grp", GROUPS);
   S.m = pick("m", ["height", "trunk", "crown", "elev", "lat"]);
-  S.cs = pick("cs", S.m === "lat" ? ["med", "max", "min"] : ["med", "max"]);   // «Più a sud» solo per la latitudine
+  S.cs = pick("cs", S.m === "lat" ? ["med", "max", "min", "range"] : ["med", "max"]);   // «Più a sud» e «Range maggiore» solo per la latitudine
 }
 const press = (id, cur) => { for (const b of document.getElementById(id).children) b.setAttribute("aria-pressed", b.dataset.k === cur); };
 function draw() {
@@ -701,7 +714,7 @@ function render() {
   for (const b of document.getElementById("m").children) b.textContent = T.m[b.dataset.k];
   for (const b of document.getElementById("cs").children) {
     b.textContent = b.dataset.k === "max" ? T.csMax[S.m] : T.cs[b.dataset.k];
-    b.hidden = b.dataset.k === "min" && S.m !== "lat";
+    b.hidden = (b.dataset.k === "min" || b.dataset.k === "range") && S.m !== "lat";
   }
   document.getElementById("foot").innerHTML = T.foot;
   draw();
@@ -716,7 +729,7 @@ const seg = (id, set) => document.getElementById(id).addEventListener("click", e
   set(b.dataset.k); render();
 });
 seg("view", k => { S.view = k; });
-seg("m", k => { S.m = k; if (k !== "lat" && S.cs === "min") S.cs = "med"; });
+seg("m", k => { S.m = k; if (k !== "lat" && (S.cs === "min" || S.cs === "range")) S.cs = "med"; });
 seg("cs", k => { S.cs = k; });
 document.getElementById("q").addEventListener("input", e => { S.q = e.target.value; draw(); });
 document.getElementById("clean").addEventListener("change", e => { S.clean = e.target.checked; draw(); });
