@@ -3077,6 +3077,25 @@
 "taxon": false,
 "wp": {}
 },
+"Q106412988": {
+"coords": [
+[
+13.5535347,
+52.025085583
+]
+],
+"heritage": [
+[
+"natural monument in Germany",
+"natural monument in Germany",
+"Q21573182"
+]
+],
+"image": "2010-08 ND Eiche in Klasdorf (Brandenburg).jpg",
+"taxa": [],
+"taxon": false,
+"wp": {}
+},
 "Q106421135": {
 "coords": [
 [
@@ -4941,6 +4960,22 @@
 "mon": true,
 "taxa": [
 "Q156907"
+],
+"taxon": false,
+"wp": {}
+},
+"Q109589178": {
+"coords": [
+[
+-12.265684166,
+10.688449166
+]
+],
+"heritage": [],
+"image": "Kouratier.jpg",
+"mon": true,
+"taxa": [
+"Q15369349"
 ],
 "taxon": false,
 "wp": {}
@@ -7934,7 +7969,7 @@
 ]
 ],
 "heritage": [],
-"image": "Chudenínská lípa.jpg",
+"image": "Chudenín - památná lípa.JPG",
 "mon": true,
 "taxa": [
 "Q21384730"
@@ -12542,7 +12577,7 @@
 ]
 ],
 "heritage": [],
-"image": "Hroznatova lípa (6).jpg",
+"image": "Hroznatova lípa (3).jpg",
 "mon": true,
 "taxa": [
 "Q156831"
@@ -12574,7 +12609,7 @@
 ]
 ],
 "heritage": [],
-"image": "Hrušeň pod Oborou2.JPG",
+"image": "Hrušeň pod Oborou.jpg",
 "mon": true,
 "taxa": [
 "Q149332"
@@ -27196,6 +27231,7 @@
 ],
 "heritage": [],
 "image": "",
+"mon": true,
 "taxa": [],
 "taxon": false,
 "wp": {
@@ -27542,6 +27578,30 @@
 ],
 "taxon": false,
 "wp": {}
+},
+"Q186346": {
+"coords": [
+[
+14.98776793,
+-17.51188305
+]
+],
+"heritage": [
+[
+"heritage site of Namibia",
+"heritage site of Namibia",
+"Q42294717"
+]
+],
+"image": "Ombalantu Baobab Tree.jpg",
+"mon": true,
+"taxa": [
+"Q158742"
+],
+"taxon": false,
+"wp": {
+"en": "https://en.wikipedia.org/wiki/Ombalantu_baobab_tree"
+}
 },
 "Q18659964": {
 "coords": [
@@ -28340,7 +28400,7 @@
 ]
 ],
 "heritage": [],
-"image": "Tepelský dub (1).jpg",
+"image": "Tepelský dub (2).jpg",
 "mon": true,
 "taxa": [
 "Q2379170"
@@ -33015,8 +33075,8 @@
 "image": "",
 "mon": true,
 "taxa": [
-"Q158746",
-"Q156907"
+"Q156907",
+"Q158746"
 ],
 "taxon": false,
 "wp": {}
@@ -91745,14 +91805,14 @@
 ],
 "heritage": [
 [
-"Árbol Singular de la Comunidad de Madrid",
-"Árbol Singular de la Comunidad de Madrid",
-"Q54823961"
-],
-[
 "bien de interés cultural",
 "bien de interés cultural",
 "Q23712"
+],
+[
+"Árbol Singular de la Comunidad de Madrid",
+"Árbol Singular de la Comunidad de Madrid",
+"Q54823961"
 ]
 ],
 "image": "Retiro Park - Ahuehuete.jpg",
@@ -99313,8 +99373,8 @@
 ],
 "heritage": [
 [
-"Major Provincial Historical and Cultural Sites of Yunnan",
-"Major Provincial Historical and Cultural Sites of Yunnan",
+"Major Historical and Cultural Site Protected at the Provincial Level in Yunnan",
+"Major Historical and Cultural Site Protected at the Provincial Level in Yunnan",
 "Q1188564"
 ]
 ],
@@ -104265,7 +104325,13 @@
 38.709662
 ]
 ],
-"heritage": [],
+"heritage": [
+[
+"Árvore de Interesse Público",
+"Tree of Public Interest",
+"Q52062847"
+]
+],
 "image": "Lissabon (9963878514).jpg",
 "taxa": [
 "Q25292"
