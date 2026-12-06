@@ -1408,7 +1408,7 @@ const I18N = {
       species_parentheses: sp => `species=${sp} contiene parentesi, che nei nomi scientifici non ci sono`,
       species_genus_abbr: (sp, f) => `species=${sp} ha il genere abbreviato` + (f ? `: species=${f}` : ""),
       species_common_name: (sp, s, g, kv, known) => `species=${sp} non ha la forma di un nome scientifico (Genere epiteto)`
-        + (s && known ? `: è il nome comune di ${s}, usare species=${s}` + (kv ? ` e ${kv}` : "") : s ? `: species=${s}?`
+        + (s && known ? `: è un nome comune, usare species=${s}` + (kv ? ` e ${kv}` : "") : s ? `: species=${s}?`
           : g ? `: usare genus=${g}` + (kv ? ` e ${kv}` : "") + " senza species" : ""),
       species_author: (sp, c) => `species=${sp} contiene l'autore del nome` + (c ? `: species=${c}` : ""),
       underscore: kv => `${kv} contiene un trattino basso (_) al posto dello spazio`,
@@ -1419,10 +1419,10 @@ const I18N = {
       species_lang_only: kv => `c'è ${kv} ma manca species=* (il nome scientifico)`,
       taxon_lang_only: kv => `c'è ${kv} ma manca taxon=*`,
       // kind: g = nome di un genere, s = nome di una specie (tx_lang_mv, fetch_trees.py)
-      taxon_lang_mv: (kv, kind, n, nkv, add) => `c'è ${kv} ma manca taxon=*: ${kind === "g" ? `è il nome del genere ${n}`
-        : `è il nome della specie ${n}`}, usare ${nkv}` + (add ? ` e ${add}` : ""),
+      // il nome n è già in nkv: non si ripete
+      taxon_lang_mv: (kv, kind, n, nkv, add) => `${kv} senza taxon=*: usare ${nkv}` + (add ? ` e ${add}` : ""),
       // lang: codice della lingua del nome (g_common_lang, fetch_trees.py), "" se è lo stesso in più lingue
-      genus_common_name: (g, n, lang, kv, s) => `genus=${g} è il nome comune${lang ? ` in ${langName(lang)}` : ""} del genere ${n}: usare genus=${n}` + (kv ? ` e ${kv}` : "")
+      genus_common_name: (g, n, lang, kv, s) => `genus=${g} è un nome comune${lang ? ` in ${langName(lang)}` : ""}: usare genus=${n}` + (kv ? ` e ${kv}` : "")
         + (s ? `; ${n} ha una sola specie: aggiungere species=${s}` : ""),
       genus_typo: (g, s) => `genus=${g} non è nelle liste dei generi: forse ${s}?`,
       // genus di più parole che nomina una specie (g_sp, fetch_trees.py); has: species c'è già (la stessa specie)
@@ -1438,14 +1438,16 @@ const I18N = {
       stump_crown: v => `diameter_crown=${v} su un ceppo`,
       not_a_tree: (sp, nat) => nat === "shrub" ? `${sp} è un arbusto, non un albero: usare natural=shrub al posto di natural=tree`
         : `${sp} non è un albero: usare natural=plant al posto di natural=tree`,
-      species_lang_genus: (k, v, g, add) => `${k}=${v} è il nome del genere ${g}: usare ${k.replace("species:", "genus:")}=${genName(v)}` + (add ? ` e genus=${g}` : ""),
+      // con add il genere è già in «genus=…»: non si ripete
+      species_lang_genus: (k, v, g, add) => `${k}=${v} è il nome ${add ? "di un genere" : `del genere ${g}`}: usare ${k.replace("species:", "genus:")}=${genName(v)}` + (add ? ` e genus=${g}` : ""),
       species_lang_gx: (k, v, g, g2) => `${k}=${v} è il nome del genere ${g}, ma c'è genus=${g2}`,
-      species_lang_gdup: (k, v, g, gk, add) => `${k}=${v} è il nome del genere ${g}, che è già in ${gk}: togliere ${k}` + (add ? ` e aggiungere genus=${g}` : ""),
+      species_lang_gdup: (k, v, g, gk, add) => `${k}=${v} è il nome ${add ? "di un genere" : `del genere ${g}`}, che è già in ${gk}: togliere ${k}` + (add ? ` e aggiungere genus=${g}` : ""),
       species_lang_gkx: (k, v, g, gkv) => `${k}=${v} è il nome del genere ${g}, ma c'è ${gkv}`,
-      species_lang_sp: (k, v, s, g2, ssp) => `${k}=${v} è il nome della ${ssp ? "sottospecie " + ssp : "specie " + s}`
-        + (g2 ? `, ma c'è genus=${g2}` : `: aggiungere species=${s}` + (ssp ? ` e taxon:subspecies=${ssp}` : "")),
+      // senza g2 il nome è già nei tag da aggiungere: non si ripete
+      species_lang_sp: (k, v, s, g2, ssp) => g2 ? `${k}=${v} è il nome della ${ssp ? "sottospecie " + ssp : "specie " + s}, ma c'è genus=${g2}`
+        : `${k}=${v} senza species=*: aggiungere species=${s}` + (ssp ? ` e taxon:subspecies=${ssp}` : ""),
       species_lang_single: (k, v, g, s) => `${k}=${v} è il nome del genere ${g}; ${g} ha una sola specie: aggiungere species=${s}`,
-      species_lang_sci: (k, v, s, g2) => `${k}=${v} è il nome scientifico ${s}` + (g2 ? `, ma c'è genus=${g2}` : `: aggiungere species=${s}`),
+      species_lang_sci: (k, v, s, g2) => g2 ? `${k}=${v} è il nome scientifico ${s}, ma c'è genus=${g2}` : `${k}=${v} è un nome scientifico: aggiungere species=${s}`,
       species_lang_gof: (k, v, g) => `${k}=${v} indica una specie del genere ${g}, ma non quale: aggiungere genus=${g}`,
       wikidata_not_taxon: kv => `${kv} non è un taxon su Wikidata`,
       wikidata_redirect: (kv, to) => `${kv} su Wikidata rimanda a ${to}`,
@@ -1544,7 +1546,7 @@ const I18N = {
         : `usare ${k}=${n}`}`,
       species: "species di una sola parola", species_as_genus: (sp, g) => `species=${sp} è un genere: usare genus=${g} senza species`,
       species_binom: (g, sp, b) => `genus=${g} e species=${sp} insieme danno ${b}: usare species=${b}`,
-      species_common_genus: (sp, g, kv) => `species=${sp} è il nome comune del genere ${g}: usare genus=${g}` + (kv ? ` e ${kv}` : "") + " senza species",
+      species_common_genus: (sp, g, kv) => `species=${sp} è il nome comune di un genere: usare genus=${g}` + (kv ? ` e ${kv}` : "") + " senza species",
       species_lowercase: "species con iniziale minuscola",
       genus_lowercase: "genus con iniziale minuscola", circumference: "circonferenza > 43 m", height: "altezza > 116,22 m",
       genus: "genus con più parole", leaf_type: "leaf_type non valido", leaf_cycle: "leaf_cycle non valido" },
@@ -2245,7 +2247,7 @@ const I18N = {
       species_parentheses: sp => `species=${sp} contains parentheses, which scientific names never have`,
       species_genus_abbr: (sp, f) => `species=${sp} has the genus abbreviated` + (f ? `: species=${f}` : ""),
       species_common_name: (sp, s, g, kv, known) => `species=${sp} is not a scientific name (Genus epithet)`
-        + (s && known ? `: it is the common name of ${s}, use species=${s}` + (kv ? ` and ${kv}` : "") : s ? `: species=${s}?`
+        + (s && known ? `: it is a common name, use species=${s}` + (kv ? ` and ${kv}` : "") : s ? `: species=${s}?`
           : g ? `: use genus=${g}` + (kv ? ` and ${kv}` : "") + " without species" : ""),
       species_author: (sp, c) => `species=${sp} contains the author name` + (c ? `: species=${c}` : ""),
       underscore: kv => `${kv} contains an underscore (_) instead of a space`,
@@ -2255,9 +2257,8 @@ const I18N = {
       not_latin: kv => `${kv} is not in the Latin script, unlike scientific names: the name in the local language goes in species:xx (e.g. species:bg)`,
       species_lang_only: kv => `${kv} is present but species=* (the scientific name) is missing`,
       taxon_lang_only: kv => `${kv} is present but taxon=* is missing`,
-      taxon_lang_mv: (kv, kind, n, nkv, add) => `${kv} is present but taxon=* is missing: ${kind === "g" ? `it is the name of the genus ${n}`
-        : `it is the name of the species ${n}`}, use ${nkv}` + (add ? ` and ${add}` : ""),
-      genus_common_name: (g, n, lang, kv, s) => `genus=${g} is the${lang ? ` ${langName(lang)}` : ""} common name of the genus ${n}: use genus=${n}` + (kv ? ` and ${kv}` : "")
+      taxon_lang_mv: (kv, kind, n, nkv, add) => `${kv} without taxon=*: use ${nkv}` + (add ? ` and ${add}` : ""),
+      genus_common_name: (g, n, lang, kv, s) => `genus=${g} is a common name${lang ? ` in ${langName(lang)}` : ""}: use genus=${n}` + (kv ? ` and ${kv}` : "")
         + (s ? `; ${n} has a single species: add species=${s}` : ""),
       genus_typo: (g, s) => `genus=${g} is not in the lists of genera: perhaps ${s}?`,
       genus_sp: (g, s, has) => `genus=${g} is the name of a species, not of a genus: ${has ? "species is already there, genus could be removed" : `use species=${s} instead of genus`}`,
@@ -2271,14 +2272,14 @@ const I18N = {
       stump_crown: v => `diameter_crown=${v} on a stump`,
       not_a_tree: (sp, nat) => nat === "shrub" ? `${sp} is a shrub, not a tree: use natural=shrub instead of natural=tree`
         : `${sp} is not a tree: use natural=plant instead of natural=tree`,
-      species_lang_genus: (k, v, g, add) => `${k}=${v} is the name of the genus ${g}: use ${k.replace("species:", "genus:")}=${genName(v)}` + (add ? ` and genus=${g}` : ""),
+      species_lang_genus: (k, v, g, add) => `${k}=${v} is the name of ${add ? "a genus" : `the genus ${g}`}: use ${k.replace("species:", "genus:")}=${genName(v)}` + (add ? ` and genus=${g}` : ""),
       species_lang_gx: (k, v, g, g2) => `${k}=${v} is the name of the genus ${g}, but genus=${g2} is present`,
-      species_lang_gdup: (k, v, g, gk, add) => `${k}=${v} is the name of the genus ${g}, already in ${gk}: remove ${k}` + (add ? ` and add genus=${g}` : ""),
+      species_lang_gdup: (k, v, g, gk, add) => `${k}=${v} is the name of ${add ? "a genus" : `the genus ${g}`}, already in ${gk}: remove ${k}` + (add ? ` and add genus=${g}` : ""),
       species_lang_gkx: (k, v, g, gkv) => `${k}=${v} is the name of the genus ${g}, but ${gkv} is present`,
-      species_lang_sp: (k, v, s, g2, ssp) => `${k}=${v} is the name of the ${ssp ? "subspecies " + ssp : "species " + s}`
-        + (g2 ? `, but genus=${g2} is present` : `: add species=${s}` + (ssp ? ` and taxon:subspecies=${ssp}` : "")),
+      species_lang_sp: (k, v, s, g2, ssp) => g2 ? `${k}=${v} is the name of the ${ssp ? "subspecies " + ssp : "species " + s}, but genus=${g2} is present`
+        : `${k}=${v} without species=*: add species=${s}` + (ssp ? ` and taxon:subspecies=${ssp}` : ""),
       species_lang_single: (k, v, g, s) => `${k}=${v} is the name of the genus ${g}; ${g} has a single species: add species=${s}`,
-      species_lang_sci: (k, v, s, g2) => `${k}=${v} is the scientific name ${s}` + (g2 ? `, but genus=${g2} is present` : `: add species=${s}`),
+      species_lang_sci: (k, v, s, g2) => g2 ? `${k}=${v} is the scientific name ${s}, but genus=${g2} is present` : `${k}=${v} is a scientific name: add species=${s}`,
       species_lang_gof: (k, v, g) => `${k}=${v} refers to a species of the genus ${g}, but not which one: add genus=${g}`,
       wikidata_not_taxon: kv => `${kv} is not a taxon on Wikidata`,
       wikidata_redirect: (kv, to) => `${kv} redirects to ${to} on Wikidata`,
@@ -2363,7 +2364,7 @@ const I18N = {
         : `use ${k}=${n}`}`,
       species: "single-word species", species_as_genus: (sp, g) => `species=${sp} is a genus: use genus=${g} without species`,
       species_binom: (g, sp, b) => `genus=${g} and species=${sp} together give ${b}: use species=${b}`,
-      species_common_genus: (sp, g, kv) => `species=${sp} is the common name of the genus ${g}: use genus=${g}` + (kv ? ` and ${kv}` : "") + " without species",
+      species_common_genus: (sp, g, kv) => `species=${sp} is the common name of a genus: use genus=${g}` + (kv ? ` and ${kv}` : "") + " without species",
       species_lowercase: "species starting lowercase",
       genus_lowercase: "genus starting lowercase", circumference: "circumference > 43 m", height: "height > 116.22 m",
       genus: "genus with more than one word", leaf_type: "invalid leaf_type", leaf_cycle: "invalid leaf_cycle" },
