@@ -7,20 +7,16 @@ body:
     attributes:
       value: |
         The species pages are listed at https://ivanbranco.github.io/tree-osm-qa/species/index.html. Write the species that is missing from that list.
+
+        A page is worth it for species with many trees on OpenStreetMap and many of them measured (height, circumference, crown diameter): records, typical tree and charts are built from those values, so with only a few trees the page would be half empty. You can check how often the species is used in the [species=* values on Taginfo](https://taginfo.openstreetmap.org/keys/species#values).
   - type: input
     id: species
     attributes:
       label: Species
-      description: Scientific name (species=*).
+      description: Scientific name (species=*). Common names are taken from Wikidata, no need to write them.
       placeholder: e.g. Ulmus minor
     validations:
       required: true
-  - type: input
-    id: common
-    attributes:
-      label: Common name
-      description: In any language (optional).
-      placeholder: e.g. Field elm
   - type: textarea
     id: notes
     attributes:
