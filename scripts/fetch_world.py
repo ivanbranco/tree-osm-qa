@@ -62,7 +62,7 @@ CELL_PX = 48
 # errori che rendono inaffidabili le misure: quegli alberi contano come senza misura nella scelta
 BAD_CIRC = {"circumference", "circumference_species", "diameter_unit", "circ_diam_mismatch", "number_invalid",
             "comma", "too_slender", "too_slender_species", "too_stocky"}
-BAD_HEIGHT = {"height", "height_species", "number_invalid", "comma", "too_slender", "too_slender_species", "too_stocky"}
+BAD_HEIGHT = {"height", "height_species", "min_height", "number_invalid", "comma", "too_slender", "too_slender_species", "too_stocky"}
 
 
 def has_photo(p):

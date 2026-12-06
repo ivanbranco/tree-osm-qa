@@ -268,7 +268,7 @@ YOUNG_CIRC_BASE, YOUNG_CIRC_RATE = 4.0, 0.3        # m, m all'anno
 YOUNG_HEIGHT_BASE, YOUNG_HEIGHT_RATE = 20.0, 2.5   # m, m all'anno
 # errori che rendono dubbia la misura: con uno di questi la misura non si confronta con la data
 YOUNG_C_SKIP = {"circumference", "circumference_species", "too_stocky", "circ_diam_mismatch", "comma", "unit_format"}
-YOUNG_H_SKIP = {"height", "height_species", "too_slender", "too_slender_species", "comma", "unit_format"}
+YOUNG_H_SKIP = {"height", "height_species", "min_height", "too_slender", "too_slender_species", "comma", "unit_format"}
 # con questi niente consiglio hint_ms: rapporto altezza/circonferenza o circonferenza oltre il limite (generico o della
 # specie) già segnalati
 NO_MASAF_HINT = {"too_slender", "too_slender_species", "too_stocky", "circumference", "circumference_species"}
@@ -2688,6 +2688,27 @@ def panoramax_ids(t):
 
 NUMERIC_TAGS = ("circumference", "height", "diameter_crown", "diameter")
 
+# min_height (https://wiki.openstreetmap.org/wiki/Key:min_height): quota della base sopra il suolo, per un albero su un
+# tetto o una terrazza; height è allora la quota della cima, e l'albero è alto height − min_height. Vale solo se i
+# due valori sono numeri semplici in metri (117, 2.5) e min_height è minore di height: con virgole, unità o valori
+# non leggibili restano i check su height com'è scritto, e le correzioni proposte riguardano il tag vero
+PLAIN_M = re.compile(r"^\s*\d+(?:\.\d+)?\s*$")
+
+
+def min_height_m(t):
+    """min_height in metri se va sottratta a height (vedi PLAIN_M), altrimenti None."""
+    h, mh = str(t.get("height", "")), str(t.get("min_height", ""))
+    if not (PLAIN_M.match(h) and PLAIN_M.match(mh)):
+        return None
+    return float(mh) if 0 < float(mh) < float(h) else None
+
+
+def tree_height(t):
+    """Altezza dell'albero in metri: height, meno min_height se c'è (min_height_m); None se manca o non si legge."""
+    h = num(t.get("height"))
+    mh = min_height_m(t)
+    return h - mh if h is not None and mh is not None else h
+
 
 # diameter: senza unità è in millimetri (https://wiki.openstreetmap.org/wiki/Key:diameter), a differenza di
 # circumference, height e diameter_crown, che sono in metri
@@ -4172,7 +4193,7 @@ def slenderness(t):
     """height / circumference (anche da diameter); None per i ceppi o se manca una delle due misure."""
     if t.get("natural") == "tree_stump":
         return None
-    c, h = circ_value(t)[0], num(t.get("height"))
+    c, h = circ_value(t)[0], tree_height(t)
     return h / c if c and h and c > 0 and h > 0 else None
 
 
@@ -4186,7 +4207,7 @@ def checks(t, pos, osm_id=None):
         issues.append(code)
         props.update(p)
 
-    c, h, cd = circ_value(t)[0], num(t.get("height")), num(t.get("diameter_crown"))
+    c, h, cd = circ_value(t)[0], tree_height(t), num(t.get("diameter_crown"))
     # circumference non leggibile (circumference=big, già number_invalid) con diameter: il limite si controlla su
     # diameter, che altrimenti non sarebbe guardato da nessun check. Solo per il limite: il disegno non lo usa
     c_max = d * math.pi if c is None and (d := diameter_m(t)) else c
@@ -4196,6 +4217,9 @@ def checks(t, pos, osm_id=None):
         flag("height")
     if cd is not None and cd > MAX_CROWN:
         flag("crown")
+    # min_height uguale o maggiore di height: la base non sta sotto la cima; height si usa com'è scritto (tree_height)
+    if (hr := num(t.get("height"))) and hr > 0 and (mh := num(t.get("min_height"))) is not None and mh >= hr:
+        flag("min_height", mh_val=str(t["min_height"]))
     if comma := comma_tags(t):
         flag("comma", comma=";".join(comma))
     if diameter_small(t):   # come comma, vale anche se c'è circumference e diameter non si usa
@@ -4804,7 +4828,7 @@ def sizes(t):
     circonferenza impossibile si passa al successivo. Le stime servono solo al rendering.
     """
     lim = species_limit(t) or {}
-    h, c, cd = num(t.get("height")), circ_value(t)[0], num(t.get("diameter_crown"))
+    h, c, cd = tree_height(t), circ_value(t)[0], num(t.get("diameter_crown"))
     max_c, max_h = lim.get("circumference", MAX_CIRCUMFERENCE), lim.get("height", MAX_HEIGHT)
     rh = height_ratios(lim, h)
     rc = [r for r in (lim.get("crown_circ_ratio"), DEFAULT_RATIOS.get("crown_circ_ratio")) if r]
@@ -4851,6 +4875,10 @@ def to_feature(el, fast=True):
             and el["id"] not in IN_BUILDING and el["id"] not in AREA_ACCESS):
         return bare_feature(el, nat)
     p = {k: t[k] for k in KEEP if k in t}
+    # albero su un tetto o una terrazza (min_height_m): "height" è l'altezza dell'albero, che il sito usa per disegno,
+    # primati e confronti; h_tag e min_height sono i tag com'erano, per la riga «Altezza» della scheda
+    if (mh := min_height_m(t)) is not None:
+        p["height"], p["h_tag"], p["min_height"] = f"{tree_height(t):.10g}", t["height"], t["min_height"]
     p["id"] = el["id"]
     if ts := el.get("timestamp"):   # giorno dell'ultima modifica del nodo (AAAA-MM-GG): voce «modificati di recente» del menu errori
         p["ts"] = ts[:10]
@@ -5496,7 +5524,7 @@ def young_size(t, issues, today=None):
     if c and not YOUNG_C_SKIP & set(issues) and tree_genus(t) != "olea":
         if c > (lim := YOUNG_CIRC_BASE + YOUNG_CIRC_RATE * age):
             out.update(dr_c=round(c, 2), dr_lc=round(lim, 2))
-    h = num(t.get("height"))
+    h = tree_height(t)
     if h and not YOUNG_H_SKIP & set(issues):
         if h > (lim := YOUNG_HEIGHT_BASE + YOUNG_HEIGHT_RATE * age):
             out["dr_lh"] = round(lim, 2)
@@ -5640,7 +5668,7 @@ def record_warned(k, p):
     sulla misura e sul rapporto altezza/circonferenza, e virgola, unità o «tag nel valore» nei tag usati."""
     from_d = "circumference" not in p
     trunk = "diameter" if from_d else "circumference"
-    h_c = ("height", "height_species")
+    h_c = ("height", "height_species", "min_height")
     t_c = ("circumference", "circumference_species", "diameter_unit" if from_d else "circ_diam_mismatch")
     tags = {"height": ("height",), "trunk": (trunk,), "slender": ("height", trunk), "stocky": ("height", trunk),
             "crown": ("diameter_crown",), "oldest": (tree_date_key(p),), "elevation": ()}[k]
