@@ -4,7 +4,8 @@
   "description": "Prepares the detailed drawings of the comparison windows from SeedThree models (see docs/seedthree.md)",
   "type": "module",
   "scripts": {
-    "bake": "node bake.mjs"
+    "bake": "node bake.mjs",
+    "landmarks": "node landmarks.mjs"
   },
   "dependencies": {
     "lil-gui": "0.21.0",

@@ -453,9 +453,12 @@ def species_isolated(n, s, rels):
         return []
     names = sorted({f["properties"]["species"] for _, f in s["feats"] if f["properties"].get("species")})
     extra = [i for i, slug in where.items() if slug is None]
-    left = (f"VALUES ?sp {{ {' '.join(json.dumps(x, ensure_ascii=False) for x in names)} }}\n"
-            f"  ?tree osmkey:species ?sp .\n"
-            f"  {{ VALUES ?rel {{ {' '.join(f'osmrel:{r}' for r in rels)} }} ?rel ogc:sfContains ?tree }}"
+    # specie e relazioni nello stesso gruppo del FILTER geof:sfContains: con la specie fuori dalla UNION, QLever
+    # esaurisce la memoria (prova del 6/12/2026)
+    left = (f"{{ VALUES ?sp {{ {' '.join(json.dumps(x, ensure_ascii=False) for x in names)} }}\n"
+            f"    ?tree osmkey:species ?sp ; geo:hasGeometry/geo:asWKT ?g1 .\n"
+            f"    VALUES ?rel {{ {' '.join(f'osmrel:{r}' for r in rels)} }} ?rel geo:hasGeometry/geo:asWKT ?rel_g .\n"
+            f"    FILTER geof:sfContains(?rel_g, ?g1) }}"
             + (f" UNION {{ VALUES ?tree {{ {' '.join(f'osmnode:{i}' for i in extra)} }} }}" if extra else ""))
     rows = ft.isolated_top(left, where, n, TOP)
     if rows is None:

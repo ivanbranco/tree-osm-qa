@@ -5732,18 +5732,26 @@ def region_records(feats):
 # Ogni albero della lista ha, oltre a RECORD_KEEP e "c": "iso" (km), "nk" (cosa c'è di più vicino: tree, wood,
 # forest, tree_row), "ni" (il suo elemento OSM, "node/123", "way/…", "relation/…"), "cap" se vale ISO_CAP_KM.
 # Se QLever non risponde restano i valori del calcolo precedente; l'aggiornamento della regione li lascia com'erano.
-# (variabile d'ambiente QLEVER_URL per un'altra istanza, es. https://qlever.dev/api/osm-planet-new, più aggiornata)
+# (variabile d'ambiente QLEVER_URL per un'altra istanza di QLever con lo stesso schema, vedi ql_in_rel)
 QLEVER_URL = os.environ.get("QLEVER_URL") or "https://qlever.dev/api/osm-planet"
 ISO_CANDS = (500, 2000, 8000)   # candidati chiesti: se non bastano, il passo dopo
 ISO_BATCH = 50
 ISO_CAP_KM = 50
 QL_PREFIX = """PREFIX geo: <http://www.opengis.net/ont/geosparql#>
-PREFIX ogc: <http://www.opengis.net/rdf#>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
 PREFIX osmrel: <https://www.openstreetmap.org/relation/>
 PREFIX osmnode: <https://www.openstreetmap.org/node/>
 PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
 PREFIX qlss: <https://qlever.cs.uni-freiburg.de/spatialSearch/>
 """
+
+
+# Elementi dentro una relazione: dal planet del 23/11/2026 (qlever.dev/osm-planet dal 6/12) l'indice di QLever non ha
+# più le triple già calcolate «osmrel:… ogc:sfContains ?x»; si usano le funzioni GeoSPARQL (geof:sfContains in un
+# FILTER), che QLever esegue come join spaziale (github.com/ad-freiburg/qlever/discussions/4014).
+def ql_in_rel(rel, geom):
+    """SPARQL: la geometria geom (variabile già legata nello stesso gruppo, es. "?g1") dentro la relazione rel."""
+    return f"osmrel:{rel} geo:hasGeometry/geo:asWKT ?rel_g . FILTER geof:sfContains(?rel_g, {geom})"
 
 
 # QLever rifiuta le richieste delle Action di GitHub (HTTP 403 dal suo nginx, dal 16/11/2026), non quelle da un PC:
@@ -5774,6 +5782,32 @@ def qlever(q):
             time.sleep(30)
 
 
+# Data del planet OSM che QLever ha caricato (quella di «Index information» della sua pagina): si legge una volta per
+# corsa da ?cmd=stats, nel nome del file in "name-index" («…/planet-261123.osm.pbf» -> "2026-11-23"). I tre calcoli
+# locali la scrivono in "p" accanto al giorno del calcolo "d": un calcolo con "p" più vecchio del planet di adesso (o
+# senza "p", quelli fatti prima del 6/12/2026) usa dati superati, «behind» in local_regions e in status.py.
+QLEVER_PLANET = None
+
+
+def qlever_planet():
+    """Data del planet di QLever ("AAAA-MM-GG"), "" se non si legge."""
+    global QLEVER_PLANET
+    if QLEVER_PLANET is None:
+        try:
+            r = requests.get(QLEVER_URL, params={"cmd": "stats"}, timeout=60, headers=HEADERS)
+            m = re.search(r"planet-(\d\d)(\d\d)(\d\d)\.osm", r.json().get("name-index", ""))
+            QLEVER_PLANET = f"20{m[1]}-{m[2]}-{m[3]}" if m else ""
+        except Exception as e:
+            print(f"Data del planet di QLever non letta ({str(e)[:150]})")
+            QLEVER_PLANET = ""
+    return QLEVER_PLANET
+
+
+def qlever_stamp():
+    """{"d": oggi, "p": data del planet di QLever (se si legge)} per le righe dei calcoli locali."""
+    return {"d": time.strftime("%Y-%m-%d", time.gmtime()), **({"p": p} if (p := qlever_planet()) else {})}
+
+
 def osm_ref(iri):
     """'https://www.openstreetmap.org/node/123' -> 'node/123'."""
     return "/".join(iri.rstrip("/").split("/")[-2:])
@@ -5781,7 +5815,7 @@ def osm_ref(iri):
 
 def iso_candidates(left, n):
     """[(id del nodo, km dall'albero più vicino, suo elemento)] degli n alberi più lontani tra quelli scelti da left
-    (SPARQL che lega ?tree: per una regione «osmrel:<rel> ogc:sfContains ?tree .»)."""
+    (SPARQL che sceglie ?tree, la cui geometria è ?g1: per una regione ql_in_rel(rel, "?g1"))."""
     rows = qlever(f"""SELECT DISTINCT ?tree ?near ?dt WHERE {{
   {left}
   ?tree osmkey:natural "tree" ; geo:hasGeometry/geo:asWKT ?g1 .
@@ -5879,7 +5913,7 @@ def region_isolated(region, feats):
         return None
     by_id = {f["properties"]["id"]: f for f in feats
              if not f["properties"].get("stump") and not f["properties"].get("xmas")}
-    rows = isolated_top(f"osmrel:{region['rel']} ogc:sfContains ?tree .", by_id, region["slug"])
+    rows = isolated_top(ql_in_rel(region["rel"], "?g1"), by_id, region["slug"])
     if rows is None:
         return None
     out = []
@@ -5892,8 +5926,8 @@ def region_isolated(region, feats):
         else:
             t["nk"], t["ni"] = kind, ref
         out.append(t)
-    # "d" = giorno del calcolo, per «--isolated oldest»
-    return {"t": out, "m": 0, "d": time.strftime("%Y-%m-%d", time.gmtime())} if out else None
+    # "d" = giorno del calcolo, "p" = data del planet di QLever (qlever_stamp), per «--isolated oldest/behind»
+    return {"t": out, "m": 0, **qlever_stamp()} if out else None
 
 
 def save_records(slug, feats, isolated=None):
@@ -5911,10 +5945,10 @@ def isolated_main(names):
     """«python scripts/fetch_trees.py --isolated <regioni>»: solo «Più isolato», dai file delle regioni già scaricati
     (data/regions), scritto in RECORDS_FILE senza toccare gli altri primati. Serve perché QLever rifiuta le richieste
     delle Action (vedi QLEVER_OFF): si lancia dal proprio PC e si pubblica il file. Regioni come per main: nomi,
-    gruppi, "all"; "oldest" = la regione con «Più isolato» calcolato meno di recente (prima quelle che non l'hanno)."""
+    gruppi, "all"; "oldest" = la regione con «Più isolato» calcolato meno di recente (prima quelle che non l'hanno);
+    "behind" = quelle calcolate su un planet di QLever più vecchio di quello di adesso."""
     rec = load_json(RECORDS_FILE)
-    todo = local_regions(names, lambda r: ((rec.get(r["slug"]) or {}).get("isolated") or {}).get("d", ""),
-                         "«Più isolato»")
+    todo = local_regions(names, lambda r: (rec.get(r["slug"]) or {}).get("isolated") or {}, "«Più isolato»")
     for i, region in enumerate(todo, 1):
         feats = json.loads(gzip.decompress((OUT_DIR / f"{region['slug']}.geojson.gz").read_bytes()))["features"]
         t = time.time()
@@ -5929,10 +5963,13 @@ def isolated_main(names):
               + (f", il primo a {iso['t'][0]['iso']} km" if iso else ""), flush=True)
 
 
-def local_regions(names, when, label):
+def local_regions(names, row, label):
     """Regioni dei comandi locali con QLever (--isolated, --buildings, --access), tra quelle già scaricate (data/regions): nomi,
-    gruppi, "all"; "oldest" (anche senza nomi) = la regione con la data when(regione) più vecchia, "" = mai calcolata.
-    label: cosa si calcola, per il messaggio di "oldest"."""
+    gruppi, "all"; "oldest" (anche senza nomi) = la regione calcolata sul planet più vecchio e, a pari planet, meno di
+    recente (prima quelle mai calcolate); "behind" = le regioni mai calcolate o calcolate su un planet di QLever più
+    vecchio di quello di adesso (qlever_planet). row(regione): la sua riga nel file ({"d": …, "p": …}, {} se manca).
+    label: cosa si calcola, per i messaggi."""
+    when = lambda r: (row(r).get("p", ""), row(r).get("d", ""))
     have = [r for r in REGIONS if (OUT_DIR / f"{r['slug']}.geojson.gz").exists()]
     groups = collections.defaultdict(list)
     for r in have:
@@ -5945,8 +5982,16 @@ def local_regions(names, when, label):
             todo += have
         elif x == "oldest":
             r = min(have, key=when)
-            print(f"oldest: {r['slug']} ({label} calcolato: {when(r) or 'mai'})")
+            p, d = when(r)
+            print(f"oldest: {r['slug']} ({label} calcolato: {d or 'mai'}" + (f", planet {p})" if p else ")"))
             todo.append(r)
+        elif x == "behind":
+            cur = qlever_planet()
+            if not cur:
+                sys.exit("behind: data del planet di QLever non letta")
+            late = [r for r in have if when(r)[0] < cur]
+            print(f"behind: {len(late)} regioni con {label} calcolato prima del planet del {cur}")
+            todo += late
         elif x in groups or x in by_slug:
             todo += groups.get(x) or [by_slug[x]]
         else:
@@ -6115,7 +6160,7 @@ def save_feed(slug, els, feats):
 # relazione con building=* (non building=no; gli edifici mappati come nodi non contano). Come «Più isolato» si calcola
 # con QLever, che le Action non possono usare (QLEVER_OFF): in locale con
 # «python scripts/fetch_trees.py --buildings <regioni>» (buildings_main), che scrive BUILDINGS_FILE:
-# {"<regione>": {"d": giorno del calcolo, "t": {"<id del nodo>": [lon, lat, "way/…", valore di building, metri dal
+# {"<regione>": {"d": giorno del calcolo, "p": planet di QLever (qlever_stamp), "t": {"<id del nodo>": [lon, lat, "way/…", valore di building, metri dal
 # muro]}}}. I metri dal muro sono la distanza dal bordo più vicino dell'edificio (anelli interni compresi); con più
 # edifici vale quello in cui il nodo è più lontano dal muro. L'aggiornamento della regione legge il file
 # (IN_BUILDING) e checks() segnala gli alberi ad almeno IN_BUILDING_MIN_M dal muro senza covered=*, indoor=* o
@@ -6158,19 +6203,15 @@ def wall_distance(pos, wkt):
 
 def region_buildings(region):
     """{"d": oggi, "t": {id del nodo: [lon, lat, edificio, building, metri dal muro]}} della regione (vedi «Dentro un
-    edificio»); None se QLever non risponde. Una query: gli alberi della relazione della regione a distanza 0 dagli
-    edifici della stessa relazione (gli edifici a cavallo del confine restano fuori)."""
+    edificio»); None se QLever non risponde. Una query: gli alberi della relazione della regione che toccano un
+    edificio (geof:sfIntersects: dentro o sul muro), anche a cavallo del confine."""
     rel = region["rel"]
     try:
         rows = qlever(f"""SELECT ?tree ?gt ?b ?bt ?gb WHERE {{
-  osmrel:{rel} ogc:sfContains ?tree .
   ?tree osmkey:natural "tree" ; geo:hasGeometry/geo:asWKT ?gt .
-  SERVICE qlss: {{
-    _:j qlss:algorithm qlss:libspatialjoin ; qlss:left ?gt ; qlss:right ?gb ;
-        qlss:joinType qlss:within-dist ; qlss:maxDistance 0 ; qlss:payload ?b, ?bt .
-    {{ osmrel:{rel} ogc:sfContains ?b .
-      ?b osmkey:building ?bt ; geo:hasGeometry/geo:asWKT ?gb . }}
-  }}
+  {ql_in_rel(rel, "?gt")}
+  ?b osmkey:building ?bt ; geo:hasGeometry/geo:asWKT ?gb .
+  FILTER geof:sfIntersects(?gt, ?gb)
   FILTER (?bt != "no" && !CONTAINS(STR(?b), "/node/"))
 }}""")
     except Exception as e:
@@ -6188,7 +6229,7 @@ def region_buildings(region):
         tid = osm_ref(r["tree"]).split("/")[1]
         if tid not in out or d > out[tid][4]:
             out[tid] = [round(pos[0], 7), round(pos[1], 7), osm_ref(r["b"]), r["bt"], round(d, 2)]
-    return {"d": time.strftime("%Y-%m-%d", time.gmtime()), "t": out}
+    return {**qlever_stamp(), "t": out}
 
 
 def buildings_main(names):
@@ -6196,7 +6237,7 @@ def buildings_main(names):
     (vedi sopra). Regioni come per --isolated: nomi, gruppi, "all"; "oldest" = la regione calcolata meno di recente
     (prima quelle mai calcolate). Gli errori arrivano sul sito con il prossimo aggiornamento della regione."""
     rec = load_json(BUILDINGS_FILE)
-    todo = local_regions(names, lambda r: (rec.get(r["slug"]) or {}).get("d", ""), "«Dentro un edificio»")
+    todo = local_regions(names, lambda r: rec.get(r["slug"]) or {}, "«Dentro un edificio»")
     for i, region in enumerate(todo, 1):
         t = time.time()
         res = region_buildings(region)
@@ -6218,7 +6259,7 @@ def buildings_main(names):
 # Se l'area ha foot=*, vale quello (chi va a vedere l'albero va a piedi). Con più aree vale la più piccola (un giardino
 # privato dentro un parco aperto). Come «Dentro un edificio» si calcola con QLever, in locale con
 # «python scripts/fetch_trees.py --access <regioni>» (access_main), che scrive AREA_ACCESS_FILE:
-# {"<regione>": {"d": giorno del calcolo, "a": [[area "way/…", access, foot o "", [id degli alberi]], …]}}: gli id di
+# {"<regione>": {"d": giorno del calcolo, "p": planet di QLever (qlever_stamp), "a": [[area "way/…", access, foot o "", [id degli alberi]], …]}}: gli id di
 # ogni area in ordine crescente, il primo intero e gli altri come differenza dal precedente (ids_delta), perché il
 # file resti piccolo (6,4 MB con un id per albero, 2,5 con le differenze, 01/12/2026). L'aggiornamento della regione legge il file
 # (AREA_ACCESS): un albero senza access=* ha nella scheda la riga «Accesso» con il valore dell'area (ar_el, ar_k,
@@ -6270,25 +6311,21 @@ def polygon_size(wkt):
 
 def region_access(region):
     """{"d": oggi, "a": [[area, access, foot, id degli alberi con ids_delta], …]} della regione (vedi «Accesso dell'area»); None
-    se QLever non risponde. Una query: gli alberi della relazione della regione a distanza 0 dalle aree con access=*
-    della stessa relazione."""
+    se QLever non risponde. Una query: gli alberi della relazione della regione che toccano un'area con access=*
+    (geof:sfIntersects), anche a cavallo del confine."""
     rel = region["rel"]
     skip = ", ".join(f'"{a}"' for a in AREA_ACCESS_SKIP_AMENITY)
     try:
         rows = qlever(f"""SELECT ?tree ?a ?av ?fv ?ga WHERE {{
-  osmrel:{rel} ogc:sfContains ?tree .
   ?tree osmkey:natural ?nat ; geo:hasGeometry/geo:asWKT ?gt .
   FILTER (?nat IN ("tree", "tree_stump"))
-  SERVICE qlss: {{
-    _:j qlss:algorithm qlss:libspatialjoin ; qlss:left ?gt ; qlss:right ?ga ;
-        qlss:joinType qlss:within-dist ; qlss:maxDistance 0 ; qlss:payload ?a, ?av, ?fv .
-    {{ osmrel:{rel} ogc:sfContains ?a .
-      ?a osmkey:access ?av ; geo:hasGeometry/geo:asWKT ?ga .
-      OPTIONAL {{ ?a osmkey:foot ?fv }} OPTIONAL {{ ?a osmkey:highway ?hw }} OPTIONAL {{ ?a osmkey:building ?bd }}
-      OPTIONAL {{ ?a osmkey:amenity ?am }}
-      FILTER (!CONTAINS(STR(?a), "/node/") && !BOUND(?hw) && (!BOUND(?bd) || ?bd = "no")
-              && (!BOUND(?am) || ?am NOT IN ({skip}))) }}
-  }}
+  {ql_in_rel(rel, "?gt")}
+  ?a osmkey:access ?av ; geo:hasGeometry/geo:asWKT ?ga .
+  FILTER geof:sfIntersects(?gt, ?ga)
+  OPTIONAL {{ ?a osmkey:foot ?fv }} OPTIONAL {{ ?a osmkey:highway ?hw }} OPTIONAL {{ ?a osmkey:building ?bd }}
+  OPTIONAL {{ ?a osmkey:amenity ?am }}
+  FILTER (!CONTAINS(STR(?a), "/node/") && !BOUND(?hw) && (!BOUND(?bd) || ?bd = "no")
+          && (!BOUND(?am) || ?am NOT IN ({skip})))
 }}""")
     except Exception as e:
         print(f"{region['slug']}: «Accesso dell'area» non calcolato ({e})")
@@ -6303,7 +6340,7 @@ def region_access(region):
     trees = collections.defaultdict(list)    # (area, access, foot) -> id degli alberi
     for tid, (_, el, acc, foot) in best.items():
         trees[(el, acc, foot)].append(int(tid))
-    return {"d": time.strftime("%Y-%m-%d", time.gmtime()),
+    return {**qlever_stamp(),
             "a": [[*k, ids_delta(v)] for k, v in sorted(trees.items(), key=lambda kv: min(kv[1]))]}
 
 
@@ -6312,7 +6349,7 @@ def access_main(names):
     sopra). Regioni come per --buildings. Le righe «Accesso» e gli errori arrivano sul sito con il prossimo
     aggiornamento della regione."""
     rec = load_json(AREA_ACCESS_FILE)
-    todo = local_regions(names, lambda r: (rec.get(r["slug"]) or {}).get("d", ""), "«Accesso dell'area»")
+    todo = local_regions(names, lambda r: rec.get(r["slug"]) or {}, "«Accesso dell'area»")
     for i, region in enumerate(todo, 1):
         t = time.time()
         res = region_access(region)

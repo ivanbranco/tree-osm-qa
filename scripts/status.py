@@ -14,7 +14,8 @@ specie che ha, alla versione di seedthree/species.json), letto da seedthree/vend
 - SeedThree: specie del catalogo con una scheda ma senza disegno (seedthree/species.json), disegni non cotti;
 - traduzioni (i18n/): frasi mancanti, da tradurre, da ricontrollare, non più usate (come scripts/i18n_missing.py);
 - regioni con i dati vecchi;
-- calcoli locali con QLever (Più isolato, Dentro un edificio, Accesso dell'area) mai fatti o vecchi;
+- calcoli locali con QLever (Più isolato, Dentro un edificio, Accesso dell'area) mai fatti, vecchi o fatti su un
+  planet di QLever più vecchio di quello di adesso;
 - plugin Every Door non allineato alle liste di riferimento.
 
 Per ogni gruppo: ✓ se è a posto, altrimenti cosa manca e il comando da lanciare.
@@ -304,30 +305,52 @@ def regions():
 
 
 # ---------------------------------------------------------------- calcoli locali con QLever
-def qlever_todo():
-    """[(etichetta, opzione di fetch_trees.py, regioni mai calcolate, regioni calcolate più di OLD_DAYS giorni fa)]
-    per i tre calcoli che le Action non possono fare (QLever risponde 403): «Più isolato» (data/records.json),
-    «Dentro un edificio» (data/buildings.json), «Accesso dell'area» (data/access_areas.json)."""
+def qlever_planet():
+    """Data del planet OSM caricato in QLever ("AAAA-MM-GG", come qlever_planet di fetch_trees.py), "" se non si legge."""
+    try:
+        h = {"User-Agent": "tree-osm-qa (status.py)"}
+        with urllib.request.urlopen(urllib.request.Request("https://qlever.dev/api/osm-planet?cmd=stats", headers=h),
+                                    timeout=30) as r:
+            m = re.search(r"planet-(\d\d)(\d\d)(\d\d)\.osm", json.load(r).get("name-index", ""))
+        return f"20{m[1]}-{m[2]}-{m[3]}" if m else ""
+    except Exception:
+        return ""
+
+
+def qlever_todo(planet=None):
+    """([(etichetta, opzione di fetch_trees.py, regioni mai calcolate, regioni calcolate più di OLD_DAYS giorni fa,
+    regioni calcolate su un planet più vecchio di quello di QLever)], data del planet di QLever) per i tre calcoli che
+    le Action non possono fare (QLever risponde 403): «Più isolato» (data/records.json), «Dentro un edificio»
+    (data/buildings.json), «Accesso dell'area» (data/access_areas.json). Se il planet di QLever non si legge vale il più
+    recente tra quelli dei calcoli ("p")."""
     have = sorted(json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"])
     load = lambda name: json.loads(p.read_text(encoding="utf-8")) if (p := ROOT / "data" / name).exists() else {}
     rec, bld, acc = load("records.json"), load("buildings.json"), load("access_areas.json")
+    calcs = (("Più isolato", "--isolated", lambda s: (rec.get(s) or {}).get("isolated") or {}),
+             ("Dentro un edificio", "--buildings", lambda s: bld.get(s) or {}),
+             ("Accesso dell'area", "--access", lambda s: acc.get(s) or {}))
+    if planet is None:
+        planet = qlever_planet() or max((row(s).get("p", "") for _, _, row in calcs for s in have), default="")
     out = []
-    for label, opt, when in (("Più isolato", "--isolated", lambda s: ((rec.get(s) or {}).get("isolated") or {}).get("d")),
-                             ("Dentro un edificio", "--buildings", lambda s: (bld.get(s) or {}).get("d")),
-                             ("Accesso dell'area", "--access", lambda s: (acc.get(s) or {}).get("d"))):
-        out.append((label, opt, [s for s in have if not when(s)],
-                    [s for s in have if when(s) and days(when(s)) > OLD_DAYS]))
-    return out
+    for label, opt, row in calcs:
+        done = [s for s in have if row(s).get("d")]
+        out.append((label, opt, [s for s in have if s not in done],
+                    [s for s in done if days(row(s)["d"]) > OLD_DAYS],
+                    [s for s in done if planet and row(s).get("p", "") < planet]))
+    return out, planet
 
 
 def qlever_local():
     lines, fixes = [], []
-    for label, opt, never, old in qlever_todo():
-        if never or old:
+    todo, planet = qlever_todo()
+    for label, opt, never, old, behind in todo:
+        if never or old or behind:
             lines.append(f"{label}: " + ", ".join(x for x in (
                 f"{len(never)} regioni mai calcolate ({short(never, 6)})" if never else "",
+                f"{len(behind)} calcolate prima del planet di QLever del {planet}" if behind else "",
                 f"{len(old)} calcolate più di {OLD_DAYS} giorni fa" if old else "") if x))
-            fixes.append(f"python scripts\\fetch_trees.py {opt} {'all' if len(never) + len(old) > 10 else ' '.join(never + old)}")
+            redo = list(dict.fromkeys(never + behind + old))
+            fixes.append(f"python scripts\\fetch_trees.py {opt} {'all' if len(redo) > 10 else ' '.join(redo)}")
     group("Calcoli locali con QLever", lines, "; ".join(fixes) + " (poi commit, e arrivano con l'aggiornamento delle regioni)" if fixes else None)
 
 
@@ -354,9 +377,9 @@ def main():
             print(" ".join([page, *sorted({*partial.get(page, []), *old.get(page, [])})]))
         return
     if len(sys.argv) == 3 and sys.argv[1] == "--todo":
-        for _, opt, never, old in qlever_todo():
+        for _, opt, never, old, behind in qlever_todo()[0]:
             if opt == sys.argv[2]:
-                print(" ".join(never + old))
+                print(" ".join(dict.fromkeys(never + behind + old)))
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
     for f in (inat, pages, year_events, seedthree, translations, regions, qlever_local, everydoor):

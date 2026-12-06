@@ -1213,14 +1213,14 @@ const I18N = {
       svg: "Disegno in scala del tronco, descritto sotto",
       same: "Il tronco è largo quanto quello tipico della specie, entro il 10%.",
       times: k => `Il diametro del tronco è ${k} volte quello tipico della specie.`,
-      tree: "questo albero", typical: "tipico", typicalFor: "tipico per", osmMedian: "(mediana OSM)", person: "persona", house: "casa", pisa: "Torre di Pisa",
+      tree: "questo albero", typical: "tipico", typicalFor: "tipico per", osmMedian: "(mediana OSM)", person: "persona", house: "casa", pisa: "Torre di Pisa", liberty: ["Statua della", "Libertà"],
       desc: (h, d, c) => `Questo albero: altezza ${h}, circonferenza ${c}, diametro del tronco ${d}.`,
       typSpecies: (h, d, sp, r0) => `Tronco tipico per ${sp} alto ${h}: diametro ${d} (altezza/circonferenza = ${r0}, mediana dei dati OSM per la specie).`,
       typAll: (h, d, r0) => `Tronco tipico di un albero alto ${h}: diametro ${d} (altezza/circonferenza = ${r0}, mediana di tutti i dati OSM).`,
       thin: "Il tronco di questo albero è più sottile di 1 px a questa scala: è disegnato largo 1 px, sotto la freccia.",
       thinTyp: "Il tronco tipico è più sottile di 1 px a questa scala: è disegnato largo 1 px.",
       and: " e ", refs: x => `Riferimenti: ${x}.`,
-      ref: { person: a => `una persona alta ${a}`, house: a => `una casa di due piani alta ${a}`, pisa: a => `la Torre di Pisa, alta ${a}` },
+      ref: { person: a => `una persona alta ${a}`, house: a => `una casa di due piani alta ${a}`, pisa: a => `la Torre di Pisa, alta ${a}`, liberty: a => `la Statua della Libertà, alta ${a} con il piedistallo` },
       // riferimenti di larghezza dietro il tronco (CMP_BACK): nome nel disegno, «della lunghezza …», riga dei riferimenti
       behind: "dietro il tronco", front: "davanti al tronco",
       back: { dino: { name: "sauropode", of: "di un sauropode", ref0: "Il sauropode", ref: (w, h, pos) => `un sauropode ${pos} (Giraffatitan, lungo circa ${w}, alto circa ${h})` },
@@ -2066,14 +2066,14 @@ const I18N = {
       svg: "Scale drawing of the trunk, described below",
       same: "The trunk is as wide as the typical one for the species, within 10%.",
       times: k => `The trunk diameter is ${k} times the typical one for the species.`,
-      tree: "this tree", typical: "typical", typicalFor: "typical for", osmMedian: "(OSM median)", person: "person", house: "house", pisa: "Tower of Pisa",
+      tree: "this tree", typical: "typical", typicalFor: "typical for", osmMedian: "(OSM median)", person: "person", house: "house", pisa: "Tower of Pisa", liberty: ["Statue", "of Liberty"],
       desc: (h, d, c) => `This tree: height ${h}, circumference ${c}, trunk diameter ${d}.`,
       typSpecies: (h, d, sp, r0) => `Typical trunk for a ${h} tall ${sp}: diameter ${d} (height/circumference = ${r0}, median of OSM data for the species).`,
       typAll: (h, d, r0) => `Typical trunk of a ${h} tall tree: diameter ${d} (height/circumference = ${r0}, median of all OSM data).`,
       thin: "The trunk of this tree is thinner than 1 px at this scale: it is drawn 1 px wide, below the arrow.",
       thinTyp: "The typical trunk is thinner than 1 px at this scale: it is drawn 1 px wide.",
       and: " and ", refs: x => `References: ${x}.`,
-      ref: { person: a => `a ${a} tall person`, house: a => `a ${a} tall two-storey house`, pisa: a => `the ${a} tall Leaning Tower of Pisa` },
+      ref: { person: a => `a ${a} tall person`, house: a => `a ${a} tall two-storey house`, pisa: a => `the ${a} tall Leaning Tower of Pisa`, liberty: a => `the Statue of Liberty, ${a} tall with its pedestal` },
       behind: "behind the trunk", front: "in front of the trunk",
       back: { dino: { name: "sauropod", of: "of a sauropod", ref0: "The sauropod", ref: (w, h, pos) => `a sauropod ${pos} (Giraffatitan, about ${w} long, about ${h} tall)` },
         b747: { name: "Boeing 747", of: "of a Boeing 747", ref0: "The Boeing 747", ref: (w, h, pos) => `a Boeing 747 ${pos} (${w} long, ${h} tall)` },
@@ -8261,7 +8261,7 @@ document.addEventListener("click", e => document.querySelectorAll(".pop.open").f
 // ---- Tronco a confronto (issue #14): per i check sul rapporto altezza/circonferenza un pulsante accanto al messaggio
 // apre una finestra con un disegno in scala: il tronco dell'albero (alto height, largo il diametro), il tronco tipico
 // alla stessa altezza, una persona e, per gli alberi oltre 5 m, una casa di due piani; oltre 40 m la Torre di Pisa al
-// posto della persona; con un tronco di diametro oltre 5 m un riferimento di larghezza dietro il tronco (sauropode,
+// posto della persona, oltre 70 m la Statua della Libertà al posto della torre; con un tronco di diametro oltre 5 m un riferimento di larghezza dietro il tronco (sauropode,
 // Boeing 747 o Colosseo: CMP_BACK). Usa solo i dati della feature
 // (height, hc_circ, hc_ratio, sp_ratio, species, diam_used: fetch_trees.py).
 // Rapporto altezza/circonferenza tipico per i check too_slender e too_stocky: la mediana di tutti gli alberi OSM con le
@@ -8289,6 +8289,21 @@ const CMP_PISA_SVG = (() => {
   for (let j = 0; j < 3; j++) holes += arch(3.525 + 3.325 * j, 8.5, 1.8, 3.6);
   return `<path d="M0 56V10h2V0h11.5v10h2v46z" fill="var(--cmp-ref)"/><path d="${holes}" fill="var(--cmp-bg)"/>`;
 })();
+// Statua della Libertà (issue #84): con il piedistallo 73 m (piedistallo 27,13 m + statua 46,05 m; i 93 m di solito
+// citati comprendono la base a stella di Fort Wood, che non si disegna), larga 22 m. Oltre CMP_LIB_FROM prende il posto
+// della Torre di Pisa: i riferimenti restano due (casa e statua)
+const CMP_LIB_H = 73.18, CMP_LIB_W = 22.07, CMP_LIB_FROM = 70;
+// sagoma in metri, dal contorno del modello 3D (vedi sotto) visto di fronte: statua sul piedistallo; in colore di sfondo
+// lo stacco tra statua e piedistallo, due cornici e tre finestre del piedistallo
+const CMP_LIB_SVG = `<path d="M8.23 0L8.69 0L8.69 3.2L9.6 3.66L9.6 4.57L8.69 5.03L8.69 6.4L9.15 6.4L9.15 8.23L8.69 8.23L9.15 12.81L10.52 12.81L10.06 11.43L10.98 12.35L11.89 12.35L11.89 11.43L12.81 11.43L12.81 12.35L13.72 12.35L14.64 11.43L14.18 12.81L15.55 12.81L14.64 13.72L16.47 13.72L16.47 14.18L14.64 14.64L14.64 15.55L14.18 15.55L14.64 16.01L14.18 18.3L14.64 18.3L14.64 19.67L15.55 20.58L16.01 24.24L16.92 24.24L16.92 23.33L18.3 21.5L21.04 22.87L20.58 26.53L18.75 27.9L18.3 29.27L17.38 28.81L16.92 30.19L16.47 30.19L16.47 37.05L16.01 37.05L16.47 37.5L16.01 37.96L16.47 41.16L15.55 42.08L15.55 46.19L16.47 47.11L16.47 48.94L17.84 48.94L17.84 51.23L18.3 51.23L17.84 53.06L18.75 53.06L18.3 54.43L18.75 54.43L19.21 65.4L19.67 65.4L19.67 66.32L20.58 66.32L20.58 67.69L20.12 67.69L20.58 69.06L20.12 69.52L21.95 69.98L21.5 73.18L0.46 73.18L0.46 71.35L0 71.35L0 69.98L1.83 69.52L1.37 69.06L1.37 68.15L1.83 68.15L1.37 66.32L2.29 66.32L2.29 65.4L2.74 65.4L3.2 54.43L3.66 54.43L3.2 53.06L4.12 53.06L4.12 52.14L3.66 52.14L4.12 48.94L5.49 48.94L5.49 46.19L6.4 45.74L6.4 44.37L6.86 44.37L7.32 32.93L6.86 32.93L6.4 30.19L6.86 30.19L7.78 27.9L6.4 27.44L6.4 26.07L6.86 26.07L6.86 22.41L6.4 22.41L6.86 19.67L6.4 19.67L6.4 18.3L5.95 18.3L5.95 16.47L7.32 15.09L7.32 12.81L6.86 12.81L6.86 10.98L7.32 10.98L6.86 5.95L7.32 5.95L7.32 5.03L6.4 4.57L6.4 3.66L7.32 3.2L7.32 0.46L8.23 0.46zM10.06 14.64L9.6 14.64L9.6 16.47L10.52 16.01z" fill="var(--cmp-ref)" fill-rule="evenodd"/>`
+  + `<path d="M0 48.7h22v.5H0zM0 53h22v.45H0zM0 65.2h22v.45H0zM7.1 55.5h1.5v5.5H7.1zM10.3 55.5h1.5v5.5h-1.5zM13.5 55.5h1.5v5.5h-1.5z" fill="var(--cmp-bg)"/>`;
+// con il disegno dettagliato (almeno un albero di SeedThree) torre e statua sono la vista di lato di un modello 3D di
+// 3DMR (CC0): la torre https://3dmr.eu/model/112, già inclinata; la statua https://3dmr.eu/model/74, colorata a fasce
+// (granito, rame, fiamma). Le immagini le fa seedthree/landmarks.mjs, che stampa le loro misure in metri: larghe w
+// (tutto l'ingombro, con la pendenza), alte h dal terreno alla cima del modello. ST_DIR: js/drawing.js
+const CMP_REF_IMG = { pisa: { url: ST_DIR + "pisa.webp", w: 19.97, h: 57.06 }, liberty: { url: ST_DIR + "liberty.webp", w: 22.07, h: 73.18 } };
+// immagini da caricare con quelle degli alberi, per l'albero più alto della finestra (le stesse soglie di compareSvg)
+const cmpRefImgs = h => h > CMP_LIB_FROM ? [CMP_REF_IMG.liberty.url] : h > CMP_PISA_FROM ? [CMP_REF_IMG.pisa.url] : [];
 // persona e casa si tolgono quando, alla scala del disegno, sarebbero più basse di così (albero alto o tronco largo)
 const CMP_REF_MIN_PX = 7;
 // Riferimenti di larghezza per i tronchi con diametro oltre CMP_BACK_FROM (CMP_BACK, dal più piccolo): si disegnano
@@ -8429,6 +8444,7 @@ function compareSvg(d, label) {
   const spT = (!multi && d.sp) || "";
   const sp = spT.length <= 20 ? spT : (s => s.length <= 22 ? s : s.slice(0, 21) + "…")(spT.replace(/^(\S)\S+ /, "$1. "));
   const kinds = trees.map(t => cmpBark(t.s, t.c));
+  const detailed = trees.some(t => t.st);   // disegno dettagliato: anche Torre di Pisa e Statua della Libertà (CMP_REF_IMG)
   // back: il riferimento di larghezza (CMP_BACK) sta dietro il tronco (con più alberi, dietro il più largo), nello
   // stesso spazio (largo e alto quanto il più grande dei due)
   const bi = dias.indexOf(Math.max(...dias)), dia = dias[bi];
@@ -8438,7 +8454,8 @@ function compareSvg(d, label) {
   let items = [
     !col && maxH <= CMP_PISA_FROM && { k: "person", w: CMP_PERSON_W, h: CMP_PERSON_H, min: 52, t: [L.cmp.person, cmpM(CMP_PERSON_H)] },
     maxH > CMP_HOUSE_FROM && { k: "house", w: CMP_HOUSE_W, h: CMP_HOUSE_H, min: 52, t: [L.cmp.house, cmpM(CMP_HOUSE_H)] },
-    maxH > CMP_PISA_FROM && { k: "pisa", w: CMP_PISA_W, h: CMP_PISA_H, min: 64, t: [L.cmp.pisa, cmpM(CMP_PISA_H)] },
+    maxH > CMP_PISA_FROM && maxH <= CMP_LIB_FROM && { k: "pisa", w: detailed ? CMP_REF_IMG.pisa.w : CMP_PISA_W, h: CMP_PISA_H, min: 64, t: [L.cmp.pisa, cmpM(CMP_PISA_H)] },
+    maxH > CMP_LIB_FROM && { k: "liberty", w: CMP_LIB_W, h: CMP_LIB_H, min: 72, nm: 2, t: [...L.cmp.liberty, cmpM(Math.round(CMP_LIB_H))] },   // nome su due righe (nm)
     ...trees.map((t, i) => col && i === bi ? { k: "tree", i, w: Math.max(dia, back.w), h: Math.max(t.h, back.h), min: 140 }
       : { k: "tree", i, w: t.st ? t.st.v.side.w * t.st.u * t.st.kx : dias[i], h: t.h, min: multi ? 84 : 72, t: [treeName(i), treeDia(i)] }),
     diaT && { k: "typ", w: d.stT ? d.stT.v.side.w * d.stT.u * d.stT.kx : diaT, h: d.h, min: 104, t: d.sp ? [L.cmp.typicalFor, sp, "⌀ " + cmpD(diaT)] : [L.cmp.typical, L.cmp.osmMedian, "⌀ " + cmpD(diaT)] }
@@ -8478,8 +8495,13 @@ function compareSvg(d, label) {
       out += cmpPersonSvg(cx - it.w * s / 2, GY, s);
     } else if (it.k === "house") {   // sagoma di 6 × 7 m (js/drawing.js)
       out += cmpHouseSvg(cx - it.w * s / 2, GY, s);
+    } else if ((it.k === "pisa" || it.k === "liberty") && detailed) {   // dettagliate: l'immagine parte dal terreno, alta quanto il modello
+      const I = CMP_REF_IMG[it.k];
+      out += `<image href="${I.url}" x="${f(cx - it.w * s / 2)}" y="${f(GY - I.h * s)}" width="${f(it.w * s)}" height="${f(I.h * s)}" preserveAspectRatio="none"/>`;
+    } else if (it.k === "liberty") {
+      out += `<g transform="translate(${f(cx - it.w * s / 2)} ${f(GY - it.h * s)}) scale(${f(s)})">${CMP_LIB_SVG}</g>`;
     } else if (it.k === "pisa") {   // skewX sposta la base rispetto alla cima: l'altezza resta 56 m, la base sul terreno
-      out += `<g transform="translate(${f(cx - it.w * s / 2)} ${f(GY - it.h * s)}) scale(${f(s)}) skewX(${CMP_PISA_LEAN})">${CMP_PISA_SVG}</g>`;
+      out +=`<g transform="translate(${f(cx - it.w * s / 2)} ${f(GY - it.h * s)}) scale(${f(s)}) skewX(${CMP_PISA_LEAN})">${CMP_PISA_SVG}</g>`;
     } else {
       const tree = it.k === "tree", t = tree ? trees[it.i] : null, isBack = tree && col && it.i === bi;
       const tw = tree ? dias[it.i] : d.stT ? diaT : it.w, th = tree ? t.h : it.h;   // con il Colosseo (o il disegno dettagliato) lo spazio è più grande del tronco
@@ -8512,7 +8534,7 @@ function compareSvg(d, label) {
         out += cmpTrunk(box, w, cmpBark(spT, diaT * Math.PI), "typ");   // che rappresenta (marrone per la mediana di tutti gli alberi)
       }
     }
-    out += (it.t || []).map((t, n) => `<text x="${f(cx)}" y="${GY + 13 + 12 * n}" text-anchor="middle"${n ? ' class="m"' : ""}${n === 1 && it.k === "typ" && d.sp ? ' font-style="italic"' : ""}>${esc(t)}</text>`).join("");
+    out += (it.t || []).map((t, n) => `<text x="${f(cx)}" y="${GY + 13 + 12 * n}" text-anchor="middle"${n >= (it.nm || 1) ? ' class="m"' : ""}${n === 1 && it.k === "typ" && d.sp ? ' font-style="italic"' : ""}>${esc(t)}</text>`).join("");
   }
   // barra della scala: la lunghezza «tonda» (1, 2, 5 × 10ⁿ m) più grande che sta in 90 px
   const p10 = 10 ** Math.floor(Math.log10(90 / s)), bar = [5, 2, 1].find(k => k * p10 * s <= 90) * p10, by = H - 6, bx = f(PAD + bar * s);
@@ -8537,10 +8559,10 @@ function openCompare(btn) {
     // di schermo, che leggono poi i paragrafi sotto il disegno
     const g = compareSvg(D ? { ...d, st: D.st, stT: D.stT } : d, T.svg), ln = [...lines];
     // la riga dei riferimenti elenca solo quelli disegnati (persona e casa possono mancare: CMP_REF_MIN_PX)
-    const refM = { person: [cmpM(CMP_PERSON_H)], house: [cmpM(CMP_HOUSE_H)], pisa: [cmpM(CMP_PISA_H)] };
-    // il riferimento dietro il tronco prima della Torre di Pisa, il cui testo ha già una virgola
+    const refM = { person: [cmpM(CMP_PERSON_H)], house: [cmpM(CMP_HOUSE_H)], pisa: [cmpM(CMP_PISA_H)], liberty: [cmpM(Math.round(CMP_LIB_H))] };
+    // il riferimento dietro il tronco prima della Torre di Pisa o della Statua della Libertà, il cui testo ha già una virgola
     const refList = g.refs.map(k => T.ref[k](...refM[k])), B = g.back && T.back[g.back.k];
-    if (B) refList.splice(g.refs.includes("pisa") ? refList.length - 1 : refList.length, 0, B.ref(cmpM(g.back.w), cmpM(g.back.h), g.front ? T.front : T.behind));
+    if (B) refList.splice(g.refs.some(k => k === "pisa" || k === "liberty") ? refList.length - 1 : refList.length, 0, B.ref(cmpM(g.back.w), cmpM(g.back.h), g.front ? T.front : T.behind));
     const refs = refList.length ? T.refs(refList.length > 1 ? refList.slice(0, -1).join(", ") + T.and + refList.at(-1) : refList[0]) + " " : "";
     // con il riferimento dietro il tronco: il diametro del tronco rispetto alla sua lunghezza, come frazione semplice se
     // ce n'è una entro il 10%, altrimenti in percentuale; entro il 5% «circa uguale», oltre «volte»
@@ -8564,7 +8586,7 @@ function openCompare(btn) {
   // Quello della mediana di tutti gli alberi resta sempre schematico
   stSetup(draw, M => { const st = d.c / Math.PI <= CMP_BACK_FROM && stSideOf(M, d); if (!st) return null;
     const stT = d.sp && d.r0 ? stSideOf(M, { ...d, c: d.h / d.r0, w: d.rc ? d.h / d.r0 * d.rc : 0 }) : null;
-    return { st, stT, urls: [stSideImg(st), stImg(st.S, "bark"), ...(stT ? [stSideImg(stT)] : [])] }; });
+    return { st, stT, urls: [stSideImg(st), stImg(st.S, "bark"), ...(stT ? [stSideImg(stT)] : []), ...cmpRefImgs(d.h)] }; });
   document.getElementById("cmp-title").textContent = T.title;
   cmpOpener = btn;
   hashCmp = "side"; setHash();
@@ -8592,9 +8614,9 @@ function openCompareTop(btn, list) {
   // D.sts: il disegno dettagliato di ogni albero (null: resta schematico)
   const draw = D => {
     const g = compareSvg(D ? { trees: d.trees.map((t, i) => ({ ...t, st: D.sts[i] })) } : d, T.svgTop);
-    const refM = { person: [cmpM(CMP_PERSON_H)], house: [cmpM(CMP_HOUSE_H)], pisa: [cmpM(CMP_PISA_H)] };
+    const refM = { person: [cmpM(CMP_PERSON_H)], house: [cmpM(CMP_HOUSE_H)], pisa: [cmpM(CMP_PISA_H)], liberty: [cmpM(Math.round(CMP_LIB_H))] };
     const refList = g.refs.map(k => T.ref[k](...refM[k])), B = g.back && T.back[g.back.k];
-    if (B) refList.splice(g.refs.includes("pisa") ? refList.length - 1 : refList.length, 0, B.ref(cmpM(g.back.w), cmpM(g.back.h), g.front ? T.front : T.behind));
+    if (B) refList.splice(g.refs.some(k => k === "pisa" || k === "liberty") ? refList.length - 1 : refList.length, 0, B.ref(cmpM(g.back.w), cmpM(g.back.h), g.front ? T.front : T.behind));
     const refs = refList.length ? T.refs(refList.length > 1 ? refList.slice(0, -1).join(", ") + T.and + refList.at(-1) : refList[0]) + " " : "";
     const sts = D ? D.sts.filter(Boolean) : [];
     const notes = [d.trees.some(t => t.warn) && T.topWarn, d.trees.some(t => t.est) && T.topEstNote, d.trees.some(t => !t.c) && T.topNoTrunkNote,
@@ -8604,7 +8626,8 @@ function openCompareTop(btn, list) {
   };
   // dettagliati solo gli alberi delle specie con il modello, con il tronco (misurato o stimato) e senza riferimento dietro
   stSetup(draw, M => { const sts = d.trees.map(t => t.c > 0 && t.c / Math.PI <= CMP_BACK_FROM && stSideOf(M, t) || null);
-    return sts.some(Boolean) ? { sts, urls: sts.filter(Boolean).flatMap(st => [stSideImg(st), stImg(st.S, "bark")]) } : null; });
+    return sts.some(Boolean) ? { sts, urls: [...sts.filter(Boolean).flatMap(st => [stSideImg(st), stImg(st.S, "bark")]),
+      ...cmpRefImgs(Math.max(...d.trees.map(t => t.h)))] } : null; });
   document.getElementById("cmp-title").textContent = T.topTitle(d.trees.length);
   cmpOpener = btn;
   dlg.showModal();

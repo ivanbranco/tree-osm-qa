@@ -12,7 +12,7 @@ The drawing is a model of the species, not of the tree: it does not reproduce it
 
 When at least one tree of the window has a detailed drawing, an icon appears in the header next to ×: a circle cut diagonally, half flat brown and half wood with rings, and the window shows the detailed drawing (icon pressed, blue border). Pressed again, the window shows the schematic drawing; once more, the detailed one. Each window opens with the detailed drawing, also from the `compare=` address parameter: the choice is not remembered. The images (10–60 KB each) are loaded when the window opens; until they arrive, the schematic drawing stays.
 
-* **Trunk comparison** and **the three tallest**: the tree from the side, as tall as `height`, with the crown as wide as `diameter_crown` (without it, the typical crown of the model, and a note says so). The trunk is drawn by the page with the mapped circumference at 1.3 m, the shape of the trunk of the model (narrowing upwards, flaring at the base) and the bark of the species; it is behind the crown, and in front of it below the first branch. The typical tree of the species is drawn in the same way, desaturated and lighter: the same model and height, with the typical circumference (height ÷ the median height/circumference of the species) and the typical crown for that circumference (× the median crown diameter/circumference of the species; for a species without it, the typical crown of the model), and a note gives its crown diameter; when the model cannot represent it (same rules as below), it stays schematic, and so does the typical trunk of all trees (OSM median). The references (person, house, Tower of Pisa) stay as in the schematic drawing. Among the three tallest, a tree without a detailed drawing stays schematic, and a note says so; an estimated trunk is drawn lighter, as in the schematic drawing
+* **Trunk comparison** and **the three tallest**: the tree from the side, as tall as `height`, with the crown as wide as `diameter_crown` (without it, the typical crown of the model, and a note says so). The trunk is drawn by the page with the mapped circumference at 1.3 m, the shape of the trunk of the model (narrowing upwards, flaring at the base) and the bark of the species; it is behind the crown, and in front of it below the first branch. The typical tree of the species is drawn in the same way, desaturated and lighter: the same model and height, with the typical circumference (height ÷ the median height/circumference of the species) and the typical crown for that circumference (× the median crown diameter/circumference of the species; for a species without it, the typical crown of the model), and a note gives its crown diameter; when the model cannot represent it (same rules as below), it stays schematic, and so does the typical trunk of all trees (OSM median). The person and the house stay as in the schematic drawing; the Leaning Tower of Pisa (trees taller than 40 m) and the Statue of Liberty (taller than 70 m) become the side view of a 3D model, in natural colours, the tower with its real lean (see [Landmarks](#landmarks)). Among the three tallest, a tree without a detailed drawing stays schematic, and a note says so; an estimated trunk is drawn lighter, as in the schematic drawing
 * **Trunk from above** and **the three thickest trunks**: the trunk cut at 1.3 m, seen from above, without leaves: the wood-coloured circle is the mapped circumference, and around it the bark of the model below that height (the flare at the base). The wood has a few growth rings; for palms (`rings: 0` in `manifest.json`), which have none, it has scattered dots, the vascular bundles of the stem, closer together towards the edge. The three thickest are side by side, at the same scale, each with the outline of its position and its number above, instead of one inside the other
 * **The three widest crowns**: the crowns seen from above, side by side at the same scale, with their natural colours and the circle of `diameter_crown` around each
 
@@ -57,6 +57,22 @@ The classes and the limits (steps, height and crown/height limits, the stockiest
 * **Adding a species**: add it to `species.json` (Latin name and key of the SeedThree preset), run `npm run bake` and check the drawings before publishing them. `npm run bake -- --only=datePalm` (SeedThree keys, separated by commas) works only on those species and leaves the others in `manifest.json` as they are. Some SeedThree presets are not a tree with one trunk, and the bake cannot fit them to the measurements: the common hornbeam (a young coppiced stool, 1–2 m tall), the common juniper (a shrub), the raspberry and the saguaro. They are listed in `skip` in `species.json`, and the lists of missing species (`npm run bake`, `scripts/status.py`, the "Update reference lists" summary) leave them out
 * **Changing the version of SeedThree**: change `commit` in `species.json` and run `npm run bake -- --all` (redraws everything); SeedThree is still an alpha version and a new version can change the look of the models
 
+### Landmarks
+
+The detailed references are side views of models from the [3D Model Repository](https://3dmr.eu), from the ground to the top of the model:
+
+* `seedthree/img/pisa.webp`: [Leaning Tower of Pisa](https://3dmr.eu/model/112) (revision 2), seen from the east. The model is simpler than the real tower: its galleries have columns without arches
+* `seedthree/img/liberty.webp`: [Statue of Liberty](https://3dmr.eu/model/74) (revision 1), seen from the front: the statue and its pedestal, without the star-shaped base of Fort Wood. The model has no scale and no colours: it is brought to 73.18 m (pedestal 27.13 m + statue 46.05 m) and coloured by height (granite, oxidised copper, gilded flame). The usual 93 m includes the base of Fort Wood
+
+They are made by:
+
+```
+cd seedthree
+npm run landmarks
+```
+
+which downloads the models into `seedthree/vendor/` (not in the repository), draws them with Chrome and prints the width and height of each image in metres (19.97 × 57.06 m and 22.07 × 73.18 m). If a model or its revision changes (`MODELS` in `seedthree/landmarks.mjs`), these values go in `CMP_REF_IMG` in `index.html`. `npm run bake` does not touch these images. The schematic outline of the statue in `index.html` (`CMP_LIB_SVG`) was traced from the same model.
+
 ### Checks in the Actions
 
 No Action makes or changes the images; two of them only write a few lines in their summary (`scripts/seedthree_report.py`, which reads the data already in the repository):
@@ -67,3 +83,5 @@ No Action makes or changes the images; two of them only write a few lines in the
 ## License
 
 SeedThree © SkyeShark, [MIT License](https://github.com/SkyeShark/SeedThree/blob/main/LICENSE) (copied in `seedthree/img/SeedThree-LICENSE.txt`): the images in `seedthree/img/` are renders of its models, with its bark textures.
+
+The Tower of Pisa (`seedthree/img/pisa.webp`) is a render of [Leaning Tower of Pisa](https://3dmr.eu/model/112) by ysimonx on the 3D Model Repository, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), with CC0 textures from ambientCG. The Statue of Liberty (`seedthree/img/liberty.webp`, and the outline of the schematic drawing) comes from [Statue of Liberty](https://3dmr.eu/model/74), contributed by phandangle on the 3D Model Repository (model by vikramart2001 on Sketchfab), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
