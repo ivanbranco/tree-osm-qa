@@ -1757,11 +1757,11 @@ def feature_failures():
         return out + [f"ERRORE: to_feature dei membri si è fermata: {type(e).__name__}: {e}"]
     # uscita rapida degli alberi con il solo tag natural (bare_feature): stesse proprietà, nello stesso ordine, del
     # percorso completo; in Italia e fuori, membro di un insieme omogeneo o no, con e senza data; anche dentro un
-    # edificio (9031, FIXTURES["IN_BUILDING"]) e in un'area con access=* (9041, FIXTURES["AREA_ACCESS"]), che non
-    # devono prendere la scorciatoia (prima del 01/12/2026 un albero con il solo natural=tree dentro un edificio non
-    # era segnalato)
+    # edificio (9031, FIXTURES["IN_BUILDING"]), in un'area con access=* (9041, FIXTURES["AREA_ACCESS"]) e collegati
+    # da iNaturalist con il campo (9021, 7700031), che non devono prendere la scorciatoia (prima del 01/12/2026 un
+    # albero con il solo natural=tree dentro un edificio non era segnalato)
     for nat in ("tree", "tree_stump"):
-        for i in (MEMBER, 9002, 3000000000, 9031, 9041):
+        for i in (MEMBER, 9002, 3000000000, 9031, 9041, 9021, 7700031):
             for italy, extra in ((True, {}), (False, {"timestamp": "2026-11-15T10:00:00Z"})):
                 ft.IN_ITALY, ft.COUNTRY = italy, "IT" if italy else "FR"
                 el = {**node(i, {"natural": nat}), **extra}
@@ -1783,6 +1783,13 @@ def feature_failures():
     # «Dentro un edificio» anche per un albero con il solo natural=tree (la scorciatoia di bare_feature saltava i check)
     if "|in_building|" not in (got := ft.to_feature(node(9031, {"natural": "tree"}))["properties"]["issues"]):
         out.append(f"FALLITO: albero con il solo natural=tree dentro un edificio (id 9031) non segnalato\n  uscito:  {got}")
+    # consiglio sulla specie da iNaturalist anche per un albero con il solo natural=tree collegato con il campo (fuori
+    # da un'area con access=*: prima del 06/12/2026 la scorciatoia di bare_feature lo saltava)
+    ft.INAT["osm"]["9045"] = [36]
+    got = ft.to_feature(node(9045, {"natural": "tree"}))["properties"]
+    del ft.INAT["osm"]["9045"]
+    if got.get("hint_inat_sp") != "Pinus pinea|36|" or got.get("inat_x") != "36":
+        out.append(f"FALLITO: albero con il solo natural=tree collegato da iNaturalist (id 9045) senza consiglio\n  uscito:  {got}")
     # riga «Accesso» della scheda (issue #114): l'albero senza access=* (anche con il solo tag natural) ha l'access
     # dell'area; con access=* l'area compare solo nel contrasto (access_conflict)
     for tags, i, want in (({"natural": "tree"}, 9041, ("way/41", "access", "private")),

@@ -4869,10 +4869,13 @@ def to_feature(el, fast=True):
     # uscita rapida: più di metà degli alberi ha il solo tag natural, e il risultato non dipende da altro che da id,
     # data e posizione. Non per i membri di un insieme omogeneo MASAF (mg, chioma dei monumentali); i ceppi membri
     # invece non cambiano. Nemmeno per gli alberi dentro un edificio (in_building) o in un'area con access=* (riga
-    # «Accesso» della scheda), che hanno un errore o proprietà in più
+    # «Accesso» della scheda), che hanno un errore o proprietà in più, né per quelli collegati da un'osservazione di
+    # iNaturalist con il campo (inat_x, foto, check e consigli hint_inat_*: prima del 06/12/2026 un albero con il
+    # solo natural=tree non aveva il consiglio sulla specie di iNaturalist)
     if (fast and len(t) == 1 and (nat := t.get("natural")) in ("tree", "tree_stump")
             and (nat == "tree_stump" or not MASAF_GROUPS.get(el["id"]))
-            and el["id"] not in IN_BUILDING and el["id"] not in AREA_ACCESS):
+            and el["id"] not in IN_BUILDING and el["id"] not in AREA_ACCESS
+            and str(el["id"]) not in (INAT.get("osm") or {})):
         return bare_feature(el, nat)
     p = {k: t[k] for k in KEEP if k in t}
     # albero su un tetto o una terrazza (min_height_m): "height" è l'altezza dell'albero, che il sito usa per disegno,
@@ -5761,14 +5764,29 @@ def ql_in_rel(rel, geom):
 QLEVER_OFF = None
 
 
-def qlever(q):
-    """Righe di una query a QLever ({variabile: valore}); un secondo tentativo dopo 30 s, poi solleva l'eccezione."""
+def qlever_oversized(e):
+    """Se l'errore e è QLever che chiede almeno il doppio della memoria libera («Tried to allocate 98.1 GB, but only
+    40 GB were available»: la stessa cifra a ogni tentativo e in regioni diverse, 6/12/2026)."""
+    m = re.search(r"allocate ([\d.]+) GB, but only ([\d.]+) GB", str(e))
+    return bool(m) and float(m[1]) >= 2 * float(m[2])
+
+
+def qlever_retry(e):
+    """Se dopo l'errore e vale la pena di riprovare la stessa query. No dopo un timeout (la query rifatta è lenta
+    come prima) né con qlever_oversized; sì per gli altri errori, anche di memoria quando ne manca poca («6.2 GB, but
+    only 4.5 GB», altre query in corso che possono finire)."""
+    return not (QLEVER_OFF or isinstance(e, requests.Timeout) or qlever_oversized(e))
+
+
+def qlever(q, timeout=300):
+    """Righe di una query a QLever ({variabile: valore}); un secondo tentativo dopo 30 s se qlever_retry lo consiglia,
+    poi solleva l'eccezione. timeout: secondi di attesa della risposta."""
     global QLEVER_OFF
     if QLEVER_OFF:
         raise RuntimeError(QLEVER_OFF)
     for attempt in range(2):
         try:
-            r = requests.post(QLEVER_URL, data={"query": QL_PREFIX + q}, timeout=300,
+            r = requests.post(QLEVER_URL, data={"query": QL_PREFIX + q}, timeout=timeout,
                               headers={**HEADERS, "Accept": "application/sparql-results+json"})
             if r.status_code == 403:
                 QLEVER_OFF = "HTTP 403: QLever rifiuta le richieste da qui"
@@ -5776,8 +5794,8 @@ def qlever(q):
             if not r.ok:    # nel messaggio anche l'inizio della risposta, che spiega il rifiuto
                 raise RuntimeError(f"HTTP {r.status_code}: {' '.join(r.text.split())[:300]}")
             return [{k: v["value"] for k, v in b.items()} for b in r.json()["results"]["bindings"]]
-        except Exception:
-            if attempt or QLEVER_OFF:
+        except Exception as e:
+            if attempt or not qlever_retry(e):
                 raise
             time.sleep(30)
 
@@ -6169,6 +6187,29 @@ def save_feed(slug, els, feats):
 # Soglia: nel test su Vienna (28/11/2026) 287 alberi dentro un edificio, 76 a meno di 1 m dal muro (nodi appoggiati
 # al muro), 211 oltre.
 BUILDINGS_FILE = DATA / "buildings.json"
+# Secondi di attesa della risposta per questa query e per quella di «Accesso dell'area»: quelle riuscite finiscono in
+# meno di un minuto (corsa del 6/12/2026); oltre, si passa alla regione dopo.
+QL_AREA_TIMEOUT = 180
+# In alcune regioni (cechia, giappone, russia-nordoccidentale, tanzania, alta-francia…) QLever rifiuta queste query
+# chiedendo 98,1 GB (qlever_oversized), anche se alberi ed edifici della regione da soli si contano in pochi secondi.
+# Con gli alberi della regione in una sottoquery la query riesce (cechia: 123 s, 7/12/2026), ma è più lenta anche
+# dove la query diretta è veloce (Vienna: 84 s contro 4): si usa solo dopo quell'errore (ql_area_rows), con
+# QL_SUB_TIMEOUT secondi di attesa.
+QL_SUB_TIMEOUT = 600
+
+
+def ql_area_rows(select, trees, rest, label):
+    """Righe di una query «alberi della regione (trees, che lega ?tree e ?gt) + rest», per «Dentro un edificio» e
+    «Accesso dell'area»: prima la query diretta, dopo l'errore di qlever_oversized la stessa con trees in una
+    sottoquery. select: le variabili da restituire."""
+    try:
+        return qlever(f"SELECT {select} WHERE {{\n{trees}\n{rest}\n}}", QL_AREA_TIMEOUT)
+    except RuntimeError as e:
+        if not qlever_oversized(e):
+            raise
+        print(f"{label}: QLever chiede troppa memoria, si riprova con gli alberi della regione in una sottoquery",
+              flush=True)
+    return qlever(f"SELECT {select} WHERE {{\n{{ SELECT ?tree ?gt WHERE {{\n{trees}\n}} }}\n{rest}\n}}", QL_SUB_TIMEOUT)
 IN_BUILDING_MIN_M = 1.0
 IN_BUILDING_MOVED = 0.5   # m
 IN_BUILDING = {}          # id del nodo -> riga di BUILDINGS_FILE, per la regione che si sta aggiornando (update_region)
@@ -6207,13 +6248,12 @@ def region_buildings(region):
     edificio (geof:sfIntersects: dentro o sul muro), anche a cavallo del confine."""
     rel = region["rel"]
     try:
-        rows = qlever(f"""SELECT ?tree ?gt ?b ?bt ?gb WHERE {{
+        rows = ql_area_rows("?tree ?gt ?b ?bt ?gb", f"""
   ?tree osmkey:natural "tree" ; geo:hasGeometry/geo:asWKT ?gt .
-  {ql_in_rel(rel, "?gt")}
+  {ql_in_rel(rel, "?gt")}""", """
   ?b osmkey:building ?bt ; geo:hasGeometry/geo:asWKT ?gb .
   FILTER geof:sfIntersects(?gt, ?gb)
-  FILTER (?bt != "no" && !CONTAINS(STR(?b), "/node/"))
-}}""")
+  FILTER (?bt != "no" && !CONTAINS(STR(?b), "/node/"))""", region["slug"])
     except Exception as e:
         print(f"{region['slug']}: «Dentro un edificio» non calcolato ({e})")
         return None
@@ -6316,17 +6356,16 @@ def region_access(region):
     rel = region["rel"]
     skip = ", ".join(f'"{a}"' for a in AREA_ACCESS_SKIP_AMENITY)
     try:
-        rows = qlever(f"""SELECT ?tree ?a ?av ?fv ?ga WHERE {{
+        rows = ql_area_rows("?tree ?a ?av ?fv ?ga", f"""
   ?tree osmkey:natural ?nat ; geo:hasGeometry/geo:asWKT ?gt .
   FILTER (?nat IN ("tree", "tree_stump"))
-  {ql_in_rel(rel, "?gt")}
+  {ql_in_rel(rel, "?gt")}""", f"""
   ?a osmkey:access ?av ; geo:hasGeometry/geo:asWKT ?ga .
   FILTER geof:sfIntersects(?gt, ?ga)
   OPTIONAL {{ ?a osmkey:foot ?fv }} OPTIONAL {{ ?a osmkey:highway ?hw }} OPTIONAL {{ ?a osmkey:building ?bd }}
   OPTIONAL {{ ?a osmkey:amenity ?am }}
   FILTER (!CONTAINS(STR(?a), "/node/") && !BOUND(?hw) && (!BOUND(?bd) || ?bd = "no")
-          && (!BOUND(?am) || ?am NOT IN ({skip})))
-}}""")
+          && (!BOUND(?am) || ?am NOT IN ({skip})))""", region["slug"])
     except Exception as e:
         print(f"{region['slug']}: «Accesso dell'area» non calcolato ({e})")
         return None
