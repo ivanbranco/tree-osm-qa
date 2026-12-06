@@ -106,10 +106,13 @@ FIXTURES = {
     "GENUS_NAMES_EXCEPT": {("en", "plane"): {"GB-SCT"}},
     "SPECIES_NAMES": {("pl", "klon zwyczajny"): "Acer platanoides", ("it", "bagolaro"): "Celtis australis",
                       ("en", "english oak"): "Quercus robur", ("fr", "mirabellier"): "Prunus domestica",
-                      ("it", "rosa canina"): "Rosa canina", ("ru", "дуб черешчатый"): "Quercus robur"},
+                      ("it", "rosa canina"): "Rosa canina", ("ru", "дуб черешчатый"): "Quercus robur",
+                      # dal preset JOSM, con la forma in hiragana (ja_species_names)
+                      ("ja", "シラカシ"): "Quercus myrsinifolia", ("ja", "しらかし"): "Quercus myrsinifolia"},
     "SPECIES_NAME_FORM": {("pl", "klon zwyczajny"): "Klon zwyczajny", ("it", "bagolaro"): "Bagolaro",
                           ("en", "english oak"): "English Oak", ("fr", "mirabellier"): "Mirabellier",
-                          ("it", "rosa canina"): "Rosa canina", ("ru", "дуб черешчатый"): "Дуб черешчатый"},
+                          ("it", "rosa canina"): "Rosa canina", ("ru", "дуб черешчатый"): "Дуб черешчатый",
+                          ("ja", "シラカシ"): "シラカシ", ("ja", "しらかし"): "しらかし"},
     "SPECIES_NAME_SSP": {("fr", "mirabellier"): "Prunus domestica subsp. syriaca"},
     "SINGLE_SPECIES": {},
     "MONOTYPIC": {"Quercus": "Quercus robur"},
@@ -1419,6 +1422,11 @@ SP_FIX_CASES = [
     ("species:fr nome di una sottospecie, taxon:subspecies c'è già: solo species",
      {"natural": "tree", "species:fr": "Mirabellier", "taxon:subspecies": "Prunus domestica subsp. syriaca"},
      {"sp_lang_sp": "species:fr=Mirabellier|Prunus domestica", "sp_lang_ssp": None}),
+    # nomi giapponesi del preset JOSM (ja_species_names), anche in hiragana: species, il nome resta com'è
+    ("species:ja nome del preset JOSM: species", {"natural": "tree", "species:ja": "シラカシ"},
+     {"sp_lang_sp": "species:ja=シラカシ|Quercus myrsinifolia"}),
+    ("species:ja nome del preset JOSM in hiragana: species", {"natural": "tree", "species:ja": "しらかし"},
+     {"sp_lang_sp": "species:ja=しらかし|Quercus myrsinifolia"}),
     ("species:xx nome di una specie: niente sottospecie", {"natural": "tree", "species:pl": "Klon zwyczajny"},
      {"sp_lang_ssp": None}),
     ("species:xx nome scientifico di una specie della lista: species e i tag che mancano",
@@ -2118,6 +2126,17 @@ def main():
                        ({"osm3s": {"timestamp_osm_base": "15/11/2026"}}, ""), ({"elements": []}, "")):
         if ft.osm_base(data) != want:
             failures.append(f"FALLITO: osm_base\n  dati:    {data}\n  atteso:  {want!r}\n  uscito:  {ft.osm_base(data)!r}")
+    # nomi giapponesi (ja_species_names): whitelist prima del preset JOSM, anche in katakana e in hiragana
+    for got, want in ((ft.kana_forms("けやき"), ["けやき", "ケヤキ"]), (ft.kana_forms("ソメイヨシノ"), ["ソメイヨシノ", "そめいよしの"]),
+                      (ft.kana_forms("犬槇"), ["犬槇"]), (ft.kana_forms("ヒマラヤスギ"), ["ヒマラヤスギ", "ひまらやすぎ"]),
+                      # モミ (anche il genere) è in species_names_skip: dal preset non vale, in nessuna forma
+                      (ft.ja_species_names({"ヤマザクラ": "Prunus jamasakura"},
+                                           {"ヤマザクラ": "Cerasus jamasakura", "シラカシ": "Quercus myrsinifolia",
+                                            "モミ": "Abies firma", "もみ": "Abies firma"}, ["モミ"]),
+                       {"ヤマザクラ": "Prunus jamasakura", "やまざくら": "Prunus jamasakura",
+                        "シラカシ": "Quercus myrsinifolia", "しらかし": "Quercus myrsinifolia"})):
+        if got != want:
+            failures.append(f"FALLITO: nomi giapponesi\n  atteso:  {want}\n  uscito:  {got}")
     codes = known_codes()
     if uncovered := sorted(codes - covered):
         failures.append("CHECK SENZA CASI: " + ", ".join(uncovered)

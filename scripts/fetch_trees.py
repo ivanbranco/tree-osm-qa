@@ -452,8 +452,37 @@ def genus_name_here(key):
     return not ex or not ({REGION_ISO.upper(), REGION_ISO[:2].upper()} & ex)
 # nomi comuni delle specie (species_names di whitelist.json, scritti a mano): {("pl", "klon zwyczajny"): "Acer
 # platanoides"}; per questi si propone species=<la specie>
+def kana_forms(n):
+    """Un nome giapponese, lo stesso in katakana e lo stesso in hiragana (けやき -> {けやき, ケヤキ}): si scrive in
+    tutti e due i modi. I kanji e il segno ー restano come sono."""
+    kata = "".join(chr(ord(c) + 0x60) if "ぁ" <= c <= "ゖ" else c for c in n)
+    hira = "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in n)
+    return [n] + [f for f in dict.fromkeys((kata, hira)) if f != n]
+
+
+def ja_species_names(wl, preset, skip=()):
+    """Nomi giapponesi delle specie: {nome: specie}. Prima quelli di species_names.ja di whitelist.json (wl), poi
+    quelli del preset JOSM (preset, «species» di names_ja.json, fetch_names_ja.py, issue #127) tranne quelli di skip
+    (species_names_skip.ja di whitelist.json: モミ è anche il genere), in nessuna forma; per ognuno anche la forma in
+    katakana o in hiragana (kana_forms). Un nome già presente non cambia specie."""
+    out = dict(wl)
+    no = {f for n in skip for f in kana_forms(n)}
+    for d in (wl, {n: s for n, s in preset.items() if n not in no}):
+        for n, s in d.items():
+            for f in kana_forms(n):
+                if f not in no or n in wl:
+                    out.setdefault(f, s)
+    return out
+
+
 SPECIES_NAMES = {(lang, n.casefold()): s.split(" subsp. ")[0]
                  for lang, d in _WL.get("species_names", {}).items() for n, s in d.items()}
+# in giapponese anche i nomi del preset JOSM e le forme in katakana o hiragana (ja_species_names)
+_JA_SPECIES = ja_species_names(_WL.get("species_names", {}).get("ja", {}),
+                               load_json(HERE / "names_ja.json").get("species", {}),
+                               _WL.get("species_names_skip", {}).get("ja", []))
+for _n, _s in _JA_SPECIES.items():
+    SPECIES_NAMES.setdefault(("ja", _n.casefold()), _s.split(" subsp. ")[0])
 # nomi che indicano una sottospecie ("Mirabellier": "Prunus domestica subsp. syriaca"): {("fr", "mirabellier"):
 # "Prunus domestica subsp. syriaca"}; per i loro species:xx senza species=* si propone anche taxon:subspecies
 SPECIES_NAME_SSP = {(lang, n.casefold()): s for lang, d in _WL.get("species_names", {}).items()
@@ -461,6 +490,8 @@ SPECIES_NAME_SSP = {(lang, n.casefold()): s for lang, d in _WL.get("species_name
 # gli stessi nomi scritti come in whitelist.json ({("en", "northern red oak"): "Northern Red Oak"}): la correzione con
 # JOSM sistema le maiuscole di species:xx
 SPECIES_NAME_FORM = {(lang, n.casefold()): n for lang, d in _WL.get("species_names", {}).items() for n in d}
+for _n in _JA_SPECIES:   # le forme in katakana o hiragana restano come le ha scritte chi mappa
+    SPECIES_NAME_FORM.setdefault(("ja", _n.casefold()), _n)
 # nomi comuni con un genere certo che indicano anche una specie (genus_of_names di whitelist.json): {"horse chestnut":
 # {"Aesculus"}}, in tutte le lingue. Solo per proporre genus=* al posto di una species=* che è quel nome
 # (species_common_name), non per spostare il nome in genus:xx
