@@ -288,6 +288,7 @@
   #dl,#sp-pages,#overview{flex:none;display:flex;align-items:center;padding:0 6px;cursor:pointer;color:#333}
   #dl[hidden],#overview[hidden]{display:none}
   #count{color:#555;margin-top:6px;font-size:12px}
+  #count:empty{display:none}   /* senza regione scelta resta vuoto e non occupa spazio */
   .card{max-width:260px}
   /* i valori lunghi senza spazi (es. denotation=urbanécole_…) vanno a capo invece di uscire dalla scheda; le etichette no */
   .card dd,.card .bad,.card h3{overflow-wrap:anywhere}
@@ -882,7 +883,7 @@ const I18N = {
     nodeNotInData: n => `nodo ${n} non presente nei dati della regione`,
     nodeNoRegion: n => `nodo ${n} fuori dalle regioni disponibili`,
     nodeNoPos: n => `posizione del nodo ${n} non disponibile da OpenStreetMap`,
-    pickRegion: "Scegli una regione sulla mappa o dal menu", loadingAll: "caricamento di tutti gli alberi…",
+    loadingAll: "caricamento di tutti gli alberi…",
     preparingAll: "preparazione degli alberi…",   /* file già scaricato, MapLibre lo prepara per lo zoom */ loading: name => `Caricamento di ${name}…`,
     countIssues: n => `Alberi problematici in vista: ${n} (ingrandisci per vedere i monumentali)`,
     countMid: n => `Problematici e monumentali in vista: ${n} (ingrandisci per vedere tutti)`,
@@ -1765,7 +1766,7 @@ const I18N = {
     nodeNotInData: n => `node ${n} not in the region's data`,
     nodeNoRegion: n => `node ${n} outside the available regions`,
     nodeNoPos: n => `position of node ${n} not available from OpenStreetMap`,
-    pickRegion: "Choose a region on the map or from the menu", loadingAll: "loading all trees…",
+    loadingAll: "loading all trees…",
     preparingAll: "preparing trees…", loading: name => `Loading ${name}…`,
     countIssues: n => `Trees with errors in view: ${n} (zoom in to see monumental trees)`,
     countMid: n => `Trees with errors and monumental trees in view: ${n} (zoom in to see all)`,
@@ -4089,7 +4090,7 @@ map.on("load", async () => {
   const update = () => {
     renderComp();                                     // scheda Completezza, se aperta
     renderRec();                                      // scheda Alberi da record, se aperta
-    if (!current) { document.getElementById("count").textContent = L.pickRegion; return; }
+    if (!current) { document.getElementById("count").textContent = ""; return; }
     if (document.getElementById("issue").value === "fotoshi") {
       document.getElementById("count").textContent = L.countFotoshi(fmtN(fsInView())); return; }
     const z = map.getZoom(), n = inViewCount();
