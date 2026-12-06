@@ -10449,9 +10449,17 @@
 "palm tree family",
 "palms"
 ],
+"fr": [
+"Palmae",
+"palmacées",
+"Arécacées"
+],
 "it": [
 "albero di palma",
 "palme"
+],
+"ja": [
+"棕櫚科"
 ]
 },
 "fr": "palmier",
@@ -12284,10 +12292,16 @@
 "Q148723": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Nèfle"
+],
+"it": [],
+"ja": []
 },
 "en": "Mespilus",
+"fr": "Mespilus",
 "it": "Mespilus",
+"ja": "セイヨウカリン属",
 "names": [
 "Mespilus"
 ],
@@ -18374,15 +18388,21 @@
 "Ailantus",
 "Chinese cumach"
 ],
+"fr": [
+"Ailante"
+],
 "it": [
 "Ailanti",
 "Albero del paradiso",
 "Ailanto",
 "albero del cielo"
-]
+],
+"ja": []
 },
 "en": "Ailanthus",
+"fr": "Ailanthus",
 "it": "Ailanthus",
+"ja": "ニワウルシ属",
 "names": [
 "Ailanthus"
 ],
@@ -19400,7 +19420,9 @@
 },
 "Q1621080": {
 "en": "olive",
+"fr": "olive",
 "it": "oliva",
+"ja": "オリーブ",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -27739,12 +27761,26 @@
 "en": [
 "Phoenix dactylifera"
 ],
+"fr": [
+"Datier",
+"Phenix dactylifera",
+"Phœnix",
+"Palmier dattier",
+"Phœnix dactylifera",
+"Palmier-dattier",
+"Dattier"
+],
 "it": [
 "palma da datteri"
+],
+"ja": [
+"なつめやし"
 ]
 },
 "en": "date palm",
+"fr": "Phoenix dactylifera",
 "it": "Phoenix dactylifera",
+"ja": "ナツメヤシ",
 "names": [
 "Phoenix dactylifera"
 ],
@@ -35297,6 +35333,7 @@
 },
 "Q396430": {
 "en": "Cedro",
+"fr": "Cedro",
 "it": "Cedro",
 "names": [],
 "ranks": [],
@@ -43220,10 +43257,23 @@
 "St John's-bread",
 "locust-tree"
 ],
-"it": []
+"fr": [
+"carroube",
+"caroubiers",
+"carroubier",
+"kharroubier",
+"caroube",
+"caroubes"
+],
+"it": [],
+"ja": [
+"カロブ"
+]
 },
 "en": "Ceratonia siliqua",
+"fr": "caroubier",
 "it": "Carruba",
+"ja": "キャロブ",
 "names": [
 "Ceratonia siliqua"
 ],
@@ -44966,6 +45016,12 @@
 "Azarole",
 "Azerole"
 ],
+"fr": [
+"Azarolier",
+"Azerolier",
+"Azerole",
+"Azérolier"
+],
 "it": [
 "Azzeruolo",
 "Crataegus aronia",
@@ -44973,9 +45029,11 @@
 "Mespilus azarolus",
 "Lazzeruolo",
 "Azzaruolo"
-]
+],
+"ja": []
 },
 "en": "Crataegus azarolus",
+"fr": "Crataegus azarolus",
 "it": "Crataegus azarolus",
 "names": [
 "Crataegus azarolus"
