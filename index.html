@@ -207,7 +207,6 @@
   #feed-bar svg,.fd-k svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   #feed{margin-top:4px;font-size:13px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
   #feed .note{margin:2px 0}
-  .fd-err{display:flex;align-items:center;gap:4px;font-size:12px;color:#555;margin:6px 0 2px;cursor:pointer}
   #feed h4{margin:10px 0 3px;font-size:12px;font-weight:600;color:#444;text-transform:uppercase;letter-spacing:.03em}
   .fd-it{border-left:3px solid var(--c);padding:3px 6px 3px 7px;margin:3px 0;border-radius:0 4px 4px 0;cursor:pointer;overflow-wrap:anywhere}
   .fd-it:not(.fd-st):hover{background:#f2f2f2}
@@ -651,6 +650,8 @@ const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
 const LOCALES = { it: "it-IT", en: "en-GB", fr: "fr-FR" };
 const hashParams = () => new URLSearchParams(location.hash.slice(1));
+// modalità iNat, #obs=<id>: l'osservazione da aprire sulla mappa (dal Feed del tool QA); letta subito, setHash la toglie
+const HASH_OBS = Number(hashParams().get("obs")) || null;
 const storedLang = () => { try { return localStorage.getItem("lang"); } catch (e) { return null; } };
 const storedUnits = () => { try { const u = localStorage.getItem("units"); return u === "m" || u === "ft" ? u : null; } catch (e) { return null; } };
 const browserLang = (navigator.language || "").slice(0, 2).toLowerCase();
@@ -742,15 +743,17 @@ const I18N = {
     allIssues: "Tutti gli errori", onlyIssues: "Solo gli errori", noIssues: "Nessun errore",
     recentIssues: n => `Modificati negli ultimi ${n} giorni`,
     feed: "Feed",
-    fd: { title: f => `Feed: ${f}`, f: { all: "tutto", post: "post", cs: "modifiche", tree: "alberi", photo: "foto", obs: "osservazioni" },
-      btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche fatte con DendrOSM", tree: "Alberi modificati", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
+    fd: { title: f => `Feed: ${f}`, f: { all: "tutto", post: "post", cs: "modifiche", tree: "alberi con errori", photo: "foto", obs: "osservazioni" },
+      btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche fatte con DendrOSM", tree: "Alberi modificati con errori", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
       kind: { post: "Post", cs: "Modifiche", tree: "Alberi", photo: "Foto", obs: "iNaturalist" },
-      dosTitle: "Modifiche fatte con DendrOSM", inRegions: s => `in ${s}`, byUsers: n => `da ${fmtN(n)} utenti`,
+      dosTitle: "Modifiche fatte con DendrOSM", inRegions: s => `in ${s}`,
+      errTrees: n => n === 1 ? "1 albero modificato con errori" : `${fmtN(n)} alberi modificati con errori`,
+      moreErr: n => n === 1 ? "e 1 altro" : `e altri ${fmtN(n)}`,
       regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`, allPhotos: "Mostra tutte le foto",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Oggi", yesterday: "Ieri", everywhere: "Tutte le regioni", lastDays: n => `ultimi ${n} giorni`,
       treesAt: d => `alberi: dati al ${d}`, loading: "carico…", fail: s => `${s} non risponde`,
-      errOnly: "Solo con errori", none: n => `Niente negli ultimi ${n} giorni.`, noneErr: "Nessun albero con errori.",
+      none: n => `Niente negli ultimi ${n} giorni.`,
       more: n => `Mostra altri (${n})`, noComment: "(senza commento)",
       changesets: n => `${fmtN(n)} changeset`,
       trees: n => n === 1 ? "1 albero modificato" : `${fmtN(n)} alberi modificati`, withErr: n => `${fmtN(n)} con errori`,
@@ -928,11 +931,10 @@ const I18N = {
       allOn: "Anche le nascoste (tasto E): in nero le osservazioni che di solito non compaiono.",
       legHid: "osservazione che di solito non compare",
       hidList: "Di solito non compaiono",
-      hidTitle: "Di solito non compare",
+      hidTitle: "Scarsa accuratezza",
       hidWhy: (why, max) => why === "noAcc" ? "L'osservazione non indica l'accuratezza della posizione."
-        : why === "acc" ? `L'accuratezza della posizione è oltre ${max} m.`
-        : "L'autore permette di aggiungere campi solo ai curatori o solo a sé.",
-      hidShort: (why, acc) => why === "noAcc" ? "accuratezza non indicata" : why === "acc" ? `accuratezza ${acc} m` : "campi non permessi",
+        : `L'accuratezza della posizione è oltre ${max} m.`,
+      hidShort: (why, acc) => why === "noAcc" ? "accuratezza non indicata" : `accuratezza ${acc} m`,
       candTitle: (sp, r) => `${sp} su OSM entro ${r} m`,
       noCandTitle: (sp, r) => `Nessun albero di ${sp} (o del solo genere) su OSM entro ${r} m`,
       openAt: (osm, id) => `Apri questo punto in ${osm} o ${id}`,   // osm, id: link già pronti
@@ -1630,15 +1632,17 @@ const I18N = {
     allIssues: "All errors", onlyIssues: "Errors only", noIssues: "No errors",
     recentIssues: n => `Edited in the last ${n} days`,
     feed: "Feed",
-    fd: { title: f => `Feed: ${f}`, f: { all: "all", post: "posts", cs: "edits", tree: "trees", photo: "photos", obs: "observations" },
-      btn: { all: "All", post: "Posts on Mastodon", cs: "Edits made with DendrOSM", tree: "Edited trees", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
+    fd: { title: f => `Feed: ${f}`, f: { all: "all", post: "posts", cs: "edits", tree: "trees with errors", photo: "photos", obs: "observations" },
+      btn: { all: "All", post: "Posts on Mastodon", cs: "Edits made with DendrOSM", tree: "Edited trees with errors", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
       kind: { post: "Post", cs: "Edits", tree: "Trees", photo: "Photos", obs: "iNaturalist" },
-      dosTitle: "Edits made with DendrOSM", inRegions: s => `in ${s}`, byUsers: n => `by ${fmtN(n)} users`,
+      dosTitle: "Edits made with DendrOSM", inRegions: s => `in ${s}`,
+      errTrees: n => n === 1 ? "1 edited tree with errors" : `${fmtN(n)} edited trees with errors`,
+      moreErr: n => n === 1 ? "and 1 more" : `and ${fmtN(n)} more`,
       regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`, allPhotos: "Show all photos",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Today", yesterday: "Yesterday", everywhere: "All regions", lastDays: n => `last ${n} days`,
       treesAt: d => `trees: data as of ${d}`, loading: "loading…", fail: s => `${s} not responding`,
-      errOnly: "With errors only", none: n => `Nothing in the last ${n} days.`, noneErr: "No trees with errors.",
+      none: n => `Nothing in the last ${n} days.`,
       more: n => `Show more (${n})`, noComment: "(no comment)",
       changesets: n => `${fmtN(n)} ${n === 1 ? "changeset" : "changesets"}`,
       trees: n => n === 1 ? "1 edited tree" : `${fmtN(n)} edited trees`, withErr: n => `${fmtN(n)} with errors`,
@@ -1806,11 +1810,10 @@ const I18N = {
       allOn: "Hidden ones too (E key): the observations that usually do not appear are shown in black.",
       legHid: "observation that usually does not appear",
       hidList: "Usually not shown",
-      hidTitle: "Usually not shown",
+      hidTitle: "Low accuracy",
       hidWhy: (why, max) => why === "noAcc" ? "The observation does not give the accuracy of its location."
-        : why === "acc" ? `The accuracy of the location is over ${max} m.`
-        : "The observer allows only curators, or only themselves, to add fields.",
-      hidShort: (why, acc) => why === "noAcc" ? "accuracy not given" : why === "acc" ? `accuracy ${acc} m` : "fields not allowed",
+        : `The accuracy of the location is over ${max} m.`,
+      hidShort: (why, acc) => why === "noAcc" ? "accuracy not given" : `accuracy ${acc} m`,
       candTitle: (sp, r) => `${sp} on OSM within ${r} m`,
       noCandTitle: (sp, r) => `No ${sp} tree (or genus only) on OSM within ${r} m`,
       openAt: (osm, id) => `Open this spot in ${osm} or ${id}`,
@@ -2444,6 +2447,7 @@ document.getElementById("gh").title = L.github;
 const SIDE_BOXES = ["legend-box", "rank-box", "chart-box", "comp-box", "rec-box", "inat-box", "feed-box"].map(id => document.getElementById(id));
 let onCompToggle = () => {};   // scheda Completezza aperta o chiusa (renderComp, definita quando la mappa è pronta)
 let onInatToggle = () => {};   // scheda delle osservazioni di iNaturalist aperta o chiusa (renderInat)
+let inatFeed = null;           // modalità iNat: apre sulla mappa un'osservazione del Feed (show, dal blocco iNat)
 let onRecToggle = () => {};    // scheda Alberi da record aperta o chiusa (renderRec)
 let onFeed = () => {};         // scheda Feed aperta o chiusa, regione caricata o tolta (renderFeed)
 // Età delle misure (issue #94), rispetto a oggi: prima di AGE_CUT[1] più di 10 anni, da AGE_CUT[1] ad AGE_CUT[0] da 5
@@ -5602,19 +5606,21 @@ map.on("load", async () => {
     for (const l of ["inat-pt", "inat-cl", "inat-cl-n"]) map.moveLayer(l);   // i cerchi sopra gli alberi della specie
     const box = document.getElementById("inat-box"), el = document.getElementById("inat");
     let obs = [], spTrees = [], refOf = new Map(), treesOf = null, state = "", total = 0, lastKey = "", seq = 0, timer, popup = null;
+    // osservazioni aperte dal Feed (inatFeed.show), aggiunte a quelle della vista (vis) se non ci sono già: una caricata
+    // dopo i conteggi può mancare (la vista senza punti nei conteggi non si chiede). Restano finché la regione non
+    // cambia; quella nera (nascosta di solito) solo finché la sua scheda è aperta
+    let extra = [], vis = [];
     const inatCache = [];   // viste già scaricate: { region, all (allObs), box [o, s, e, n], full, obs }
     // Tasto H («Hidden», non scritto nella pagina): anche le osservazioni nascoste di solito, in nero (INAT_HID), con il
     // motivo nella scheda e in un elenco a parte. Si chiedono senza il limite di accuratezza e senza saltare le viste in
     // cui i conteggi non hanno punti; restano fuori quelle con il campo INAT_FIELD, quelle con il campo INAT_SKIP
-    // (già giudicate impossibili da abbinare) e quelle con la posizione non pubblica (oscurata o privata: il punto non
-    // è quello dell'albero). Il nome DendrOSM diventa rosso, come in Expert
+    // (già giudicate impossibili da abbinare), quelle il cui autore non permette i campi a tutti (inatSkipped: nessuno
+    // può scriverci il link) e quelle con la posizione non pubblica (oscurata o privata: il punto non è quello
+    // dell'albero). Il nome DendrOSM diventa rosso, come in Expert
     let allObs = false;
     const INAT_HID = "#000000";
-    const hasSkip = o => (o.ofvs || []).some(v => v.field_id === INAT_SKIP.id);
-    // motivo per cui un'osservazione di solito non compare ("" se compare): accuratezza mancante o oltre INAT_ACC,
-    // campi permessi solo ai curatori o all'autore
-    const hidWhy = o => o.positional_accuracy == null ? "noAcc" : o.positional_accuracy > INAT_ACC ? "acc"
-      : inatSkipped(o) ? "prefs" : "";
+    // motivo per cui un'osservazione di solito non compare ("" se compare): accuratezza mancante o oltre INAT_ACC
+    const hidWhy = o => o.positional_accuracy == null ? "noAcc" : o.positional_accuracy > INAT_ACC ? "acc" : "";
     // alberi della specie della regione caricata: si ricalcolano quando cambiano i dati (ALL)
     const refreshTrees = () => {
       if (treesOf === ALL) return false;
@@ -5628,7 +5634,9 @@ map.on("load", async () => {
       return true;
     };
     const classify = () => {
-      for (const o of obs) {
+      extra = extra.filter(x => x.region === current);
+      vis = obs.concat(extra.filter(x => !obs.some(o => o.id === x.id)));
+      for (const o of vis) {
         // nascosta di solito (tasto E): solo il punto nero, senza alberi candidati né linee
         if (o.hid) { o.ref = null; o.cand = []; o.cls = 0; continue; }
         o.ref = refOf.get(String(o.id)) || null;    // albero che ha già l'osservazione in ref:inaturalist.org
@@ -5638,8 +5646,8 @@ map.on("load", async () => {
             .map(f => ({ f, d: distM(o.c, f.geometry.coordinates) })).filter(x => x.d <= rOf(o)).sort((a, b) => a.d - b.d);
         o.cls = o.cand.length ? accCls(o.acc) : 0;   // classe di accuratezza (INAT_CLS), 0 senza alberi vicini
       }
-      map.getSource("inat-obs").setData(fc(obs.map(o => pt(o.c, { id: o.id, near: o.hid ? -1 : o.cls, ref: !!o.ref, hid: !!o.hid }))));
-      map.getSource("inat-links").setData(fc(obs.flatMap(o => o.cand.map(x => ({ type: "Feature", properties: { near: o.cls, ref: !!o.ref },
+      map.getSource("inat-obs").setData(fc(vis.map(o => pt(o.c, { id: o.id, near: o.hid ? -1 : o.cls, ref: !!o.ref, hid: !!o.hid }))));
+      map.getSource("inat-links").setData(fc(vis.flatMap(o => o.cand.map(x => ({ type: "Feature", properties: { near: o.cls, ref: !!o.ref },
         geometry: { type: "LineString", coordinates: [o.c, x.f.geometry.coordinates] } })))));
       renderInat();
     };
@@ -5676,9 +5684,9 @@ map.on("load", async () => {
       if (my !== seq) return;                          // nel frattempo la mappa si è spostata
       if (!r) { obs = []; lastKey = ""; state = "error"; classify(); return; }
       total = r.total_results || 0;
-      const skipped = (r.results || []).filter(allObs ? hasSkip : inatSkipped).length;
+      const skipped = (r.results || []).filter(inatSkipped).length;
       total = Math.max(0, total - skipped);   // le scartate non contano (solo quelle di questa pagina di risultati)
-      obs = (r.results || []).filter(o => o.location && !hasSkip(o) && (allObs || (o.positional_accuracy != null && !inatSkipped(o)))).map(o => {
+      obs = (r.results || []).filter(o => o.location && !inatSkipped(o) && (allObs || o.positional_accuracy != null)).map(o => {
         const [lat, lon] = o.location.split(",").map(Number);
         return { id: o.id, c: [lon, lat], acc: o.positional_accuracy, date: o.observed_on || "", user: o.user?.login || "",
           photo: o.photos?.[0]?.url || "", sp: spOfObs(o.taxon), hid: hidWhy(o) };
@@ -5732,7 +5740,7 @@ map.on("load", async () => {
     };
     // il clic su un'osservazione vale più di quello sulla chioma sotto (la scheda dell'albero, aperta prima, si chiude)
     for (const l of ["inat-obs", "inat-star"]) {
-      map.on("click", l, e => { const o = obs.find(x => x.id === e.features[0].properties.id); if (o) openObs(o); });
+      map.on("click", l, e => { const o = vis.find(x => x.id === e.features[0].properties.id); if (o) openObs(o); });
       map.on("mouseenter", l, () => map.getCanvas().style.cursor = "pointer");
       map.on("mouseleave", l, () => map.getCanvas().style.cursor = "");
     }
@@ -5752,12 +5760,12 @@ map.on("load", async () => {
       const item = o => `<li>${o.ref ? `<span class="inat-star" style="color:${INAT_STAR}">★</span>` : dot(o.hid ? INAT_HID : INAT_CLS[o.cls].col)}<a href="#" data-obs="${o.id}">${o.id}</a>${sp.all ? ` <i>${esc(o.sp.name)}</i>` : ""} <span class="note">${esc(o.hid ? L.inat.hidShort(o.hid, o.acc) : o.ref ? L.inat.refShort(o.ref.properties.id)
         : o.cand.length ? L.inat.cand(o.cand.length, Math.round(o.cand[0].d)) : L.inat.noCandShort)}</span></li>`;
       // da collegare: prima le più precise (accuratezza in metri, poi meno alberi nel raggio); le nascoste (tasto E) a parte
-      const hidd = obs.filter(o => o.hid), shown = obs.filter(o => !o.hid);
+      const hidd = vis.filter(o => o.hid), shown = vis.filter(o => !o.hid);
       const refd = shown.filter(o => o.ref), near = shown.filter(o => !o.ref && o.cand.length)
         .sort((a, b) => a.acc - b.acc || a.cand.length - b.cand.length), far = shown.filter(o => !o.cand.length);
       const ptsHere = !!(current && inatTodo && (inatTodo.points[current] || []).length);
       const msg = state ? (state === "zoomIn" ? L.inat.zoomIn(INAT_Z) + (ptsHere ? " " + L.inat.clusterHint : "") : L.inat[state])
-        : !obs.length ? L.inat.none : "";
+        : !vis.length ? L.inat.none : "";
       // senza regione: le regioni con più osservazioni da collegare (data/inat/<scheda>.json), un clic la apre
       const top = state === "noRegion" && inatTodo ? Object.entries(inatTodo.regions).filter(([s, n]) => idx[s] && n > 0)
         .sort((a, b) => b[1] - a[1]).slice(0, INAT_TOP) : [];
@@ -5777,7 +5785,7 @@ map.on("load", async () => {
       el.querySelectorAll("[data-region]").forEach(a => a.onclick = ev => { ev.preventDefault(); selectRegion(a.dataset.region); });
       el.querySelectorAll("[data-obs]").forEach(a => a.onclick = ev => {
         ev.preventDefault();
-        const o = obs.find(x => String(x.id) === a.dataset.obs);
+        const o = vis.find(x => String(x.id) === a.dataset.obs);
         if (!o) return;
         map.once("moveend", () => openObs(o));
         map.easeTo({ center: o.c, zoom: Math.max(map.getZoom(), 18) });
@@ -5794,6 +5802,39 @@ map.on("load", async () => {
       if (popup) popup.remove();
       clearTimeout(timer); lastKey = ""; load();
     });
+    // un'osservazione del Feed (o di #obs=<id>), anche nera, aperta sulla mappa: la mappa si sposta lì e si apre la sua
+    // scheda (fo: come in loadObs del Feed)
+    inatFeed = {
+      show: fo => {
+        const o = { id: fo.id, c: fo.c, acc: fo.acc, date: fo.observed, user: fo.user, photo: fo.photo, sp: fo.t, hid: fo.hid, region: current };
+        extra = extra.filter(x => x.id !== o.id).concat(o);
+        map.once("moveend", () => {
+          refreshTrees();
+          classify();
+          openObs(vis.find(x => x.id === o.id));
+          const me = popup;
+          if (o.hid) me.on("close", () => { extra = extra.filter(x => x !== o); if (popup === me) popup = null; classify(); });
+        });
+        map.easeTo({ center: o.c, zoom: Math.max(map.getZoom(), 18) });
+      },
+    };
+    // #obs=<id> (dal Feed del tool QA): appena la regione è caricata del tutto, l'osservazione si chiede a iNaturalist e
+    // si apre come dal Feed; se non risponde, resta la mappa sul punto (#map)
+    if (HASH_OBS) {
+      const got = fetch(`https://api.inaturalist.org/v2/observations?id=${HASH_OBS}&fields=(id:!t,location:!t,positional_accuracy:!t,observed_on:!t,`
+        + "user:(login:!t,preferences:(prefers_observation_fields_by:!t)),photos:(url:!t),ofvs:(field_id:!t),taxon:(id:!t,ancestor_ids:!t))")
+        .then(r => r.ok ? r.json() : null).catch(() => null);
+      const start = async () => {
+        if (!current || partial || !ALL.length) return;
+        map.off("idle", start);
+        const o = (await got)?.results?.[0];
+        if (!o?.location || inatSkipped(o)) return;
+        const [lat, lon] = o.location.split(",").map(Number);
+        inatFeed.show({ id: o.id, c: [lon, lat], acc: o.positional_accuracy, observed: o.observed_on || "", user: o.user?.login || "",
+          photo: o.photos?.[0]?.url || "", t: spOfObs(o.taxon), hid: hidWhy(o) });
+      };
+      map.on("idle", start);
+    }
     schedule();
   }
 
@@ -5801,13 +5842,13 @@ map.on("load", async () => {
   // Tipi (FEED_TYPES): post di Mastodon rilanciati da @DendrOSM (dal vivo; la data è quella del rilancio); changeset
   // con #dendrosm o con la fonte del sito (dal vivo, dai feed RSS di due filtri salvati su OSMCha, ognuno con gli
   // ultimi 50; solo senza regione caricata, perché coprono pochi giorni), raggruppati per utente e giorno; alberi
-  // modificati, raggruppati per giorno, utente e changeset di DendrOSM o no (dai file di save_feed in fetch_trees.py,
-  // scritti a ogni aggiornamento di una regione: data/feed.json per tutte le regioni, data/feed/<regione>.json con
-  // gli id degli alberi per quella caricata; senza regione, le modifiche di DendrOSM già nei changeset di OSMCha si
-  // contano lì); foto degli alberi per giorno di scatto (data/feed.json); osservazioni di iNaturalist da collegare
+  // modificati con almeno un errore, uno per riga, con utente e changeset di DendrOSM o no (dai file di save_feed in
+  // fetch_trees.py, scritti a ogni aggiornamento di una regione: data/feed.json per tutte le regioni, data/feed/<regione>.json con
+  // gli id degli alberi per quella caricata; le modifiche di DendrOSM già nei changeset di OSMCha contano anche lì
+  // quanti alberi hanno toccato); foto degli alberi per giorno di scatto (data/feed.json); osservazioni di iNaturalist da collegare
   // della regione caricata (dal vivo, caricate su iNaturalist negli
-  // ultimi FEED_DAYS giorni, stessa regola della modalità iNat: un albero della specie entro il raggio, non ancora in
-  // ref:inaturalist.org). Le osservazioni nel tool QA, in «Tutto», sono una riga per giorno; con il pulsante delle
+  // ultimi FEED_DAYS giorni, tutte, anche senza alberi vicini e le nere, con il segno della modalità iNat: obsMark; un
+  // clic le apre lì, inatFeed). Le osservazioni nel tool QA, in «Tutto», sono una riga per giorno; con il pulsante delle
   // osservazioni, o nella modalità iNat, una riga per osservazione. I pulsanti in alto filtrano un tipo alla volta.
   {
     const FEED_DAYS = 30, FEED_PAGE = 30, FEED_TTL = 10 * 60e3, FEED_INAT_MAX = 200;
@@ -5828,7 +5869,7 @@ map.on("load", async () => {
     const icon = t => `<svg viewBox="0 0 16 16" aria-hidden="true">${FEED_ICON[t]}</svg>`;
     const box = document.getElementById("feed-box"), bar = document.getElementById("feed-bar"), el = document.getElementById("feed");
     const nameEl = document.getElementById("feed-name");
-    let filter = "all", errOnly = false, shown = FEED_PAGE;
+    let filter = "all", shown = FEED_PAGE;
     const photoOpen = new Set();   // giorni delle foto mostrate tutte («+N»), finché non cambiano filtro o regione
     // giorno locale (AAAA-MM-GG) di un istante; il primo giorno della finestra
     const pad = n => String(n).padStart(2, "0");
@@ -5889,28 +5930,32 @@ map.on("load", async () => {
     const loadRegionFile = slug => getJSON(`${BASE}data/feed/${encodeURIComponent(slug)}.json`).catch(() => null);
     const undelta = a => { let x = 0; return a.map((d, i) => (x = i ? x + d : d)); };
     // osservazioni della regione slug, delle specie taxa, caricate negli ultimi FEED_DAYS giorni (le più recenti
-    // FEED_INAT_MAX); come nella modalità iNat: senza il campo, posizione pubblica e accuratezza fino a INAT_ACC m
+    // FEED_INAT_MAX); senza il campo, con posizione pubblica, non segnate INAT_SKIP, autore che permette i campi a tutti
+    // (inatSkipped); anche quelle nascoste di solito nella modalità iNat per l'accuratezza (nere: hid, come hidWhy lì)
+    const obsHid = o => o.positional_accuracy == null ? "noAcc" : o.positional_accuracy > INAT_ACC ? "acc" : "";
     const loadObs = async (slug, taxa) => {
       const b = unitBox[slug];
       if (!b) return { total: 0, obs: [] };
       const q = new URLSearchParams({ taxon_id: taxa.map(t => t.taxon).join(","), without_field: INAT_FIELD, geoprivacy: "open",
-        taxon_geoprivacy: "open", acc_below: INAT_ACC + 1, created_d1: cutDay(), swlat: b[0][1], swlng: b[0][0], nelat: b[1][1], nelng: b[1][0],
+        taxon_geoprivacy: "open", created_d1: cutDay(), swlat: b[0][1], swlng: b[0][0], nelat: b[1][1], nelng: b[1][0],
         per_page: FEED_INAT_MAX, order_by: "created_at", order: "desc",
-        fields: "(id:!t,location:!t,positional_accuracy:!t,created_at:!t,user:(login:!t,preferences:(prefers_observation_fields_by:!t)),photos:(url:!t),ofvs:(field_id:!t),taxon:(id:!t,ancestor_ids:!t))" });
+        fields: "(id:!t,location:!t,positional_accuracy:!t,created_at:!t,observed_on:!t,user:(login:!t,preferences:(prefers_observation_fields_by:!t)),photos:(url:!t),ofvs:(field_id:!t),taxon:(id:!t,ancestor_ids:!t))" });
       const r = await getJSON("https://api.inaturalist.org/v2/observations?" + q);
       const open = boundaries && boundaries.features.find(f => f.properties.key === slug);
-      const obs = (r.results || []).filter(o => o.location && o.positional_accuracy != null && !inatSkipped(o)).map(o => {
+      const obs = (r.results || []).filter(o => o.location && !inatSkipped(o)).map(o => {
         const [lat, lon] = o.location.split(",").map(Number);
         const t = taxa.find(t => o.taxon && (o.taxon.id === t.taxon || (o.taxon.ancestor_ids || []).includes(t.taxon)));
-        return { id: o.id, c: [lon, lat], acc: o.positional_accuracy, date: localDay(o.created_at), user: o.user?.login || "",
-          photo: o.photos?.[0]?.url || "", t };
+        return { id: o.id, c: [lon, lat], acc: o.positional_accuracy, date: localDay(o.created_at), observed: o.observed_on || "",
+          user: o.user?.login || "", photo: o.photos?.[0]?.url || "", t, hid: obsHid(o) };
       }).filter(o => o.t && (!open || inGeometry(o.c, open.geometry)));
       return { total: r.total_results || 0, obs };
     };
     // alberi della regione per specie di INAT_TAXA (un passaggio su ALL, rifatto quando cambiano i dati) e osservazioni
-    // già in ref:inaturalist.org; da collegare = con un albero della sua specie entro il raggio e non ancora in ref
+    // già in ref:inaturalist.org; il segno di un'osservazione come sulla mappa della modalità iNat: nero se nascosta di
+    // solito, stella blu se già in ref, con un albero della sua specie entro il raggio il colore della classe di
+    // accuratezza (INAT_COLS), rosso senza
     let treesOf = null, bySp = new Map(), refs = new Set();
-    const toLink = obs => {
+    const obsMark = o => {
       if (treesOf !== ALL) {
         treesOf = ALL; bySp = new Map(); refs = new Set();
         const taxa = Object.values(INAT_TAXA), byName = new Map(taxa.map(t => [t.name, t])), byGenus = new Map();
@@ -5925,44 +5970,41 @@ map.on("load", async () => {
           if (!p.species && p.genus) for (const g of byGenus.get(p.genus) || []) add(g, f);
         }
       }
-      return obs.filter(o => {
-        if (refs.has(String(o.id))) return false;
-        const r = Math.max(o.acc, INAT_MIN_R), dl = r / 111000 * 1.5;
-        return (bySp.get(o.t.name) || []).some(c => Math.abs(c[1] - o.c[1]) < dl && distM(o.c, c) <= r);
-      });
+      // k: ordine per il segno migliore di un gruppo (nera, rossa, stella, poi le classi dalla meno precisa)
+      if (o.hid) return { col: "#000000", k: 0 };
+      if (refs.has(String(o.id))) return { col: "#1565c0", star: true, k: 2 };
+      const r = Math.max(o.acc, INAT_MIN_R), dl = r / 111000 * 1.5;
+      const near = (bySp.get(o.t.name) || []).some(c => Math.abs(c[1] - o.c[1]) < dl && distM(o.c, c) <= r);
+      const cls = !near ? 0 : o.acc <= 5 ? 3 : o.acc <= 10 ? 2 : 1;
+      return { col: INAT_COLS[cls], k: cls ? cls + 2 : 1 };
     };
+    const markHtml = m => m.star ? `<span class="inat-star" style="color:${m.col}">★</span>` : `<span class="inat-dot" style="background:${m.col}"></span>`;
     // voci del feed; detail: osservazioni una per riga (pulsante delle osservazioni, modalità iNat)
     const types = () => FEED_TYPES.filter(t => t !== "cs" || !current);
     const hasErr = f => f.properties.issues !== "|";
-    // alberi della regione caricata: i gruppi di data/feed/<regione>.json, poi per giorno quelli rimasti fuori (file
-    // mancante o di un altro aggiornamento); rifatti solo quando cambiano i dati, il file, il giorno o «Solo con errori»
+    // alberi della regione caricata modificati negli ultimi FEED_DAYS giorni con almeno un errore, uno per riga; utente
+    // e DendrOSM o no dai gruppi di data/feed/<regione>.json (file mancante o di un altro aggiornamento: solo il giorno,
+    // da ts); in un giorno, raggruppati per utente; rifatti solo quando cambiano i dati, il file o il giorno
     let memo = {};
     const regionTrees = (cut, R) => {
-      if (memo.all === ALL && memo.r === R && memo.cut === cut && memo.err === errOnly) return memo.out;
-      const out = [], byId = new Map(), used = new Set();
-      for (const f of ALL) if (f.properties.ts >= cut) byId.set(f.properties.id, f);
-      for (const [date, user, dos, , ids] of (R && R.e) || []) {
-        if (date < cut) continue;
-        const list = [];
-        for (const id of undelta(ids)) { const f = byId.get(id); if (f && !used.has(id)) { used.add(id); list.push(f); } }
-        const shown = errOnly ? list.filter(hasErr) : list;
-        if (shown.length) out.push({ type: "tree", date, user, dos, list: shown, err: list.filter(hasErr).length });
+      if (memo.all === ALL && memo.r === R && memo.cut === cut) return memo.out;
+      const by = new Map(), out = [];
+      for (const [date, user, dos, , ids] of (R && R.e) || [])
+        if (date >= cut) for (const id of undelta(ids)) if (!by.has(id)) by.set(id, { date, user, dos });
+      for (const f of ALL) {
+        const p = f.properties;
+        if (!(p.ts >= cut) || !hasErr(f)) continue;
+        const w = by.get(p.id) || { date: p.ts };
+        out.push({ type: "tree", date: w.date, user: w.user, dos: w.dos, f });
       }
-      const days = new Map();
-      for (const [id, f] of byId) {
-        if (used.has(id) || (errOnly && !hasErr(f))) continue;
-        const d = f.properties.ts;
-        if (!days.has(d)) days.set(d, []);
-        days.get(d).push(f);
-      }
-      for (const [date, list] of days) out.push({ type: "tree", date, list, err: list.filter(hasErr).length });
-      memo = { all: ALL, r: R, cut, err: errOnly, out };
+      out.sort((a, b) => (a.user || "").localeCompare(b.user || "") || a.f.properties.id - b.f.properties.id);
+      memo = { all: ALL, r: R, cut, out };
       return out;
     };
     const items = detail => {
       const cut = cutDay(), out = [], want = types();
-      const P = live("post", loadPosts);   // «Solo con errori»: solo gli alberi
-      if (!errOnly) for (const x of P.data || []) if (x.date >= cut) out.push({ type: "post", ...x });
+      const P = live("post", loadPosts);
+      for (const x of P.data || []) if (x.date >= cut) out.push({ type: "post", ...x });
       const csById = new Map();   // changeset di OSMCha -> la sua voce, per contarci gli alberi di DendrOSM
       // file dell'Action giornaliera «Update feed» (fetch_feed.py): changeset di OSMCha degli ultimi 30 giorni e
       // osservazioni di iNaturalist da collegare per giorno, specie e regione
@@ -5987,27 +6029,31 @@ map.on("load", async () => {
         const R = live("rf:" + current, () => loadRegionFile(current));
         if (R.done && !partial) out.push(...regionTrees(cut, R.data));
       } else if (want.includes("tree")) {
-        // tutte le regioni: un gruppo per giorno e regione, con gli utenti e il riquadro di tutti i loro alberi (la
-        // regione aperta li mostra per utente); prima la regione con più alberi
+        // tutte le regioni: gli alberi con errori di data/feed.json ("t"), uno per riga; le regioni non ancora
+        // aggiornate con "t" una riga per giorno con il numero di alberi con errori e il riquadro dei loro gruppi. Gli
+        // alberi dei changeset di DendrOSM già tra le modifiche di OSMCha si contano anche lì
         const groups = new Map();
         for (const [slug, v] of Object.entries(F)) {
           if (!idx[slug]) continue;
-          for (const [date, user, dos, n, err, box, cs] of v.e || []) {
+          for (const [date, , dos, n, err, box, cs] of v.e || []) {
             if (date < cut) continue;
             const g0 = dos && cs.length && cs.every(c => csById.has(String(c))) ? csById.get(String(cs[0])) : null;
-            if (g0) { g0.trees += n; g0.err += err; continue; }
+            if (g0) { g0.trees += n; g0.err += err; }
+            if (v.t || !err) continue;
             const k = date + "|" + slug;
-            if (!groups.has(k)) groups.set(k, { type: "tree", date, slug, n: 0, err: 0, users: new Map(), box: [...box] });
+            if (!groups.has(k)) groups.set(k, { type: "tree", date, slug, n: 0, box: [...box] });
             const g = groups.get(k);
-            g.n += n; g.err += err; g.users.set(user, g.users.get(user) || dos);
+            g.n += err;
             g.box = [Math.min(g.box[0], box[0]), Math.min(g.box[1], box[1]), Math.max(g.box[2], box[2]), Math.max(g.box[3], box[3])];
           }
+          const rows = (v.t || []).filter(r => r[0] >= cut)
+            .sort((a, b) => b[0].localeCompare(a[0]) || a[1].localeCompare(b[1]) || a[3] - b[3]);
+          for (const [date, user, dos, id, lon, lat, codes, species, name, stump] of rows)
+            out.push({ type: "tree", date, slug, user, dos, id, c: [lon, lat], codes: codes.split("|"), p: { species, name, stump } });
         }
-        out.push(...[...groups.values()].filter(g => !errOnly || g.err).sort((a, b) => b.n - a.n));
+        out.push(...[...groups.values()].sort((a, b) => b.n - a.n));
       }
-      // «Solo con errori» senza regione: anche le modifiche, solo quelle con alberi segnalati
-      if (errOnly) for (let j = out.length - 1; j >= 0; j--) if (out[j].type === "cs" && !out[j].err) out.splice(j, 1);
-      if (want.includes("photo") && !errOnly) {
+      if (want.includes("photo")) {
         const days = new Map();
         for (const [slug, v] of Object.entries(F)) {
           if (current ? slug !== current : !idx[slug]) continue;
@@ -6019,7 +6065,7 @@ map.on("load", async () => {
         }
         for (const [date, list] of days) out.push({ type: "photo", date, list });
       }
-      if (want.includes("obs") && !current && !errOnly) {
+      if (want.includes("obs") && !current) {
         // senza regione: le osservazioni caricate ogni giorno (data/feed_daily.json): nel tool QA, in «Tutto», una riga
         // per giorno; con il pulsante delle osservazioni o nella modalità iNat (solo la sua specie), una riga per
         // giorno e regione, con le specie sommate
@@ -6037,11 +6083,11 @@ map.on("load", async () => {
           for (const r of rows) { if (!days.has(r[0])) days.set(r[0], []); days.get(r[0]).push(r); }
           for (const [date, rs] of days) out.push({ type: "obs", date, rows: rs, n: rs.reduce((a, r) => a + r[3], 0) });
         }
-      } else if (want.includes("obs") && current && !errOnly) {
+      } else if (want.includes("obs") && current) {
         const taxa = INAT_SP ? INAT_SP.taxa : Object.values(INAT_TAXA);
         const O = live("obs:" + current + ":" + (INAT_PAGE || ""), () => loadObs(current, taxa));
         if (O.data && !partial) {
-          const near = toLink(O.data.obs);
+          const near = O.data.obs;   // tutte: anche senza alberi vicini, già in ref e nere (obsMark)
           if (detail || INAT_SP) for (const o of near) out.push({ type: "obs", date: o.date, o });
           else {
             const days = new Map();
@@ -6053,15 +6099,15 @@ map.on("load", async () => {
       return out.sort((a, b) => b.date.localeCompare(a.date) || FEED_TYPES.indexOf(a.type) - FEED_TYPES.indexOf(b.type));
     };
     // indirizzo della modalità iNat (stessa pagina, ?inat=<scheda>) sulla regione (di solito quella caricata; nessuna:
-    // la vista d'insieme), eventualmente su un punto
-    const inatUrl = (slug, c, region = current) => {
+    // la vista d'insieme), eventualmente su un punto e con l'osservazione obs da aprire (HASH_OBS)
+    const inatUrl = (slug, c, region = current, obs) => {
       const h = new URLSearchParams(region ? { region } : {});
       if (c) h.set("map", `19/${c[1].toFixed(6)}/${c[0].toFixed(6)}`);
+      if (obs) h.set("obs", obs);
       const lang = hashParams().get("lang");
       if (lang) h.set("lang", lang);
       return location.pathname + "?inat=" + encodeURIComponent(slug) + "#" + h.toString().replace(/%2F/g, "/");
     };
-    const fit = coords => { if (coords.length) map.fitBounds(bboxOf(coords), { padding: 40, maxZoom: 18, duration: 0 }); };
     // una zona [ovest, sud, est, nord] della regione slug, caricandola se serve
     const openBox = (slug, b) => {
       if (current !== slug) { closeCard(); setHash(slug); loadRegion(slug, false); }
@@ -6106,19 +6152,21 @@ map.on("load", async () => {
             () => window.open(`https://www.openstreetmap.org/changeset/${i.list[0].id}`, "_blank", "noopener"));   // quello del commento
         }
         case "tree": {
-          if (i.users) {   // tutte le regioni (data/feed.json): un tocco apre la regione sulla zona dei suoi alberi
-            const [[user, dos]] = i.users, one = i.users.size === 1;
-            return row("tree", `<div>${one ? who({ user, dos }) : ""}${esc(L.fd.trees(i.n))} ${esc(L.fd.inRegions(regionName(i.slug)))}`
-              + `${one ? "" : " " + esc(L.fd.byUsers(i.users.size))}</div>${errLine(i.err)}`,
-              () => { el.scrollTop = 0; openBox(i.slug, i.box); });
+          // un albero con errori per riga: il primo errore (con la regione caricata il testo della scheda, senza il
+          // nome dell'errore nel menu) e quanti altri; un tocco apre la scheda
+          const more = n => n > 1 ? ` <span class="fd-e">${esc(L.fd.moreErr(n - 1))}</span>` : "";
+          const err = (txt, n) => `<div class="fd-e" style="color:#b00020">⚠ ${esc(txt)}${more(n)}</div>`;
+          if (i.f) {
+            const p = i.f.properties, codes = p.issues.split("|").filter(Boolean);
+            return row("tree", `<div>${who(i)}${title(p)[0]}</div>${err(issueText(codes[0], p).split("\n")[0], codes.length)}`,
+              () => openCardCentered(p, i.f.geometry.coordinates));
           }
-          if (i.list.length === 1) {
-            const f = i.list[0], p = f.properties, code = p.issues.split("|").filter(Boolean)[0];
-            return row("tree", `<div>${who(i)}${title(p)[0]}</div>${code ? `<div class="fd-e" style="color:#b00020">⚠ ${esc(issueText(code, p).split("\n")[0])}</div>` : ""}`,
-              () => openCardCentered(p, f.geometry.coordinates));
-          }
-          return row("tree", `<div>${who(i)}${esc(L.fd.trees(i.list.length))}</div>${errLine(i.err)}`,
-            () => fit(i.list.map(f => f.geometry.coordinates)));
+          if (i.codes)   // tutte le regioni (data/feed.json): apre la regione sulla scheda dell'albero
+            return row("tree", `<div>${who(i)}${title(i.p)[0]} ${esc(L.fd.inRegions(regionName(i.slug)))}</div>`
+              + err(L.issueOpts[i.codes[0]] || i.codes[0], i.codes.length), () => openTree(i.slug, i.id, i.c));
+          // regione non ancora aggiornata con gli alberi uno per riga: quanti, sulla zona dei loro gruppi
+          return row("tree", `<div>${esc(L.fd.errTrees(i.n))} ${esc(L.fd.inRegions(regionName(i.slug)))}</div>`,
+            () => { el.scrollTop = 0; openBox(i.slug, i.box); });
         }
         case "photo": {
           // la riga non si tocca: solo le miniature, che aprono la scheda del loro albero (anche con Invio); oltre
@@ -6157,11 +6205,15 @@ map.on("load", async () => {
           }
           if (i.o) {
             const o = i.o;
-            return row("obs", `<div class="fd-obs">${o.photo ? `<img src="${esc(o.photo)}" alt="" loading="lazy">` : ""}<span><i>${esc(o.t.name)}</i><br><span class="fd-e">${esc(o.user)}</span></span></div>`,
-              () => INAT_SP ? map.easeTo({ center: o.c, zoom: Math.max(map.getZoom(), 18) }) : (location.href = inatUrl(slugOf(o.t), o.c)));
+            // il segno della mappa della modalità iNat (obsMark); il clic apre l'osservazione sulla mappa, anche nera
+            // (inatFeed.show; dal tool QA con #obs=<id>)
+            return row("obs", `<div class="fd-obs">${o.photo ? `<img src="${esc(o.photo)}" alt="" loading="lazy">` : ""}<span>${markHtml(obsMark(o))}<i>${esc(o.t.name)}</i><br><span class="fd-e">${esc(o.user)}</span></span></div>`,
+              () => INAT_SP ? inatFeed.show(o) : (location.href = inatUrl(slugOf(o.t), o.c, current, o.id)));
           }
+          // un giorno della regione caricata: il segno migliore delle sue osservazioni (obsMark, k)
           const genera = [...new Set(i.list.map(o => o.t.genus))], sl = [...new Set(i.list.map(o => slugOf(o.t)))];
-          return row("obs", `<div>${esc(L.fd.toLink(i.list.length))}: ${esc(nameList(genera, 40))}</div>`,
+          const best = i.list.map(obsMark).reduce((a, b) => b.k > a.k ? b : a);
+          return row("obs", `<div>${markHtml(best)}${esc(L.fd.toLink(i.list.length))}: ${esc(nameList(genera, 40))}</div>`,
             () => { location.href = inatUrl(sl.length === 1 ? sl[0] : "all"); });
         }
       }
@@ -6179,10 +6231,6 @@ map.on("load", async () => {
       bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; shown = FEED_PAGE; photoOpen.clear(); render(); });
       const list = filter === "all" ? all : all.filter(i => i.type === filter);
       const frag = document.createDocumentFragment();
-      const lab = document.createElement("label"); lab.className = "fd-err";
-      lab.innerHTML = `<input type="checkbox"${errOnly ? " checked" : ""}> ${esc(L.fd.errOnly)}`;
-      lab.querySelector("input").onchange = e => { errOnly = e.target.checked; shown = FEED_PAGE; render(); };
-      frag.append(lab);
       // stato: dove, quanti giorni, data dei dati della regione, fonti che non rispondono o in arrivo
       const failed = Object.entries(src).filter(([k, s]) => s.err && (k !== "cs" || want.includes("cs"))).map(([k]) => L.fd.src[k.split(":")[0]]);
       const waiting = Object.values(src).some(s => !s.done);
@@ -6202,7 +6250,7 @@ map.on("load", async () => {
         if (i.date !== day) { day = i.date; frag.append(Object.assign(document.createElement("h4"), { textContent: dayName(day) })); }
         frag.append(entry(i));
       }
-      if (!list.length && !waiting) frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: errOnly ? L.fd.noneErr : L.fd.none(FEED_DAYS) }));
+      if (!list.length && !waiting) frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: L.fd.none(FEED_DAYS) }));
       if (list.length > shown) {
         const b = Object.assign(document.createElement("button"), { type: "button", className: "fd-more", textContent: L.fd.more(fmtN(list.length - shown)) });
         b.onclick = () => { shown += FEED_PAGE; render(); };

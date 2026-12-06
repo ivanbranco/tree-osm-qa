@@ -5942,7 +5942,9 @@ def write_records(rec, path=None):
 #   {"<regione>": {"d": giorno dell'aggiornamento, "e": [[giorno, utente, 1 se di DendrOSM o 0, alberi, alberi con
 #   errori, [ovest, sud, est, nord], [changeset]]], "p": [[giorno di scatto, id del nodo, lon, lat, fonte, foto, …]]}};
 #   fonte "c" = Commons (foto = nome del file senza «File:»), "x" = Panoramax (uuid), "f" = Fotoshi (id), "i" =
-#   iNaturalist (foto = "<id>.<estensione>", poi l'id dell'osservazione); solo righe degli ultimi FEED_DAYS giorni;
+#   iNaturalist (foto = "<id>.<estensione>", poi l'id dell'osservazione); "t": gli alberi modificati con almeno un
+#   errore, uno per riga (la voce «Alberi» del feed senza regione), [giorno, utente, 1 o 0, id del nodo, lon, lat,
+#   "codice|codice", species, name, 1 se ceppo o 0], i FEED_ERRORS_MAX più recenti; solo righe degli ultimi FEED_DAYS giorni;
 # - FEED_DIR/<regione>.json (data/feed/), con la regione aperta, per raggruppare i suoi alberi:
 #   {"d": giorno, "e": [[giorno, utente, 1 o 0, [changeset], [id dei nodi: il primo, poi le differenze]]]}.
 # Giorni in UTC, come "ts" degli alberi.
@@ -5950,6 +5952,7 @@ FEED_FILE = DATA / "feed.json"
 FEED_DIR = DATA / "feed"
 FEED_DAYS = 30
 FEED_PHOTOS_MAX = 200
+FEED_ERRORS_MAX = 500   # 1142 alberi modificati con errori in 30 giorni in 40 regioni (6/12/2026), 284 in Occitania
 
 # Changeset «di DendrOSM»: con l'hashtag #DendrOSM (hashtags=*, o nel commento) o con la fonte del sito (source con
 # «tree-osm-qa»), come i due filtri salvati di OSMCha del feed. I tag si leggono dall'API di OSM, fino a 100 changeset
@@ -6034,7 +6037,7 @@ def save_feed(slug, els, feats):
         if cs:
             g[0].add(cs)
         g[1].append(el["id"])
-    rows, full = [], []
+    rows, full, errs = [], [], []
     for (day, user, dos), (cs, ids) in sorted(groups.items(), key=lambda x: (x[0][0], len(x[1][1])), reverse=True):
         ids.sort()
         pts = [by_id[i]["geometry"]["coordinates"] for i in ids]
@@ -6043,6 +6046,13 @@ def save_feed(slug, els, feats):
         err = sum(1 for i in ids if by_id[i]["properties"].get("issues", "|") != "|")
         rows.append([day, user, dos, len(ids), err, box, sorted(cs)])
         full.append([day, user, dos, sorted(cs), [ids[0]] + [b - a for a, b in zip(ids, ids[1:])]])
+        for i in ids:
+            p = by_id[i]["properties"]
+            if p.get("issues", "|") != "|":
+                lon, lat = by_id[i]["geometry"]["coordinates"][:2]
+                errs.append([day, user, dos, i, round(lon, 6), round(lat, 6), p["issues"].strip("|"),
+                             p.get("species") or "", p.get("name") or "", int(bool(p.get("stump")))])
+    errs = sorted(errs, key=lambda x: (x[0], x[3]), reverse=True)[:FEED_ERRORS_MAX]
     photos, seen = [], set()
     for el in els:
         if el["id"] not in by_id:
@@ -6055,15 +6065,16 @@ def save_feed(slug, els, feats):
     photos = sorted(photos, key=lambda p: (p[0], p[1]), reverse=True)[:FEED_PHOTOS_MAX]
     feed = load_json(FEED_FILE)
     for v in feed.values():   # le righe vecchie delle altre regioni, che il sito non mostra più
-        for k in ("e", "p"):
+        for k in ("e", "p", "t"):
             if k in v:
                 v[k] = [x for x in v[k] if x[0] >= cut]
-    feed[slug] = {"d": today.isoformat(), "e": rows, "p": photos}
+    feed[slug] = {"d": today.isoformat(), "e": rows, "p": photos, "t": errs}
     write_records(feed, FEED_FILE)
     FEED_DIR.mkdir(parents=True, exist_ok=True)
     (FEED_DIR / f"{slug}.json").write_text(json.dumps({"d": today.isoformat(), "e": full}, separators=(",", ":"),
                                                       ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f" feed: {len(recent)} alberi modificati dal {cut} in {len(rows)} gruppi, {len(photos)} foto recenti")
+    print(f" feed: {len(recent)} alberi modificati dal {cut} in {len(rows)} gruppi ({len(errs)} con errori), "
+          f"{len(photos)} foto recenti")
 
 
 # «Dentro un edificio» (check in_building): alberi (natural=tree) il cui nodo è dentro un edificio, cioè una way o una
