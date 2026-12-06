@@ -5970,7 +5970,8 @@ def write_records(rec, path=None):
 #   {"<regione>": {"d": giorno dell'aggiornamento, "e": [[giorno, utente, 1 se di DendrOSM o 0, alberi, alberi con
 #   errori, [ovest, sud, est, nord], [changeset]]], "p": [[giorno di scatto, id del nodo, lon, lat, fonte, foto, …]]}};
 #   fonte "c" = Commons (foto = nome del file senza «File:»), "x" = Panoramax (uuid), "f" = Fotoshi (id), "i" =
-#   iNaturalist (foto = "<id>.<estensione>", poi l'id dell'osservazione); "t": gli alberi modificati con almeno un
+#   iNaturalist (foto = "<id>.<estensione>", poi l'id dell'osservazione; da ref:inaturalist.org e, solo piante, dal
+#   campo «OpenStreetMap (OSM)»; giorno = giorno dell'osservazione); "t": gli alberi modificati con almeno un
 #   errore, uno per riga (la voce «Alberi» del feed senza regione), [giorno, utente, 1 o 0, id del nodo, lon, lat,
 #   "codice|codice", species, name, 1 se ceppo o 0], i FEED_ERRORS_MAX più recenti; solo righe degli ultimi FEED_DAYS giorni;
 # - FEED_DIR/<regione>.json (data/feed/), con la regione aperta, per raggruppare i suoi alberi:
@@ -6033,8 +6034,10 @@ def utc_today():
     return datetime.datetime.now(datetime.timezone.utc).date()
 
 
-def tree_photos(t):
-    """Foto dell'albero con il giorno di scatto noto: [(giorno, fonte, foto, altro)], fonti come in FEED_FILE."""
+def tree_photos(t, osm_id=None):
+    """Foto dell'albero con il giorno di scatto noto: [(giorno, fonte, foto, altro)], fonti come in FEED_FILE.
+    iNaturalist: le osservazioni di ref:inaturalist.org e quelle collegate al nodo con il campo (solo piante, come in
+    inat_props), con il giorno dell'osservazione."""
     out = []
     for f in commons_photo_files(t):
         out.append(((URL_STATUS.get("geo:" + f) or {}).get("t") or "", "c", f[5:], []))
@@ -6042,9 +6045,12 @@ def tree_photos(t):
         out.append((PANORAMAX.get(i) or "", "x", i, []))
     if (v := fotoshi_tag(t)[1]) and FOTOSHI_ID.match(v):
         out.append(((FOTOSHI.get(v) or {}).get("c") or "", "f", v, []))
-    obs = INAT.get("obs", {})
-    for i in inat_ids(t):
+    obs, tag = INAT.get("obs", {}), inat_ids(t)
+    linked = [str(i) for i in INAT.get("osm", {}).get(str(osm_id), []) if str(i) not in tag] if osm_id is not None else []
+    for i in tag + linked:
         rec = obs.get(i) or {}
+        if i in linked and rec.get("k") != "Plantae":
+            continue
         if img := (rec.get("o") or rec.get("n") or [None])[0]:
             out.append((rec.get("od") or "", "i", img, [int(i)]))
     return [x for x in out if x[0]]
@@ -6086,7 +6092,7 @@ def save_feed(slug, els, feats):
         if el["id"] not in by_id:
             continue
         lon, lat = by_id[el["id"]]["geometry"]["coordinates"][:2]
-        for day, kind, pid, extra in tree_photos(el.get("tags", {})):
+        for day, kind, pid, extra in tree_photos(el.get("tags", {}), el["id"]):
             if cut <= day and (kind, pid) not in seen:
                 seen.add((kind, pid))
                 photos.append([day, el["id"], round(lon, 6), round(lat, 6), kind, pid, *extra])
