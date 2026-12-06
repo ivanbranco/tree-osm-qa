@@ -27,10 +27,6 @@ window.DENDROSM_I18N = {
     allTaxa: "Tous les genres et les espèces", unknown: "Inconnu", withSpecies: "Avec species", genusGroup: "Genre", speciesGroup: "Espèce",
     allIssues: "Toutes les erreurs", onlyIssues: "Seulement les erreurs", noIssues: "Aucune erreur",
     recentIssues: n => `Modifiés dans les ${n} derniers jours`,
-    latestTitle: "Derniers arbres avec erreurs modifiés",
-    latestNote: r => `${r} : date de la dernière modification de l'arbre sur OSM`, latestNone: "Aucun arbre avec erreurs.",
-    latestMoreErr: n => `+${n} ${n === 1 ? "erreur" : "erreurs"}`,
-    agoToday: "aujourd'hui", agoYesterday: "hier", agoDays: n => `il y a ${n} jours`,
     allOfGroup: g => `Toutes les erreurs de « ${g} »`,
     download: "Télécharger ces erreurs pour toute la région (GeoJSON)",
     speciesPages: "Fiches des espèces", speciesPage: "Fiche de l'espèce",
@@ -151,7 +147,7 @@ window.DENDROSM_I18N = {
     nodeNotInData: n => `nœud ${n} absent des données de la région`,
     nodeNoRegion: n => `nœud ${n} hors des régions disponibles`,
     nodeNoPos: n => `position du nœud ${n} indisponible depuis OpenStreetMap`,
-    pickRegion: "Choisissez une région sur la carte ou dans le menu", loadingAll: "chargement de tous les arbres…", loading: name => `Chargement de ${name}…`,
+    loadingAll: "chargement de tous les arbres…", loading: name => `Chargement de ${name}…`,
     countIssues: n => `Arbres à problèmes visibles : ${n} (zoomez pour voir les monumentaux)`,
     countMid: n => `À problèmes et monumentaux visibles : ${n} (zoomez pour les voir tous)`,
     countAll: n => `Arbres visibles : ${n}`,
@@ -519,6 +515,7 @@ window.DENDROSM_I18N = {
       species_hybrid_end: (sp, s) => `species=${sp} : le signe d'hybride × se met entre le genre et l'épithète, pas à la fin` + (s ? ` : species=${s}` : ""),
       species_parentheses: sp => `species=${sp} contient des parenthèses, absentes des noms scientifiques`,
       species_genus_abbr: (sp, f) => `species=${sp} a le genre abrégé` + (f ? ` : species=${f}` : ""),
+      // TODO check "issue/species_common_name": the English text changed and is now: (sp, s, g, kv, known) => `species=${sp} is not a scientific name (Genus epithet)` + (s && known ? `: it is a common name, use species=${s}` + (kv ? ` and ${kv}` : "") : s ? `: species=${s}?` : g ? `: use genus=${g}` + (kv ? ` and ${kv}` : "") + " without species" : "")
       species_common_name: (sp, s, g, kv, known) => `species=${sp} n'a pas la forme d'un nom scientifique (Genre épithète)`
         + (s && known ? ` : c'est le nom commun de ${s}, utiliser species=${s}` + (kv ? ` et ${kv}` : "") : s ? ` : species=${s} ?`
           : g ? ` : utiliser genus=${g}` + (kv ? ` et ${kv}` : "") + " sans species" : ""),
@@ -529,8 +526,10 @@ window.DENDROSM_I18N = {
       not_latin: kv => `${kv} n'est pas en alphabet latin, comme les noms scientifiques : le nom dans la langue locale va dans species:xx (ex. species:fr)`,
       species_lang_only: kv => `il y a ${kv} mais species=* manque (le nom scientifique)`,
       taxon_lang_only: kv => `il y a ${kv} mais taxon=* manque`,
+      // TODO check "issue/taxon_lang_mv": the English text changed and is now: (kv, kind, n, nkv, add) => `${kv} without taxon=*: use ${nkv}` + (add ? ` and ${add}` : "")
       taxon_lang_mv: (kv, kind, n, nkv, add) => `il y a ${kv} mais taxon=* manque : ${kind === "g" ? `c'est le nom du genre ${n}`
         : `c'est le nom de l'espèce ${n}`}, utiliser ${nkv}` + (add ? ` et ${add}` : ""),
+      // TODO check "issue/genus_common_name": the English text changed and is now: (g, n, lang, kv, s) => `genus=${g} is a common name${lang ? ` in ${langName(lang)}` : ""}: use genus=${n}` + (kv ? ` and ${kv}` : "") + (s ? `; ${n} has a single species: add species=${s}` : "")
       genus_common_name: (g, n, lang, kv, s) => `genus=${g} est le nom commun${lang ? ` en ${langName(lang)}` : ""} du genre ${n} : utiliser genus=${n}` + (kv ? ` et ${kv}` : "")
         + (s ? ` ; ${n} n'a qu'une seule espèce : ajouter species=${s}` : ""),
       genus_typo: (g, s) => `genus=${g} n'est pas dans les listes des genres : peut-être ${s} ?`,
@@ -544,13 +543,17 @@ window.DENDROSM_I18N = {
       stump_crown: v => `diameter_crown=${v} sur une souche`,
       not_a_tree: (sp, nat) => nat === "shrub" ? `${sp} est un arbuste, pas un arbre : utiliser natural=shrub à la place de natural=tree`
         : `${sp} n'est pas un arbre : utiliser natural=plant à la place de natural=tree`,
+      // TODO check "issue/species_lang_genus": the English text changed and is now: (k, v, g, add) => `${k}=${v} is the name of ${add ? "a genus" : `the genus ${g}`}: use ${k.replace("species:", "genus:")}=${genName(v)}` + (add ? ` and genus=${g}` : "")
       species_lang_genus: (k, v, g, add) => `${k}=${v} est le nom du genre ${g} : utiliser ${k.replace("species:", "genus:")}=${genName(v)}` + (add ? ` et genus=${g}` : ""),
       species_lang_gx: (k, v, g, g2) => `${k}=${v} est le nom du genre ${g}, mais il y a genus=${g2}`,
+      // TODO check "issue/species_lang_gdup": the English text changed and is now: (k, v, g, gk, add) => `${k}=${v} is the name of ${add ? "a genus" : `the genus ${g}`}, already in ${gk}: remove ${k}` + (add ? ` and add genus=${g}` : "")
       species_lang_gdup: (k, v, g, gk, add) => `${k}=${v} est le nom du genre ${g}, qui figure déjà dans ${gk} : retirer ${k}` + (add ? ` et ajouter genus=${g}` : ""),
       species_lang_gkx: (k, v, g, gkv) => `${k}=${v} est le nom du genre ${g}, mais il y a ${gkv}`,
+      // TODO check "issue/species_lang_sp": the English text changed and is now: (k, v, s, g2, ssp) => g2 ? `${k}=${v} is the name of the ${ssp ? "subspecies " + ssp : "species " + s}, but genus=${g2} is present` : `${k}=${v} without species=*: add species=${s}` + (ssp ? ` and taxon:subspecies=${ssp}` : "")
       species_lang_sp: (k, v, s, g2, ssp) => `${k}=${v} est le nom de ${ssp ? "la sous-espèce " + ssp : "l'espèce " + s}`
         + (g2 ? `, mais il y a genus=${g2}` : ` : ajouter species=${s}` + (ssp ? ` et taxon:subspecies=${ssp}` : "")),
       species_lang_single: (k, v, g, s) => `${k}=${v} est le nom du genre ${g} ; ${g} n'a qu'une seule espèce : ajouter species=${s}`,
+      // TODO check "issue/species_lang_sci": the English text changed and is now: (k, v, s, g2) => g2 ? `${k}=${v} is the scientific name ${s}, but genus=${g2} is present` : `${k}=${v} is a scientific name: add species=${s}`
       species_lang_sci: (k, v, s, g2) => `${k}=${v} est le nom scientifique ${s}` + (g2 ? `, mais il y a genus=${g2}` : ` : ajouter species=${s}`),
       species_lang_gof: (k, v, g) => `${k}=${v} désigne une espèce du genre ${g}, mais sans dire laquelle : ajouter genus=${g}`,
       wikidata_not_taxon: kv => `${kv} n'est pas un taxon sur Wikidata`,
@@ -618,6 +621,7 @@ window.DENDROSM_I18N = {
         : `utiliser ${k}=${n}`}`,
       species: "species d'un seul mot", species_as_genus: (sp, g) => `species=${sp} est un genre : utiliser genus=${g} sans species`,
       species_binom: (g, sp, b) => `genus=${g} et species=${sp} donnent ensemble ${b} : utiliser species=${b}`,
+      // TODO check "issue/species_common_genus": the English text changed and is now: (sp, g, kv) => `species=${sp} is the common name of a genus: use genus=${g}` + (kv ? ` and ${kv}` : "") + " without species"
       species_common_genus: (sp, g, kv) => `species=${sp} est le nom commun du genre ${g} : utiliser genus=${g}` + (kv ? ` et ${kv}` : "") + " sans species",
       species_lowercase: "species avec initiale minuscule",
       genus_lowercase: "genus avec initiale minuscule", circumference: "circonférence > 43 m", height: "hauteur > 116,22 m",
@@ -972,13 +976,14 @@ window.DENDROSM_I18N = {
     // TODO translate
     "inat/hidList": "Usually not shown",
     // TODO translate
-    "inat/hidTitle": "Usually not shown",
+    "inat/hidTitle": "Low accuracy",
     // TODO translate
+    // TODO check "inat/hidWhy": the English text changed and is now: (why, max) => why === "noAcc" ? "The observation does not give the accuracy of its location." : `The accuracy of the location is over ${max} m.`
     "inat/hidWhy": (why, max) => why === "noAcc" ? "The observation does not give the accuracy of its location."
         : why === "acc" ? `The accuracy of the location is over ${max} m.`
         : "The observer allows only curators, or only themselves, to add fields.",
     // TODO translate
-    "inat/hidShort": (why, acc) => why === "noAcc" ? "accuracy not given" : why === "acc" ? `accuracy ${acc} m` : "fields not allowed",
+    "inat/hidShort": (why, acc) => why === "noAcc" ? "accuracy not given" : `accuracy ${acc} m`,
     // TODO translate
     "inat/noCandTitle": (sp, r) => `No ${sp} tree (or genus only) on OSM within ${r} m`,
     // TODO translate
@@ -1037,4 +1042,84 @@ window.DENDROSM_I18N = {
     "gal/tropics": "In the tropics photos are not split by season.",
     // TODO translate
     "gal/seasonNote": "Meteorological seasons at the tree's latitude (shifted by six months in the southern hemisphere), from the date the photo was taken.",
+
+    // ---- Added in English on 2026-12-06 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "fd/f/all": "all",
+    // TODO translate
+    "fd/f/post": "posts",
+    // TODO translate
+    "fd/f/cs": "edits",
+    // TODO translate
+    "fd/f/tree": "trees with errors",
+    // TODO translate
+    "fd/f/photo": "photos",
+    // TODO translate
+    "fd/f/obs": "observations",
+    // TODO translate
+    "fd/btn/all": "All",
+    // TODO translate
+    "fd/btn/post": "Posts on Mastodon",
+    // TODO translate
+    "fd/btn/cs": "Edits made with DendrOSM",
+    // TODO translate
+    "fd/btn/tree": "Edited trees with errors",
+    // TODO translate
+    "fd/btn/photo": "Recently taken tree photos",
+    // TODO translate
+    "fd/btn/obs": "iNaturalist observations to link",
+    // TODO translate
+    "fd/kind/cs": "Edits",
+    // TODO translate
+    "fd/kind/tree": "Trees",
+    // TODO translate
+    "fd/kind/photo": "Photos",
+    // TODO translate
+    "fd/dosTitle": "Edits made with DendrOSM",
+    // TODO translate
+    "fd/errTrees": n => n === 1 ? "1 edited tree with errors" : `${fmtN(n)} edited trees with errors`,
+    // TODO translate
+    "fd/moreErr": n => n === 1 ? "and 1 more" : `and ${fmtN(n)} more`,
+    // TODO translate
+    "fd/regionsIn": (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,
+    // TODO translate
+    "fd/photos": n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`,
+    // TODO translate
+    "fd/allPhotos": "Show all photos",
+    // TODO translate
+    "fd/today": "Today",
+    // TODO translate
+    "fd/yesterday": "Yesterday",
+    // TODO translate
+    "fd/everywhere": "All regions",
+    // TODO translate
+    "fd/lastDays": n => `last ${n} days`,
+    // TODO translate
+    "fd/treesAt": d => `trees: data as of ${d}`,
+    // TODO translate
+    "fd/loading": "loading…",
+    // TODO translate
+    "fd/fail": s => `${s} not responding`,
+    // TODO translate
+    "fd/none": n => `Nothing in the last ${n} days.`,
+    // TODO translate
+    "fd/more": n => `Show more (${n})`,
+    // TODO translate
+    "fd/noComment": "(no comment)",
+    // TODO translate
+    "fd/changesets": n => `${fmtN(n)} ${n === 1 ? "changeset" : "changesets"}`,
+    // TODO translate
+    "fd/trees": n => n === 1 ? "1 edited tree" : `${fmtN(n)} edited trees`,
+    // TODO translate
+    "fd/withErr": n => `${fmtN(n)} with errors`,
+    // TODO translate
+    "fd/toLink": n => n === 1 ? "1 new observation to link" : `${fmtN(n)} new observations to link`,
+    // TODO translate
+    "fd/obsMax": n => `Only the ${n} most recently uploaded observations.`,
+    // TODO translate
+    "issueOpts/min_height": "min_height equal to or greater than height",
+    // TODO translate
+    "why/min_height": "For a tree on a roof or a terrace, min_height is the height of its base above the ground and height that of its top: the tree is height − min_height tall, and min_height is less than height (OSM wiki, Key:min_height). With these values height is used as it is written.",
+    // TODO translate
+    "issue/min_height": (mh, h) => `min_height=${mh} equal to or greater than height=${h}`,
 };
