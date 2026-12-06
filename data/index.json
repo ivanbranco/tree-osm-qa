@@ -28,13 +28,13 @@
    "updated": "2026-12-05T00:06:03Z"
   },
   "alta-francia": {
-   "count": 128491,
+   "count": 128514,
    "errors": 490,
    "name": "Alta Francia",
-   "osm_base": "2026-12-04T09:43:19Z",
-   "sha1": "bce0b439edb2d5d5f97b84e8b5b8abf7a56bce89",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:45:41Z"
+   "osm_base": "2026-12-06T15:17:05Z",
+   "sha1": "c2c0f018584e27ac25c5fd57c110d467438d1c6f",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:20:17Z"
   },
   "alvernia-rodano-alpi": {
    "count": 385828,
@@ -82,13 +82,13 @@
    "updated": "2026-12-06T05:44:43Z"
   },
   "armenia": {
-   "count": 25833,
-   "errors": 2170,
+   "count": 25847,
+   "errors": 1749,
    "name": "Armenia",
-   "osm_base": "2026-12-05T19:13:06Z",
-   "sha1": "360c04676aeea15df93460f7aef10ebfaac1c6d3",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:15:44Z"
+   "osm_base": "2026-12-06T15:31:21Z",
+   "sha1": "71aee9231c3a006cc470d055e0f9ff1a250fc9e5",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:34:12Z"
   },
   "asturie": {
    "count": 10610,
@@ -301,10 +301,10 @@
    "count": 3560,
    "errors": 33,
    "name": "Corsica",
-   "osm_base": "2026-12-04T09:45:21Z",
-   "sha1": "a413ab813c1c4692c315566a22cf5852fb9386ad",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:47:01Z"
+   "osm_base": "2026-12-06T15:21:06Z",
+   "sha1": "a3989e1020a21236ecb67dae70a397a798c0073f",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:22:25Z"
   },
   "croazia": {
    "count": 89046,
@@ -487,13 +487,13 @@
    "updated": "2026-12-03T09:32:29Z"
   },
   "kujawsko-pomorskie": {
-   "count": 53742,
+   "count": 53765,
    "errors": 212,
    "name": "Cuiavia-Pomerania",
-   "osm_base": "2026-12-04T09:45:21Z",
-   "sha1": "140a0a58b2d91ace55332ddfe80776a32926deef",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:47:46Z"
+   "osm_base": "2026-12-06T15:21:06Z",
+   "sha1": "2ac0cd5d7deb8f285e419b93e28fad39d382d16d",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:23:11Z"
   },
   "la-rioja": {
    "count": 5776,
@@ -559,13 +559,13 @@
    "updated": "2026-12-05T18:29:33Z"
   },
   "lodzkie": {
-   "count": 106321,
+   "count": 106643,
    "errors": 194,
    "name": "Łódź",
-   "osm_base": "2026-12-04T09:47:21Z",
-   "sha1": "bc7ed9f9a54215b18820fe90acea86a49d0cf0fe",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:50:01Z"
+   "osm_base": "2026-12-06T15:24:13Z",
+   "sha1": "c122cc5819687e7cfdf92976298f28f1b3c1a32f",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:28:20Z"
   },
   "lombardia": {
    "count": 388781,
@@ -586,22 +586,22 @@
    "updated": "2026-12-05T00:21:53Z"
   },
   "lubelskie": {
-   "count": 82050,
-   "errors": 209,
+   "count": 82068,
+   "errors": 213,
    "name": "Lublino",
-   "osm_base": "2026-12-04T09:46:20Z",
-   "sha1": "812092be0dc005ec498758f0bd556cf5f15240fe",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:48:32Z"
+   "osm_base": "2026-12-06T15:22:07Z",
+   "sha1": "83010054d85b5a62e492c407e6a147a14c8a8b7a",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:24:09Z"
   },
   "lubuskie": {
-   "count": 56306,
+   "count": 56305,
    "errors": 349,
    "name": "Lubusz",
-   "osm_base": "2026-12-04T09:47:21Z",
-   "sha1": "ee1baabd9aab1e6606cd2250ad0f679f28758e1d",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:49:14Z"
+   "osm_base": "2026-12-06T15:23:07Z",
+   "sha1": "d6c88be39e12a7d826a1100aee3783dc17bbf3b3",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:25:26Z"
   },
   "lussemburgo": {
    "count": 78494,
@@ -622,13 +622,13 @@
    "updated": "2026-12-03T09:31:44Z"
   },
   "malopolskie": {
-   "count": 257741,
+   "count": 257844,
    "errors": 2474,
    "name": "Piccola Polonia",
-   "osm_base": "2026-12-04T15:36:36Z",
-   "sha1": "a27a66eedab927c53996215ef9af0d37e29d0c84",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T15:39:14Z"
+   "osm_base": "2026-12-06T15:27:21Z",
+   "sha1": "20ec3d66075ab6d366829d014accf279d41bef9f",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:29:31Z"
   },
   "malta": {
    "count": 2740,
@@ -649,13 +649,13 @@
    "updated": "2026-12-04T10:07:41Z"
   },
   "mazowieckie": {
-   "count": 349848,
+   "count": 350148,
    "errors": 1744,
    "name": "Masovia",
-   "osm_base": "2026-12-04T01:43:50Z",
-   "sha1": "ac7dd7ede18c9b90859ad031b351f0274dc5d605",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T01:49:34Z"
+   "osm_base": "2026-12-06T15:28:20Z",
+   "sha1": "9452c570ce3879a1a7bbed76e6829d876377de70",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:31:38Z"
   },
   "melilla": {
    "count": 92,
@@ -784,13 +784,13 @@
    "updated": "2026-12-05T19:41:36Z"
   },
   "nuova-aquitania": {
-   "count": 376805,
-   "errors": 2088,
+   "count": 377063,
+   "errors": 2087,
    "name": "Nuova Aquitania",
-   "osm_base": "2026-12-04T09:44:21Z",
-   "sha1": "1585bebd27ffd6db3bed0daf429039803194783c",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:46:51Z"
+   "osm_base": "2026-12-06T15:19:02Z",
+   "sha1": "aaf72fb928c9daadfd5b99cb79e8c861899984e2",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:22:08Z"
   },
   "occitania": {
    "count": 331549,
@@ -847,13 +847,13 @@
    "updated": "2026-12-06T06:30:05Z"
   },
   "podkarpackie": {
-   "count": 91893,
+   "count": 92192,
    "errors": 269,
    "name": "Precarpazia",
-   "osm_base": "2026-12-04T09:49:21Z",
-   "sha1": "bb1d21d9534922d70f9ba07945af7642f040044e",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:50:46Z"
+   "osm_base": "2026-12-06T15:30:21Z",
+   "sha1": "1b14a05a7b923fcdde2fd37689e4f44b5ad6afcc",
+   "tried": "2026-12-06",
+   "updated": "2026-12-06T15:32:42Z"
   },
   "podlaskie": {
    "count": 22770,

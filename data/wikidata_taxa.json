@@ -303,6 +303,7 @@
 },
 "Q1029194": {
 "en": "Pommier",
+"fr": "Pommier",
 "it": "Pommier",
 "names": [],
 "ranks": [],
@@ -1486,11 +1487,14 @@
 "en": [
 "Chinese tulip tree"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Liriodendron tulipifera var. chinense"
 ],
+"fr": "Tulipier de Chine",
 "it": "Liriodendron chinense",
 "names": [
 "Liriodendron chinense"
@@ -2399,9 +2403,12 @@
 "Q1095094": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Clapp's Favourite",
+"fr": "Clapp's Favorite",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -2740,9 +2747,12 @@
 "Q110765899": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Alnus incana ʽLaciniata’",
+"fr": "Alnus incana ʽLaciniata’",
 "it": "Alnus incana ʽLaciniata’",
 "names": [
 "Alnus incana ʽLaciniata’"
@@ -5808,10 +5818,14 @@
 "en": [
 "plums"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "plum",
+"fr": "prune",
 "it": "susina",
+"ja": "プラム",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -9080,6 +9094,7 @@
 },
 "Q1337956": {
 "en": "Erquinvillers",
+"fr": "Erquinvillers",
 "it": "Erquinvillers",
 "names": [],
 "ranks": [],
@@ -9190,11 +9205,14 @@
 "Q13424577": {
 "alias": {
 "en": [],
+"fr": [],
 "it": [
 "Larix polonica"
-]
+],
+"ja": []
 },
 "en": "Larix polonica",
+"fr": "Larix polonica",
 "it": "Larix decidua subsp. polonica",
 "names": [
 "Larix polonica"
@@ -9966,7 +9984,9 @@
 "Q1377986": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "it": "Quercus lobata",
 "names": [
@@ -10317,6 +10337,7 @@
 "basionyms": [
 "Pyrus intermedia"
 ],
+"en": "Hedlundia intermedia",
 "names": [
 "Hedlundia intermedia"
 ],
@@ -10413,7 +10434,9 @@
 },
 "Q1406070": {
 "en": "chestnut",
+"fr": "alezan",
 "it": "Sauro",
+"ja": "栗毛",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -11548,15 +11571,24 @@
 "Q147255": {
 "alias": {
 "en": [],
+"fr": [
+"Thuja",
+"Arbor vitae"
+],
 "it": [
 "Tuja",
 "Tuja gigante",
 "Tuie",
 "Tuia"
+],
+"ja": [
+"ネズコ属"
 ]
 },
 "en": "Thuja",
+"fr": "thuya",
 "it": "Thuja",
+"ja": "クロベ属",
 "names": [
 "Thuja"
 ],
@@ -13863,9 +13895,12 @@
 "en": [
 "Alnus × mayrii"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Alnus mayrii",
+"fr": "Alnus mayrii",
 "it": "Alnus mayrii",
 "names": [
 "Alnus × mayrii"
@@ -13880,9 +13915,12 @@
 "en": [
 "west Himalayan alder"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Alnus nitida",
+"fr": "Alnus nitida",
 "it": "Alnus nitida",
 "names": [
 "Alnus nitida"
@@ -14003,9 +14041,12 @@
 "Q15397208": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Eucalyptus dunnii",
+"fr": "Eucalyptus dunnii",
 "it": "Eucalyptus dunnii",
 "names": [
 "Eucalyptus dunnii"
@@ -16347,13 +16388,20 @@
 "en": [
 "rowan"
 ],
+"fr": [
+"Sorbier",
+"Alisier"
+],
 "it": [
 "Sorbe",
 "Sorbo"
-]
+],
+"ja": []
 },
 "en": "Sorbus",
+"fr": "Sorbus",
 "it": "Sorbus",
+"ja": "ナナカマド属",
 "names": [
 "Sorbus"
 ],
@@ -16457,10 +16505,14 @@
 "Q158010": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Mamadış",
+"fr": "Mamadych",
 "it": "Mamadyš",
+"ja": "ママディシュ",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -18154,7 +18206,9 @@
 ]
 },
 "en": "Pistacia lentiscus",
+"fr": "Pistacia lentiscus",
 "it": "Pistacia lentiscus",
+"ja": "マスティクス",
 "names": [
 "Pistacia lentiscus"
 ],
@@ -19808,7 +19862,9 @@
 "en": [
 "overcup oak"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "it": "Quercus lyrata",
 "names": [
@@ -20289,7 +20345,9 @@
 ]
 },
 "en": "Tamarix",
+"fr": "Tamarix",
 "it": "Tamarix",
+"ja": "ギョリュウ",
 "names": [
 "Tamarix"
 ],
@@ -22085,6 +22143,7 @@
 },
 "Q17340297": {
 "en": "Chêne de Saint-Vincent-de-Paul",
+"fr": "Chêne de Saint-Vincent-de-Paul",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -22096,9 +22155,14 @@
 "rock chestnut oak",
 "rock oak"
 ],
-"it": []
+"fr": [
+"Chêne châtaignier"
+],
+"it": [],
+"ja": []
 },
 "en": "Quercus montana",
+"fr": "Quercus montana",
 "it": "Quercus montana",
 "names": [
 "Quercus montana"
@@ -27414,9 +27478,12 @@
 "Q24877908": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Olea europaea subsp. europaea",
+"fr": "Olea europaea subsp. europaea",
 "it": "Olea europaea subsp. europaea",
 "names": [
 "Olea europaea subsp. europaea"
@@ -28232,10 +28299,17 @@
 "chaste tree",
 "chasteberry"
 ],
-"it": []
+"fr": [
+"gattilier",
+"arbre au poivre"
+],
+"it": [],
+"ja": []
 },
 "en": "Vitex agnus-castus",
+"fr": "Vitex agnus-castus",
 "it": "Vitex agnus-castus",
+"ja": "セイヨウニンジンボク",
 "names": [
 "Vitex agnus-castus"
 ],
@@ -28512,10 +28586,19 @@
 "Common Ivy",
 "Ivy"
 ],
-"it": []
+"fr": [
+"Hedera helix",
+"lierre"
+],
+"it": [],
+"ja": [
+"アイビー"
+]
 },
 "en": "Hedera helix",
+"fr": "lierre grimpant",
 "it": "Hedera helix",
+"ja": "セイヨウキヅタ",
 "names": [
 "Hedera helix"
 ],
@@ -28748,9 +28831,19 @@
 "spruce",
 "Spruce"
 ],
+"fr": [
+"Epicea",
+"épicéa",
+"épicéas",
+"épinette",
+"prusse"
+],
 "it": [
 "Peccio",
 "Pecci"
+],
+"ja": [
+"スプルース"
 ]
 },
 "en": "Picea",
@@ -31096,6 +31189,7 @@
 "taxon": false
 },
 "Q2972108": {
+"fr": "Chêne de Saint Jean",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -31239,9 +31333,12 @@
 "en": [
 "pear-fruited cockspurthorn"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Crataegus coccinea",
+"fr": "Crataegus coccinea",
 "it": "Crataegus coccinea",
 "names": [
 "Crataegus coccinea"
@@ -33041,9 +33138,12 @@
 "Q3284652": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Malus communis",
+"fr": "Malus communis",
 "it": "Malus communis",
 "names": [
 "Malus communis"
@@ -33269,9 +33369,12 @@
 "grey willow",
 "large gray willow"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Salix atrocinerea",
+"fr": "Salix atrocinerea",
 "it": "Salix atrocinerea",
 "names": [
 "Salix atrocinerea"
@@ -33509,12 +33612,15 @@
 "Q33517452": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Tilia caucasica"
 ],
 "en": "Tilia dasystyla subsp. caucasica",
+"fr": "Tilia dasystyla subsp. caucasica",
 "it": "Tilia dasystyla subsp. caucasica",
 "names": [
 "Tilia dasystyla subsp. caucasica"
@@ -33618,6 +33724,7 @@
 "taxon": true
 },
 "Q3391801": {
+"fr": "Platane de Robillard",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -33629,6 +33736,7 @@
 "taxon": false
 },
 "Q3391803": {
+"fr": "Platanes du Roi de Rome",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -34197,9 +34305,21 @@
 "sallow",
 "osier"
 ],
+"fr": [
+"Marsaul",
+"Salix"
+],
 "it": [
 "Salice",
 "Salici"
+],
+"ja": [
+"遊草",
+"やなぎ",
+"ヤナギ属",
+"楊柳",
+"柳",
+"ウィロー"
 ]
 },
 "en": "Salix",
@@ -34664,9 +34784,12 @@
 "Q38528274": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Alnus tenuifolia",
+"fr": "Alnus tenuifolia",
 "it": "Alnus tenuifolia",
 "names": [
 "Alnus tenuifolia"
@@ -35300,9 +35423,12 @@
 "Q4085300": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Betula pendula 'Youngii'",
+"fr": "Betula pendula ‘Youngii’",
 "it": "Betula pendula ‘Youngii’",
 "names": [
 "Betula pendula 'Youngii'"
@@ -35540,9 +35666,12 @@
 "cherrybark oak",
 "swamp Spanish oak"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus pagoda",
+"fr": "Quercus pagoda",
 "it": "Quercus pagoda",
 "names": [
 "Quercus pagoda"
@@ -39194,9 +39323,12 @@
 "Q50829139": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Betula verrucosa",
+"fr": "Betula verrucosa",
 "it": "Betula verrucosa",
 "names": [
 "Betula verrucosa"
@@ -39647,9 +39779,12 @@
 "California live oak",
 "coast live oak"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus agrifolia",
+"fr": "Quercus agrifolia",
 "it": "Quercus agrifolia",
 "names": [
 "Quercus agrifolia"
@@ -45173,7 +45308,9 @@
 },
 "Q83638494": {
 "en": "Feijoa",
+"fr": "Feijoa",
 "it": "Feijoa",
+"ja": "フェイジョア",
 "names": [
 "Feijoa"
 ],
@@ -45888,14 +46025,21 @@
 "pepperina",
 "Peruvian mastica"
 ],
+"fr": [
+"Schinus molle",
+"Faux poivrier odorant"
+],
 "it": [
 "Pepe rosa",
 "Albero del pepe",
 "Falso pepe"
-]
+],
+"ja": []
 },
 "en": "Schinus molle",
+"fr": "faux-poivrier odorant",
 "it": "Schinus molle",
+"ja": "コショウボク",
 "names": [
 "Schinus molle"
 ],
@@ -47599,9 +47743,12 @@
 "Q955858": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Eucalyptus ovata",
+"fr": "Eucalyptus ovata",
 "it": "Eucalyptus ovata",
 "names": [
 "Eucalyptus ovata"
