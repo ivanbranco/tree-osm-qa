@@ -18,7 +18,7 @@ Map of OpenStreetMap trees (`natural=tree`, and stumps `natural=tree_stump`), di
 
 ## What it does
 
-* **Checks the data**: 71 checks on measurements, species and genus names, Wikidata, links and monumental trees. Trees with at least one error have a red outline, and the card explains each error
+* **Checks the data**: 85 checks on measurements, species and genus names, Wikidata, links and monumental trees. Trees with at least one error have a red outline, and the card explains each error
 * **Draws the trees** with their real measurements: crown, trunk, shape according to leaf type, colour according to leaf cycle, plus monumental trees, sacred trees, multiple trunks, ivy and stumps
 * **Helps fix the data**: filters by species and by error type, a card with photo and links, opening the tree in iD, JOSM or MapComplete, a one-click fix in JOSM for errors and hints with only one possible fix, downloading the errors as GeoJSON
 * **Shows what is missing**: the Completeness tab counts how many trees in view have species or genus, leaf type, leaf cycle, height, circumference, crown diameter, a photo and, for dioecious trees, the sex, and highlights on the map those that lack each one
@@ -31,7 +31,7 @@ Map of OpenStreetMap trees (`natural=tree`, and stumps `natural=tree_stump`), di
 
 ## Regions
 
-Italy, Poland, metropolitan France, Spain (in the autonomous communities and cities), the United Kingdom and Ireland (divided into regions), Austria (in the nine Länder), Switzerland (in the seven statistical regions), the states of Washington, Pennsylvania and Arizona in the United States, Russia (in the eight federal districts); Portugal, Luxembourg, the Baltic states, Czechia, Slovenia, Croatia, Bosnia and Herzegovina, Serbia, Montenegro, Kosovo, Albania, North Macedonia, Greece, Bulgaria, Romania, Moldova, Iceland, the Faroe Islands, the European microstates (Andorra, Liechtenstein, Malta, Monaco, San Marino, Vatican City), Armenia, Mongolia, Japan, Venezuela, Chile, Senegal, the Falkland Islands and the French Southern and Antarctic Lands (one region each).
+Italy, Poland, metropolitan France, Spain (in the autonomous communities and cities), the United Kingdom and Ireland (divided into regions), Austria (in the nine Länder), Switzerland (in the seven statistical regions), the states of Washington, Pennsylvania and Arizona in the United States, Russia (in the eight federal districts); Portugal, Luxembourg, the Baltic states, Czechia, Slovenia, Croatia, Bosnia and Herzegovina, Serbia, Montenegro, Kosovo, Albania, North Macedonia, Greece, Bulgaria, Romania, Moldova, Iceland, the Faroe Islands, the European microstates (Andorra, Liechtenstein, Malta, Monaco, San Marino, Vatican City), Armenia, Mongolia, Japan, Venezuela, Chile, Senegal, Tanzania, the Falkland Islands and the French Southern and Antarctic Lands (one region each).
 
 A new region can be requested from the menu ("+ Request a new region…") or by clicking an uncovered country on the map. You can also ask for a new region, or for an update of an existing one, by opening a [GitHub issue](https://github.com/ivanbranco/tree-osm-qa/issues/new?template=region.yml).
 
