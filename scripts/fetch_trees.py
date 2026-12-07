@@ -5752,6 +5752,11 @@ PREFIX qlss: <https://qlever.cs.uni-freiburg.de/spatialSearch/>
 # Elementi dentro una relazione: dal planet del 23/11/2026 (qlever.dev/osm-planet dal 6/12) l'indice di QLever non ha
 # più le triple già calcolate «osmrel:… ogc:sfContains ?x»; si usano le funzioni GeoSPARQL (geof:sfContains in un
 # FILTER), che QLever esegue come join spaziale (github.com/ad-freiburg/qlever/discussions/4014).
+# I join spaziali si eseguono nell'ordine scritto: in una query nuova si parte dall'insieme filtrato con la relazione
+# della regione e si cerca l'altro dopo (vedi ql_area_query). Al contrario QLever filtra il secondo insieme solo con il
+# riquadro attorno alla regione, che in alcune regioni contiene decine di milioni di elementi (errore «Tried to
+# allocate 98.1 GB», 6/12/2026). Prima di una corsa su tutte le regioni: provarla su vienna, cechia, tanzania,
+# russia-nordoccidentale, cile, giappone.
 def ql_in_rel(rel, geom):
     """SPARQL: la geometria geom (variabile già legata nello stesso gruppo, es. "?g1") dentro la relazione rel."""
     return f"osmrel:{rel} geo:hasGeometry/geo:asWKT ?rel_g . FILTER geof:sfContains(?rel_g, {geom})"
@@ -6187,29 +6192,14 @@ def save_feed(slug, els, feats):
 # Soglia: nel test su Vienna (28/11/2026) 287 alberi dentro un edificio, 76 a meno di 1 m dal muro (nodi appoggiati
 # al muro), 211 oltre.
 BUILDINGS_FILE = DATA / "buildings.json"
-# Secondi di attesa della risposta per questa query e per quella di «Accesso dell'area»: quelle riuscite finiscono in
-# meno di un minuto (corsa del 6/12/2026); oltre, si passa alla regione dopo.
+# La query (ql_area_query, la stessa struttura per «Accesso dell'area») parte dagli edifici che toccano la relazione
+# della regione e solo dopo cerca gli alberi dentro di loro, come l'esempio «Trees inside buildings in Vienna» di
+# QLever. L'ordine inverso (prima gli alberi della regione, poi gli edifici che li toccano) filtrava gli edifici solo
+# con il riquadro attorno alla regione: dove nel riquadro ce ne sono molti milioni (cechia 9, russia-nordoccidentale
+# 21, tanzania 15 nella sola regione) QLever rifiutava la query chiedendo 98,1 GB. Con questo ordine, 7/12/2026: gli
+# stessi alberi, cechia 21 s, russia-nordoccidentale 19, tanzania 33, Vienna 10 (3 prima).
+# Secondi di attesa della risposta per le due query; oltre, si passa alla regione dopo.
 QL_AREA_TIMEOUT = 180
-# In alcune regioni (cechia, giappone, russia-nordoccidentale, tanzania, alta-francia…) QLever rifiuta queste query
-# chiedendo 98,1 GB (qlever_oversized), anche se alberi ed edifici della regione da soli si contano in pochi secondi.
-# Con gli alberi della regione in una sottoquery la query riesce (cechia: 123 s, 7/12/2026), ma è più lenta anche
-# dove la query diretta è veloce (Vienna: 84 s contro 4): si usa solo dopo quell'errore (ql_area_rows), con
-# QL_SUB_TIMEOUT secondi di attesa.
-QL_SUB_TIMEOUT = 600
-
-
-def ql_area_rows(select, trees, rest, label):
-    """Righe di una query «alberi della regione (trees, che lega ?tree e ?gt) + rest», per «Dentro un edificio» e
-    «Accesso dell'area»: prima la query diretta, dopo l'errore di qlever_oversized la stessa con trees in una
-    sottoquery. select: le variabili da restituire."""
-    try:
-        return qlever(f"SELECT {select} WHERE {{\n{trees}\n{rest}\n}}", QL_AREA_TIMEOUT)
-    except RuntimeError as e:
-        if not qlever_oversized(e):
-            raise
-        print(f"{label}: QLever chiede troppa memoria, si riprova con gli alberi della regione in una sottoquery",
-              flush=True)
-    return qlever(f"SELECT {select} WHERE {{\n{{ SELECT ?tree ?gt WHERE {{\n{trees}\n}} }}\n{rest}\n}}", QL_SUB_TIMEOUT)
 IN_BUILDING_MIN_M = 1.0
 IN_BUILDING_MOVED = 0.5   # m
 IN_BUILDING = {}          # id del nodo -> riga di BUILDINGS_FILE, per la regione che si sta aggiornando (update_region)
@@ -6242,18 +6232,30 @@ def wall_distance(pos, wkt):
     return best
 
 
+def ql_area_query(rel, select, area, trees):
+    """Righe di una query «alberi dentro aree della regione» (vedi BUILDINGS_FILE): prima le aree (area: SPARQL che
+    lega ?a e la sua geometria ?ga, con i suoi filtri) che toccano la relazione rel, anche a cavallo del confine, poi
+    gli alberi (trees: SPARQL che lega ?tree e ?gt) che toccano le aree (geof:sfIntersects: dentro o sul bordo).
+    Possono esserci alberi appena fuori dal confine, in un'area a cavallo: non danno fastidio, l'aggiornamento della
+    regione cerca solo i suoi."""
+    return qlever(f"""SELECT {select} WHERE {{
+  osmrel:{rel} geo:hasGeometry/geo:asWKT ?rel_g .
+{area}
+  FILTER geof:sfIntersects(?rel_g, ?ga)
+{trees}
+  FILTER geof:sfIntersects(?ga, ?gt)
+}}""", QL_AREA_TIMEOUT)
+
+
 def region_buildings(region):
     """{"d": oggi, "t": {id del nodo: [lon, lat, edificio, building, metri dal muro]}} della regione (vedi «Dentro un
-    edificio»); None se QLever non risponde. Una query: gli alberi della relazione della regione che toccano un
-    edificio (geof:sfIntersects: dentro o sul muro), anche a cavallo del confine."""
-    rel = region["rel"]
+    edificio»); None se QLever non risponde. Una query (ql_area_query): gli edifici della regione, poi gli alberi che
+    li toccano."""
     try:
-        rows = ql_area_rows("?tree ?gt ?b ?bt ?gb", f"""
-  ?tree osmkey:natural "tree" ; geo:hasGeometry/geo:asWKT ?gt .
-  {ql_in_rel(rel, "?gt")}""", """
-  ?b osmkey:building ?bt ; geo:hasGeometry/geo:asWKT ?gb .
-  FILTER geof:sfIntersects(?gt, ?gb)
-  FILTER (?bt != "no" && !CONTAINS(STR(?b), "/node/"))""", region["slug"])
+        rows = ql_area_query(region["rel"], "?tree ?gt ?a ?bt ?ga", """
+  ?a osmkey:building ?bt ; geo:hasGeometry/geo:asWKT ?ga .
+  FILTER (?bt != "no" && !CONTAINS(STR(?a), "/node/"))""", """
+  ?tree osmkey:natural "tree" ; geo:hasGeometry/geo:asWKT ?gt .""")
     except Exception as e:
         print(f"{region['slug']}: «Dentro un edificio» non calcolato ({e})")
         return None
@@ -6265,10 +6267,10 @@ def region_buildings(region):
         if not m:
             continue
         pos = [float(m.group(1)), float(m.group(2))]
-        d = wall_distance(pos, r["gb"])
+        d = wall_distance(pos, r["ga"])
         tid = osm_ref(r["tree"]).split("/")[1]
         if tid not in out or d > out[tid][4]:
-            out[tid] = [round(pos[0], 7), round(pos[1], 7), osm_ref(r["b"]), r["bt"], round(d, 2)]
+            out[tid] = [round(pos[0], 7), round(pos[1], 7), osm_ref(r["a"]), r["bt"], round(d, 2)]
     return {**qlever_stamp(), "t": out}
 
 
@@ -6351,21 +6353,18 @@ def polygon_size(wkt):
 
 def region_access(region):
     """{"d": oggi, "a": [[area, access, foot, id degli alberi con ids_delta], …]} della regione (vedi «Accesso dell'area»); None
-    se QLever non risponde. Una query: gli alberi della relazione della regione che toccano un'area con access=*
-    (geof:sfIntersects), anche a cavallo del confine."""
-    rel = region["rel"]
+    se QLever non risponde. Una query (ql_area_query): le aree con access=* della regione, poi gli alberi che le
+    toccano."""
     skip = ", ".join(f'"{a}"' for a in AREA_ACCESS_SKIP_AMENITY)
     try:
-        rows = ql_area_rows("?tree ?a ?av ?fv ?ga", f"""
-  ?tree osmkey:natural ?nat ; geo:hasGeometry/geo:asWKT ?gt .
-  FILTER (?nat IN ("tree", "tree_stump"))
-  {ql_in_rel(rel, "?gt")}""", f"""
+        rows = ql_area_query(region["rel"], "?tree ?a ?av ?fv ?ga", f"""
   ?a osmkey:access ?av ; geo:hasGeometry/geo:asWKT ?ga .
-  FILTER geof:sfIntersects(?gt, ?ga)
   OPTIONAL {{ ?a osmkey:foot ?fv }} OPTIONAL {{ ?a osmkey:highway ?hw }} OPTIONAL {{ ?a osmkey:building ?bd }}
   OPTIONAL {{ ?a osmkey:amenity ?am }}
   FILTER (!CONTAINS(STR(?a), "/node/") && !BOUND(?hw) && (!BOUND(?bd) || ?bd = "no")
-          && (!BOUND(?am) || ?am NOT IN ({skip})))""", region["slug"])
+          && (!BOUND(?am) || ?am NOT IN ({skip})))""", """
+  ?tree osmkey:natural ?nat ; geo:hasGeometry/geo:asWKT ?gt .
+  FILTER (?nat IN ("tree", "tree_stump"))""")
     except Exception as e:
         print(f"{region['slug']}: «Accesso dell'area» non calcolato ({e})")
         return None

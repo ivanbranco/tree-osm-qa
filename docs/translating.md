@@ -15,7 +15,7 @@ complete.
 |---|---|---|
 | French | [`i18n/fr.js`](../i18n/fr.js) | on the site, machine-translated texts being proofread ([issue #103](https://github.com/ivanbranco/tree-osm-qa/issues/103)) |
 
-A language appears among the choices at the top of the panel (IT · EN · …) only when at least **70%** of its texts are
+A language appears among the choices of the language menu at the top of the panel ("EN ▾") only when at least **70%** of its texts are
 translated. If it drops below 70% (because new texts were added and not translated), it is removed from the choices
 until the translation catches up; people who had chosen it see the site in the language of their browser, or in
 English. Any language can still be opened from the address, for example

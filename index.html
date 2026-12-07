@@ -262,7 +262,7 @@
   /* «DendrOSM › icona ▾» in tutte le modalità, come «DendrOSM › Species» nelle schede: l'icona è quella della mappa
      aperta e apre il menu delle modalità (#mode-menu, modeMenu). Nelle mappe dei monumentali e di iNaturalist DendrOSM
      è il link al tool QA (nel tool QA resta testo: l'<a> non ha href) */
-  #panel h1>span:first-child{display:flex;align-items:center;min-width:0}
+  #panel h1>span:first-child{display:flex;align-items:center;flex-shrink:0}
   #home{color:inherit;text-decoration:none}
   #home[href]:hover{color:#1a5fb4}
   #crumb{display:inline-flex;align-items:center;gap:3px;border:0;background:none;font:inherit;font-weight:400;color:#999;
@@ -285,10 +285,22 @@
   #mode-menu a:hover,#mode-menu a:focus-visible{background:#f1f4f2;outline:none}
   #mode-menu a.on{background:#e8f3ea}
   #mode-menu hr{border:0;border-top:1px solid #e5e5e5;margin:4px 6px}
+  /* lingua e unità (issue #130): «EN ▾» apre #lang-menu, con le lingue e, solo in inglese, m / ft (#units). Il menu
+     ha posizione fissa come #mode-menu; lo allinea a destra del bottone langMenu */
   #lang{font-size:12px;font-weight:400;color:#999}
-  #lang a{color:#1a5fb4;text-decoration:none}
-  #lang a.on{color:#222;font-weight:600;pointer-events:none}
-  #units[hidden]{display:none}
+  #lang-btn{display:inline-flex;align-items:center;gap:3px;border:0;background:none;font:inherit;color:#1a5fb4;
+    padding:2px 4px;border-radius:4px;cursor:pointer}
+  #lang-btn .car{font-size:8px;color:#888;transform:translateY(1px)}
+  #lang-btn:hover,#lang-btn[aria-expanded=true]{background:#eef3fb}
+  #lang-btn:hover .car{color:#222}
+  #lang-menu{position:fixed;z-index:1000;min-width:150px;box-sizing:border-box;background:#fff;border-radius:8px;
+    box-shadow:0 4px 18px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06);padding:5px;font-size:13px;font-weight:400}
+  #lang-menu[hidden],#units[hidden]{display:none}
+  #lang-menu a{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;border-radius:6px;color:#222;text-decoration:none}
+  #lang-menu a:hover,#lang-menu a:focus-visible{background:#f1f4f2;outline:none}
+  #lang-menu a.on{background:#e8f3ea;font-weight:600}
+  #lang-menu a.on::after{content:"✓";color:#2e7d3c;font-weight:400}
+  #lang-menu hr{border:0;border-top:1px solid #e5e5e5;margin:4px 6px}
   .hdr{display:flex;align-items:center;gap:8px}
   #scale{display:flex;align-items:center;gap:6px;font-size:11px;color:#777;margin-top:6px}
   #scale[hidden]{display:none}
@@ -480,7 +492,7 @@
 <body>
 <div id="side">
 <div id="panel" class="box">
-  <h1><span><a id="home"><span data-i18n="title">DendrOSM</span></a><button type="button" id="crumb" aria-haspopup="menu" aria-expanded="false" aria-controls="mode-menu">›<img alt=""><span class="car" aria-hidden="true">▼</span></button><div id="mode-menu" role="menu" hidden></div></span><span class="hdr"><span id="lang"><a href="#" data-lang="it">IT</a> · <a href="#" data-lang="en">EN</a> · <a href="#" data-lang="fr">FR</a><span id="units" hidden> | <a href="#" data-units="m">m</a> · <a href="#" data-units="ft">ft</a></span></span><a id="gh" href="https://github.com/ivanbranco/tree-osm-qa" target="_blank" rel="noopener"><svg width="16" height="14" viewBox="0 0 18 16" aria-hidden="true"><path d="M5.5 3.5L1.5 8l4 4.5M12.5 3.5l4 4.5-4 4.5M10.5 2L7.5 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></h1>
+  <h1><span><a id="home"><span data-i18n="title">DendrOSM</span></a><button type="button" id="crumb" aria-haspopup="menu" aria-expanded="false" aria-controls="mode-menu">›<img alt=""><span class="car" aria-hidden="true">▼</span></button><div id="mode-menu" role="menu" hidden></div></span><span class="hdr"><span id="lang"><button type="button" id="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu"><span class="cur"></span><span class="car" aria-hidden="true">▼</span></button><div id="lang-menu" role="menu" hidden><a href="#" role="menuitemradio" data-lang="it">Italiano</a><a href="#" role="menuitemradio" data-lang="en">English</a><a href="#" role="menuitemradio" data-lang="fr">Français</a><div id="units" hidden><hr><a href="#" role="menuitemradio" data-units="m">Metres (m)</a><a href="#" role="menuitemradio" data-units="ft">Feet (ft)</a></div></div></span><a id="gh" href="https://github.com/ivanbranco/tree-osm-qa" target="_blank" rel="noopener"><svg width="16" height="14" viewBox="0 0 18 16" aria-hidden="true"><path d="M5.5 3.5L1.5 8l4 4.5M12.5 3.5l4 4.5-4 4.5M10.5 2L7.5 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></h1>
   <div id="subtitle" data-i18n="subtitle">Controllo qualità degli alberi di OpenStreetMap</div>
   <!-- il tasto con le quattro frecce verso gli angoli (c'è solo con una nazione o una regione aperta) torna alla vista di tutte le nazioni;
        non il globo, che è già il link alla mappa dei monumentali -->
@@ -607,9 +619,12 @@ const MODE = window.DENDROSM_MODE || "qa", WORLD = MODE !== "qa", BASE = WORLD ?
 if (WORLD) document.body.classList.add("world");
 // ---- Osservazioni di iNaturalist da collegare: ?inat=<nome della scheda della specie> (link dalla scheda in species/)
 // apre il tool QA con sopra le osservazioni di quella specie senza il campo «OpenStreetMap (OSM)» (vedi renderInat).
-// Solo le specie di INAT_TAXA: name = species, genus, taxon = numero del taxon su iNaturalist.
+// Solo le specie di INAT_TAXA: name = species, genus (o un elenco di generi, se su OSM se ne usa più di uno), taxon =
+// numero del taxon su iNaturalist. I sinonimi della specie non servono: sp_key li porta già al nome della lista wiki.
 // È l'unico elenco: scripts/fetch_inat_todo.py lo legge da qui (JSON valido, tra «= {» e la riga «};»), e le schede
-// hanno la sezione «Su iNaturalist» se c'è data/inat/<scheda>.json. Per ora: le specie presenti a Vercelli.
+// hanno la sezione «Su iNaturalist» se c'è data/inat/<scheda>.json. Tutte le specie con una scheda in species/ (dal
+// 7/12/2026). name e genus sono quelli di OSM, taxon quello di iNat anche se lì il nome è un altro (Cinnamomum camphora ->
+// Camphora officinarum, Hedlundia intermedia -> Scandosorbus intermedia); Quercus ilex è il complesso (comprende Q. rotundifolia).
 const INAT_TAXA = {
   "ginkgo-biloba": { "name": "Ginkgo biloba", "genus": "Ginkgo", "taxon": 64350 },
   "magnolia-grandiflora": { "name": "Magnolia grandiflora", "genus": "Magnolia", "taxon": 83074 },
@@ -642,7 +657,62 @@ const INAT_TAXA = {
   "fraxinus-pennsylvanica": { "name": "Fraxinus pennsylvanica", "genus": "Fraxinus", "taxon": 54808 },
   "fraxinus-americana": { "name": "Fraxinus americana", "genus": "Fraxinus", "taxon": 54805 },
   "acer-saccharum": { "name": "Acer saccharum", "genus": "Acer", "taxon": 52543 },
-  "cocos-nucifera": { "name": "Cocos nucifera", "genus": "Cocos", "taxon": 48865 }
+  "cocos-nucifera": { "name": "Cocos nucifera", "genus": "Cocos", "taxon": 48865 },
+  "acer-campestre": { "name": "Acer campestre", "genus": "Acer", "taxon": 56193 },
+  "acer-rubrum": { "name": "Acer rubrum", "genus": "Acer", "taxon": 48098 },
+  "acer-saccharinum": { "name": "Acer saccharinum", "genus": "Acer", "taxon": 54762 },
+  "alnus-glutinosa": { "name": "Alnus glutinosa", "genus": "Alnus", "taxon": 966205 },
+  "betula-papyrifera": { "name": "Betula papyrifera", "genus": "Betula", "taxon": 49883 },
+  "betula-utilis": { "name": "Betula utilis", "genus": "Betula", "taxon": 83928 },
+  "carpinus-betulus": { "name": "Carpinus betulus", "genus": "Carpinus", "taxon": 55801 },
+  "castanea-sativa": { "name": "Castanea sativa", "genus": "Castanea", "taxon": 121763 },
+  "cinnamomum-camphora": { "name": "Cinnamomum camphora", "genus": "Cinnamomum", "taxon": 1591063 },
+  "cornus-florida": { "name": "Cornus florida", "genus": "Cornus", "taxon": 54777 },
+  "corylus-colurna": { "name": "Corylus colurna", "genus": "Corylus", "taxon": 367960 },
+  "fagus-grandifolia": { "name": "Fagus grandifolia", "genus": "Fagus", "taxon": 49202 },
+  "fagus-sylvatica": { "name": "Fagus sylvatica", "genus": "Fagus", "taxon": 54227 },
+  "ficus-carica": { "name": "Ficus carica", "genus": "Ficus", "taxon": 60218 },
+  "ficus-macrophylla": { "name": "Ficus macrophylla", "genus": "Ficus", "taxon": 126854 },
+  "fraxinus-angustifolia": { "name": "Fraxinus angustifolia", "genus": "Fraxinus", "taxon": 82881 },
+  "fraxinus-ornus": { "name": "Fraxinus ornus", "genus": "Fraxinus", "taxon": 319281 },
+  "gleditsia-triacanthos": { "name": "Gleditsia triacanthos", "genus": "Gleditsia", "taxon": 54797 },
+  "hedlundia-intermedia": { "name": "Hedlundia intermedia", "genus": ["Hedlundia", "Sorbus"], "taxon": 1277895 },
+  "malus-domestica": { "name": "Malus domestica", "genus": "Malus", "taxon": 469472 },
+  "morus-alba": { "name": "Morus alba", "genus": "Morus", "taxon": 56090 },
+  "olea-europaea": { "name": "Olea europaea", "genus": "Olea", "taxon": 57140 },
+  "phoenix-dactylifera": { "name": "Phoenix dactylifera", "genus": "Phoenix", "taxon": 78555 },
+  "picea-abies": { "name": "Picea abies", "genus": "Picea", "taxon": 63567 },
+  "pinus-mugo": { "name": "Pinus mugo", "genus": "Pinus", "taxon": 135727 },
+  "pinus-nigra": { "name": "Pinus nigra", "genus": "Pinus", "taxon": 135790 },
+  "pinus-pinea": { "name": "Pinus pinea", "genus": "Pinus", "taxon": 63621 },
+  "pinus-ponderosa": { "name": "Pinus ponderosa", "genus": "Pinus", "taxon": 48461 },
+  "pinus-sylvestris": { "name": "Pinus sylvestris", "genus": "Pinus", "taxon": 58722 },
+  "pinus-taeda": { "name": "Pinus taeda", "genus": "Pinus", "taxon": 59921 },
+  "platanus-occidentalis": { "name": "Platanus occidentalis", "genus": "Platanus", "taxon": 49662 },
+  "platanus-orientalis": { "name": "Platanus orientalis", "genus": "Platanus", "taxon": 181682 },
+  "populus-alba": { "name": "Populus alba", "genus": "Populus", "taxon": 47570 },
+  "populus-tremuloides": { "name": "Populus tremuloides", "genus": "Populus", "taxon": 54840 },
+  "prunus-cerasifera": { "name": "Prunus cerasifera", "genus": "Prunus", "taxon": 55837 },
+  "prunus-serrulata": { "name": "Prunus serrulata", "genus": "Prunus", "taxon": 125742 },
+  "pseudotsuga-menziesii": { "name": "Pseudotsuga menziesii", "genus": "Pseudotsuga", "taxon": 48256 },
+  "punica-granatum": { "name": "Punica granatum", "genus": "Punica", "taxon": 58300 },
+  "pyrus-calleryana": { "name": "Pyrus calleryana", "genus": "Pyrus", "taxon": 119793 },
+  "pyrus-communis": { "name": "Pyrus communis", "genus": "Pyrus", "taxon": 63951 },
+  "quercus-alba": { "name": "Quercus alba", "genus": "Quercus", "taxon": 54779 },
+  "quercus-cerris": { "name": "Quercus cerris", "genus": "Quercus", "taxon": 135408 },
+  "quercus-ilex": { "name": "Quercus ilex", "genus": "Quercus", "taxon": 1137754 },
+  "quercus-pubescens": { "name": "Quercus pubescens", "genus": "Quercus", "taxon": 125849 },
+  "quercus-robur": { "name": "Quercus robur", "genus": "Quercus", "taxon": 56133 },
+  "robinia-pseudoacacia": { "name": "Robinia pseudoacacia", "genus": "Robinia", "taxon": 56088 },
+  "salix-alba": { "name": "Salix alba", "genus": "Salix", "taxon": 54841 },
+  "sequoiadendron-giganteum": { "name": "Sequoiadendron giganteum", "genus": "Sequoiadendron", "taxon": 59567 },
+  "sorbus-aucuparia": { "name": "Sorbus aucuparia", "genus": "Sorbus", "taxon": 56063 },
+  "taxus-baccata": { "name": "Taxus baccata", "genus": "Taxus", "taxon": 47553 },
+  "tilia-cordata": { "name": "Tilia cordata", "genus": "Tilia", "taxon": 132600 },
+  "tilia-platyphyllos": { "name": "Tilia platyphyllos", "genus": "Tilia", "taxon": 169761 },
+  "tilia-tomentosa": { "name": "Tilia tomentosa", "genus": "Tilia", "taxon": 143800 },
+  "tilia-x-europaea": { "name": "Tilia × europaea", "genus": "Tilia", "taxon": 410499 },
+  "ulmus-davidiana": { "name": "Ulmus davidiana", "genus": "Ulmus", "taxon": 448047 }
 };
 const INAT_PAGE = new URLSearchParams(location.search).get("inat");
 // ?inat=all: le osservazioni di tutte le specie di INAT_TAXA insieme (INAT_SP.all; il nome lo dà L.inat.allName)
@@ -651,7 +721,7 @@ const INAT_SP = WORLD ? null : INAT_PAGE === "all" ? { all: true, name: "", taxa
 const INAT_FIELD = "OpenStreetMap (OSM)";
 // campo «DendrOSM unmatchable» (id 23313 su iNaturalist): osservazioni impossibili da abbinare, con uno dei valori di
 // INAT_SKIP.values; non compaiono tra quelle da abbinare. L'API accetta un solo without_field: si scartano dopo, con ofvs
-const INAT_SKIP = { id: 23313, name: "DendrOSM unmatchable", values: ["ambiguous", "tree gone", "not in place", "wrong location", "in forest"] };
+const INAT_SKIP = { id: 23313, name: "DendrOSM unmatchable", values: ["ambiguous", "tree gone", "not in place", "seedling", "wrong location", "in forest"] };
 // osservazioni da non mostrare: segnate con INAT_SKIP, o il cui autore permette di aggiungere campi solo ai curatori
 // o solo a sé (preferenza prefers_observation_fields_by diversa da "anyone"): nessuno può scrivere il campo
 const inatSkipped = o => (o.ofvs || []).some(v => v.field_id === INAT_SKIP.id)
@@ -664,7 +734,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 79 };
+const LANG_DONE = { fr: 78 };
 const LANG_MIN = 70, LANGS_HIDDEN = [];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -974,14 +1044,16 @@ const I18N = {
       skipValues: {
         "ambiguous": "vicino ci sono più alberi della stessa specie e la foto non permette di dire quale sia (solo una foglia, un frutto, la corteccia…).",
         "tree gone": "sul posto l'albero non c'è più.",
-        "not in place": "la foto non mostra un albero radicato lì (frutto o ramo fotografato altrove, pianta in vaso, legna tagliata).",
-        "wrong location": "nei dintorni non c'è nessun albero che corrisponda alla foto.",
+        "not in place": "il soggetto della foto non è un albero cresciuto in quel punto (frutto o ramo fotografato altrove, pianta in vaso, legna tagliata): la posizione può essere giusta, ma lì non c'è un albero da collegare.",
+        "seedling": "la foto mostra una piantina spontanea, non ancora un albero, che di solito non si mappa (un albero giovane messo a dimora, con il tutore, invece si mappa e si collega).",
+        "wrong location": "la foto mostra un albero cresciuto nel terreno, ma vicino alla posizione dell'osservazione non ce n'è nessuno che le corrisponda.",
         "in forest": "l'albero è in un bosco, dove gli alberi di solito non si mappano uno per uno e sarebbe difficile distinguerlo dagli altri.",
       },
     },
     backToQa: "Torna al tool QA", seeInQa: "vedi nel tool QA",
     // menu delle modalità nel titolo (accanto a «DendrOSM»): nome e descrizione di ogni voce
     modeSwitch: "Cambia mappa",
+    langSwitch: "Lingua",
     modeName: { qa: "Controllo qualità", monumental: "Alberi monumentali", inat: "Osservazioni iNaturalist", everydoor: "Plugin per Every Door" },
     modeDesc: { qa: "Errori e consigli sugli alberi di OSM", monumental: "Tutti i monumentali del mondo",
       inat: "Da collegare agli alberi di OSM", everydoor: "Per mappare gli alberi sul posto" },
@@ -1860,13 +1932,15 @@ const I18N = {
       skipValues: {
         "ambiguous": "there are several trees of the same species nearby and the photo doesn't show which one it is (only a leaf, a fruit, the bark…).",
         "tree gone": "the tree is no longer there.",
-        "not in place": "the photo doesn't show a tree rooted there (fruit or branch photographed elsewhere, potted plant, cut wood).",
-        "wrong location": "there is no tree nearby matching the photo.",
+        "not in place": "what the photo shows is not a tree growing at that spot (fruit or branch photographed elsewhere, potted plant, cut wood): the location may be right, but there is no tree there to link.",
+        "seedling": "the photo shows a self-sown seedling, not yet a tree, which is usually not mapped (a young tree planted with a stake is mapped instead, and can be linked).",
+        "wrong location": "the photo shows a tree growing in the ground, but there is none near the location of the observation that matches it.",
         "in forest": "the tree is in a forest, where trees are usually not mapped one by one and it would be hard to tell it from the others.",
       },
     },
     backToQa: "Back to the QA tool", seeInQa: "see in the QA tool",
     modeSwitch: "Switch map",
+    langSwitch: "Language and units",
     modeName: { qa: "Quality check", monumental: "Monumental trees", inat: "iNaturalist observations", everydoor: "Every Door plugin" },
     modeDesc: { qa: "Errors and hints on OSM trees", monumental: "Every monumental tree in the world",
       inat: "To be linked to OSM trees", everydoor: "For mapping trees on the ground" },
@@ -2597,8 +2671,9 @@ const modeUrl = m => {
 })();
 if (WORLD) {
   // la classifica non c'è (body.world la nasconde): con "hidden" non conta nemmeno nella griglia delle schede, dove
-  // l'ultima scheda chiusa, se dispari, occupa tutta la riga
+  // l'ultima scheda chiusa, se dispari, occupa tutta la riga. Lo stesso per il Feed (qa-only)
   document.getElementById("rank-box").hidden = true;
+  document.getElementById("feed-box").hidden = true;
   document.getElementById("subtitle").textContent = L.worldTitle[MODE];
   document.title = `DendrOSM – ${L.worldTitle[MODE]}`;   // come il tool: "DendrOSM – …"
 }
@@ -2632,15 +2707,40 @@ if (INAT_SP) {
 document.querySelectorAll("#lang a[data-lang]").forEach(a => {
   a.classList.toggle("on", a.dataset.lang === LANG);
   // una lingua in preparazione ha il link solo quando è quella aperta (con #lang=fr), per chi traduce
-  if (!LANGS_READY.includes(a.dataset.lang) && a.dataset.lang !== LANG) { a.previousSibling.remove(); a.remove(); return; }   // anche il " · "
+  if (!LANGS_READY.includes(a.dataset.lang) && a.dataset.lang !== LANG) { a.remove(); return; }
+  a.setAttribute("aria-checked", a.dataset.lang === LANG);
   a.onclick = ev => {          // cambia lingua: la ricorda e ricarica la pagina (la regione resta nell'indirizzo)
     ev.preventDefault();
+    if (a.dataset.lang === LANG) { langMenuClose(); return; }
     try { localStorage.setItem("lang", a.dataset.lang); } catch (e) {}
     const h = hashParams();
     if (h.get("lang")) { h.set("lang", a.dataset.lang); location.hash = h.toString(); }
     location.reload();
   };
 });
+// «EN ▾»: apre il menu delle lingue e delle unità (issue #130), sotto il bottone e allineato al suo bordo destro.
+// Come #mode-menu sta fuori dal titolo e si chiude con un clic fuori, Esc o il ridimensionamento della finestra
+function langMenuClose() {
+  document.getElementById("lang-menu").hidden = true;
+  document.getElementById("lang-btn").setAttribute("aria-expanded", "false");
+}
+(() => {
+  const btn = document.getElementById("lang-btn"), menu = document.getElementById("lang-menu");
+  btn.querySelector(".cur").textContent = LANG.toUpperCase();
+  btn.title = L.langSwitch;
+  document.body.append(menu);
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    if (!menu.hidden) { langMenuClose(); return; }
+    menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+    const b = btn.getBoundingClientRect();
+    menu.style.top = (b.bottom + 6) + "px";
+    menu.style.left = Math.max(6, Math.min(b.right - menu.offsetWidth + 4, innerWidth - menu.offsetWidth - 6)) + "px";
+  });
+  document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) langMenuClose(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { langMenuClose(); btn.focus(); } });
+  addEventListener("resize", langMenuClose);
+})();
 
 const LAT = 45;                                  // latitudine di riferimento per metri→pixel
 const M0 = 78271.517 * Math.cos(LAT * Math.PI / 180); // m/px a zoom 0 (tile 512)
@@ -5579,7 +5679,7 @@ map.on("load", async () => {
   // regole comuni alla modalità iNat e al Feed: accuratezza massima (m), raggio minimo della ricerca di alberi vicini
   // (m), albero della specie t (o del solo genere), distanza in metri
   const INAT_ACC = 20, INAT_MIN_R = 15;
-  const isSpOf = (t, p) => !p.stump && ((p.sp_key || p.species) === t.name || (!p.species && (p.genus === t.genus || p.taxon === t.name)));
+  const isSpOf = (t, p) => !p.stump && ((p.sp_key || p.species) === t.name || (!p.species && ([].concat(t.genus).includes(p.genus) || p.taxon === t.name)));
   const distM = (a, b) => {   // metri, approssimazione equirettangolare (bastano per distanze di qualche decina di metri)
     const k = Math.PI / 180, x = (b[0] - a[0]) * k * Math.cos((a[1] + b[1]) / 2 * k), y = (b[1] - a[1]) * k;
     return Math.hypot(x, y) * 6371000;
@@ -6045,7 +6145,7 @@ map.on("load", async () => {
       if (treesOf !== ALL) {
         treesOf = ALL; bySp = new Map(); refs = new Set();
         const taxa = Object.values(INAT_TAXA), byName = new Map(taxa.map(t => [t.name, t])), byGenus = new Map();
-        for (const t of taxa) byGenus.set(t.genus, [...(byGenus.get(t.genus) || []), t]);
+        for (const t of taxa) for (const g of [].concat(t.genus)) byGenus.set(g, [...(byGenus.get(g) || []), t]);
         const add = (t, f) => { if (!bySp.has(t.name)) bySp.set(t.name, []); bySp.get(t.name).push(f.geometry.coordinates); };
         for (const f of ALL) {
           const p = f.properties;
@@ -6194,6 +6294,10 @@ map.on("load", async () => {
       if (lang) h.set("lang", lang);
       return location.pathname + "?inat=" + encodeURIComponent(slug) + "#" + h.toString().replace(/%2F/g, "/");
     };
+    // una riga delle osservazioni del tool QA porta alla modalità iNat: lì il Feed si apre già su «Osservazioni»
+    // (FEED_TO_OBS in sessionStorage, letto e tolto all'apertura, più giù)
+    const FEED_TO_OBS = "feedToObs";
+    const goInat = url => { try { sessionStorage.setItem(FEED_TO_OBS, "1"); } catch (e) {} location.href = url; };
     // una zona [ovest, sud, est, nord] della regione slug, caricandola se serve
     const openBox = (slug, b) => {
       if (current !== slug) { closeCard(); setHash(slug); loadRegion(slug, false); }
@@ -6281,26 +6385,26 @@ map.on("load", async () => {
           const one = pages => pages.size === 1 ? [...pages][0] : INAT_SP && !INAT_SP.all ? INAT_PAGE : "all";
           if (i.slug)   // senza regione, una regione: la apre nella modalità iNat
             return row("obs", `<div>${esc(regionName(i.slug))}: ${esc(L.fd.toLink(i.n))}</div>`,
-              () => { location.href = inatUrl(one(i.pages), null, i.slug); });
+              () => goInat(inatUrl(one(i.pages), null, i.slug)));
           if (i.rows) {   // senza regione, un giorno: le regioni raggruppate per nazione, dalla più ricca
             const by = new Map();
             for (const r of i.rows) { const k = groupOf(r[2]) ? groupName(groupOf(r[2])) : regionName(r[2]); by.set(k, (by.get(k) || 0) + r[3]); }
             const slugs = new Set(i.rows.map(r => r[2]));
             return row("obs", `<div>${esc(L.fd.toLink(i.n))} ${esc(L.fd.inRegions(nameList([...by].sort((a, b) => b[1] - a[1]).map(x => x[0]), 40)))}</div>`,
-              () => { location.href = inatUrl(one(new Set(i.rows.map(r => r[1]))), null, slugs.size === 1 ? [...slugs][0] : null); });
+              () => goInat(inatUrl(one(new Set(i.rows.map(r => r[1]))), null, slugs.size === 1 ? [...slugs][0] : null)));
           }
           if (i.o) {
             const o = i.o;
             // il segno della mappa della modalità iNat (obsMark); il clic apre l'osservazione sulla mappa, anche nera
             // (inatFeed.show; dal tool QA con #obs=<id>)
             return row("obs", `<div class="fd-obs">${o.photo ? `<img src="${esc(o.photo)}" alt="" loading="lazy">` : ""}<span>${markHtml(obsMark(o))}<i>${esc(o.t.name)}</i><br><span class="fd-e">${esc(o.user)}</span></span></div>`,
-              () => INAT_SP ? inatFeed.show(o) : (location.href = inatUrl(slugOf(o.t), o.c, current, o.id)));
+              () => INAT_SP ? inatFeed.show(o) : goInat(inatUrl(slugOf(o.t), o.c, current, o.id)));
           }
           // un giorno della regione caricata: il segno migliore delle sue osservazioni (obsMark, k)
-          const genera = [...new Set(i.list.map(o => o.t.genus))], sl = [...new Set(i.list.map(o => slugOf(o.t)))];
+          const genera = [...new Set(i.list.map(o => [].concat(o.t.genus)[0]))], sl = [...new Set(i.list.map(o => slugOf(o.t)))];
           const best = i.list.map(obsMark).reduce((a, b) => b.k > a.k ? b : a);
           return row("obs", `<div>${markHtml(best)}${esc(L.fd.toLink(i.list.length))}: ${esc(nameList(genera, 40))}</div>`,
-            () => { location.href = inatUrl(sl.length === 1 ? sl[0] : "all"); });
+            () => goInat(inatUrl(sl.length === 1 ? sl[0] : "all")));
         }
       }
     };
@@ -6348,6 +6452,9 @@ map.on("load", async () => {
       fitSideLists();
     }
     onFeed = render;
+    let toObs = false;
+    try { toObs = !!INAT_SP && sessionStorage.getItem(FEED_TO_OBS) === "1"; sessionStorage.removeItem(FEED_TO_OBS); } catch (e) {}
+    if (toObs) { filter = "obs"; box.open = true; }   // l'evento toggle chiude le altre schede e ridisegna
     render();
   }
 
@@ -6882,17 +6989,21 @@ const accessRow = p => {
 };
 // IMPERIAL: sito in inglese e «ft» scelto (senza scelta: browser in en-US o en-LR): nella scheda altezza, circonferenza e chioma sono in piedi e pollici
 // (65 ft 7 in), con il valore in metri nel suggerimento; i messaggi dei check restano in metri
-// (issue #93) m · ft accanto a IT · EN cambia la scelta e la salva nel browser. Compare solo con il sito in inglese e il
+// (issue #93) m / ft nel menu della lingua («EN ▾», issue #130) cambia la scelta e la salva nel browser. Compare solo con il sito in inglese e il
 // browser in una lingua dei paesi con il sistema imperiale (en-US, en-LR), o se una scelta è già salvata (per poterla
 // cambiare anche dopo aver cambiato la lingua del browser); agli altri serve poco, perché vedono già i metri
 const IMP_LOCALE = ["en-US", "en-LR"].includes(navigator.language);
 const IMPERIAL = LANG === "en" && (storedUnits() ? storedUnits() === "ft" : IMP_LOCALE);
 { const u = document.getElementById("units");
   u.hidden = LANG !== "en" || !(IMP_LOCALE || storedUnits());
+  // con le unità nel menu, il bottone mostra anche quella scelta («EN · ft»): dice che lì si cambiano anche le unità
+  if (!u.hidden) document.querySelector("#lang-btn .cur").textContent = `EN · ${IMPERIAL ? "ft" : "m"}`;
   u.querySelectorAll("a").forEach(a => {
     a.classList.toggle("on", (a.dataset.units === "ft") === IMPERIAL);
+    a.setAttribute("aria-checked", (a.dataset.units === "ft") === IMPERIAL);
     a.onclick = ev => {        // come la lingua: la ricorda e ricarica la pagina (regione e albero restano nell'indirizzo)
       ev.preventDefault();
+      if (a.classList.contains("on")) { langMenuClose(); return; }
       try { localStorage.setItem("units", a.dataset.units); } catch (e) {}
       location.reload();
     };

@@ -1,12 +1,13 @@
 # Plugin «DendrOSM» per Every Door (issue #52), documentato in docs/everydoor.md.
 # Genera everydoor/dendrosm.edp (il file da installare) e il suo contenuto non compresso in everydoor/plugin/
-# (plugin.yaml, icons/, langs/; non va nel repository), e aggiorna everydoor/version.json.
+# (plugin.yaml, icons/, langs/; non va nel repository), e aggiorna everydoor/version.json. Per il numero di versione
+# scarica il plugin pubblicato su plugins.every-door.app (senza rete usa il contatore di version.json).
 # I tag di ogni specie vengono da scripts/species_list.json e scripts/genus_list.json (le liste di riferimento del
 # sito); i nomi comuni da Wikidata (everydoor/names.json, scritto da everydoor/fetch_names.py).
 # Uso (dalla cartella del repository):  python -I everydoor/build_plugin.py [--preview]
 # --preview rifà anche docs/img/everydoor-icons.png (da usare quando cambiano le icone).
 # plugin.yaml e langs/*.yaml sono scritti in JSON, che è YAML valido: così non serve una libreria YAML.
-import hashlib, json, math, re, zipfile
+import hashlib, io, json, math, re, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,6 +40,7 @@ for _alt, _name in json.loads((ROOT / "scripts/whitelist.json").read_text(encodi
         # il nome della lista può avere una sottospecie ("Betula pendula subsp. mandshurica"): conta la specie
         EXTRA_WORDS.setdefault(_name.split(" subsp. ")[0].strip(), []).append(_alt)
 FIRST_VERSION = 4     # le prove sul telefono sono arrivate alla 3
+PUBLISHED_URL = "https://plugins.every-door.app/dendrosm.edp"   # il plugin nel repository di Every Door
 # Generi di palma: gli stessi del sito (scripts/fetch_trees.py). Nelle liste sono latifoglie sempreverdi.
 PALM_GENERA = set(re.search(r'PALM_GENERA = frozenset\("""(.*?)"""', (ROOT / "scripts/fetch_trees.py").read_text(encoding="utf-8"), re.S).group(1).split())
 # Altri tag da cui il sito riconosce una palma (is_palm in scripts/fetch_trees.py). Every Door confronta i valori
@@ -302,17 +304,43 @@ def plugin_files():
     return data, files, digest, head, dump, icons
 
 
+def published():
+    """(versione, {file: testo}) del plugin nel repository di Every Door; None se non si riesce a leggerlo."""
+    try:
+        req = urllib.request.Request(PUBLISHED_URL, headers={"User-Agent": "DendrOSM build_plugin.py"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read()
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            files = {n: z.read(n).decode("utf-8") for n in z.namelist() if not n.endswith("/")}
+        # la riga «version» di primo livello (JSON nostro, o YAML se il repository lo riscrive)
+        return int(re.search(r'^\s{0,2}"?version"?\s*:\s*"?(\d+)', files["plugin.yaml"], re.M).group(1)), files
+    except Exception as err:                                # rete, file assente o in un altro formato
+        print("versione pubblicata non letta:", err)
+        return None
+
+
 def write_plugin():
     data, files, digest, head, dump, icons = plugin_files()
     (PLUGIN / "icons").mkdir(parents=True, exist_ok=True)
     (PLUGIN / "langs").mkdir(parents=True, exist_ok=True)
     (OUT / "icon.svg").write_text(files["icons/plugin.svg"], encoding="utf-8", newline="\n")
-    # Versione: Every Door aggiorna un plugin già installato solo se il numero è più alto. Sale da sola quando cambia
-    # il contenuto (impronta di tutti i file); se non cambia nulla resta quella di everydoor/version.json.
+    # Versione: Every Door aggiorna un plugin già installato solo se il numero è più alto. Si parte dalla versione
+    # pubblicata nel repository dei plugin: uguale se il contenuto è lo stesso, +1 se è cambiato, così le build non
+    # caricate non fanno salire il numero. Senza rete: contatore di everydoor/version.json, che sale quando cambia
+    # il contenuto (impronta di tutti i file).
     vfile = OUT / "version.json"
     ver = json.loads(vfile.read_text(encoding="utf-8")) if vfile.exists() else {"version": FIRST_VERSION - 1, "hash": ""}
-    if ver["hash"] != digest:
-        ver = {"version": ver["version"] + 1, "hash": digest}
+    pub = published()
+    if pub:
+        number, pub_files = pub
+        data["version"] = number
+        same = pub_files == {**files, "plugin.yaml": head + dump(data)}
+        print("pubblicata:", number, "(stesso contenuto)" if same else "(contenuto cambiato)")
+        new = {"version": number if same else number + 1, "hash": digest}
+    else:
+        new = ver if ver["hash"] == digest else {"version": ver["version"] + 1, "hash": digest}
+    if new != ver:
+        ver = new
         vfile.write_text(json.dumps(ver, indent=1) + "\n", encoding="utf-8", newline="\n")
     data["version"] = ver["version"]
     files["plugin.yaml"] = head + dump(data)

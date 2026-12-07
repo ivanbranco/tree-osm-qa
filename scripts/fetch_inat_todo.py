@@ -174,7 +174,11 @@ def is_sp_of(t, p):
     if p.get("stump"):
         return False
     return (p.get("sp_key") or p.get("species")) == t["name"] or (
-        not p.get("species") and (p.get("genus") == t["genus"] or p.get("taxon") == t["name"]))
+        not p.get("species") and (p.get("genus") in genera(t) or p.get("taxon") == t["name"]))
+
+
+def genera(t):   # genus di INAT_TAXA: un nome o un elenco di nomi
+    return t["genus"] if isinstance(t["genus"], list) else [t["genus"]]
 
 
 def dist_m(a, b):   # metri, approssimazione equirettangolare (distM in index.html)

@@ -1007,9 +1007,9 @@ window.DENDROSM_I18N = {
     // TODO translate
     "inat/skipValues/tree gone": "the tree is no longer there.",
     // TODO translate
-    "inat/skipValues/not in place": "the photo doesn't show a tree rooted there (fruit or branch photographed elsewhere, potted plant, cut wood).",
+    "inat/skipValues/not in place": "what the photo shows is not a tree growing at that spot (fruit or branch photographed elsewhere, potted plant, cut wood): the location may be right, but there is no tree there to link.",
     // TODO translate
-    "inat/skipValues/wrong location": "there is no tree nearby matching the photo.",
+    "inat/skipValues/wrong location": "the photo shows a tree growing in the ground, but there is none near the location of the observation that matches it.",
     // TODO translate
     "inat/skipValues/in forest": "the tree is in a forest, where trees are usually not mapped one by one and it would be hard to tell it from the others.",
     // TODO translate
@@ -1122,4 +1122,30 @@ window.DENDROSM_I18N = {
     "why/min_height": "For a tree on a roof or a terrace, min_height is the height of its base above the ground and height that of its top: the tree is height − min_height tall, and min_height is less than height (OSM wiki, Key:min_height). With these values height is used as it is written.",
     // TODO translate
     "issue/min_height": (mh, h) => `min_height=${mh} equal to or greater than height=${h}`,
+
+    // ---- Added in English on 2026-12-07 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "inat/skipValues/seedling": "the photo shows a self-sown seedling, not yet a tree, which is usually not mapped (a young tree planted with a stake is mapped instead, and can be linked).",
+    // TODO translate
+    "modeSwitch": "Switch map",
+    // TODO translate
+    "modeName/qa": "Quality check",
+    // TODO translate
+    "modeName/monumental": "Monumental trees",
+    // TODO translate
+    "modeName/inat": "iNaturalist observations",
+    // TODO translate
+    "modeName/everydoor": "Every Door plugin",
+    // TODO translate
+    "modeDesc/qa": "Errors and hints on OSM trees",
+    // TODO translate
+    "modeDesc/monumental": "Every monumental tree in the world",
+    // TODO translate
+    "modeDesc/inat": "To be linked to OSM trees",
+    // TODO translate
+    "modeDesc/everydoor": "For mapping trees on the ground",
+    // TODO translate
+    "cmp/liberty": ["Statue", "of Liberty"],
+    // TODO translate
+    "cmp/ref/liberty": a => `the Statue of Liberty, ${a} tall with its pedestal`,
 };
