@@ -64,13 +64,13 @@
    "updated": "2026-12-03T09:33:42Z"
   },
   "aragona": {
-   "count": 41363,
-   "errors": 236,
+   "count": 41367,
+   "errors": 233,
    "name": "Aragona",
-   "osm_base": "2026-12-04T09:54:35Z",
-   "sha1": "de913efd452f771105518763ac6ccb9a8ed950a6",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:56:10Z"
+   "osm_base": "2026-12-07T02:57:42Z",
+   "sha1": "b10edff393d544636d7ef3f520a41c15bb067932",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T03:00:04Z"
   },
   "arizona": {
    "count": 123512,
@@ -94,10 +94,10 @@
    "count": 10610,
    "errors": 153,
    "name": "Asturie",
-   "osm_base": "2026-12-04T09:54:35Z",
-   "sha1": "1c65fdffbc743b6a9daca5f12f465df806ef8286",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:56:25Z"
+   "osm_base": "2026-12-07T02:58:44Z",
+   "sha1": "e912300f6c9ecd7f66d6e5c9f539490099f18917",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T03:00:21Z"
   },
   "basilicata": {
    "count": 14423,
@@ -191,12 +191,12 @@
   },
   "cantabria": {
    "count": 51352,
-   "errors": 39,
+   "errors": 38,
    "name": "Cantabria",
-   "osm_base": "2026-12-04T09:56:36Z",
-   "sha1": "f4fdb3204b42b73126d960b50b22a66f6baa5db2",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:57:11Z"
+   "osm_base": "2026-12-07T02:59:49Z",
+   "sha1": "12a1a53baea24b1cb6e1b3c2e52985cdddb09e2d",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T03:01:12Z"
   },
   "carinzia": {
    "count": 11643,
@@ -262,13 +262,13 @@
    "updated": "2026-11-27T00:37:16Z"
   },
   "cile": {
-   "count": 232557,
-   "errors": 4146,
+   "count": 232685,
+   "errors": 4057,
    "name": "Cile",
-   "osm_base": "2026-12-05T14:39:51Z",
-   "sha1": "c52463c0f36719490e7f9838f0f8fcf5cb00687b",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:41:34Z"
+   "osm_base": "2026-12-07T02:48:25Z",
+   "sha1": "819d9e5e03ba1b5b3a49b335b02c9fe638a2f3de",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T02:53:31Z"
   },
   "comunita-di-madrid": {
    "count": 149175,
@@ -454,10 +454,10 @@
    "count": 9363,
    "errors": 405,
    "name": "Isole Baleari",
-   "osm_base": "2026-12-04T09:54:35Z",
-   "sha1": "c0cea0de71244c609087c7e5ed2b75a583acaa10",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:57:01Z"
+   "osm_base": "2026-12-07T02:58:44Z",
+   "sha1": "5fe3fcf1d1395a7d2031c280795be068397f238f",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T03:01:00Z"
   },
   "isole-falkland": {
    "count": 167,
@@ -856,22 +856,22 @@
    "updated": "2026-12-06T15:32:42Z"
   },
   "podlaskie": {
-   "count": 22770,
-   "errors": 280,
+   "count": 22887,
+   "errors": 281,
    "name": "Podlachia",
-   "osm_base": "2026-12-04T09:49:21Z",
-   "sha1": "7eeb82af0a0e12daccce68f9de657d9d9887d5d1",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:53:04Z"
+   "osm_base": "2026-12-07T02:52:36Z",
+   "sha1": "dbe90b85dadf60e73700c297225792ed3adf7806",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T02:55:26Z"
   },
   "pomorskie": {
-   "count": 92478,
+   "count": 92509,
    "errors": 147,
    "name": "Pomerania",
-   "osm_base": "2026-12-04T09:51:27Z",
-   "sha1": "e344424831b9bd72b9c17ff4adb1d1ed60ddea39",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:53:49Z"
+   "osm_base": "2026-12-07T02:53:34Z",
+   "sha1": "2c2abedf3deba1774583af5c53c2809ef79f77b2",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T02:56:14Z"
   },
   "portogallo": {
    "count": 261263,
@@ -991,13 +991,13 @@
    "updated": "2026-12-05T14:47:27Z"
   },
   "slaskie": {
-   "count": 120790,
-   "errors": 345,
+   "count": 120862,
+   "errors": 343,
    "name": "Slesia",
-   "osm_base": "2026-12-04T09:52:33Z",
-   "sha1": "7cd8c84e995a15f0940b21a9afaf8614c7634863",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:54:35Z"
+   "osm_base": "2026-12-07T02:54:38Z",
+   "sha1": "d901cdb28b13f9e28990846564de3b852ffc0ed5",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T02:57:19Z"
   },
   "slovenia": {
    "count": 51407,
@@ -1063,13 +1063,13 @@
    "updated": "2026-12-05T19:03:44Z"
   },
   "swietokrzyskie": {
-   "count": 40398,
-   "errors": 93,
+   "count": 40403,
+   "errors": 94,
    "name": "Santacroce",
-   "osm_base": "2026-12-04T09:53:36Z",
-   "sha1": "7cdb6f8812015ca16e4f5cbaaea1d8c2eaaf9987",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:54:51Z"
+   "osm_base": "2026-12-07T02:55:44Z",
+   "sha1": "a5d71e3b63806beb1be15569e704cfc50606615a",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T02:57:38Z"
   },
   "tanzania": {
    "count": 153955,
@@ -1201,10 +1201,10 @@
    "count": 38314,
    "errors": 128,
    "name": "Varmia-Masuria",
-   "osm_base": "2026-12-04T09:53:36Z",
-   "sha1": "3e864ca7e8f77ce9ed7d491a57e42c966c3c8d5c",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:55:31Z"
+   "osm_base": "2026-12-07T02:56:47Z",
+   "sha1": "1b15819ae46bc4c55b6b2676a597598f6e74b6be",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T02:58:20Z"
   },
   "washington": {
    "count": 129970,
@@ -1216,13 +1216,13 @@
    "updated": "2026-12-04T17:31:38Z"
   },
   "wielkopolskie": {
-   "count": 109676,
-   "errors": 5265,
+   "count": 109681,
+   "errors": 5275,
    "name": "Grande Polonia",
-   "osm_base": "2026-12-04T09:11:30Z",
-   "sha1": "2d6651ff17aa97b3371a678742c5631de18d5b6a",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:14:50Z"
+   "osm_base": "2026-12-07T02:56:47Z",
+   "sha1": "aead9d52b82c424b1f91e985a48b5486aa69ff6f",
+   "tried": "2026-12-07",
+   "updated": "2026-12-07T02:59:23Z"
   },
   "yorkshire-e-humber": {
    "count": 76538,
