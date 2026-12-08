@@ -5306,7 +5306,7 @@ map.on("load", async () => {
   // (imageInfo, con le fonti che hanno una versione piccola prima delle altre), con il numero di foto in basso a destra
   // (phn: tutte le foto della galleria, contate dall'aggiornamento). Una miniatura per cella di PH_CELL pixel, la più
   // fotografata; le celle sono fisse sul mondo, come mz di fetch_world.py, così spostando la mappa la scelta non cambia.
-  // Il clic sulla miniatura apre la scheda e, sopra, la galleria.
+  // Il clic sulla miniatura apre la scheda (la galleria si apre dalla sua foto).
   // Gli altri alberi restano disegnati come nella vista Alberi. Il filtro dei genus e delle specie vale anche qui.
   // Solo gli alberi con una foto con licenza aperta (photoOpen; phn conta solo quelle)
   const PH_CELL = 96, PH_W = 120;
@@ -5367,12 +5367,10 @@ map.on("load", async () => {
       num.textContent = fmtN(p.phn);
       el.append(num);
       el.title = L.phCount(p.phn);
-      // il clic apre la scheda e sopra la galleria delle foto: chiudendo la galleria resta la scheda
+      // il clic apre la scheda, come sugli alberi; la galleria si apre dalla foto della scheda
       el.addEventListener("click", ev => {
         ev.stopPropagation();
         openCard(p, pos);
-        const b = cardPopup?.getElement().querySelector(".gal-pick");
-        if (b) openGallery(b);
       });
       phMarkers.set(p.id, new maplibregl.Marker({ element: el }).setLngLat(pos).addTo(map));
     }
