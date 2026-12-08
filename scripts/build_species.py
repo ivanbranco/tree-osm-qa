@@ -42,7 +42,7 @@ GRID = 0.1            # lato in gradi delle celle della mappa di densità
 TOP = 5               # alberi per primato
 MIN_SAMPLE = 20       # alberi minimi per mostrare una mediana
 GROUP_EN = {"Italia": "Italy", "Austria": "Austria", "Francia": "France", "Spagna": "Spain", "Irlanda": "Ireland",
-            "Polonia": "Poland", "Regno Unito": "United Kingdom", "Stati Uniti": "United States"}
+            "Polonia": "Poland", "Germania": "Germany", "Regno Unito": "United Kingdom", "Stati Uniti": "United States"}
 
 # nome della lista wiki (con maiuscole) per ogni voce di species_limits.json
 RAW_NAMES = {" ".join(k.split()).lower(): k for k in ft._RAW_LIMITS if not k.startswith("_")}
