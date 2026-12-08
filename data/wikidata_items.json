@@ -19585,14 +19585,14 @@
 ],
 "heritage": [
 [
-"natural monument in Germany",
-"natural monument in Germany",
-"Q21573182"
-],
-[
 "single natural monument in Thuringia",
 "single natural monument in Thuringia",
 "Q119494134"
+],
+[
+"natural monument in Germany",
+"natural monument in Germany",
+"Q21573182"
 ]
 ],
 "image": "Angerlinde Neustadt.jpg",
@@ -23231,6 +23231,23 @@
 "image": "",
 "mon": true,
 "taxa": [],
+"taxon": false,
+"wp": {}
+},
+"Q142417556": {
+"coords": [
+[
+8.4195686,
+45.3272856
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"mt": "ita/piemonte/vercelli/15082_palazzotartara/34437",
+"taxa": [
+"Q43284"
+],
 "taxon": false,
 "wp": {}
 },
