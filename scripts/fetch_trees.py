@@ -3962,6 +3962,33 @@ def name_taxon(t):
     return None
 
 
+def species_lang_conflict(t):
+    """Nomi in una lingua (species:xx, un solo valore) che sono il nome comune di una specie (SPECIES_NAMES:
+    species:pl=Klon zwyczajny) o di un genere (GENUS_NAMES: species:pl=Dąb, anche con «sp.») e indicano un'altra
+    specie o un altro genere di species=* (species:pl=Dąb con species=Acer platanoides): [(chiave, valore, taxon)].
+    Come per name_taxon_mismatch si confronta solo un species con la forma giusta (genere noto come prima parola; per
+    una specie genere ed epiteto, i sinonimi valgono come la specie). Senza species ci pensa species_lang_only."""
+    sp = " ".join(str(t.get("species") or "").split())
+    if not sp or ";" in sp or "=" in sp or (sg := genus_key(genus_of_species(sp).lstrip("×"))) not in KNOWN_GENERA:
+        return []
+    out = []
+    for k, v in sorted(t.items()):
+        if not (k.startswith("species:") and lang_key(SPECIES_LANG, k)) or ";" in str(v):
+            continue
+        lang, name = re.split(r"[-_]", k[8:])[0], " ".join(str(v).split())
+        if s := SPECIES_NAMES.get((lang, name.casefold())):
+            if genus_key(genus_of_species(s).lstrip("×")) != sg:
+                out.append((k, v, s))
+            elif len((b := binomial(sp)).split()) == 2 and b != (bs := binomial(s)):
+                syn = {binomial(a): binomial(c) for a, c in SYNONYMS.items()}   # sinonimi come genere ed epiteto
+                if syn.get(b, b) != syn.get(bs, bs):
+                    out.append((k, v, s))
+        elif ((key := (lang, SP_SUFFIX.sub("", name).casefold())) in GENUS_NAMES and genus_name_here(key)
+              and genus_key(GENUS_NAMES[key]) != sg):
+            out.append((k, v, GENUS_NAMES[key]))
+    return out
+
+
 # "sp." o "spp." dopo il nome comune: species:pl=Klon sp. vale come Klon (sp_name in index.html)
 SP_SUFFIX = re.compile(r"\s+spp?\.?$", re.I)
 
@@ -4592,6 +4619,10 @@ def checks(t, pos, osm_id=None):
             props.update(species_lang_extras(t, nmt[1], "nm_"))
     elif nmt and nmt[2] == "mismatch":
         flag("name_taxon_mismatch", nm_tx="|".join(nmt[:2]), nm_tag=nmt[3])
+    # species:xx è il nome comune di un'altra specie o di un altro genere di species=* (species_lang_conflict):
+    # sl_mm = righe "species:pl=Dąb|Quercus" separate da "\n" (index.html divide all'ultimo «|»)
+    if slc := species_lang_conflict(t):
+        flag("species_lang_mismatch", sl_mm="\n".join(f"{k}={v}|{x}" for k, v, x in slc))
     # taxon=* indica un'altra specie o un altro genere di species=* o genus=* (tx_tag: quale dei due)
     if txc := taxon_conflict(t):
         flag("taxon_mismatch", tx_tag=txc)

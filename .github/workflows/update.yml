@@ -237,7 +237,7 @@ jobs:
       # disegni dettagliati: alberi rimasti senza la variante della loro classe (si preparano in locale, npm run bake);
       # solo una riga nel riepilogo, e se fallisce l'aggiornamento non si ferma; saltato se non si è scaricata
       # nessuna regione (i dati sono quelli di prima, il risultato sarebbe lo stesso)
-      - name: Detailed drawings
+      - name: "Detailed drawings: trees waiting for their SeedThree variant (bake locally)"
         if: ${{ !cancelled() && steps.download.outputs.regions != '0' }}
         continue-on-error: true
         run: python scripts/seedthree_report.py variants

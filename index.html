@@ -1196,7 +1196,7 @@ const I18N = {
     notOnOsmGroup: "Alberi non su OSM", fotoshiIssues: "Fotografati su Fotoshi",
     countFotoshi: n => `Alberi Fotoshi non su OSM in vista: ${n}`,
     fsTitle: "Albero fotografato su Fotoshi",
-    fsNote: "Su OpenStreetMap non c'è un albero entro 15 m da questo punto. Prima di aggiungerlo conviene controllare la posizione e gli alberi vicini.",
+    fsNote: "Secondo Fotoshi, su OpenStreetMap non c'è un albero vicino a questo punto. Prima di aggiungerlo conviene controllare la posizione e gli alberi vicini.",
     fsReview: "Verifica e aggiungi a OSM",
     tipTrees: (name, n) => `${name} · ${fmtN(n)} alberi`, tipNoData: name => `${name} · dati non ancora disponibili`,
     issueOpts: {
@@ -1209,6 +1209,7 @@ const I18N = {
       trunk_overlap: "Tronco sovrapposto a quello di un altro albero", same_point: "Nello stesso punto di un altro albero",
       number_invalid: "Valore numerico non valido (testo, intervallo, zero)", genus_mismatch: "Genus diverso dalla species",
       name_taxon_missing: "Name è una specie o un genere, senza species/genus", name_taxon_mismatch: "Name indica un'altra specie o genere",
+      species_lang_mismatch: "species:xx indica un'altra specie o genere",
       taxon_mismatch: "Taxon indica un'altra specie o genere", name_botanical: "name:botanical (deprecato)",
       link_format: "Link con formato non valido", broken_link: "Link non raggiungibile",
       website_wikipedia: "Voce di Wikipedia in website",
@@ -1264,7 +1265,7 @@ const I18N = {
       access: "Accesso" },
     // riga «Accesso» della scheda (issue #114): valori di access=* (o foot=* dell'area) e nota quando il valore è
     // quello dell'area che contiene l'albero; i valori non elencati si mostrano come sono, senza simbolo
-    access: { yes: "aperto", permissive: "aperto con il permesso del proprietario", public: "pubblico", designated: "aperto",
+    access: { yes: "pubblico", permissive: "aperto con il permesso del proprietario", public: "pubblico", designated: "aperto",
       private: "privato", no: "vietato", customers: "solo clienti", permit: "con permesso", destination: "solo a destinazione",
       delivery: "solo consegne", residents: "solo residenti", members: "solo soci", employees: "solo dipendenti",
       students: "solo studenti", children: "solo bambini", visitors: "solo visitatori", guests: "solo ospiti",
@@ -1480,6 +1481,7 @@ const I18N = {
       genus_mismatch: "La prima parola di species=* è il genere, e deve coincidere con genus=*.",
       name_taxon_missing: "La specie o il genere vanno in species=* o genus=* (il nome scientifico); name=* può restare.",
       name_taxon_mismatch: "name=* è il nome comune o scientifico di una specie o di un genere, e species=* o genus=* indicano un'altra cosa.",
+      species_lang_mismatch: "Il nome in una lingua (species:it, species:pl…) è il nome comune di una specie o di un genere, e species=* indica un'altra specie o un altro genere.",
       taxon_mismatch: "taxon=* e species=* (o genus=*) indicano due specie o due generi diversi: uno dei due va corretto.",
       name_botanical: "name:botanical=* è deprecato sulla wiki di OSM: il nome scientifico va in species=* (specie) o genus=* (genere).",
       leaf_type: "Valori documentati: broadleaved, needleleaved, leafless, palm.",
@@ -1677,6 +1679,8 @@ const I18N = {
       name_taxon_missing: (nm, k, n, tag, v, sci) => `name=${nm} è il nome ${sci ? "scientifico" : "comune"} ${k === "genus" ? "di un genere" : "di una specie"}, ma manca ${k}=*: ${k}=${n}`,
       name_taxon_mismatch: (nm, k, n, tag, v, sci) => sci ? `name=${nm} è il nome scientifico ${k === "genus" ? "di un genere" : "di una specie"}, ma ${tag}=${v}`
         : `name=${nm} è il nome comune di ${n}, ma ${tag}=${v}`,
+      // rows: [["species:pl=Dąb", "Quercus"]] (sl_mm, fetch_trees.py)
+      species_lang_mismatch: (rows, sp) => `${rows.map(([kv, n]) => `${kv} è il nome comune di ${n}`).join("; ")}, ma species=${sp}`,
       taxon_mismatch: (tx, tag, v) => `taxon=${tx}, ma ${tag}=${v}`,
       // k, n, b: dati di nb_tx (fetch_trees.py), vuoti se il tag non si può dire; has: "species=…" o "genus=…" se dice
       // già quel nome (botanicalHas)
@@ -2069,7 +2073,7 @@ const I18N = {
     notOnOsmGroup: "Trees not on OSM", fotoshiIssues: "Photographed on Fotoshi",
     countFotoshi: n => `Fotoshi trees not on OSM in view: ${n}`,
     fsTitle: "Tree photographed on Fotoshi",
-    fsNote: "There is no tree on OpenStreetMap within 15 m of this point. Check the location and the nearby trees before adding it.",
+    fsNote: "According to Fotoshi, there is no tree on OpenStreetMap near this point. Check the location and the nearby trees before adding it.",
     fsReview: "Review and add to OSM",
     tipTrees: (name, n) => `${name} · ${fmtN(n)} trees`, tipNoData: name => `${name} · no data yet`,
     issueOpts: {
@@ -2082,6 +2086,7 @@ const I18N = {
       trunk_overlap: "Trunk overlapping another tree's trunk", same_point: "At the same point as another tree",
       number_invalid: "Invalid numeric value (text, range, zero)", genus_mismatch: "Genus differs from species",
       name_taxon_missing: "Name is a species or genus, without species/genus", name_taxon_mismatch: "Name points to another species or genus",
+      species_lang_mismatch: "species:xx points to another species or genus",
       taxon_mismatch: "Taxon points to another species or genus", name_botanical: "name:botanical (deprecated)",
       link_format: "Link with invalid format", broken_link: "Broken link",
       website_wikipedia: "Wikipedia article in website",
@@ -2136,7 +2141,7 @@ const I18N = {
       lt: "Leaf type (estimated)", leaf_cycle: "Leaf cycle", lc: "Leaf cycle (estimated)", circumference: "Circumference", diameter: "Trunk diameter",
       height: "Height", diameter_crown: "Crown diameter", start_date: "Planting date", planted_date: "Planting date", multi_stemmed: "Multi-stemmed",
       access: "Access" },
-    access: { yes: "open", permissive: "open with the owner's permission", public: "public", designated: "open",
+    access: { yes: "public", permissive: "open with the owner's permission", public: "public", designated: "open",
       private: "private", no: "forbidden", customers: "customers only", permit: "with a permit", destination: "destination only",
       delivery: "deliveries only", residents: "residents only", members: "members only", employees: "employees only",
       students: "students only", children: "children only", visitors: "visitors only", guests: "guests only",
@@ -2340,6 +2345,7 @@ const I18N = {
       genus_mismatch: "The first word of species=* is the genus, and it must match genus=*.",
       name_taxon_missing: "The species or genus goes in species=* or genus=* (the scientific name); name=* can stay.",
       name_taxon_mismatch: "name=* is the common or scientific name of a species or genus, and species=* or genus=* point to something else.",
+      species_lang_mismatch: "The name in a language (species:it, species:pl…) is the common name of a species or genus, and species=* points to another species or genus.",
       taxon_mismatch: "taxon=* and species=* (or genus=*) point to two different species or genera: one of them needs fixing.",
       name_botanical: "name:botanical=* is deprecated on the OSM wiki: the scientific name goes in species=* (species) or genus=* (genus).",
       leaf_type: "Documented values: broadleaved, needleleaved, leafless, palm.",
@@ -2518,6 +2524,7 @@ const I18N = {
       name_taxon_missing: (nm, k, n, tag, v, sci) => `name=${nm} is the ${sci ? "scientific" : "common"} name of a ${k === "genus" ? "genus" : "species"}, but ${k}=* is missing: ${k}=${n}`,
       name_taxon_mismatch: (nm, k, n, tag, v, sci) => sci ? `name=${nm} is the scientific name of a ${k === "genus" ? "genus" : "species"}, but ${tag}=${v}`
         : `name=${nm} is the common name of ${n}, but ${tag}=${v}`,
+      species_lang_mismatch: (rows, sp) => `${rows.map(([kv, n]) => `${kv} is the common name of ${n}`).join("; ")}, but species=${sp}`,
       taxon_mismatch: (tx, tag, v) => `taxon=${tx}, but ${tag}=${v}`,
       name_botanical: (v, k, n, has, b, lk, mis) => mis
         ? `name:botanical=${v}${mis[0] ? ` (${mis[0]})` : ""} is deprecated and points to a different species or genus than ${mis[1]}`
@@ -2646,9 +2653,12 @@ function fitSideLists() {
   const side = document.getElementById("side");
   for (const el of [document.querySelector(".leg"), document.getElementById("rank"), document.getElementById("comp"), document.getElementById("rec"), document.getElementById("inat"), document.getElementById("feed")]) {
     if (!el || !el.closest("details").open) continue;
+    // senza altezza massima l'elenco non scorre e scrollTop torna a 0: lo si rimette dopo (es. «Mostra altri» del feed)
+    const top = el.scrollTop;
     el.style.maxHeight = "none";
     const rest = side.scrollHeight - el.offsetHeight;          // tutto il pannello tranne l'elenco
     el.style.maxHeight = Math.max(120, innerHeight - 20 - rest) + "px";
+    el.scrollTop = top;
   }
 }
 addEventListener("resize", fitSideLists);
@@ -2799,6 +2809,20 @@ const M0 = 78271.517 * Math.cos(LAT * Math.PI / 180); // m/px a zoom 0 (tile 512
 // così i cerchi hanno la grandezza vera alla latitudine dell'albero (come le sagome e il check trunk_overlap)
 const MK = ["coalesce", ["get", "mk"], 1];
 const metersPx = (m, z) => ["/", ["*", m, MK], M0 / Math.pow(2, z)];
+// candidato di Fotoshi sotto il punto p (pixel) o null: MapLibre conta il clic su un'area dei simboli molto più grande
+// dell'anello disegnato (anche 4 volte), quindi qui vale solo la distanza dal centro, entro il raggio dell'anello (lo
+// stesso del livello "fotoshi": la chioma di ripiego CROWN_R, mai sotto gli 8 px) più 2 px
+function fotoshiAt(p) {
+  if (!map.getLayer("fotoshi") || map.getLayoutProperty("fotoshi", "visibility") === "none") return null;
+  const z = map.getZoom();
+  let best = null, bestD = Infinity;
+  for (const f of map.queryRenderedFeatures(p, { layers: ["fotoshi"] })) {
+    const c = map.project(f.geometry.coordinates), d = Math.hypot(c.x - p.x, c.y - p.y);
+    const r = Math.max(8, CROWN_R * (f.properties.mk ?? 1) * 2 ** z / M0) + 2;
+    if (d <= r && d < bestD) { best = f; bestD = d; }
+  }
+  return best;
+}
 const px = (prop, minPx, z) => ["max", minPx, metersPx(["get", prop], z)];
 // raggio in pixel = max(minimo, metri / (m per pixel)); uno stop per ogni zoom intero, così il minimo è un vero max
 const radius = (prop, minPx, div = 1) => ["interpolate", ["exponential", 2], ["zoom"],
@@ -4459,7 +4483,7 @@ map.on("load", async () => {
       "too_slender", "too_slender_species", "too_stocky", "date_too_recent", "small_monument", "stump_crown"]],
     ["name", ["species", "species_lowercase", "species_typo", "species_epithet_case", "species_hybrid_end", "species_common_name",
       "species_unidentified", "species_truncated", "species_author", "species_parentheses", "species_genus_abbr", "species_lang_only", "taxon_lang_only", "lang_name_caps", "not_a_tree", "underscore", "multiple_values", "tag_in_value",
-      "not_latin", "placeholder_value", "stump_taxon", "genus", "genus_lowercase", "genus_typo", "genus_family", "genus_common_name", "genus_mismatch", "name_taxon_missing", "name_taxon_mismatch", "taxon_mismatch", "name_botanical"]],
+      "not_latin", "placeholder_value", "stump_taxon", "genus", "genus_lowercase", "genus_typo", "genus_family", "genus_common_name", "genus_mismatch", "name_taxon_missing", "name_taxon_mismatch", "species_lang_mismatch", "taxon_mismatch", "name_botanical"]],
     ["wikidata", ["wikidata_mismatch", "wikidata_name_mismatch", "wikidata_rank", "wikidata_not_taxon",
       "wikidata_redirect", "wikidata_deleted", "wikidata_is_taxon", "wikipedia_is_taxon", "wikidata_tree_species", "wikidata_far", "wikidata_photo_far"]],
     ["links", ["link_format", "broken_link", "website_wikipedia", "commons_far", "photo_shared", "ref_shared", "inat_field_number", "inat_species", "inat_far", "inat_missing", "inat_other_node", "inat_sex", "inat_access", "monument_denotation", "masaf_criteria", "masaf_removed", "masaf_unknown",
@@ -5292,7 +5316,7 @@ map.on("load", async () => {
     // e tasto Z usano il punto della scheda. Se l'albero non è in ALL (alberi di Natale) resta il punto della tessera
     map.on("click", id, e => {
       // un candidato di Fotoshi è disegnato sopra: vale il suo riquadro
-      if (map.getLayer("fotoshi") && map.queryRenderedFeatures(e.point, { layers: ["fotoshi"] }).length) return;
+      if (fotoshiAt(e.point)) return;
       const f = e.features[0], g = f.geometry, node = f.properties.id;
       const pos = ALL.find(x => x.properties.id === node)?.geometry.coordinates
         || (g.type === "Point" ? g.coordinates : [e.lngLat.lng, e.lngLat.lat]);
@@ -5531,15 +5555,23 @@ map.on("load", async () => {
 
   // candidati di Fotoshi: clic sull'anello (vince sull'albero OSM sotto, vedi i livelli degli alberi)
   if (map.getLayer("fotoshi")) {
+    // solo sull'anello disegnato (fotoshiAt), non nell'area più grande con cui MapLibre conta il clic sui simboli
     map.on("click", "fotoshi", e => {
-      const f = e.features[0];
-      if (!/^https:\/\/osm\.fotoshi\.com\//.test(f.properties.review_url || "")) return;   // solo il loro editor
+      const f = fotoshiAt(e.point);
+      if (!f || !/^https:\/\/osm\.fotoshi\.com\//.test(f.properties.review_url || "")) return;   // solo il loro editor
       closeCard();
       cardPopup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false })
         .setLngLat(f.geometry.coordinates).setHTML(fotoshiCard(f.properties)).addTo(map);
     });
-    map.on("mouseenter", "fotoshi", () => map.getCanvas().style.cursor = "pointer");
-    map.on("mouseleave", "fotoshi", () => map.getCanvas().style.cursor = "");
+    // la manina solo sull'anello; fuori si toglie solo se l'ha messa questo livello (sotto può esserci un albero)
+    let fsHand = false;
+    map.on("mousemove", "fotoshi", e => {
+      const on = !!fotoshiAt(e.point);
+      if (on) map.getCanvas().style.cursor = "pointer";
+      else if (fsHand) map.getCanvas().style.cursor = "";
+      fsHand = on;
+    });
+    map.on("mouseleave", "fotoshi", () => { if (fsHand) map.getCanvas().style.cursor = ""; fsHand = false; });
   }
 
   let loadSeq = 0;
@@ -7597,6 +7629,9 @@ const issueBase = (i, p) => {
       const [k, n] = String(p.nm_tx || "").split("|");
       return T[i](p.name, k, n, p.nm_tag, p[p.nm_tag], !!p.nm_sci);
     }
+    // sl_mm: righe "species:pl=Dąb|Quercus" (fetch_trees.py)
+    case "species_lang_mismatch": return T[i](String(p.sl_mm || "").split("\n").filter(Boolean).map(r => {
+      const j = r.lastIndexOf("|"); return [r.slice(0, j), r.slice(j + 1)]; }), p.species);
     case "taxon_mismatch": return T[i](p.taxon, p.tx_tag, p[p.tx_tag]);   // tx_tag: species o genus (fetch_trees.py)
     // nb: name:botanical; nb_tx: "species|nome", "genus|nome", "species|valore|b" o, per un nome comune, "species|nome|c";
     // nb_lang: "species:ja=イチイガシ", il nome comune da spostare in species:xx (fetch_trees.py)
