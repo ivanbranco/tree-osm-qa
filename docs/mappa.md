@@ -159,6 +159,7 @@ Parameters go after `#` in the address, joined by `&` (for example `#region=lomb
 | `season=leaves` / `autumn` / `bare` | forces that seasonal phase for all the trees that can have it, whatever the date; `bare` also shows the winter view of the Wikidata photo on the card ([Rendering](#rendering)) | yes |
 | `colors=1` | shows the seasonal species colours outside their months ([Rendering](#rendering)) | no |
 | `xmas=1` | shows the Christmas trees outside 8 December – 6 January ([Rendering](#rendering)) | no |
+| `view=photos` | on the monumental trees map, the photos view: thumbnails with the number of photos ([Photos view](dati.md#photos-view)) | yes |
 | `martenitsa=1` | shows all the martenitsi in Bulgaria and North Macedonia outside 1 March – 15 April ([Rendering](#rendering)) | no |
 
 The address contains the region and the map position (`#region=lombardia&map=17.00/45.46420/9.18990`): copying it shares the exact point. With a tree's card open it also contains its OSM node (`#region=molise&node=6311161280&map=…`): the link reopens the card, and without `map` it centres the tree. If the node is not in the region's data, the region is shown with a note under the count. While the "Trunk comparison" or "Trunk from above" window is open the address also contains `compare=side` or `compare=top` (`#region=molise&node=6311161280&compare=side&map=…`): the link reopens the card with that window, for example to show a reported value in a changeset comment. If the tree does not have that drawing, only the card opens.

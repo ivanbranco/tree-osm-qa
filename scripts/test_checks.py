@@ -734,6 +734,13 @@ CASES = [
     ("link_format: un file senza estensione tra più valori",
      {"natural": "tree", "wikimedia_commons": "Category:Big trees;File:Big tree"}, ["link_format"]),
     ("link_format: non per Category:… (senza estensione)", {"natural": "tree", "wikimedia_commons": "Category:Big trees"}, []),
+    ("link_format: titolo con caratteri codificati",
+     {"natural": "tree", "wikimedia_commons": "Category:1_Winterlinde_%22Klafterlinde%22"}, ["link_format"]),
+    ("link_format: indirizzo di Commons con dei parametri in image",
+     {"natural": "tree", "image": "https://commons.wikimedia.org/wiki/File:Old_oak.jpg?uselang=fr"}, ["link_format"]),
+    ("link_format: non per un indirizzo di un altro sito con dei parametri",
+     {"natural": "tree", "image": "https://example.org/photo.jpg?size=large"}, []),
+    ("link_format: non per un titolo con % non codificato", {"natural": "tree", "wikimedia_commons": "Category:100% oaks"}, []),
     ("link_format: non per File:… con l'estensione in maiuscolo",
      {"natural": "tree", "wikimedia_commons": "File:Big tree.JPEG"}, []),
     ("link_format: panoramax", {"natural": "tree", "panoramax": "12345"}, ["link_format"]),
@@ -1411,6 +1418,19 @@ SP_FIX_CASES = [
      "Category:Big trees;https://commons.wikimedia.org/wiki/File:Old_oak.jpg"}, {"wc_fix": "Category:Big trees;File:Old oak.jpg"}),
     ("wc_fix: niente se un valore non si sa correggere", {"natural": "tree", "wikimedia_commons":
      "Old oak.jpg;https://commons.wikimedia.org/wiki/File:Old_oak.jpg"}, {"wc_fix": None}),
+    ("wc_fix: titolo con caratteri codificati", {"natural": "tree", "wikimedia_commons":
+     "Category:1_Winterlinde_%22Klafterlinde%22"}, {"wc_fix": 'Category:1 Winterlinde "Klafterlinde"'}),
+    ("wc_fix: file con caratteri codificati tra più valori", {"natural": "tree", "wikimedia_commons":
+     "Category:Big trees;File:Quercia%20di%20San%20Zeno.jpg"}, {"wc_fix": "Category:Big trees;File:Quercia di San Zeno.jpg"}),
+    # image con l'indirizzo di Commons e dei parametri (img_fix: correzione di link_format in index.html)
+    ("img_fix: pagina del file con ?uselang", {"natural": "tree", "image":
+     "https://commons.wikimedia.org/wiki/File:Sivry-Rance_AR1aJPG.jpg?uselang=fr"},
+     {"img_fix": "https://commons.wikimedia.org/wiki/File:Sivry-Rance_AR1aJPG.jpg"}),
+    ("img_fix: i parametri prima di #/media", {"natural": "tree", "image":
+     "https://commons.wikimedia.org/wiki/Category:Big_trees?uselang=de#/media/File:Old_oak.jpg"},
+     {"img_fix": "https://commons.wikimedia.org/wiki/Category:Big_trees#/media/File:Old_oak.jpg"}),
+    ("img_fix: niente senza parametri", {"natural": "tree", "image": "https://commons.wikimedia.org/wiki/File:Old_oak.jpg"},
+     {"img_fix": None}),
     ("wc_fix: niente per un file senza estensione", {"natural": "tree", "wikimedia_commons": "File:Old oak"}, {"wc_fix": None}),
     ("wc_fix: niente per la pagina di un file senza estensione", {"natural": "tree", "wikimedia_commons":
      "https://commons.wikimedia.org/wiki/File:Old_oak"}, {"wc_fix": None}),

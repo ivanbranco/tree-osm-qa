@@ -318,6 +318,17 @@
   #panel #issue-row select,#panel #taxon-row select,#panel #inat-row select,#panel #region-row select{margin-bottom:0;min-width:0;flex:1}
   #dl,#sp-pages,#overview{flex:none;display:flex;align-items:center;padding:0 6px;cursor:pointer;color:#333}
   #dl[hidden],#overview[hidden]{display:none}
+  /* mappa dei monumentali: menu della vista (Alberi, Foto; issue #131) */
+  #view-row{display:none;gap:4px;margin-bottom:6px}
+  body.world #view-row{display:flex}
+  #panel #view-row select{margin-bottom:0;min-width:0;flex:1}
+  /* miniatura della foto sulla mappa, con il numero di foto in basso a destra */
+  .ph-thumb{width:40px;height:40px;border:2px solid #fff;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.45);background:#7d9b6a;cursor:pointer}
+  .ph-thumb img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+  .ph-thumb span{position:absolute;right:-8px;bottom:-8px;background:#fff;color:#222;font:600 11px/16px system-ui,sans-serif;border-radius:8px;padding:0 4px;min-width:8px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .ph-thumb:hover{outline:2px solid #ffd54a}
+  body.world .maplibregl-popup{z-index:2000}   /* la scheda sopra le miniature */
+  body.world #map{z-index:0}   /* le miniature (z-index fino a 999) restano sotto il pannello */
   #count{color:#555;margin-top:6px;font-size:12px}
   #count:empty{display:none}   /* senza regione scelta resta vuoto e non occupa spazio */
   .card{max-width:260px}
@@ -502,6 +513,8 @@
   <!-- osservazioni di iNaturalist (INAT_SP): la specie della mappa al posto del menu dei genus e delle specie -->
   <div id="inat-row" hidden><select id="inat-sp" autocomplete="off"></select></div>
   <div id="issue-row"><select id="issue" autocomplete="off"><option value="" data-i18n="allIssues">Tutti gli errori</option></select><button id="dl" type="button" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9M4 6.5l4 4 4-4M2 14h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <!-- mappa dei monumentali: vista della mappa (issue #131) -->
+  <div id="view-row"><select id="view" autocomplete="off"><option value="" data-i18n="viewTrees">Vista: alberi</option><option value="photos" data-i18n="viewPhotos">Vista: foto</option></select></div>
   <div id="count"></div>
   <button id="hl-chip" type="button" hidden></button>
   <div id="scale" hidden><span data-i18n="scaleLow">meno errori</span><i></i><span data-i18n="scaleHigh">più errori</span></div>
@@ -768,6 +781,8 @@ const fmtPct = (e, c) => !c || !e ? "0%" : 100 * e / c < 0.05 ? `<${(0.1).toLoca
 // se c'era. Senza argomento tiene la regione attuale. Con la finestra di un disegno della scheda aperta (issue #83) anche
 // &compare=side («Tronco a confronto») o &compare=top («Tronco visto dall'alto»): il link riapre scheda e finestra.
 let hashSlug = null, hashNode = null, hashCmp = null;
+// mappa dei monumentali: vista della mappa (issue #131), "photos" o "" (alberi); nell'indirizzo view=photos
+let hashView = WORLD && hashParams().get("view") === "photos" ? "photos" : "";
 let openProps = null;   // proprietà dell'albero con la scheda aperta (quello di hashNode), per il menu delle modalità
 let currentIso = "";   // codice ISO della regione caricata (da regions.json), per i consigli che dipendono dal paese
 let currentHigh = null;   // specie da cercare sugli alberi in quota della regione caricata (elevation.high_species di regions.json)
@@ -777,6 +792,7 @@ const setHash = (slug = hashSlug) => {
   if (slug) h.set("region", slug);
   if ((slug || WORLD) && hashNode) h.set("node", hashNode);   // mappe mondiali: il nodo senza regione
   if (h.get("node") && hashCmp) h.set("compare", hashCmp);
+  if (hashView) h.set("view", hashView);
   if (typeof map !== "undefined") {
     const c = map.getCenter();
     h.set("map", `${map.getZoom().toFixed(2)}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`);
@@ -979,6 +995,8 @@ const I18N = {
     countMid: n => `Problematici e monumentali in vista: ${n} (ingrandisci per vedere tutti)`,
     countAll: n => `Alberi in vista: ${n}`,
     countWorldLow: n => `Alberi in vista: ${n} (avvicinati per vederli tutti)`,
+    viewTrees: "Vista: alberi", viewPhotos: "Vista: foto",
+    phCount: n => n === 1 ? "1 foto" : `${fmtN(n)} foto`,
     updated: d => `Dati aggiornati al ${d}`,
     // dati di una regione aggiornati più di OLD_DAYS giorni fa (issue #59)
     oldData: n => `${n} giorni fa`,
@@ -1443,7 +1461,7 @@ const I18N = {
       leaf_cycle: "Valori documentati: deciduous, semi_deciduous, evergreen, semi_evergreen.",
       leaf_type_mismatch: "Confronto con la lista delle specie della wiki OSM o, se la specie non c'è, con la lista dei generi. Per le palme (Arecaceae) valgono sia palm sia broadleaved; palm è ammesso anche per le piante dall'aspetto di palma (Yucca, Cordyline, Dracaena, Cycas, Musa…), non per le altre latifoglie. Per Tamarix valgono needleleaved e broadleaved, per Cycas anche palm. Con leaf_type=palm il genere si prende anche da taxon.",
       leaf_cycle_mismatch: "Confronto con la lista delle specie della wiki OSM o, se la specie non c'è, con la lista dei generi. I valori semi_ valgono come quelli pieni.",
-      link_format: "wikidata vuole un QID (Q…), wikimedia_commons un titolo di Commons e non l'indirizzo della pagina (File:… con l'estensione del file, come .jpg, o Category:…), panoramax un UUID, image un solo indirizzo http(s) o un solo file di Commons (File:…).",
+      link_format: "wikidata vuole un QID (Q…), wikimedia_commons un titolo di Commons e non l'indirizzo della pagina (File:… con l'estensione del file, come .jpg, o Category:…), scritto senza caratteri codificati come in un indirizzo (%22…), panoramax un UUID, image un solo indirizzo http(s) o un solo file di Commons (File:…); un indirizzo di Commons va senza parametri (?uselang=…).",
       website_wikipedia: "website=* o url=* con l'indirizzo di una voce di Wikipedia: per le voci c'è il tag wikipedia=*, che indica la voce del singolo albero.",
       broken_link: "Segnalati: pagine 404 o 410, siti che non esistono più e file assenti su Commons. Non sono segnalati 403, 429, errori del server e timeout, che spesso sono blocchi verso i programmi automatici.",
       commons_far: "Le coordinate del file di Commons collegato (wikimedia_commons o image) distano più di 500 m dall'albero. Si usa la posizione del soggetto se il file la indica, altrimenti la posizione di scatto.",
@@ -1872,6 +1890,8 @@ const I18N = {
     countMid: n => `Trees with errors and monumental trees in view: ${n} (zoom in to see all)`,
     countAll: n => `Trees in view: ${n}`,
     countWorldLow: n => `Trees in view: ${n} (zoom in to see all)`,
+    viewTrees: "View: trees", viewPhotos: "View: photos",
+    phCount: n => n === 1 ? "1 photo" : `${fmtN(n)} photos`,
     updated: d => `Data updated on ${d}`,
     oldData: n => `${n} days ago`,
     requestUpdate: "Request an update of the region",
@@ -2295,7 +2315,7 @@ const I18N = {
       leaf_cycle: "Documented values: deciduous, semi_deciduous, evergreen, semi_evergreen.",
       leaf_type_mismatch: "Compared with the OSM wiki species list or, if the species is not there, with the genus list. For palms (Arecaceae) both palm and broadleaved are accepted; palm is also accepted for palm-like plants (Yucca, Cordyline, Dracaena, Cycas, Musa…), not for other broadleaved trees. For Tamarix both needleleaved and broadleaved are accepted, for Cycas palm too. With leaf_type=palm the genus is also taken from taxon.",
       leaf_cycle_mismatch: "Compared with the OSM wiki species list or, if the species is not there, with the genus list. semi_ values count as the full ones.",
-      link_format: "wikidata needs a QID (Q…), wikimedia_commons a Commons title rather than the address of the page (File:… with the file extension, such as .jpg, or Category:…), panoramax a UUID, image a single http(s) address or a single Commons file (File:…).",
+      link_format: "wikidata needs a QID (Q…), wikimedia_commons a Commons title rather than the address of the page (File:… with the file extension, such as .jpg, or Category:…), written without characters encoded as in an address (%22…), panoramax a UUID, image a single http(s) address or a single Commons file (File:…); a Commons address goes without parameters (?uselang=…).",
       website_wikipedia: "website=* or url=* with the address of a Wikipedia article: articles have their own tag, wikipedia=*, which gives the article about the single tree.",
       broken_link: "Reported: 404 or 410 pages, sites that no longer exist and files missing on Commons. 403, 429, server errors and timeouts are not reported, as they are often blocks against automated tools.",
       commons_far: "The coordinates of the linked Commons file (wikimedia_commons or image) are more than 500 m from the tree. The object location is used if the file gives one, otherwise the camera location.",
@@ -4296,6 +4316,7 @@ map.on("load", async () => {
       return x >= b.getWest() && x <= b.getEast() && y >= b.getSouth() && y <= b.getNorth(); }).length;
   };
 
+  let phRender = () => {};                            // vista Foto: vedi sotto, dopo openCard
   const apply = () => {
     const f = ["all"];
     const tx = document.getElementById("taxon").value;
@@ -4318,6 +4339,7 @@ map.on("load", async () => {
     update();
   };
   const update = () => {
+    phRender();                                       // miniature della vista Foto (mappa dei monumentali)
     renderComp();                                     // scheda Completezza, se aperta
     renderRec();                                      // scheda Alberi da record, se aperta
     if (!current) { document.getElementById("count").textContent = ""; return; }
@@ -5194,6 +5216,89 @@ map.on("load", async () => {
     });
     map.on("mouseenter", id, () => map.getCanvas().style.cursor = "pointer");
     map.on("mouseleave", id, () => map.getCanvas().style.cursor = "");
+  }
+
+  // Mappa dei monumentali, vista Foto (issue #131): sopra gli alberi con foto la miniatura della foto della scheda
+  // (imageInfo, con le fonti che hanno una versione piccola prima delle altre), con il numero di foto in basso a destra
+  // (phn: tutte le foto della galleria, contate dall'aggiornamento). Una miniatura per cella di PH_CELL pixel, la più
+  // fotografata; le celle sono fisse sul mondo, come mz di fetch_world.py, così spostando la mappa la scelta non cambia.
+  // Il clic sulla miniatura apre la scheda e, sopra, la galleria.
+  // Gli altri alberi restano disegnati come nella vista Alberi. Il filtro dei genus e delle specie vale anche qui.
+  // Un albero che ha solo un indirizzo di un altro sito (la foto intera, anche di alcuni MB) ha il riquadro senza foto.
+  const PH_CELL = 96, PH_W = 120;
+  const phMarkers = new Map();                       // id dell'albero -> marker
+  let phKey = "";
+  const phFile = name => "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(name) + "?width=" + PH_W;
+  const phThumb = (p, pos) => {
+    if (p.phf) return phFile(p.phf);                 // solo una categoria di Commons: il suo primo file
+    const i = imageInfo(p, pos);
+    if (!i || i.web) return null;
+    if (i.commons) return phFile(i.commons);
+    if (i.pano) return `https://api.panoramax.xyz/api/pictures/${i.pano}/thumb.jpg`;
+    if (i.noref) return i.src.replace(/=w800$/, "=w" + PH_W);
+    return i.src.replace(/\/medium\.(\w+)$/, "/small.$1");   // iNaturalist; Fotoshi è già una miniatura
+  };
+  // stesso criterio di taxonFilter, sugli alberi caricati
+  const taxonOk = (p, v) => !v || (v === "unknown" ? !p.genus && !p.species : v === "with_species" ? !!p.species
+    : v.startsWith("s:") ? (p.sp_key || p.species) === v.slice(2)
+    : p.genus === v.slice(2) || String(p.species || "").startsWith(v.slice(2) + " "));
+  phRender = () => {
+    if (!WORLD) return;
+    if (hashView !== "photos" || !ALL.length) {
+      for (const m of phMarkers.values()) m.remove();
+      phMarkers.clear(); phKey = ""; return;
+    }
+    const z = Math.floor(map.getZoom()), b = map.getBounds(), tx = taxSel.value;
+    const key = [z, b.toArray().flat().map(v => v.toFixed(4)), ALL.length, tx].join("|");
+    if (key === phKey) return;                        // update arriva anche a ogni idle: niente da rifare
+    phKey = key;
+    const n = 512 * 2 ** z / PH_CELL, best = new Map();
+    const w = b.getWest(), e = b.getEast(), s = b.getSouth(), nn = b.getNorth();
+    for (const f of ALL) {
+      const p = f.properties;
+      if (!p.phn || !taxonOk(p, tx)) continue;
+      const [lon, lat] = f.geometry.coordinates;
+      if (lat < s || lat > nn || ((lon < w || lon > e) && (lon + 360 < w || lon + 360 > e) && (lon - 360 < w || lon - 360 > e))) continue;
+      const la = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+      const k = Math.floor((lon + 180) / 360 * n) + ":" + Math.floor((1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n);
+      const o = best.get(k)?.properties;
+      if (!o || p.phn > o.phn || (p.phn === o.phn && p.id < o.id)) best.set(k, f);
+    }
+    const keep = new Set();
+    for (const f of best.values()) {
+      const p = f.properties, pos = f.geometry.coordinates;
+      keep.add(p.id);
+      if (phMarkers.has(p.id)) continue;
+      const el = document.createElement("div");
+      el.className = "ph-thumb";
+      el.style.zIndex = Math.min(p.phn, 999);          // le più fotografate sopra
+      const src = phThumb(p, pos);
+      if (src) {
+        const img = document.createElement("img");
+        img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer";
+        img.onerror = () => img.remove();
+        img.src = src;
+        el.append(img);
+      }
+      const num = document.createElement("span");
+      num.textContent = fmtN(p.phn);
+      el.append(num);
+      el.title = L.phCount(p.phn);
+      // il clic apre la scheda e sopra la galleria delle foto: chiudendo la galleria resta la scheda
+      el.addEventListener("click", ev => {
+        ev.stopPropagation();
+        openCard(p, pos);
+        const b = cardPopup?.getElement().querySelector(".gal-pick");
+        if (b) openGallery(b);
+      });
+      phMarkers.set(p.id, new maplibregl.Marker({ element: el }).setLngLat(pos).addTo(map));
+    }
+    for (const [id, m] of phMarkers) if (!keep.has(id)) { m.remove(); phMarkers.delete(id); }
+  };
+  if (WORLD) {
+    const viewSel = document.getElementById("view");
+    viewSel.value = hashView;
+    viewSel.addEventListener("change", () => { hashView = viewSel.value; setHash(); phRender(); });
   }
 
   // Mappa dei monumentali: alberi dell'elenco MASAF non ancora su OpenStreetMap (data/world/masaf.geojson.gz, da
@@ -7519,11 +7624,12 @@ const fotoshiId = p => {
   return /^[A-Za-z0-9_-]{10,}$/.test(v) ? v : null;
 };
 
-// Immagine della scheda, in ordine: wikimedia_commons=File:…, panoramax, image:fotoshi, image (anche link a Commons),
-// immagine dell'elemento Wikidata (wd_img, P18, da fetch_trees.py; d'inverno la veduta invernale wd_img_w, P5252, se
-// c'è: vedi isWinter). Restituisce { src, commons (nome del file, per
-// chiedere a Commons autore e licenza), credit e href (crediti già noti, es. Fotoshi) }. Una categoria di Commons
-// si cerca a parte (categoryImage), quando la scheda è aperta.
+// Immagine della scheda (e della sua miniatura nella vista Foto della mappa dei monumentali), in ordine: prima le fonti
+// che hanno anche una versione piccola: wikimedia_commons=File:…, panoramax, image:fotoshi, image=File:… o un link a
+// Commons, immagine dell'elemento Wikidata (wd_img, P18, da fetch_trees.py; d'inverno la veduta invernale wd_img_w,
+// P5252, se c'è: vedi isWinter), Google Foto, iNaturalist, wikimedia_commons=Category:… (null: il primo file della
+// categoria lo cerca la scheda, quando è aperta); per ultimo image con l'indirizzo di un altro sito. Restituisce { src,
+// commons (nome del file, per chiedere a Commons autore e licenza), credit e href (crediti già noti, es. Fotoshi) }.
 // fonti della monumentalità di un albero "implicito" della mappa dei monumentali (imp): mon_src e la tutela su Wikidata
 function implicitSources(p) {
   const src = String(p.mon_src || "").split(";").filter(Boolean);
@@ -7564,19 +7670,23 @@ function imageInfo(p, pos) {
   // link di Google Foto: la foto (gp_img, lh3.googleusercontent.com senza dimensione) la legge fetch_trees.py dalla
   // pagina condivisa; al posto dei crediti il nome del servizio, con il link alla pagina. noref: Google la rifiuta
   // se la richiesta indica il sito di provenienza (referrer)
+  // image con un link a Commons (pagina del file o file caricato): come wikimedia_commons
+  const web = p.image && /^https?:\/\//.test(p.image) ? p.image : "";
+  const m = /commons\.(?:m\.)?wikimedia\.org\/wiki\/(File:[^?#]+)/.exec(web) || /^https?:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^\/?#]+)/i.exec(web);
+  if (m) { let name = m[1]; try { name = decodeURIComponent(name); } catch (e) {} name = name.replace(/^File:/, ""); return { src: commonsFile(name), commons: name }; }
+  if (p.wd_img) { const w = p.wd_img_w && pos && isWinter(+pos[1]) ? p.wd_img_w : p.wd_img; return { src: commonsFile(w), commons: w }; }
   if (p.gp_img && /^https:\/\/lh3\.googleusercontent\.com\//.test(p.gp_img))
     return { src: p.gp_img + "=w800", href: p.image, author: L.gphotos, noref: true };
-  if (p.image && /^https?:\/\//.test(p.image)) {
-    const m = p.image.match(/commons\.wikimedia\.org\/wiki\/(File:.+)$/);
-    if (m) { const name = decodeURIComponent(m[1]).replace(/^File:/, ""); return { src: commonsFile(name), commons: name }; }
-    return { src: p.image };
-  }
-  if (p.wd_img) { const w = p.wd_img_w && pos && isWinter(+pos[1]) ? p.wd_img_w : p.wd_img; return { src: commonsFile(w), commons: w }; }
   // foto di un'osservazione di iNaturalist (inat_img = "<id della foto>.<estensione>", scelta da fetch_trees.py tra
   // ref:inaturalist.org e le osservazioni collegate al nodo), con autore e licenza; il credito porta all'osservazione
   const im = /^(\d+)\.(\w+)$/.exec(p.inat_img || "");
   if (im) return { src: `https://inaturalist-open-data.s3.amazonaws.com/photos/${im[1]}/medium.${im[2]}`,
     href: `https://www.inaturalist.org/observations/${p.inat_obs}`, author: p.inat_by || "iNaturalist", lic: inatLicense(p.inat_lic) };
+  // wikimedia_commons=Category:… senza altre foto: il primo file della categoria, che la scheda chiede a Commons
+  // quando si apre (cat in card)
+  if (/^Category:/.test(p.wikimedia_commons || "")) return null;
+  // per ultimo image con l'indirizzo di un altro sito: la foto intera, senza una versione piccola (issue #131)
+  if (web) return { src: web, web: true };
   return null;
 }
 // licenza di una foto di iNaturalist come la scrive Commons: cc-by-nc -> CC BY-NC, cc0 -> CC0
@@ -7670,7 +7780,8 @@ const GAL_SEASONS = ["spring", "summer", "autumn", "winter"];
 const GAL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="10" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/>'
   + '<path d="M1.5 5v8.5a1 1 0 0 0 1 1h9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 const galTrees = new Map();      // id del nodo -> { p, pos, list: foto, main: la foto della scheda è la prima, more: Promise }
-const commonsName = s => String(s || "").replace(/_/g, " ").trim();
+// nome di Commons con gli spazi; anche scritto con i caratteri codificati (Category:1_Winterlinde_%22Klafterlinde%22)
+const commonsName = s => { s = String(s || ""); try { s = decodeURIComponent(s); } catch (e) {} return s.replace(/_/g, " ").trim(); };
 const galCommonsItem = f => { const n = commonsName(f);
   return { key: "c:" + n, kind: "commons", file: n, src: commonsFile(n), big: commonsFile(n).replace(/width=\d+$/, "width=1280"),
     href: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(n) }; };
@@ -8160,8 +8271,12 @@ const FIXES = {
   species_epithet_case: [p => [["species", p.sp_sci]], "fix capitalisation in species"],
   // segno di ibrido in fondo a species: il nome della lista (sp_hyb, fetch_trees.py), solo se nella lista è un ibrido
   species_hybrid_end: [p => [["species", p.sp_hyb]], "hybrid sign between genus and epithet in species"],
-  // wikimedia_commons con l'indirizzo di una pagina o di un file di Commons al posto del titolo (wc_fix, fetch_trees.py)
-  link_format: [p => [["wikimedia_commons", p.wc_fix]], "Commons title in wikimedia_commons instead of the address"],
+  // wikimedia_commons con l'indirizzo di una pagina o di un file di Commons al posto del titolo, o con il titolo codificato
+  // (wc_fix, fetch_trees.py); image con un indirizzo di Commons con dei parametri, ?uselang=… (img_fix), se non c'è già
+  // il consiglio che sposta il file in wikimedia_commons togliendo image (le due correzioni si annullerebbero)
+  link_format: [p => [["wikimedia_commons", p.wc_fix],
+    ["image", !String(p.image || "").includes(";") && commonsOfImage(p) ? undefined : p.img_fix, "Commons address in image without parameters"]],
+    "Commons title in wikimedia_commons"],
   // website=* o url=* con la stessa voce di wikipedia=* (wpw_same, fetch_trees.py): la chiave si toglie
   website_wikipedia: [p => { const k = String(p.wpw || "").split("|")[0];
     return p.wpw_same && p[k] ? [[k, REMOVE]] : []; }, "remove the Wikipedia article already in wikipedia"],
@@ -8434,7 +8549,7 @@ function card(p, pos) {
   const refHtml = ref && !(titleKey === "name" && String(p.name).trim() === ref)
     ? ` <span class="ref" title="ref=${esc(ref)}">(${esc(ref)})</span>` : "";
   const img = imageInfo(p, pos);
-  const cat = !img && /^Category:/.test(p.wikimedia_commons || "") ? p.wikimedia_commons : null;
+  const cat = !img && /^Category:/.test(p.wikimedia_commons || "") ? commonsName(p.wikimedia_commons) : null;
   // foto con i crediti in sovrimpressione (riempiti subito, o da fillPhoto per Commons); se non si carica sparisce
   const photo = img || cat ? `<div class="photo"${img?.commons ? ` data-commons="${esc(img.commons)}"` : ""}${img?.pano ? ` data-pano="${esc(img.pano)}"` : ""}${cat ? ` data-cat="${esc(cat)}"` : ""}>
       <img ${img ? `src="${esc(img.src)}"` : "hidden"}${img?.noref ? ' referrerpolicy="no-referrer"' : ""} alt="" loading="lazy" onerror="this.parentNode.remove()" onload="this.parentNode.classList.add('loaded')">

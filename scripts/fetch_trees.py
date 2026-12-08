@@ -2798,9 +2798,22 @@ COMMONS_PAGE_URL = re.compile(r"^https?://commons\.(?:m\.)?wikimedia\.org/wiki/(
 COMMONS_MEDIA_URL = re.compile(r"^https?://commons\.(?:m\.)?wikimedia\.org/[^#]*#/media/File:([^?#]+)$", re.I)
 
 
+# caratteri codificati come in un indirizzo (%22 al posto di "): un titolo di Commons non li può contenere
+ENCODED_CHAR = re.compile(r"%[0-9A-Fa-f]{2}")
+
+
 def commons_value_ok(x):
-    """Vero se x è un titolo di Commons: Category:… oppure File:… con l'estensione del file."""
-    return x.startswith("Category:") or (x.startswith("File:") and bool(FILE_EXT.search(x)))
+    """Vero se x è un titolo di Commons: Category:… oppure File:… con l'estensione del file, senza caratteri codificati."""
+    return not ENCODED_CHAR.search(x) and (x.startswith("Category:") or (x.startswith("File:") and bool(FILE_EXT.search(x))))
+
+
+def commons_decoded(x):
+    """Titolo di Commons scritto con i caratteri codificati (Category:1_Winterlinde_%22Klafterlinde%22), decodificato e
+    con gli spazi; None se non lo è o se decodificato non vale."""
+    if not ENCODED_CHAR.search(x):
+        return None
+    title = " ".join(unquote(x).replace("_", " ").split())
+    return title if commons_value_ok(title) else None
 
 
 def commons_title(u):
@@ -2820,13 +2833,27 @@ def commons_title(u):
 
 
 def commons_fix(t):
-    """wikimedia_commons=* corretto quando ha l'indirizzo di una pagina o di un file di Commons al posto del titolo
-    (correzione di link_format in index.html); None se un valore non si sa correggere o se non c'è niente da cambiare."""
+    """wikimedia_commons=* corretto quando ha l'indirizzo di una pagina o di un file di Commons al posto del titolo, o il
+    titolo con i caratteri codificati (correzione di link_format in index.html); None se un valore non si sa correggere
+    o se non c'è niente da cambiare."""
     parts = [x.strip() for x in str(t.get("wikimedia_commons", "")).split(";")]
-    fixed = [x if commons_value_ok(x) else commons_title(x) for x in parts]
+    fixed = [x if commons_value_ok(x) else commons_title(x) or commons_decoded(x) for x in parts]
     if not all(fixed) or fixed == parts:
         return None
     return ";".join(dict.fromkeys(fixed))
+
+
+# indirizzo di Commons con dei parametri (?uselang=fr…): il link funziona, ma il valore va senza
+COMMONS_URL_QUERY = re.compile(r"^https?://(?:commons\.(?:m\.)?|upload\.)wikimedia\.org/[^?#]*\?[^#]*", re.I)
+
+
+def commons_query_fix(t):
+    """image=* con l'indirizzo di Commons senza i parametri (correzione di link_format in index.html); None se image non
+    è un solo indirizzo di Commons con dei parametri."""
+    v = str(t.get("image", "")).strip()
+    if ";" in v or not COMMONS_URL_QUERY.match(v):
+        return None
+    return re.sub(r"\?[^#]*", "", v, count=1)
 
 
 def bad_link_tags(t):
@@ -2834,7 +2861,7 @@ def bad_link_tags(t):
     bad = []
     if "wikidata" in t and not WIKIDATA.match(t["wikidata"]):
         bad.append("wikidata")
-    # wikimedia_commons: titoli File:… (con l'estensione del file) o Category:…, non indirizzi
+    # wikimedia_commons: titoli File:… (con l'estensione del file) o Category:…, non indirizzi né titoli codificati
     if "wikimedia_commons" in t:
         parts = [x.strip() for x in t["wikimedia_commons"].split(";")]
         if not all(commons_value_ok(x) for x in parts):
@@ -2846,7 +2873,8 @@ def bad_link_tags(t):
     # image: un solo indirizzo o un solo file di Commons (File:…, che dà il consiglio di spostarlo in wikimedia_commons:
     # index.html); più indirizzi separati da ";" (con o senza spazi) sono segnalati
     if "image" in t and not COMMONS_IMAGE_NAME.match(t["image"]) and (
-            not URL.match(t["image"].strip()) or sum(1 for x in t["image"].split(";") if URL.match(x.strip())) > 1):
+            not URL.match(t["image"].strip()) or sum(1 for x in t["image"].split(";") if URL.match(x.strip())) > 1
+            or commons_query_fix(t)):   # un indirizzo di Commons con dei parametri (?uselang=fr)
         bad.append("image")
     return bad
 
@@ -4596,6 +4624,8 @@ def checks(t, pos, osm_id=None):
         flag("number_invalid", bad_num=";".join(bad))
     if bad := bad_link_tags(t):
         flag("link_format", bad_links=";".join(bad))
+        if "image" in bad and (imf := commons_query_fix(t)):   # img_fix: l'indirizzo di Commons senza i parametri
+            props["img_fix"] = imf
         if "wikimedia_commons" in bad and (wf := commons_fix(t)):   # wc_fix: il valore con i titoli di Commons
             props["wc_fix"] = wf
     if bl := broken_links(t):           # righe "chiave=valore (stato)" separate da "\n" (i valori possono contenere ";")

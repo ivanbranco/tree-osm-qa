@@ -8,12 +8,17 @@ scheda della mappa mondiale mostra allora, se l'albero ha errori, il solo link �
 
 Uso: python scripts/fetch_world.py [monumental]   (senza argomenti: tutte le mappe di MAPS)
 I link (image, website, url) non si ricontrollano qui: il check broken_link usa solo la cache dei link del tool QA."""
+import datetime
 import gzip
 import hashlib
 import json
 import math
+import re
 import sys
 import time
+import urllib.parse
+
+import requests
 
 import fetch_trees as ft
 
@@ -389,6 +394,191 @@ def fetch_map(key, spec):
     return {"elements": trees}
 
 
+# Vista Foto della mappa (issue #131): per ogni albero con foto (has_photo) "phn" = numero di foto, le stesse che
+# conta la galleria della scheda (galStatic e galMore in index.html): i file di Commons dei tag (wikimedia_commons=File:…,
+# image con un file o un link di Commons), le immagini (P18) e le vedute invernali (P5252) degli elementi di wikidata=*
+# che non sono taxon, le altre foto dei tag (image con l'indirizzo di un'immagine, panoramax, Fotoshi, Google Foto),
+# tutti i file delle categorie di Commons (wikimedia_commons=Category:… e quelle degli elementi Wikidata: P373 e il
+# collegamento a Commons; al massimo tre, come la galleria) senza contare due volte i file già contati, e le foto con
+# licenza Creative Commons delle osservazioni di iNaturalist (ref:inaturalist.org, e quelle collegate se sono piante).
+# "phf" = primo file della categoria, per la miniatura degli alberi che hanno solo la categoria.
+# Cache in data/photo_counts.json: "wd:Q…" {"c": [categorie], "f": [file]}, "cat:Category:…" {"n": file, "f1": primo
+# file}, "file:<nome>" {"c": [categorie]}, "inat:<id>" {"n": foto, "p": pianta}; ognuna con "d" (data). Si rilegge dopo
+# PHOTO_RECHECK_DAYS giorni più uno scarto fisso per voce (così non scadono tutte lo stesso giorno). La prima volta
+# sono circa 400 richieste (~10 minuti); se un servizio non risponde restano i dati in cache.
+PHOTO_CACHE = ft.DATA / "photo_counts.json"
+PHOTO_RECHECK_DAYS = 30
+PHOTO_PAUSE = 0.5          # s tra due richieste a Wikidata o Commons
+GAL_CATS = 3               # categorie per albero, come la galleria
+COMMONS_PAGE = re.compile(r"^https?://commons\.(?:m\.)?wikimedia\.org/wiki/[^/:?#]+:([^?#]+)", re.I)
+COMMONS_UPLOAD = re.compile(r"^https?://upload\.wikimedia\.org/wikipedia/commons/(?:thumb/)?[0-9a-f]/[0-9a-f]{2}/([^/?#]+)", re.I)
+IMAGE_URL = re.compile(r"^https?://\S+\.(?:jpe?g|png|webp|gif)$", re.I)
+
+
+def commons_title(name):
+    """Nome di un file o di una categoria come lo scrive Commons: caratteri codificati (%22) decodificati, spazi al posto
+    di _, prima lettera maiuscola."""
+    name = " ".join(urllib.parse.unquote(str(name)).replace("_", " ").split())
+    return name[:1].upper() + name[1:]
+
+
+def photo_counts(features):
+    """Scrive phn (e phf) negli alberi con foto di features; aggiorna e salva PHOTO_CACHE."""
+    cache = ft.load_json(PHOTO_CACHE)
+    today = datetime.date.today()
+
+    def fresh(k):
+        v = cache.get(k)
+        if not v:
+            return False
+        extra = int(hashlib.md5(k.encode()).hexdigest(), 16) % 15
+        return (today - datetime.date.fromisoformat(v["d"])).days < PHOTO_RECHECK_DAYS + extra
+
+    def get(url, params):
+        time.sleep(PHOTO_PAUSE)
+        r = requests.get(url, headers=ft.HEADERS, timeout=60, params={**params, "format": "json"})
+        r.raise_for_status()
+        return r.json()
+
+    trees = [f["properties"] for f in features if has_photo(f["properties"])]
+    qid_list = lambda p: [q.strip() for q in str(p.get("wikidata", "")).split(";") if re.fullmatch(r"Q\d+", q.strip())]
+    ids = lambda v: [x.strip() for x in str(v or "").split(";") if x.strip().isdigit()]
+    d = today.isoformat()
+    # Wikidata: categorie e immagini degli elementi
+    todo = sorted({q for p in trees for q in qid_list(p) if not fresh("wd:" + q)})
+    try:
+        for i in range(0, len(todo), 50):
+            r = get("https://www.wikidata.org/w/api.php", {"action": "wbgetentities", "ids": "|".join(todo[i:i + 50]),
+                                                          "props": "claims|sitelinks", "sitefilter": "commonswiki"})
+            for q, e in (r.get("entities") or {}).items():
+                c = e.get("claims") or {}
+                val = lambda k: [x["mainsnak"]["datavalue"]["value"] for x in c.get(k, []) if x.get("mainsnak", {}).get("datavalue")]
+                if c.get("P225") or any(isinstance(x, dict) and x.get("id") == "Q16521" for x in val("P31")):
+                    cache["wd:" + q] = {"c": [], "f": [], "d": d}   # taxon: la galleria lo salta
+                    continue
+                cats = ["Category:" + commons_title(x) for x in val("P373")]
+                cw = (e.get("sitelinks") or {}).get("commonswiki", {}).get("title", "")
+                if cw.startswith("Category:"):
+                    cats.append("Category:" + commons_title(cw[9:]))
+                cache["wd:" + q] = {"c": list(dict.fromkeys(cats)), "f": [commons_title(x) for x in val("P18") + val("P5252")], "d": d}
+    except Exception as e:
+        ft.warn(f"Wikidata non risponde ({str(e)[:150]}): numero di foto dalla cache")
+    # foto di ogni albero già note dai tag e da Wikidata
+    static, cats_of = {}, {}
+    for p in trees:
+        files, other = set(), set()
+        c = str(p.get("wikimedia_commons", ""))
+        if c.startswith("File:"):
+            files.add(commons_title(c[5:]))
+        for u in str(p.get("image", "")).split(";"):
+            u = urllib.parse.unquote(u.strip())
+            m = COMMONS_PAGE.match(u) or COMMONS_UPLOAD.match(u) or re.match(r"^File:(.+)$", u)
+            if m:
+                if re.search(r"\.[a-z0-9]{2,5}$", m.group(1).strip(), re.I):
+                    files.add(commons_title(m.group(1)))
+            elif IMAGE_URL.match(u):
+                other.add("u:" + u)
+        cats = [commons_title(c)] if c.startswith("Category:") else []
+        for q in qid_list(p):
+            w = cache.get("wd:" + q, {})
+            cats += w.get("c", [])
+            files.update(w.get("f", []))
+        for k in ("wd_img", "wd_img_w"):
+            if p.get(k):
+                files.add(commons_title(p[k]))
+        other.update("p:" + x for x in ft.panoramax_ids(p))
+        if ft.fotoshi_tag(p)[0]:
+            other.add("fs")
+        if str(p.get("gp_img", "")).startswith("https://lh3.googleusercontent.com/"):
+            other.add("gp")
+        static[p["id"]] = (files, other)
+        cats_of[p["id"]] = list(dict.fromkeys(cats))[:GAL_CATS]
+
+    def has_thumb(p):
+        """Vero se la foto della scheda viene prima della categoria (imageInfo in index.html): un file di Commons,
+        Panoramax, Fotoshi, Google Foto o iNaturalist; non un indirizzo di un altro sito, che viene dopo."""
+        files, other = static[p["id"]]
+        return bool(files or any(not o.startswith("u:") for o in other) or p.get("inat_img"))
+    # Commons: numero di file delle categorie, categorie dei file già contati (per non contarli due volte), primo file
+    # delle categorie degli alberi che hanno solo quelle
+    try:
+        todo = sorted({c for cs in cats_of.values() for c in cs if not fresh("cat:" + c)})
+        for batch in ft.title_batches(todo):
+            r = get(ft.COMMONS_API, {"action": "query", "prop": "categoryinfo", "titles": "|".join(batch), "formatversion": 2})
+            q = r.get("query") or {}
+            back = {n["to"]: n["from"] for n in q.get("normalized", [])}
+            for pg in q.get("pages", []):
+                old = cache.get("cat:" + back.get(pg["title"], pg["title"]), {})
+                cache["cat:" + back.get(pg["title"], pg["title"])] = {**old, "n": (pg.get("categoryinfo") or {}).get("files", 0), "d": d}
+        todo = sorted({f for p in trees if cats_of[p["id"]] for f in static[p["id"]][0] if not fresh("file:" + f)})
+        for batch in ft.title_batches(["File:" + f for f in todo]):
+            cont = {}
+            while True:
+                r = get(ft.COMMONS_API, {"action": "query", "prop": "categories", "cllimit": "max", "titles": "|".join(batch),
+                                         "formatversion": 2, **cont})
+                q = r.get("query") or {}
+                back = {n["to"]: n["from"] for n in q.get("normalized", [])}
+                for pg in q.get("pages", []):
+                    k = "file:" + back.get(pg["title"], pg["title"])[5:]
+                    if cache.get(k, {}).get("d") != d:
+                        cache[k] = {"c": [], "d": d}
+                    cache[k]["c"] += [c["title"] for c in pg.get("categories", [])]
+                if not r.get("continue"):
+                    break
+                cont = r["continue"]
+        for p in trees:
+            if has_thumb(p):
+                continue
+            for c in cats_of[p["id"]]:
+                v = cache.get("cat:" + c, {})
+                if v.get("n") and "f1" not in v:
+                    r = get(ft.COMMONS_API, {"action": "query", "list": "categorymembers", "cmtype": "file", "cmlimit": 1,
+                                             "cmtitle": c, "formatversion": 2})
+                    m = (r.get("query") or {}).get("categorymembers", [])
+                    v["f1"] = m[0]["title"][5:] if m else ""
+    except Exception as e:
+        ft.warn(f"Commons non risponde ({str(e)[:150]}): numero di foto dalla cache")
+    # iNaturalist: foto con licenza Creative Commons delle osservazioni
+    try:
+        todo = sorted({i for p in trees for i in ids(p.get("ref:inaturalist.org")) + ids(p.get("inat_x")) if not fresh("inat:" + i)})
+        for i in range(0, len(todo), 30):
+            part = todo[i:i + 30]
+            r = requests.get("https://api.inaturalist.org/v1/observations", headers=ft.HEADERS, timeout=60,
+                             params={"id": ",".join(part), "per_page": len(part)})
+            time.sleep(ft.INAT_PAUSE)
+            r.raise_for_status()
+            for o in r.json().get("results", []):
+                cache["inat:" + str(o["id"])] = {"n": sum(1 for ph in o.get("photos") or [] if ph.get("license_code") and ph.get("url")),
+                                                 "p": (o.get("taxon") or {}).get("iconic_taxon_name") == "Plantae", "d": d}
+            for x in part:   # osservazioni cancellate o nascoste: nessuna foto
+                cache.setdefault("inat:" + x, {"n": 0, "p": False, "d": d})
+    except Exception as e:
+        ft.warn(f"iNaturalist non risponde ({str(e)[:150]}): numero di foto dalla cache")
+    PHOTO_CACHE.write_text(json.dumps(cache, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    # numero di foto e primo file della categoria
+    for p in trees:
+        files, other = static[p["id"]]
+        cats = cats_of[p["id"]]
+        n = len(files) + len(other) + sum(cache.get("cat:" + c, {}).get("n", 0) for c in cats)
+        n -= sum(1 for f in files if set(cache.get("file:" + f, {}).get("c", [])) & set(cats))
+        tag, linked = ids(p.get("ref:inaturalist.org")), ids(p.get("inat_x"))
+        known = False
+        for i in dict.fromkeys(tag + linked):
+            v = cache.get("inat:" + i)
+            if v:
+                known = True
+                if i in tag or v["p"]:
+                    n += v["n"]
+        if p.get("inat_img") and not known:
+            n += 1
+        p["phn"] = max(n, 1)
+        if not has_thumb(p):
+            f1 = next((cache.get("cat:" + c, {}).get("f1") for c in cats if cache.get("cat:" + c, {}).get("f1")), None)
+            if f1:
+                p["phf"] = f1
+    print(f"numero di foto: {len(trees)} alberi con foto, {sum(p['phn'] for p in trees)} foto in tutto", flush=True)
+
+
 def update_map(key, index):
     spec = MAPS[key]
     print(f"== {spec['name']}", flush=True)
@@ -422,6 +612,7 @@ def update_map(key, index):
     print(f"{key}: {len(implicit)} alberi monumentali solo per altre fonti (dalle regioni del tool QA), "
           f"{n_ms} dei quali solo per la soglia MASAF; {len(groups)} solo come membri di un insieme omogeneo MASAF")
     ft.save_species_names("world/" + key, fc["features"])   # nomi comuni delle specie (data/species-names/)
+    photo_counts(fc["features"])               # numero di foto (phn) per la vista Foto
     n_low = add_min_zoom(fc)
     raw = json.dumps(fc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     path = WORLD_DIR / f"{key}.geojson.gz"
