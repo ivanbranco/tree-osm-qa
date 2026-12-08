@@ -354,6 +354,7 @@
   .card .credit .lic{flex-shrink:0}  .card .credit .who + .lic{margin-left:.3em}
   .card .credit .fs-mark{width:9px;height:9px;flex-shrink:0;margin-right:4px}
   .card .credit .cm-mark{width:8px;height:11px;flex-shrink:0;margin-right:4px}
+  .card .credit .in-mark{width:4px;height:13px;flex-shrink:0;margin-right:4px}   /* la «i» di iNaturalist (INAT_ICON) */
   /* logo di Panoramax: il cerchio viola-blu del logo, con dentro il disegno bianco (PANORAMAX_ICON) */
   .card .credit .pmx-mark{width:11px;height:11px;flex-shrink:0;margin-right:4px;border-radius:50%;display:flex;
     background:linear-gradient(330deg,#8F2A85 13.4%,#2570B6 86.6%)}
@@ -447,6 +448,7 @@
   #gal .credit .lic{flex-shrink:0}  #gal .credit .who + .lic{margin-left:.3em}
   #gal .credit .fs-mark{width:9px;height:9px;flex-shrink:0;margin-right:4px}
   #gal .credit .cm-mark{width:8px;height:11px;flex-shrink:0;margin-right:4px}
+  #gal .credit .in-mark{width:4px;height:13px;flex-shrink:0;margin-right:4px}
   #gal .credit .pmx-mark{width:11px;height:11px;flex-shrink:0;margin-right:4px;border-radius:50%;display:flex;
     background:linear-gradient(330deg,#8F2A85 13.4%,#2570B6 86.6%)}
   #gal .credit .pmx-mark svg{width:100%;height:100%}
@@ -963,7 +965,13 @@ const I18N = {
       masafLeft: n => `${n} non ancora su OSM`,
       masafSoon: "Il conteggio «X di Y» e le regioni arriveranno con il prossimo aggiornamento della mappa dei monumentali.",
       dio: "Piante dioiche", sex: "Sesso", hlSex: "Evidenziati: dioici senza sex=*",
+      // voce «Accesso» (mappa dei monumentali): accs nell'ordine delle parti della barra (verde, giallo, arancione)
+      hlAccess: "Evidenziati: senza access=*",
+      accs: ["aperto a tutti", "limitato o altro", "chiuso"],
+      accTitle: ["Evidenzia sulla mappa gli alberi aperti a tutti", "Evidenzia sulla mappa gli alberi con accesso limitato o un altro valore", "Evidenzia sulla mappa gli alberi chiusi al pubblico"],
+      hlAcc: ["Evidenziati: aperti a tutti", "Evidenziati: accesso limitato o altro", "Evidenziati: chiusi al pubblico"],
       tips: {
+        access: k => `${k("access")}: chi può arrivare all'albero, ad esempio yes (tutti), private (solo con il permesso del proprietario), customers (solo i clienti). Conta anche un albero senza ${k("access")} dentro un'area (parco, giardino, proprietà) che ce l'ha: vale quello dell'area, o il suo ${k("foot")}, come nella riga «Accesso» della scheda. I colori della barra dicono il valore: verde aperto a tutti (yes, permissive, public, designated), giallo gli altri valori (customers, residents, più valori insieme…), arancione chiuso (private, no). Toccando una parte della barra, o la sua voce sotto, si evidenziano quegli alberi.`,
         sex: (k, g, s) => `${k("sex")}: male o female. Vale per le specie dioiche, con fiori maschili e femminili su alberi diversi: la barra conta solo gli alberi di queste specie nella vista (generi ${g}; specie ${s}) e si vede solo se ce n'è almeno uno. Si riconosce dai fiori e dai frutti, nella loro stagione.`,
         species: k => `${k("species")}: il nome scientifico, genere ed epiteto (es. Quercus robur). Si riconosce da foglie, corteccia, fiori e frutti, o da un cartellino sul posto. Se si conosce solo il genere, va in ${k("genus")}: conta anche un albero con il solo genere.`,
         leaf_type: k => `${k("leaf_type")}: broadleaved (latifoglia), needleleaved (aghifoglia), palm (palma) o leafless (senza foglie). Si vede guardando le foglie. Conta anche un albero senza ${k("leaf_type")} con una specie o un genere per cui la lista della wiki OSM dà il valore.`,
@@ -1870,7 +1878,12 @@ const I18N = {
       masafLeft: n => `${n} not yet on OSM`,
       masafSoon: "The \"X of Y\" count and the regions will arrive with the next update of the monumental trees map.",
       dio: "Dioecious trees", sex: "Sex", hlSex: "Highlighted: dioecious, no sex=*",
+      hlAccess: "Highlighted: no access=*",
+      accs: ["open to all", "limited or other", "closed"],
+      accTitle: ["Highlight on the map the trees open to all", "Highlight on the map the trees with limited access or another value", "Highlight on the map the trees closed to the public"],
+      hlAcc: ["Highlighted: open to all", "Highlighted: limited access or other", "Highlighted: closed to the public"],
       tips: {
+        access: k => `${k("access")}: who can reach the tree, for example yes (everyone), private (only with the owner's permission), customers (customers only). A tree without ${k("access")} inside an area (park, garden, property) that has it counts too: the area's value applies, or its ${k("foot")}, as in the «Access» row of the tree card. The colours of the bar tell the value: green open to all (yes, permissive, public, designated), yellow other values (customers, residents, several values together…), orange closed (private, no). Tapping a part of the bar, or its entry below, highlights those trees.`,
         sex: (k, g, s) => `${k("sex")}: male or female. It applies to dioecious species, with male and female flowers on separate trees: the bar counts only the trees of these species in view (genera ${g}; species ${s}) and appears only if there is at least one. It is recognised from flowers and fruits, in their season.`,
         species: k => `${k("species")}: the scientific name, genus and epithet (e.g. Quercus robur). It is recognised from leaves, bark, flowers and fruits, or from a label on site. If only the genus is known, it goes in ${k("genus")}: a tree with only the genus counts too.`,
         leaf_type: k => `${k("leaf_type")}: broadleaved, needleleaved, palm or leafless. It can be seen by looking at the leaves. A tree without ${k("leaf_type")} counts too if the OSM wiki list gives the value for its species or genus.`,
@@ -4708,6 +4721,17 @@ map.on("load", async () => {
       ["in", ["to-string", ["coalesce", ["get", "inat_lic"], ""]], ["literal", INAT_OPEN]],
       ["==", ["slice", IMG, 0, 5], "File:"], ...COMMONS_IN_URL.map(s => ["in", s, IMG])],
     web: ["==", ["slice", IMG, 0, 4], "http"] };
+  // Voce «Accesso» (mappa dei monumentali): il valore della riga «Accesso» della scheda (accessRow) e la sua classe per
+  // le parti della barra: 0 aperto a tutti (ACCESS_OPEN), 2 chiuso (ACCESS_CLOSED), 1 tutto il resto (customers,
+  // residents, unknown, più valori…). Il valore si confronta intero, come nelle espressioni di ACC_E
+  const accValue = p => { const a = p.access != null ? String(p.access).trim() : "";
+    return a || (p.ar_v != null ? String(p.ar_v).trim() : ""); };
+  const accClass = v => ACCESS_OPEN.includes(v) ? 0 : ACCESS_CLOSED.includes(v) ? 2 : 1;
+  const ACC_OWN = ["to-string", ["coalesce", ["get", "access"], ""]];
+  const ACC_E = ["case", ["!=", ACC_OWN, ""], ACC_OWN, ["to-string", ["coalesce", ["get", "ar_v"], ""]]];
+  const ACC_HL = [["in", ACC_E, ["literal", ACCESS_OPEN]],
+    ["all", ["!=", ACC_E, ""], ["!", ["in", ACC_E, ["literal", ACCESS_OPEN.concat(ACCESS_CLOSED)]]]],
+    ["in", ACC_E, ["literal", ACCESS_CLOSED]]];
   const COMP = {
     // issue #73: basta anche il solo genere
     species: { has: p => hasTag("species")(p) || hasTag("genus")(p), miss: ["all", noTag("species"), noTag("genus")] },
@@ -4724,6 +4748,8 @@ map.on("load", async () => {
     diameter_crown: { has: hasTag("diameter_crown"), miss: noTag("diameter_crown") },
     photo: { has: p => photoLic(p) >= 0, miss: ["all", ["!", PHOTO_E.open], ["!", PHOTO_E.web], noTag("inat_lic")] },
     sex: { has: hasTag("sex"), miss: ["all", DIO_EXPR, noTag("sex")], among: isDio, hlText: L.cp.hlSex },
+    // access=* dell'albero o, se manca, quello dell'area che lo contiene (ar_v), come la riga «Accesso» della scheda
+    access: { has: p => accValue(p) !== "", miss: ["==", ACC_E, ""], hlText: L.cp.hlAccess },
   };
   for (const k in COMP) COMP[k].label = k === "photo" ? L.cp.photo : k === "sex" ? L.cp.sex : k === "species" ? L.cp.taxon : L.rows[k];
   // evidenziazione «più di 10 anni» delle voci di AGE_KEYS (hl = "old:" + chiave, issue #94): alberi con il dato e la
@@ -4738,12 +4764,15 @@ map.on("load", async () => {
   // evidenziazione delle foto per licenza (barra della voce «Foto»): "lic1" solo licenza sconosciuta, "lic0" solo non aperta
   OLD_HL.lic1 = { label: COMP.photo.label, miss: ["all", ["!", PHOTO_E.open], PHOTO_E.web], hlText: L.cp.hlLic[1] };
   OLD_HL.lic0 = { label: COMP.photo.label, miss: ["all", ["!", PHOTO_E.open], ["!", PHOTO_E.web], ["!", noTag("inat_lic")]], hlText: L.cp.hlLic[2] };
+  // evidenziazione per classe di accesso (barra della voce «Accesso»): "acc0" aperti, "acc1" limitati o altro, "acc2" chiusi
+  ACC_HL.forEach((miss, i) => { OLD_HL["acc" + i] = { label: COMP.access.label, miss, hlText: L.cp.hlAcc[i] }; });
   // barre divise in tre (split di compRow): nomi delle parti, chiavi di evidenziazione e suggerimenti di giallo e arancione
   const SPLIT = k => k === "photo" ? { names: L.cp.lics, hl: [null, "lic1", "lic0"], titles: L.cp.licTitle }
+    : k === "access" ? { names: L.cp.accs, hl: ["acc0", "acc1", "acc2"], titles: L.cp.accTitle }
     : { names: L.cp.ages, hl: [null, null, "old:" + k], titles: ["", "", L.cp.oldTitle] };
-  // gruppi di voci: nel tool QA i dati di base e, a parte, misure e foto; nella mappa dei monumentali il diametro
-  // della chioma è l'unica voce facoltativa. In fondo, in entrambe, le piante dioiche (gruppo nascosto se non ce ne sono)
-  const COMP_GROUPS = (WORLD ? [[L.cp.inView, "", ["species", "height", "circumference", "photo"]], [L.cp.optional, "", ["diameter_crown"]]]
+  // gruppi di voci: nel tool QA i dati di base e, a parte, misure e foto; nella mappa dei monumentali le voci
+  // facoltative sono il diametro della chioma e l'accesso. In fondo, in entrambe, le piante dioiche (gruppo nascosto se non ce ne sono)
+  const COMP_GROUPS = (WORLD ? [[L.cp.inView, "", ["species", "height", "circumference", "photo"]], [L.cp.optional, "", ["diameter_crown", "access"]]]
     : [[L.cp.basic, L.cp.basicSub, ["species", "leaf_type", "leaf_cycle"]], [L.cp.extra, L.cp.extraSub, ["height", "circumference", "diameter_crown", "photo"]]])
     .concat([[L.cp.dio, "", ["sex"]]]);
   const COMP_KEYS = COMP_GROUPS.flatMap(g => g[2]);
@@ -4889,8 +4918,8 @@ map.on("load", async () => {
       const h = el("h4", "", title);
       if (sub) h.append(" ", el("small", "", "· " + sub));
       compRows.append(h, ...keys.map(k => { COMP[k].head = h; const age = !WORLD && AGE_KEYS.includes(k);
-        return COMP[k].row = compRow(k, COMP[k].label, L.cp.tips[k](wikiKey, dioList, dioSp) + (k === "photo" ? "" : " " + esc(L.cp.measured))
-          + (age ? " " + esc(L.cp.ageTip(k)) : ""), L.cp.rowTitle, false, age || k === "photo" ? SPLIT(k) : null); }));
+        return COMP[k].row = compRow(k, COMP[k].label, L.cp.tips[k](wikiKey, dioList, dioSp) + (k === "photo" || k === "access" ? "" : " " + esc(L.cp.measured))
+          + (age ? " " + esc(L.cp.ageTip(k)) : ""), L.cp.rowTitle, false, age || k === "photo" || k === "access" ? SPLIT(k) : null); }));
     }
     compEl.append(compMsg, compRows, compNote);
     applyHl();
@@ -4906,7 +4935,7 @@ map.on("load", async () => {
     // ag: età del dato (measDate: check_date:<misura> o l'ultima modifica) degli alberi che lo hanno, per le voci di
     // AGE_KEYS (setCompRow); per la circonferenza, senza circumference quella di diameter. Per la foto la licenza
     // (photoLic: 2 aperta, 1 sconosciuta, 0 non aperta)
-    const ag = { ...(WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]))), photo: [0, 0, 0, 0] };
+    const ag = { ...(WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]))), photo: [0, 0, 0, 0], access: [0, 0, 0, 0] };
     let tot = 0;
     eachInView(p => { tot++;
       for (const k of COMP_KEYS) { const c = COMP[k]; if (c.among && !c.among(p)) continue; den[k]++;
@@ -4914,6 +4943,7 @@ map.on("load", async () => {
         cnt[k]++;
         const a = ag[k];
         if (k === "photo") { a[3]++; a[2 - photoLic(p)]++; }
+        else if (k === "access") { a[3]++; a[accClass(accValue(p))]++; }
         else if (a) { const t = measDate(p, k === "circumference" ? trunkKey(p) : k);
           if (t) a[3]++; a[!before(t, AGE_CUT[0]) ? 0 : !before(t, AGE_CUT[1]) ? 1 : 2]++; } } });
     // stati vuoti: nessuna regione, dati ancora in arrivo (del file della regione c'è solo la parte ridotta, o la
@@ -7832,6 +7862,9 @@ const PANORAMAX_ICON = '<span class="pmx-mark" aria-hidden="true"><svg viewBox="
 // logo di Wikimedia Commons prima del credito delle sue foto (File:Commons_logo_icon.svg), del colore del testo come
 // quello di Fotoshi: i colori originali (blu e rosso scuri) non si vedono sul fondo scuro del credito
 const COMMONS_ICON = '<svg class="cm-mark" viewBox="-320 -540 640 860" aria-hidden="true"><circle r="100" fill="currentColor"/><g stroke="currentColor"><path fill="none" stroke-width="84" d="m-173-189a256,256 0 1,0 354,6c-71-71-177-35-199-190"/><path stroke-width="22" d="m-181-181 54,54m254,254 54,54m-362,0 54-54m254-254 54-54m75,181h-76m-360,0h-76m256,180v76"/><path fill="currentColor" d="m-78-78-83-22 61-61zm156,0 22-83 61,61zm32,78 75-43v86zm-32,78 22,83 61-61zm-78,32 -43,75h86zm-78-32 -22,83 -61-61zm-32-78 -75-43v86zm87-515c0,0-36,135-80,185s116-62 170-5-90-180-90-180"/></g></svg>';
+// logo di iNaturalist prima del credito delle sue foto: la «i» con il puntino a foglia del loro marchio (la prima lettera
+// di File:INaturalist_text_logo.svg di Commons), nel suo verde, che si vede anche sul fondo scuro del credito
+const INAT_ICON = '<svg class="in-mark" viewBox="0 -1 59 211" aria-hidden="true"><path fill="#74AC00" d="M41.3,77.63 L41.3,209 L5.9,209 L5.9,80.47 Z M32.07,2.47 C43.69,-0.86 57.65,-0.21 59,0.9 L58.72,1.14 C55.57,3.75 48.18,8.12 47.87,29.2 L47.86,29.87 C47.76,42.59 41.35,51.11 33.97,55.45 C26.5,59.84 5.78,61.95 0,59.27 C3.69,56.08 5.1,45.3 5.87,37.87 L6.16,34.91 L6.27,33.95 C7.47,23.51 11.52,8.37 32.07,2.47 Z"/></svg>';
 // inverno alla latitudine dell'albero: i mesi della fase spoglia del calendario di default (o #season=bare)
 const isWinter = lat => SEASON_FORCE ? SEASON_FORCE === "b" : inMonths(SEASONS_DEFAULT.bare, localMonth(lat));
 function imageInfo(p, pos) {
@@ -7859,7 +7892,7 @@ function imageInfo(p, pos) {
   // credito porta all'osservazione
   const im = /^(\d+)\.(\w+)$/.exec(p.inat_img || "");
   if (im && INAT_OPEN.includes(p.inat_lic)) return { src: `https://inaturalist-open-data.s3.amazonaws.com/photos/${im[1]}/medium.${im[2]}`,
-    href: `https://www.inaturalist.org/observations/${p.inat_obs}`, author: p.inat_by || "iNaturalist", lic: inatLicense(p.inat_lic) };
+    href: `https://www.inaturalist.org/observations/${p.inat_obs}`, author: p.inat_by || "iNaturalist", lic: inatLicense(p.inat_lic), inat: true };
   // wikimedia_commons=Category:… senza altre foto: il primo file della categoria, che la scheda chiede a Commons
   // quando si apre (cat in card). image con l'indirizzo di un altro sito (anche Google Foto) non si mostra: la licenza
   // non si conosce (photoLic); la scheda ha solo il link (photoElsewhere)
@@ -8198,7 +8231,7 @@ function galRender() {
   const it = shown[cur];
   galState.key = it?.key;
   document.getElementById("gal-title").textContent = `${G.title} (${all.length})`;
-  const icon = { commons: COMMONS_ICON, pano: PANORAMAX_ICON, fs: FOTOSHI_ICON }[it?.kind] || "";
+  const icon = { commons: COMMONS_ICON, pano: PANORAMAX_ICON, fs: FOTOSHI_ICON, inat: INAT_ICON }[it?.kind] || "";
   const credit = it && (it.author || it.lic) ? icon + creditHtml(it.author, it.lic) : "";
   const s = it && season(it);
   const when = it ? [it.date && galFmtDate(it.date) + (s ? ` (${G.seasons[s].toLowerCase()})` : ""), GAL_SOURCE[it.kind]].filter(Boolean).join(" · ") : "";
@@ -8742,7 +8775,7 @@ function card(p, pos) {
   // foto con i crediti in sovrimpressione (riempiti subito, o da fillPhoto per Commons); se non si carica sparisce
   const photo = img || cat ? `<div class="photo"${img?.commons ? ` data-commons="${esc(img.commons)}"` : ""}${img?.pano ? ` data-pano="${esc(img.pano)}"` : ""}${cat ? ` data-cat="${esc(cat)}"` : ""}>
       <img ${img ? `src="${esc(img.src)}"` : "hidden"}${img?.noref ? ' referrerpolicy="no-referrer"' : ""} alt="" loading="lazy" onerror="this.parentNode.remove()" onload="this.parentNode.classList.add('loaded')">
-      <a class="credit" target="_blank" rel="noopener"${img?.href ? ` href="${esc(img.href)}"` : ""}${img?.author ? ` title="${esc(creditText(img.author, img.lic))}"` : ""}>${img?.fs && img.author ? FOTOSHI_ICON : ""}${img?.author ? creditHtml(img.author, img.lic) : ""}</a>${galPick(p, pos, img)}</div>` : "";
+      <a class="credit" target="_blank" rel="noopener"${img?.href ? ` href="${esc(img.href)}"` : ""}${img?.author ? ` title="${esc(creditText(img.author, img.lic))}"` : ""}>${img?.fs && img.author ? FOTOSHI_ICON : img?.inat ? INAT_ICON : ""}${img?.author ? creditHtml(img.author, img.lic) : ""}</a>${galPick(p, pos, img)}</div>` : "";
   const genusIssue = !WORLD && ["genus", "genus_lowercase", "genus_common_name", "genus_typo", "genus_family", "genus_mismatch", "not_latin"].some(i => p.issues.includes(`|${i}|`))
     || String(p.ph_keys || "").split(";").includes("genus");
   // senza circumference, diameter=* diventa una riga «Circonferenza … (da diameter)» (diametro × π; senza unità è in
