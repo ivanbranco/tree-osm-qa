@@ -45,6 +45,15 @@
    "tried": "2026-12-06",
    "updated": "2026-12-06T05:53:04Z"
   },
+  "amburgo": {
+   "count": 270629,
+   "errors": 2524,
+   "name": "Amburgo",
+   "osm_base": "2026-12-08T22:59:05Z",
+   "sha1": "dfdfefeda40c1aceb24bdac16126376fb64fd75c",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:04:29Z"
+  },
   "andalusia": {
    "count": 190515,
    "errors": 3072,
@@ -90,6 +99,15 @@
    "tried": "2026-12-06",
    "updated": "2026-12-06T15:34:12Z"
   },
+  "assia": {
+   "count": 205122,
+   "errors": 2126,
+   "name": "Assia",
+   "osm_base": "2026-12-08T23:02:59Z",
+   "sha1": "604b732c04436f656f0b9af2ba232af2eee49fc7",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:08:30Z"
+  },
   "asturie": {
    "count": 10610,
    "errors": 153,
@@ -98,6 +116,15 @@
    "sha1": "e912300f6c9ecd7f66d6e5c9f539490099f18917",
    "tried": "2026-12-07",
    "updated": "2026-12-07T03:00:21Z"
+  },
+  "baden-wurttemberg": {
+   "count": 648800,
+   "errors": 1836,
+   "name": "Baden-Württemberg",
+   "osm_base": "2026-12-08T23:07:04Z",
+   "sha1": "6c5c12d38370d7ea5d0b5b33b98f731c25953459",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:13:25Z"
   },
   "basilicata": {
    "count": 14423,
@@ -117,6 +144,33 @@
    "tried": "2026-12-05",
    "updated": "2026-12-05T00:04:48Z"
   },
+  "bassa-sassonia": {
+   "count": 254379,
+   "errors": 1653,
+   "name": "Bassa Sassonia",
+   "osm_base": "2026-12-08T23:12:06Z",
+   "sha1": "f9c711e4a81b9743b7f768e091fe21d968e1e6aa",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:16:07Z"
+  },
+  "baviera": {
+   "count": 555975,
+   "errors": 2964,
+   "name": "Baviera",
+   "osm_base": "2026-12-08T23:15:08Z",
+   "sha1": "519e006737b237b487364ca44968987eeca01bb5",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:21:15Z"
+  },
+  "berlino": {
+   "count": 287315,
+   "errors": 515,
+   "name": "Berlino",
+   "osm_base": "2026-12-08T23:20:08Z",
+   "sha1": "60ff28b8ad8151032a1fb1d81bc14bf3191d8216",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:23:27Z"
+  },
   "borgogna-franca-contea": {
    "count": 202600,
    "errors": 573,
@@ -134,6 +188,24 @@
    "sha1": "1078d4184159dffeaa581a52cf9e638388607e0c",
    "tried": "2026-12-05",
    "updated": "2026-12-03T09:30:36Z"
+  },
+  "brandeburgo": {
+   "count": 298425,
+   "errors": 767,
+   "name": "Brandeburgo",
+   "osm_base": "2026-12-08T23:22:10Z",
+   "sha1": "9cd4480924015bf28bfd8b202d153fbe84a6dc65",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:26:36Z"
+  },
+  "brema": {
+   "count": 27064,
+   "errors": 58,
+   "name": "Brema",
+   "osm_base": "2026-12-08T23:25:08Z",
+   "sha1": "7b715857a0fa66f45fb1e1d0fe4f9d69fdecf8a5",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:27:01Z"
   },
   "bretagna": {
    "count": 135816,
@@ -657,6 +729,15 @@
    "tried": "2026-12-06",
    "updated": "2026-12-06T15:31:38Z"
   },
+  "meclemburgo-pomerania-anteriore": {
+   "count": 101577,
+   "errors": 316,
+   "name": "Meclemburgo-Pomerania Anteriore",
+   "osm_base": "2026-12-08T23:26:10Z",
+   "sha1": "0a8139573a7c73148417f525156952a03ad6c189",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:28:38Z"
+  },
   "melilla": {
    "count": 92,
    "errors": 12,
@@ -909,6 +990,24 @@
    "tried": "2026-12-05",
    "updated": "2026-12-05T18:41:16Z"
   },
+  "renania-palatinato": {
+   "count": 233350,
+   "errors": 1436,
+   "name": "Renania-Palatinato",
+   "osm_base": "2026-12-08T23:27:08Z",
+   "sha1": "bd880db6e8eccfa14ab57a87f68b2d66c22ce0fc",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:31:09Z"
+  },
+  "renania-settentrionale-vestfalia": {
+   "count": 647274,
+   "errors": 3941,
+   "name": "Renania Settentrionale-Vestfalia",
+   "osm_base": "2026-12-08T23:30:14Z",
+   "sha1": "55d6e6af557352af1eea0c3dc5125d7a567cffc4",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:37:04Z"
+  },
   "romania": {
    "count": 77941,
    "errors": 4794,
@@ -926,6 +1025,15 @@
    "sha1": "bee79231df3c13c0befb04ff8e8d24cc1fc59ac4",
    "tried": "2026-12-06",
    "updated": "2026-12-06T05:45:57Z"
+  },
+  "saarland": {
+   "count": 27727,
+   "errors": 142,
+   "name": "Saarland",
+   "osm_base": "2026-12-08T23:35:18Z",
+   "sha1": "dcf49c8c1e71eddfacde72a09d36ce58fa20507e",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:37:35Z"
   },
   "salisburgo": {
    "count": 22421,
@@ -953,6 +1061,33 @@
    "sha1": "0c6e0d49eddd64a1d2efe5050c428be4434f6fdc",
    "tried": "2026-12-04",
    "updated": "2026-12-04T10:12:03Z"
+  },
+  "sassonia": {
+   "count": 240891,
+   "errors": 1225,
+   "name": "Sassonia",
+   "osm_base": "2026-12-08T23:36:13Z",
+   "sha1": "c0a04c6137d46123cf1a00678cc1e8116ab8594d",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:41:13Z"
+  },
+  "sassonia-anhalt": {
+   "count": 309839,
+   "errors": 445,
+   "name": "Sassonia-Anhalt",
+   "osm_base": "2026-12-08T23:39:24Z",
+   "sha1": "124052c16bc588fa0521e873efb3b4339aa72bfc",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:44:26Z"
+  },
+  "schleswig-holstein": {
+   "count": 47544,
+   "errors": 747,
+   "name": "Schleswig-Holstein",
+   "osm_base": "2026-12-08T23:43:31Z",
+   "sha1": "d8338444649ff9875d0fc9a4b485c54d9d5621ae",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:45:47Z"
   },
   "scozia": {
    "count": 237464,
@@ -1124,6 +1259,15 @@
    "sha1": "7f83f3ebe541a06659d910b1e72281c46400af9a",
    "tried": "2026-12-08",
    "updated": "2026-12-08T19:24:46Z"
+  },
+  "turingia": {
+   "count": 101443,
+   "errors": 594,
+   "name": "Turingia",
+   "osm_base": "2026-12-08T23:44:31Z",
+   "sha1": "706612a0dd966ad6363bd52bb34e5a4d4ca85ffb",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T23:47:52Z"
   },
   "ulster-irlanda": {
    "count": 47000,
