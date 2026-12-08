@@ -138,6 +138,7 @@ FIXTURES = {
                      "12": {"k": "Plantae", "o": ["102.jpg", "cc-by", "B"], "d": "2026-11-28"},
                      "13": {"k": "Fungi", "o": ["103.jpg", "cc0", "C"]}, "14": {"k": "Plantae", "n": ["104.png", "cc-by-nc", "D"]},
                      "15": {"k": "Plantae", "d": "2026-11-28"},
+                     "17": {"k": "Plantae", "n": ["107.jpg", "cc-by-nd", "E"], "d": "2026-11-28"},   # ND: non mostrata
                      # confronto con i tag (inat_checks, inat_hints): taxon, posizione, annotazioni, cultivar
                      "21": {"k": "Plantae", "t": "Quercus robur", "r": "species", "c": POS, "a": 5, "ag": 2,
                             "od": "2024-05-01", "an": [[9, 10]]},                       # femmina
@@ -182,7 +183,18 @@ FIXTURES = {
                                                                 "Q26971668"]]},
         "Q910022": {"taxon": False, "tree": False, "heritage": [["bene culturale italiano", "Italian national heritage",
                                                                  "Q26971668"]]},
+        # P11693 «OpenStreetMap node ID» (hint_wd_nb, wikidata_other_node): albero senza P11693, albero con i nodi 9052 e 9054, elemento che non è
+        # un albero, voce scritta prima di "osm", albero usato da due nodi della regione (WD_USES)
+        "Q910031": {"taxon": False, "tree": True, "osm": []},
+        "Q910032": {"taxon": False, "tree": True, "osm": ["9052", "9054"]},
+        "Q910033": {"taxon": False, "tree": False, "osm": []},
+        "Q910034": {"taxon": False, "tree": True},
+        "Q910035": {"taxon": False, "tree": True, "osm": []},
+        "Q910036": {"taxon": False, "tree": True, "osm": ["9052"]},   # anche questo usato da due nodi
     },
+    # elementi-albero con P11693 per nodo (wikidata_links_node) e QID di wikidata=* usati da più nodi della regione
+    "WD_NODES": {"9052": ["Q910032"], "9054": ["Q910032"]},
+    "WD_USES": {"Q910035": 2, "Q910036": 2},
     # elementi di species:wikidata e genus:wikidata
     "WD_TAXA": {
         "Q920001": {"taxon": True, "names": ["Quercus robur"], "ranks": ["Q7432"]},
@@ -740,6 +752,16 @@ CASES = [
     ("wikipedia: voce non ancora risolta", {"natural": "tree", "wikipedia": "it:Quercus ilex"}, []),
     ("wikidata_far", {"natural": "tree", "wikidata": "Q910002"}, ["wikidata_far"]),
     ("wikidata_photo_far", {"natural": "tree", "wikidata": "Q910006"}, ["wikidata_photo_far"]),
+    # P11693 «OpenStreetMap node ID» (FIXTURES["WD_ITEMS"] Q910031-Q910035, WD_NODES, WD_USES)
+    ("wikidata_other_node", {**OAK, "wikidata": "Q910032"}, ["wikidata_other_node"], 9053),
+    ("wikidata_other_node: non se P11693 indica questo nodo", {**OAK, "wikidata": "Q910032"}, [], 9052),
+    ("wikidata_other_node: non se l'elemento non ha P11693 (consiglio)", {**OAK, "wikidata": "Q910031"}, [], 9051),
+    ("wikidata_other_node: non se più nodi della regione hanno il QID", {**OAK, "wikidata": "Q910036"}, [], 9053),
+    ("wikidata_other_node: non senza id del nodo", {**OAK, "wikidata": "Q910032"}, []),
+    ("wikidata_links_node: manca wikidata", OAK, ["wikidata_links_node"], 9054),
+    ("wikidata_links_node: wikidata ha un altro valore", {**OAK, "wikidata": "Q910031"}, ["wikidata_links_node"], 9054),
+    ("wikidata_links_node: non se wikidata è già l'elemento", {**OAK, "wikidata": "Q910032"}, [], 9054),
+    ("wikidata_links_node: non per un nodo che nessun elemento indica", OAK, [], 9055),
 
     # --- collegamenti ---
     ("link_format: wikidata", {"natural": "tree", "wikidata": "Quercus"}, ["link_format"]),
@@ -1174,6 +1196,13 @@ HINT_CASES = [
     ("hint_wg: Wikidata ha solo il genere", {**OAK, "wikidata": "Q910008"}, None, "hint_wg", "Q910008|Quercus"),
     ("hint_wg: non per un altro genere", {"natural": "tree", "species": "Pinus pinea", "wikidata": "Q910008"}, None,
      "hint_wg", False),
+    # P11693 «OpenStreetMap node ID» mancante sull'elemento di wikidata=* (FIXTURES["WD_ITEMS"] Q910031-Q910035)
+    ("hint_wd_nb", {**OAK, "wikidata": "Q910031"}, 9051, "hint_wd_nb", "Q910031"),
+    ("hint_wd_nb: non se P11693 indica un altro nodo (errore)", {**OAK, "wikidata": "Q910032"}, 9053, "hint_wd_nb", False),
+    ("hint_wd_nb: non se l'elemento non è un albero", {**OAK, "wikidata": "Q910033"}, 9051, "hint_wd_nb", False),
+    ("hint_wd_nb: non con la cache scritta prima di P11693", {**OAK, "wikidata": "Q910034"}, 9051, "hint_wd_nb", False),
+    ("hint_wd_nb: non se più nodi della regione hanno il QID", {**OAK, "wikidata": "Q910035"}, 9051, "hint_wd_nb", False),
+    ("hint_wd_nb: non senza id del nodo", {**OAK, "wikidata": "Q910031"}, None, "hint_wd_nb", False),
     # hint_sp: specie dall'elemento Wikidata dell'albero, solo se nessun altro tag propone una species
     ("hint_sp: Wikidata indica la specie", {"natural": "tree", "wikidata": "Q910003"}, None, "hint_sp", "Pinus pinea"),
     ("hint_sp: non con species:wikidata", {"natural": "tree", "wikidata": "Q910003", "species:wikidata": "Q920001"},
@@ -1910,6 +1939,18 @@ def feature_failures():
               ("iNaturalist: collegate in inat_x, foto solo da una pianta", {k: v for k, v in ft.to_feature(node(9021, {**tags,
                   "ref:inaturalist.org": "15"}))["properties"].items() if k.startswith("inat_")}
                == {"inat_x": "13;14", "inat_img": "104.png", "inat_lic": "cc-by-nc", "inat_by": "D", "inat_obs": 14}),
+              # issue #133: tra le licenze non aperte prima una che la pagina mostra (NC) di una ND; la ND solo da sola
+              ("iNaturalist: foto NC prima di quella ND", {k: v for k, v in ft.to_feature(node(9023, {**tags,
+                  "ref:inaturalist.org": "17;11"}))["properties"].items() if k.startswith("inat_")}
+               == {"inat_img": "101.jpg", "inat_lic": "cc-by-nc", "inat_by": "A", "inat_obs": 11}),
+              ("iNaturalist: foto ND se è l'unica", ft.to_feature(node(9024, {**tags, "ref:inaturalist.org": "17"}))
+               ["properties"].get("inat_lic") == "cc-by-nd"),
+              ("iNaturalist: voce dell'API, NC al posto di una ND trovata prima", ft.inat_record({
+                  "taxon": {"iconic_taxon_name": "Plantae"}, "user": {"login": "u1"}, "observation_photos": [
+                      {"position": 0, "photo": {"url": "https://x/photos/4/square.jpg", "license_code": "cc-by-nd", "attribution": "(c) A, some rights reserved (CC BY-ND)"}},
+                      {"position": 1, "photo": {"url": "https://x/photos/5/square.jpg", "license_code": "cc-by-nc-sa", "attribution": "(c) A, some rights reserved (CC BY-NC-SA)"}},
+                      {"position": 2, "photo": {"url": "https://x/photos/6/square.jpg", "license_code": "cc-by-nc", "attribution": "(c) A, some rights reserved (CC BY-NC)"}}]})
+               .get("n") == ["5.jpg", "cc-by-nc-sa", "A"]),
               ("iNaturalist: niente proprietà senza osservazioni", not any(k.startswith("inat_") for k in
                   ft.to_feature(node(9022, {**tags, "ref:inaturalist.org": "abc"}))["properties"])),
               ("iNaturalist: autore dall'attribuzione", ft.inat_author("(c) Vera Ferreira, some rights reserved (CC BY-NC)")

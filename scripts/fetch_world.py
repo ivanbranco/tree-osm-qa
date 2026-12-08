@@ -75,14 +75,14 @@ COMMONS_IN_URL = ("commons.wikimedia.org/wiki/", "commons.m.wikimedia.org/wiki/"
 
 
 def has_photo(p):
-    """Vero se l'albero ha una foto con licenza aperta, quelle che la scheda mostra (photoOpen in index.html):
-    wikimedia_commons, panoramax, image:fotoshi o fotoshi, image con un file di Commons (File:… o un link), immagine
-    dell'elemento Wikidata, foto di iNaturalist con inat_lic in INAT_OPEN. Non image con l'indirizzo di un altro sito
-    (licenza sconosciuta) né le foto di iNaturalist con un'altra licenza."""
+    """Vero se l'albero ha una foto che la scheda mostra (photoShown in index.html): wikimedia_commons, panoramax,
+    image:fotoshi o fotoshi, image con un file di Commons (File:… o un link), immagine dell'elemento Wikidata, foto di
+    iNaturalist con inat_lic in INAT_SHOWN (aperta o non commerciale, issue #133). Non image con l'indirizzo di un
+    altro sito (licenza sconosciuta) né le foto di iNaturalist ND o con tutti i diritti riservati."""
     image = str(p.get("image", ""))
     return bool(p.get("wikimedia_commons") or p.get("panoramax") or ft.fotoshi_tag(p)[0] or p.get("wd_img")
                 or image.startswith("File:") or any(s in image for s in COMMONS_IN_URL)
-                or p.get("inat_lic") in ft.INAT_OPEN)
+                or p.get("inat_lic") in ft.INAT_SHOWN)
 
 
 def sizes(p):
@@ -433,17 +433,17 @@ def fetch_map(key, spec):
     return {"elements": trees}
 
 
-# Vista Foto della mappa (issue #131): per ogni albero con una foto con licenza aperta (has_photo) "phn" = numero di
-# foto con licenza aperta, le stesse che conta la galleria della scheda (galStatic e galMore in index.html): i file di
+# Vista Foto della mappa (issue #131): per ogni albero con una foto che la scheda mostra (has_photo) "phn" = numero di
+# foto che la galleria della scheda mostra (galStatic e galMore in index.html): i file di
 # Commons dei tag (wikimedia_commons=File:…, image con un file o un link di Commons), le immagini (P18) e le vedute
 # invernali (P5252) degli elementi di wikidata=* che non sono taxon, panoramax e Fotoshi, tutti i file delle categorie
 # di Commons (wikimedia_commons=Category:… e quelle degli elementi Wikidata: P373 e il collegamento a Commons; al
-# massimo tre, come la galleria) senza contare due volte i file già contati, e le foto con licenza aperta (INAT_OPEN)
-# delle osservazioni di iNaturalist (ref:inaturalist.org, e quelle collegate se sono piante). Non image con
+# massimo tre, come la galleria) senza contare due volte i file già contati, e le foto aperte o non commerciali
+# (INAT_SHOWN, issue #133) delle osservazioni di iNaturalist (ref:inaturalist.org, e quelle collegate se sono piante). Non image con
 # l'indirizzo di un altro sito né Google Foto: licenza sconosciuta.
 # "phf" = primo file della categoria, per la miniatura degli alberi che hanno solo la categoria.
 # Cache in data/photo_counts.json: "wd:Q…" {"c": [categorie], "f": [file]}, "cat:Category:…" {"n": file, "f1": primo
-# file}, "file:<nome>" {"c": [categorie]}, "inat:<id>" {"o": foto con licenza aperta, "p": pianta}; ognuna con "d"
+# file}, "file:<nome>" {"c": [categorie]}, "inat:<id>" {"s": foto con licenza di INAT_SHOWN, "p": pianta}; ognuna con "d"
 # (data). Si rilegge dopo
 # PHOTO_RECHECK_DAYS giorni più uno scarto fisso per voce (così non scadono tutte lo stesso giorno). La prima volta
 # sono circa 400 richieste (~10 minuti); se un servizio non risponde restano i dati in cache.
@@ -528,13 +528,13 @@ def photo_counts(features):
             other.add("fs")
         static[p["id"]] = (files, other)
         cats_of[p["id"]] = list(dict.fromkeys(cats))[:GAL_CATS]
-    inat_open = lambda p: p.get("inat_img") and p.get("inat_lic") in ft.INAT_OPEN
+    inat_shown = lambda p: p.get("inat_img") and p.get("inat_lic") in ft.INAT_SHOWN
 
     def has_thumb(p):
         """Vero se la foto della scheda viene prima della categoria (imageInfo in index.html): un file di Commons,
-        Panoramax, Fotoshi o iNaturalist con licenza aperta."""
+        Panoramax, Fotoshi o iNaturalist con una licenza di INAT_SHOWN."""
         files, other = static[p["id"]]
-        return bool(files or other or inat_open(p))
+        return bool(files or other or inat_shown(p))
     # Commons: numero di file delle categorie, categorie dei file già contati (per non contarli due volte), primo file
     # delle categorie degli alberi che hanno solo quelle
     try:
@@ -574,10 +574,11 @@ def photo_counts(features):
                     v["f1"] = m[0]["title"][5:] if m else ""
     except Exception as e:
         ft.warn(f"Commons non risponde ({str(e)[:150]}): numero di foto dalla cache")
-    # iNaturalist: foto con licenza aperta delle osservazioni ("o"; le voci scritte prima, senza "o", si rileggono)
+    # iNaturalist: foto delle osservazioni con una licenza di INAT_SHOWN ("s"; le voci scritte prima, senza "s", si
+    # rileggono: avevano "n", tutte le foto, o "o", solo quelle aperte)
     try:
         todo = sorted({i for p in trees for i in ids(p.get("ref:inaturalist.org")) + ids(p.get("inat_x"))
-                       if not fresh("inat:" + i) or "o" not in cache["inat:" + i]})
+                       if not fresh("inat:" + i) or "s" not in cache["inat:" + i]})
         for i in range(0, len(todo), 30):
             part = todo[i:i + 30]
             r = requests.get("https://api.inaturalist.org/v1/observations", headers=ft.HEADERS, timeout=60,
@@ -585,11 +586,11 @@ def photo_counts(features):
             time.sleep(ft.INAT_PAUSE)
             r.raise_for_status()
             for o in r.json().get("results", []):
-                cache["inat:" + str(o["id"])] = {"o": sum(1 for ph in o.get("photos") or [] if ph.get("license_code") in ft.INAT_OPEN and ph.get("url")),
+                cache["inat:" + str(o["id"])] = {"s": sum(1 for ph in o.get("photos") or [] if ph.get("license_code") in ft.INAT_SHOWN and ph.get("url")),
                                                  "p": (o.get("taxon") or {}).get("iconic_taxon_name") == "Plantae", "d": d}
             for x in part:   # osservazioni cancellate o nascoste: nessuna foto
-                if "o" not in cache.get("inat:" + x, {}) or cache["inat:" + x]["d"] != d:
-                    cache["inat:" + x] = {"o": 0, "p": False, "d": d}
+                if "s" not in cache.get("inat:" + x, {}) or cache["inat:" + x]["d"] != d:
+                    cache["inat:" + x] = {"s": 0, "p": False, "d": d}
     except Exception as e:
         ft.warn(f"iNaturalist non risponde ({str(e)[:150]}): numero di foto dalla cache")
     PHOTO_CACHE.write_text(json.dumps(cache, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -603,11 +604,11 @@ def photo_counts(features):
         known = False
         for i in dict.fromkeys(tag + linked):
             v = cache.get("inat:" + i)
-            if v and "o" in v:
+            if v and "s" in v:
                 known = True
                 if i in tag or v["p"]:
-                    n += v["o"]
-        if inat_open(p) and not known:
+                    n += v["s"]
+        if inat_shown(p) and not known:
             n += 1
         p["phn"] = max(n, 1)
         if not has_thumb(p):

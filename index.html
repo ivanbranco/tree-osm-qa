@@ -1119,6 +1119,8 @@ const I18N = {
     hint: {
       wdSpecies: n => `Su Wikidata questo albero è un ${n}: si potrebbe aggiungere species=${n} dopo una verifica sul posto`,
       wdGenusOnly: g => `Su Wikidata questo albero ha solo il genere ${g}: lì si potrebbe precisare la specie, citando una fonte compatibile con la licenza di Wikidata.`,
+      // hint_wd_nb (fetch_trees.py): qs = link agli elementi, già pronti
+      wdNoNode: (qs, k) => `Su Wikidata ${k > 1 ? `gli elementi ${qs} non hanno` : `l'elemento ${qs} non ha`} «OpenStreetMap node ID» (P11693): lì si potrebbe aggiungere il numero di questo nodo.`,
       // osservazioni di iNaturalist (hint_inat_*, fetch_trees.py): HTML, o = link all'osservazione, n = nome già escapato
       // os: i numeri delle osservazioni (link), k: quante sono (inatObs)
       inatAg: (ag, k) => k > 1 ? ` (identificazioni concordi: fino a ${ag})` : ` (identificazioni concordi: ${ag})`,
@@ -1230,6 +1232,7 @@ const I18N = {
       wikidata_not_taxon: "species/genus:wikidata non è un taxon", wikidata_is_taxon: "wikidata è un taxon",
       wikidata_redirect: "Elemento Wikidata reindirizzato", wikidata_deleted: "Elemento Wikidata cancellato",
       wikidata_far: "Elemento wikidata a più di 1 km", wikidata_photo_far: "Foto dell'elemento wikidata a più di 500 m",
+      wikidata_other_node: "Elemento wikidata collegato a un altro nodo", wikidata_links_node: "Elemento Wikidata che indica il nodo non in wikidata",
       wikidata_rank: "species/genus:wikidata con il rango sbagliato", wikidata_name_mismatch: "Nome su Wikidata diverso da species/genus",
       wikidata_tree_species: "Specie diversa da quella su Wikidata",
       leaf_type_mismatch: "leaf_type diverso da quello della specie", leaf_cycle_mismatch: "leaf_cycle diverso da quello della specie",
@@ -1534,6 +1537,8 @@ const I18N = {
       wikidata_is_taxon: "wikidata=* collega l'elemento del singolo albero; la specie si collega con species:wikidata=*.",
       wikidata_far: "Le coordinate dell'elemento su Wikidata (P625) distano più di 1 km dall'albero.",
       wikidata_photo_far: "L'elemento su Wikidata non ha coordinate, ma la sua immagine (P18) ha coordinate su Commons, e distano più di 500 m dall'albero. Si usa la posizione del soggetto se il file la indica, altrimenti la posizione di scatto.",
+      wikidata_other_node: "L'elemento di wikidata=* è un albero, nella regione nessun altro nodo ha lo stesso wikidata, e su Wikidata il suo «OpenStreetMap node ID» (P11693) indica un altro nodo, non questo.",
+      wikidata_links_node: "Un elemento di Wikidata che è un albero indica questo nodo con «OpenStreetMap node ID» (P11693), e su OSM wikidata manca o ha un altro valore. Niente «Sistema con JOSM»: i dati di Wikidata non si copiano su OSM senza controllarne lo stato legale.",
       wikidata_rank: "species:wikidata indica una specie (o un rango inferiore), genus:wikidata un genere (rango: P105).",
       wikidata_name_mismatch: "Confronto con il nome scientifico dell'elemento su Wikidata (P225), solo genere ed epiteto.",
       wikidata_tree_species: "Confronto con la specie dell'albero su Wikidata (P10241, individuo del taxon): species, species:wikidata e, senza species, taxon, species:la, species:wikipedia, name." },
@@ -1611,6 +1616,9 @@ const I18N = {
       wikidata_is_taxon: q => `wikidata=${q} è un taxon: wikidata indica il singolo albero, la specie va in species:wikidata`,
       wikidata_far: (q, km) => `wikidata=${q}: le coordinate dell'elemento su Wikidata sono a ${km} km da questo albero`,
       wikidata_photo_far: (q, f, m, obj) => `wikidata=${q}: l'immagine dell'elemento (${f}) ha la ${obj ? "posizione del soggetto" : "posizione di scatto"} a ${m} m da questo albero`,
+      // P11693 (wd_on, wd_osm, fetch_trees.py): ns = nodi di P11693 dell'elemento; other = wikidata=* c'è
+      wikidata_other_node: (q, ns) => `wikidata=${q}: su Wikidata l'elemento ha come «OpenStreetMap node ID» ${ns.length > 1 ? "i nodi" : "il nodo"} ${ns.join(", ")}, non questo`,
+      wikidata_links_node: (q, other) => `Su Wikidata ${q} ha come «OpenStreetMap node ID» questo nodo; su OSM ${other ? "wikidata ha un altro valore" : "manca wikidata"}`,
       // q, g: QID da spostare in genus:wikidata e genere da aggiungere (wd_rank_g, fetch_trees.py), se ci sono
       wikidata_rank: (kq, rank, want, q, g) => `${kq} su Wikidata ha rango «${rank}», non ${want}`
         + (q ? `: usare genus:wikidata=${q}` + (g ? ` e genus=${g}` : "") : ""),
@@ -2020,6 +2028,7 @@ const I18N = {
     hint: {
       wdSpecies: n => `On Wikidata this tree is a ${n}: species=${n} could be added after a survey`,
       wdGenusOnly: g => `On Wikidata this tree only has the genus ${g}: the species could be added there, citing a source compatible with the Wikidata licence.`,
+      wdNoNode: (qs, k) => `On Wikidata ${k > 1 ? `the items ${qs} have` : `the item ${qs} has`} no “OpenStreetMap node ID” (P11693): the number of this node could be added there.`,
       inatAg: (ag, k) => k > 1 ? ` (agreeing identifications: up to ${ag})` : ` (agreeing identifications: ${ag})`,
       inatMore: n => ` and ${n} more`,
       inatCheck: "To be checked on the spot: the licence of iNaturalist data does not allow copying them to OSM.",
@@ -2112,6 +2121,7 @@ const I18N = {
       wikidata_not_taxon: "species/genus:wikidata is not a taxon", wikidata_is_taxon: "wikidata is a taxon",
       wikidata_redirect: "Wikidata item is a redirect", wikidata_deleted: "Wikidata item deleted",
       wikidata_far: "wikidata item more than 1 km away", wikidata_photo_far: "wikidata item photo more than 500 m away",
+      wikidata_other_node: "wikidata item linked to another node", wikidata_links_node: "Wikidata item giving the node not in wikidata",
       wikidata_rank: "species/genus:wikidata with the wrong rank", wikidata_name_mismatch: "Name on Wikidata differs from species/genus",
       wikidata_tree_species: "Species differs from Wikidata",
       leaf_type_mismatch: "leaf_type differs from the species", leaf_cycle_mismatch: "leaf_cycle differs from the species",
@@ -2400,6 +2410,8 @@ const I18N = {
       wikidata_redirect: "On Wikidata the item was merged into another one and its QID now points to it (redirect). Applies to wikidata=* and to every *:wikidata key (species:wikidata, genus:wikidata, taxon:cultivar:wikidata…). \"Fix with JOSM\" writes the target QID.",
       wikidata_deleted: "The item with this QID was deleted from Wikidata. Applies to wikidata=* and to every *:wikidata key.",
       wikidata_is_taxon: "wikidata=* links the item of the individual tree; the species is linked with species:wikidata=*.",
+      wikidata_other_node: "The item of wikidata=* is a tree, no other node of the region has the same wikidata, and on Wikidata its “OpenStreetMap node ID” (P11693) gives another node, not this one.",
+      wikidata_links_node: "A Wikidata item that is a tree gives this node in “OpenStreetMap node ID” (P11693), and on OSM wikidata is missing or has another value. No “Fix with JOSM”: Wikidata data is not copied to OSM without checking its legal status.",
       wikidata_far: "The coordinates of the Wikidata item (P625) are more than 1 km from the tree.",
       wikidata_photo_far: "The Wikidata item has no coordinates, but its image (P18) has coordinates on Commons, more than 500 m from the tree. The object location is used if the file gives one, otherwise the camera location.",
       wikidata_rank: "species:wikidata points to a species (or a lower rank), genus:wikidata to a genus (rank: P105).",
@@ -2469,6 +2481,8 @@ const I18N = {
       wikidata_deleted: kv => `${kv}: the item was deleted from Wikidata`,
       wikidata_is_taxon: q => `wikidata=${q} is a taxon: wikidata is for the individual tree, the species goes in species:wikidata`,
       wikidata_far: (q, km) => `wikidata=${q}: the coordinates of the Wikidata item are ${km} km from this tree`,
+      wikidata_other_node: (q, ns) => `wikidata=${q}: on Wikidata the item has ${ns.length > 1 ? "nodes" : "node"} ${ns.join(", ")} as “OpenStreetMap node ID”, not this one`,
+      wikidata_links_node: (q, other) => `On Wikidata ${q} has this node as “OpenStreetMap node ID”; on OSM ${other ? "wikidata has another value" : "wikidata is missing"}`,
       wikidata_photo_far: (q, f, m, obj) => `wikidata=${q}: the ${obj ? "object location" : "camera location"} of the item's image (${f}) is ${m} m from this tree`,
       wikidata_rank: (kq, rank, want, q, g) => `${kq} has rank "${rank}" on Wikidata, not ${want}`
         + (q ? `: use genus:wikidata=${q}` + (g ? ` and genus=${g}` : "") : ""),
@@ -2642,6 +2656,10 @@ const AGE_KEYS = ["height", "circumference", "diameter_crown"];
 // Foto di iNaturalist (issue #104): licenze aperte, le sole che contano per «Foto» in Completezza (INAT_OPEN in
 // fetch_trees.py), e quante osservazioni la scheda elenca una per una (oltre, un solo link a tutte)
 const INAT_OPEN = ["cc0", "cc-by", "cc-by-sa"];
+// licenze delle foto di iNaturalist che scheda, galleria e miniature mostrano (issue #133, INAT_SHOWN in fetch_trees.py):
+// le aperte e quelle non commerciali, con autore e licenza (il sito non è commerciale). Non «tutti i diritti riservati»
+// né le ND (no derivatives): le miniature quadrate tagliano la foto
+const INAT_SHOWN = [...INAT_OPEN, "cc-by-nc", "cc-by-nc-sa"];
 const INAT_LIST = 3;
 const MEAS_KEYS = ["height", "circumference", "diameter", "diameter_crown"];
 const measDate = (p, k) => p["md_" + k] || p.ts;
@@ -4498,7 +4516,7 @@ map.on("load", async () => {
       "species_unidentified", "species_truncated", "species_author", "species_parentheses", "species_genus_abbr", "species_lang_only", "taxon_lang_only", "lang_name_caps", "not_a_tree", "underscore", "multiple_values", "tag_in_value",
       "not_latin", "placeholder_value", "stump_taxon", "genus", "genus_lowercase", "genus_typo", "genus_family", "genus_common_name", "genus_mismatch", "name_taxon_missing", "name_taxon_mismatch", "species_lang_mismatch", "taxon_mismatch", "name_botanical"]],
     ["wikidata", ["wikidata_mismatch", "wikidata_name_mismatch", "wikidata_rank", "wikidata_not_taxon",
-      "wikidata_redirect", "wikidata_deleted", "wikidata_is_taxon", "wikipedia_is_taxon", "wikidata_tree_species", "wikidata_far", "wikidata_photo_far"]],
+      "wikidata_redirect", "wikidata_deleted", "wikidata_is_taxon", "wikipedia_is_taxon", "wikidata_tree_species", "wikidata_far", "wikidata_photo_far", "wikidata_other_node", "wikidata_links_node"]],
     ["links", ["link_format", "broken_link", "website_wikipedia", "commons_far", "photo_shared", "ref_shared", "inat_field_number", "inat_species", "inat_far", "inat_missing", "inat_other_node", "inat_sex", "inat_access", "monument_denotation", "masaf_criteria", "masaf_removed", "masaf_unknown",
       "masaf_shared", "masaf_group_single", "register_country"]],
   ];
@@ -5362,7 +5380,7 @@ map.on("load", async () => {
   // fotografata; le celle sono fisse sul mondo, come mz di fetch_world.py, così spostando la mappa la scelta non cambia.
   // Il clic sulla miniatura apre la scheda (la galleria si apre dalla sua foto).
   // Gli altri alberi restano disegnati come nella vista Alberi. Il filtro dei genus e delle specie vale anche qui.
-  // Solo gli alberi con una foto con licenza aperta (photoOpen; phn conta solo quelle)
+  // Solo gli alberi con una foto che la scheda mostra (photoShown; phn conta solo quelle)
   const PH_CELL = 96, PH_W = 120;
   const phMarkers = new Map();                       // id dell'albero -> marker
   let phKey = "";
@@ -5393,7 +5411,7 @@ map.on("load", async () => {
     const w = b.getWest(), e = b.getEast(), s = b.getSouth(), nn = b.getNorth();
     for (const f of ALL) {
       const p = f.properties;
-      if (!p.phn || !photoOpen(p) || !taxonOk(p, tx)) continue;
+      if (!p.phn || !photoShown(p) || !taxonOk(p, tx)) continue;
       const [lon, lat] = f.geometry.coordinates;
       if (lat < s || lat > nn || ((lon < w || lon > e) && (lon + 360 < w || lon + 360 > e) && (lon - 360 < w || lon - 360 > e))) continue;
       const la = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
@@ -7580,6 +7598,11 @@ const issueBase = (i, p) => {
       return String(p.inat_acc || "").split("\n").filter(Boolean).map(r => { const [o, , f, v] = r.split("|"); return T[i](o, f, v, p.access); }).join("\n");
     case "wikidata_far":         // wd_far: "QID:km;…" (fetch_trees.py)
       return String(p.wd_far || "").split(";").map(x => { const [q, km] = x.split(":"); return T[i](q, Number(km).toLocaleString(LOC)); }).join("\n");
+    case "wikidata_other_node":  // wd_on: righe "QID|nodo;…" (fetch_trees.py)
+      return String(p.wd_on || "").split("\n").filter(Boolean).map(r => { const [q, ns] = r.split("|");
+        return T[i](q, String(ns || "").split(";").filter(Boolean)); }).join("\n");
+    case "wikidata_links_node":  // wd_osm: "QID;…" (fetch_trees.py)
+      return String(p.wd_osm || "").split(";").filter(Boolean).map(q => T[i](q, !!String(p.wikidata || "").trim())).join("\n");
     case "wikidata_photo_far":   // wd_ph_far: righe "QID|metri|tipo|File:…" (fetch_trees.py)
       return String(p.wd_ph_far || "").split("\n").filter(Boolean).map(x => { const [q, m, k, ...f] = x.split("|");
         return T[i](q, f.join("|"), Number(m).toLocaleString(LOC), k === "object"); }).join("\n");
@@ -7888,10 +7911,10 @@ function imageInfo(p, pos) {
   if (m) { let name = m[1]; try { name = decodeURIComponent(name); } catch (e) {} name = name.replace(/^File:/, ""); return { src: commonsFile(name), commons: name }; }
   if (p.wd_img) { const w = p.wd_img_w && pos && isWinter(+pos[1]) ? p.wd_img_w : p.wd_img; return { src: commonsFile(w), commons: w }; }
   // foto di un'osservazione di iNaturalist (inat_img = "<id della foto>.<estensione>", scelta da fetch_trees.py tra
-  // ref:inaturalist.org e le osservazioni collegate al nodo), solo con una licenza aperta, con autore e licenza; il
-  // credito porta all'osservazione
+  // ref:inaturalist.org e le osservazioni collegate al nodo, prima quelle con licenza aperta), solo con una licenza di
+  // INAT_SHOWN, con autore e licenza; il credito porta all'osservazione
   const im = /^(\d+)\.(\w+)$/.exec(p.inat_img || "");
-  if (im && INAT_OPEN.includes(p.inat_lic)) return { src: `https://inaturalist-open-data.s3.amazonaws.com/photos/${im[1]}/medium.${im[2]}`,
+  if (im && INAT_SHOWN.includes(p.inat_lic)) return { src: `https://inaturalist-open-data.s3.amazonaws.com/photos/${im[1]}/medium.${im[2]}`,
     href: `https://www.inaturalist.org/observations/${p.inat_obs}`, author: p.inat_by || "iNaturalist", lic: inatLicense(p.inat_lic), inat: true };
   // wikimedia_commons=Category:… senza altre foto: il primo file della categoria, che la scheda chiede a Commons
   // quando si apre (cat in card). image con l'indirizzo di un altro sito (anche Google Foto) non si mostra: la licenza
@@ -7907,6 +7930,9 @@ const COMMONS_IN_URL = ["commons.wikimedia.org/wiki/", "commons.m.wikimedia.org/
 const photoOpen = p => !!(p.wikimedia_commons || p.panoramax || p["fotoshi:photo"] || p["image:fotoshi"] || p.fotoshi || p.wd_img
   || INAT_OPEN.includes(p.inat_lic) || /^File:/.test(p.image || "") || COMMONS_IN_URL.some(s => String(p.image || "").includes(s)));
 const photoLic = p => photoOpen(p) ? 2 : /^https?:\/\//.test(p.image || "") ? 1 : p.inat_lic ? 0 : -1;
+// l'albero ha una foto che la scheda mostra: aperta, o di iNaturalist non commerciale (INAT_SHOWN; in Completezza resta
+// arancione). Come has_photo di fetch_world.py
+const photoShown = p => photoOpen(p) || INAT_SHOWN.includes(p.inat_lic);
 // link della scheda alle foto che non mostra: image con l'indirizzo di un altro sito, «Foto su monumentaltrees.com»
 // (Google Foto: il nome del servizio); le osservazioni di iNaturalist hanno già il loro link (recognitions)
 function photoElsewhere(p) {
@@ -8020,7 +8046,7 @@ function galInatItem(o, ph) {
   const by = /^\(c\)\s*(.+?),\s*(?:some|all|no) rights/i.exec(ph.attribution || "")?.[1];
   return { key: "i:" + ph.id, kind: "inat", src: ph.url.replace("/square.", "/medium."), big: ph.url.replace("/square.", "/large."),
     href: `https://www.inaturalist.org/observations/${o.id}`, author: by || o.user?.name || o.user?.login || "iNaturalist",
-    lic: inatLicense(ph.license_code), date: galDate(o.observed_on) };
+    lic: inatLicense(ph.license_code), date: galDate(o.observed_on), nc: !INAT_OPEN.includes(ph.license_code) };
 }
 // la foto della scheda (imageInfo) come voce della galleria
 function galMainItem(img, p) {
@@ -8030,7 +8056,7 @@ function galMainItem(img, p) {
   if (img.fs) return galFotoshiItem(fotoshiId(p), p);
   const im = /^(\d+)\./.exec(p.inat_img || "");
   if (im && img.src.includes(`/photos/${im[1]}/`))
-    return { key: "i:" + im[1], kind: "inat", src: img.src, big: img.src.replace("/medium.", "/large."), href: img.href, author: img.author, lic: img.lic };
+    return { key: "i:" + im[1], kind: "inat", src: img.src, big: img.src.replace("/medium.", "/large."), href: img.href, author: img.author, lic: img.lic, nc: !INAT_OPEN.includes(p.inat_lic) };
   return { key: "u:" + img.src, kind: "url", src: img.src, big: img.src, href: img.href || img.src, author: img.author, lic: img.lic, noref: img.noref };
 }
 // aggiunge le foto che mancano; di una foto che c'è già completa i dati mancanti (data, autore…)
@@ -8121,7 +8147,7 @@ function galMore(t) {
             const r = await fetch(`https://api.inaturalist.org/v1/observations?id=${part.join(",")}&per_page=${part.length}`).then(r => r.json());
             const by = new Map((r.results || []).map(o => [String(o.id), o]));
             galMerge(t.list, part.map(i => by.get(i)).filter(o => o && (tag.includes(String(o.id)) || o.taxon?.iconic_taxon_name === "Plantae"))
-              .flatMap(o => (o.photos || []).filter(ph => INAT_OPEN.includes(ph.license_code) && ph.url).map(ph => galInatItem(o, ph))));
+              .flatMap(o => (o.photos || []).filter(ph => INAT_SHOWN.includes(ph.license_code) && ph.url).map(ph => galInatItem(o, ph))));
           } catch (e) { break; }
         }
       })());
@@ -8196,10 +8222,11 @@ function galPrep(root) {
   const b = root?.querySelector(".gal-pick"), t = b && galTrees.get(b.dataset.id);
   if (t) galMore(t).then(() => { if (b.isConnected) galBadge(b, t); });
 }
-// dalla più recente alla più vecchia; quelle senza data in fondo, nell'ordine della lista (la foto della scheda prima)
+// prima le foto con licenza aperta, poi quelle non commerciali di iNaturalist (nc, issue #133); in ogni gruppo dalla
+// più recente alla più vecchia, quelle senza data in fondo, nell'ordine della lista (la foto della scheda prima)
 function galOrdered(t) {
   return t.list.map((x, i) => [x, i])
-    .sort(([a, i], [b, j]) => (b.date || "").localeCompare(a.date || "") || i - j).map(([x]) => x);
+    .sort(([a, i], [b, j]) => !!a.nc - !!b.nc || (b.date || "").localeCompare(a.date || "") || i - j).map(([x]) => x);
 }
 const galFmtDate = d => { const [y, m, g] = d.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, g || 1)).toLocaleDateString(LOC, { timeZone: "UTC", year: "numeric", month: "long", ...(g ? { day: "numeric" } : {}) }); };
@@ -9671,6 +9698,9 @@ function hints(p, pos) {
   if (binomialHint(p.hint_sp)) out.push(H.wdSpecies(p.hint_sp));
   // l'elemento Wikidata dell'albero ha solo il genere della specie taggata (hint_wg = "QID|genere", fetch_trees.py)
   if (p.hint_wg) { const [q, g] = String(p.hint_wg).split("|"); if (q && g) out.push(H.wdGenusOnly(g)); }
+  // l'elemento di wikidata=* non ha P11693 «OpenStreetMap node ID» (hint_wd_nb = "QID;…", fetch_trees.py): la modifica è su Wikidata
+  { const qs = String(p.hint_wd_nb || "").split(";").filter(Boolean);
+    if (qs.length) out.push({ html: H.wdNoNode(qs.map(q => link(`https://www.wikidata.org/wiki/${q}`, q)).join(", "), qs.length) }); }
   // osservazioni di iNaturalist (hint_inat_sp, hint_inat_ifr, hint_inat_dead, hint_inat_sex: righe, fetch_trees.py).
   // Solo da leggere, senza correzione: la licenza di iNaturalist non permette di copiarne i dati su OSM
   for (const h of inatHints(p)) out.push({ html: `${h} ${esc(H.inatCheck)}` });

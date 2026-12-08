@@ -601,7 +601,8 @@ def access_class(v):
 #   (P625), "image": file di Commons (P18), "winter": file della veduta invernale (P5252, se c'è), "taxa": [QID di P10241 "individuo del taxon"], "heritage": [[etichetta it,
 #   etichetta en, QID] di P1435 "tutela"; le voci scritte prima hanno solo le etichette],"wp": {"it": url, "en": url} (voci di Wikipedia), "mt": id di monumentaltrees.com
 #   (P9704), "mon": true se è istanza diretta (P31) di "pianta monumentale" (Q811534), "tree": true se è un albero
-#   (TREE_CLASSES; le voci scritte prima non lo hanno)}}
+#   (TREE_CLASSES; le voci scritte prima non lo hanno), "osm": [id dei nodi di P11693 «OpenStreetMap node ID»; le voci
+#   scritte prima dell'8/12/2026 non lo hanno]}}
 # data/wikidata_taxa.json, elementi di species:wikidata, genus:wikidata e delle specie di P10241: {"Q…": {"taxon": bool,
 #   "names": [P225 nome scientifico], "ranks": [QID di P105 rango], "it": etichetta, "en": etichetta (e le altre
 #   lingue di NAME_LANGS), "alias": {"it": [alias nell'ordine di Wikidata], "en": […], …}}}; ci sono anche le specie di species_list.json usate
@@ -630,6 +631,15 @@ RANK_SPECIES_OR_BELOW = {"Q7432", "Q68947", "Q767728", "Q279749"}
 # l'albero stesso), o di un taxon (la specie usata come classe). Solo la tutela (P1435) di un albero è una fonte di
 # monument_denotation (wikidata_heritage): non quella di un'opera d'arte o di un edificio collegati all'albero
 TREE_CLASSES = ("Q10884", "Q811534", "Q23790")
+# data/wikidata_osm_nodes.json: {"<id del nodo>": ["Q…"]}, gli elementi di Wikidata che sono istanza diretta (P31) di
+# TREE_CLASSES o di una loro sottoclasse e indicano il nodo con P11693 «OpenStreetMap node ID» (check wikidata_links_node).
+# Si scaricano tutti insieme una volta per esecuzione (update_wd_nodes; 8/12/2026: 1166 elementi, 1528 nodi, 3 s);
+# se Wikidata non risponde resta il file precedente
+WD_NODES_FILE = DATA / "wikidata_osm_nodes.json"
+WD_NODES = load_json(WD_NODES_FILE)
+WD_NODES_ASKED = False
+# QID di wikidata=* della regione -> quanti nodi lo hanno (update_wikidata_cache): hint_wd_nb e wikidata_other_node solo se è uno
+WD_USES = {}
 
 
 def qids(t, key):
@@ -697,8 +707,8 @@ def add(lst, v):
 
 
 def store_items(batch, rows):
-    found = {q: {"taxon": False, "coords": [], "image": "", "taxa": [], "heritage": [], "wp": {}, "tree": False}
-             for q in batch}
+    found = {q: {"taxon": False, "coords": [], "image": "", "taxa": [], "heritage": [], "wp": {}, "tree": False,
+                 "osm": []} for q in batch}
     for b in rows:
         e = found[qid_of(b, "item")]
         e["taxon"] = e["taxon"] or "name" in b
@@ -722,6 +732,8 @@ def store_items(batch, rows):
             e["mon"] = True
         if "tr" in b or "tcl" in b:
             e["tree"] = True
+        if "osmn" in b and (n := b["osmn"]["value"].strip()).isdigit():   # P11693
+            add(e["osm"], n)
     WD_ITEMS.update(found)
 
 
@@ -905,6 +917,34 @@ def wikipedia_taxon(t):
     return q if q and taxon_status(q) is True else None
 
 
+def update_wd_nodes():
+    """Riscrive WD_NODES_FILE (una volta per esecuzione): prima le sottoclassi di TREE_CLASSES (~560), poi gli elementi
+    che ne sono istanza diretta e hanno P11693. Con le classi scritte nella query e l'ordine fisso (optimizer None)
+    Wikidata risponde in pochi secondi; con P31/P279* o lasciando scegliere l'ordine a Wikidata va in timeout."""
+    global WD_NODES_ASKED
+    if WD_NODES_ASKED:
+        return
+    WD_NODES_ASKED = True
+    roots = " ".join("wd:" + c for c in TREE_CLASSES)
+    try:
+        cls = sorted({qid_of(b, "c") for b in wdqs(f"SELECT DISTINCT ?c WHERE {{ VALUES ?root {{ {roots} }} ?c wdt:P279* ?root }}")})
+        rows = wdqs('SELECT ?item ?node WHERE { hint:Query hint:optimizer "None" . VALUES ?c { '
+                    + " ".join("wd:" + c for c in cls) + " } ?item wdt:P31 ?c . ?item wdt:P11693 ?node }")
+    except Exception as e:
+        warn(f"Wikidata non risponde ({str(e)[:150]}): resta l'elenco precedente degli alberi con P11693")
+        return
+    out = {}
+    for b in rows:
+        if (n := b["node"]["value"].strip()).isdigit():
+            add(out.setdefault(n, []), qid_of(b, "item"))
+    if not out:   # una risposta vuota non è credibile: resta il file precedente
+        warn("Wikidata: nessun albero con P11693, resta l'elenco precedente")
+        return
+    WD_NODES.clear()
+    WD_NODES.update({n: sorted(qs) for n, qs in out.items()})
+    WD_NODES_FILE.write_text(json.dumps(WD_NODES, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def update_wikidata_cache(elements):
     """Chiede a Wikidata i dati dei QID usati dalla regione: per wikidata=* (alberi) se è un taxon,
     coordinate, immagine, specie (P10241), tutela (P1435), voci di Wikipedia, id di monumentaltrees.com (P9704) e se è
@@ -916,8 +956,12 @@ def update_wikidata_cache(elements):
     tags = [el.get("tags", {}) for el in elements]
     wd = {q for t in tags for q in qids(t, "wikidata")}
     todo_items = sorted(wd)
-    ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon ?tr ?tcl WHERE { "
+    WD_USES.clear()
+    WD_USES.update(collections.Counter(q for t in tags for q in qids(t, "wikidata")))
+    update_wd_nodes()
+    ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon ?tr ?tcl ?osmn WHERE { "
                  "VALUES ?item { " + v + " } "
+                 "OPTIONAL { ?item wdt:P11693 ?osmn } "   # OpenStreetMap node ID (hint_wd_nb, wikidata_other_node)
                  # monumentali: id di monumentaltrees.com (P9704) e "istanza di" (solo diretta) pianta monumentale
                  "OPTIONAL { ?item wdt:P9704 ?mt } OPTIONAL { ?item wdt:P31 ?mon FILTER(?mon = wd:Q811534) } "
                  # albero (TREE_CLASSES, o istanza di un taxon). Le sottoclassi si risalgono dall'elemento: scritto
@@ -1217,7 +1261,10 @@ def hint_props(t, osm_id=None, pos=None):
     hint_mw: genus=* di un genere con una sola specie vivente (MONOTYPIC), senza species né species:wikidata -> il
     QID della specie (la correzione con JOSM lo aggiunge con species);
     hint_inat_sp, hint_inat_ifr, hint_inat_dead, hint_inat_sex, hint_inat_acc: dalle osservazioni di iNaturalist
-    (inat_hints)."""
+    (inat_hints);
+    hint_wd_nb: l'elemento di wikidata=* è un albero, nella regione solo questo nodo lo ha, e su Wikidata non ha P11693
+    («OpenStreetMap node ID», wikidata_node_links) -> "QID;…". Se P11693 indica altri nodi è il check
+    wikidata_other_node."""
     out = {}
     if infra := species_infra(str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()):
         only_genus = len(name_words(infra[0])) == 1
@@ -1292,6 +1339,9 @@ def hint_props(t, osm_id=None, pos=None):
             if taxon_status(q) is not True and (g := wd_tree_genus_only(names, {binomial(sp)})):
                 out["hint_wg"] = f"{q}|{g}"
                 break
+    # l'elemento di wikidata=* non ha P11693: la modifica è su Wikidata
+    if nb := [q for q, ns in wikidata_node_links(t, osm_id)[0] if not ns]:
+        out["hint_wd_nb"] = ";".join(nb)
     # elemento Wikidata della voce di species:wikipedia, se è una specie (un taxon non di rango genere o superiore)
     wq = wikipedia_qid(t) if t.get("species:wikipedia") else None
     if wq and (taxon_status(wq) is not True or rank_problem("species:wikidata", wq)):
@@ -1755,7 +1805,7 @@ def update_gphotos_cache(elements):
 # INAT_SEARCH_DAYS giorni (o ha voci di una versione precedente). Restano in data/inaturalist.json:
 # {"obs": {"<id>": {"k": regno, "o": foto, "n": foto, "d": "AAAA-MM-GG"}}, "osm": {"<nodo>": [id, …]}, "bare":
 # {"<nodo>": [id, …]} (le osservazioni con il solo numero del nodo nel campo), "d": data dell'ultima ricerca sul campo}. "o" = la prima foto dell'osservazione con una licenza aperta (INAT_OPEN), "n" = la
-# prima con un'altra licenza Creative Commons; foto = ["<id della foto>.<estensione>", licenza, autore] (le foto sono
+# prima con un'altra licenza Creative Commons (meglio una non commerciale di INAT_SHOWN che una ND); foto = ["<id della foto>.<estensione>", licenza, autore] (le foto sono
 # su inaturalist-open-data, la dimensione la sceglie index.html). Le osservazioni trovate con il campo non hanno "d"
 # (si rileggono a ogni ricerca); quelle del solo tag si rileggono dopo URL_RECHECK_DAYS giorni. Si usa l'API v2 con i
 # soli campi che servono: la risposta completa pesa circa 50 KB per osservazione
@@ -1769,6 +1819,9 @@ INAT = load_json(INAT_FILE)
 INAT_API = "https://api.inaturalist.org/v2/observations"
 INAT_FIELD, INAT_FIELD_ID = "OpenStreetMap (OSM)", 17260
 INAT_OPEN = ("cc0", "cc-by", "cc-by-sa")   # licenze aperte: solo queste foto contano per «Foto» in Completezza
+# licenze delle foto che la pagina mostra (issue #133, INAT_SHOWN in index.html): le aperte e le non commerciali; non
+# le ND (le miniature quadrate tagliano la foto) né «tutti i diritti riservati»
+INAT_SHOWN = INAT_OPEN + ("cc-by-nc", "cc-by-nc-sa")
 INAT_V = 3
 INAT_FIELDS = ("(id:!t,observed_on:!t,location:!t,obscured:!t,positional_accuracy:!t,num_identification_agreements:!t,"
                "taxon:(iconic_taxon_name:!t,name:!t,rank:!t),"
@@ -1843,7 +1896,8 @@ def inat_record(o):
         ph = op.get("photo") or {}
         lic, m = ph.get("license_code") or "", INAT_PHOTO.search(ph.get("url") or "")
         slot = "o" if lic in INAT_OPEN else "n" if lic.startswith("cc") else None
-        if m and slot and slot not in rec:
+        # in "n" una foto che la pagina mostra (INAT_SHOWN) prende il posto di una ND trovata prima
+        if m and slot and (slot not in rec or slot == "n" and lic in INAT_SHOWN and rec["n"][1] not in INAT_SHOWN):
             rec[slot] = [f"{m.group(1)}.{m.group(2)}", lic, inat_author(ph.get("attribution") or "") or who]
     return rec
 
@@ -1938,15 +1992,16 @@ def update_inat_cache(elements):
 def inat_props(t, osm_id):
     """Proprietà per la scheda: inat_x = le osservazioni collegate al nodo con il campo e non in ref:inaturalist.org
     (";"); inat_img, inat_lic, inat_by, inat_obs = la foto da mostrare. Si sceglie prima per licenza (aperta, poi
-    un'altra Creative Commons), poi per osservazione (quelle del tag nel loro ordine, poi quelle collegate, solo
+    non commerciale di INAT_SHOWN, poi un'altra Creative Commons, che la pagina non mostra ma conta in Completezza),
+    poi per osservazione (quelle del tag nel loro ordine, poi quelle collegate, solo
     piante: con il campo si collegano anche licheni, insetti o uccelli visti sull'albero), poi la prima foto."""
     tag = inat_ids(t)
     linked = [str(i) for i in INAT.get("osm", {}).get(str(osm_id), []) if str(i) not in tag]
     out = {"inat_x": ";".join(linked)} if linked else {}
     obs = INAT.get("obs", {})
     cands = [(i, obs.get(i, {})) for i in tag] + [(i, o) for i in linked if (o := obs.get(i, {})).get("k") == "Plantae"]
-    for slot in ("o", "n"):
-        if found := next(((i, o[slot]) for i, o in cands if o.get(slot)), None):
+    for slot, ok in (("o", INAT_OPEN), ("n", INAT_SHOWN), ("n", None)):
+        if found := next(((i, o[slot]) for i, o in cands if o.get(slot) and (not ok or o[slot][1] in ok)), None):
             out.update(inat_img=found[1][0], inat_lic=found[1][1], inat_by=found[1][2], inat_obs=int(found[0]))
             break
     return out
@@ -2219,6 +2274,21 @@ def wikidata_photos(t):
     (P625): le coordinate della foto su Commons sostituiscono quelle dell'elemento."""
     return [(q, "File:" + WD_ITEMS[q]["image"].replace("_", " ")) for q in qids(t, "wikidata")
             if taxon_status(q) is not True and not WD_ITEMS.get(q, {}).get("coords") and WD_ITEMS.get(q, {}).get("image")]
+
+
+def wikidata_node_links(t, osm_id):
+    """Collegamenti tra il nodo e Wikidata con P11693 «OpenStreetMap node ID»: ([(QID, [nodi di P11693])] degli
+    elementi di wikidata=* che sono un albero, che nella regione solo questo nodo ha (WD_USES) e che con P11693 non
+    indicano questo nodo, lista vuota se P11693 manca (consiglio hint_wd_nb, la modifica è su Wikidata; con altri
+    nodi è il check wikidata_other_node);
+    [QID] degli elementi-albero che indicano questo nodo con P11693 (WD_NODES) e non sono in wikidata=* (check
+    wikidata_links_node: la modifica è su OSM)). Le voci della cache scritte prima di P11693 (senza "osm") non contano."""
+    if osm_id is None:
+        return [], []
+    nid, mine = str(osm_id), qids(t, "wikidata")
+    nb = [(q, e["osm"]) for q in mine if (e := WD_ITEMS.get(q, {})).get("tree") and "osm" in e
+          and nid not in e["osm"] and WD_USES.get(q, 1) == 1]
+    return nb, [q for q in WD_NODES.get(nid, []) if q not in mine]
 
 
 def wikidata_photo_far(t, pos):
@@ -4681,6 +4751,14 @@ def checks(t, pos, osm_id=None):
         flag("wikidata_far", wd_far=";".join(f"{q}:{km}" for q, km in far))
     if wpf := wikidata_photo_far(t, pos):   # righe "QID|metri|tipo|File:…" separate da "\n"
         flag("wikidata_photo_far", wd_ph_far="\n".join(f"{q}|{m}|{k}|{f}" for q, f, m, k in wpf))
+    # elementi-albero di Wikidata che indicano questo nodo con P11693 «OpenStreetMap node ID»: wd_osm "QID;…". Senza
+    # correzione con JOSM: i dati di Wikidata non si copiano su OSM senza verificarne lo stato legale (wiki di OSM)
+    # e elementi di wikidata=* che con P11693 indicano altri nodi: wd_on righe "QID|nodo;…"
+    nb, back = wikidata_node_links(t, osm_id)
+    if back:
+        flag("wikidata_links_node", wd_osm=";".join(back))
+    if on := [(q, ns) for q, ns in nb if ns]:
+        flag("wikidata_other_node", wd_on="\n".join(f"{q}|{';'.join(ns)}" for q, ns in on))
     if bad := bad_numeric_tags(t):
         flag("number_invalid", bad_num=";".join(bad))
     if bad := bad_link_tags(t):
