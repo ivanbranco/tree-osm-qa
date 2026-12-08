@@ -6333,7 +6333,8 @@ map.on("load", async () => {
   }
 
   // ---- Feed: le novità degli ultimi FEED_DAYS giorni in un'unica lista, sotto il titolo del giorno (dal più recente).
-  // Tipi (FEED_TYPES): post di Mastodon rilanciati da @DendrOSM (dal vivo; la data è quella del rilancio); changeset
+  // Tipi (FEED_TYPES): post di Mastodon scritti o rilanciati da @DendrOSM, senza le risposte (dal vivo; per i rilanci la
+  // data è quella del rilancio); changeset
   // con #dendrosm o con la fonte del sito (dal vivo, dai feed RSS di due filtri salvati su OSMCha, ognuno con gli
   // ultimi 50; solo senza regione caricata, perché coprono pochi giorni), raggruppati per utente e giorno; alberi
   // modificati con almeno un errore, uno per riga, con utente e changeset di DendrOSM o no (dai file di save_feed in
@@ -6410,10 +6411,13 @@ map.on("load", async () => {
     const loadPosts = async () => {
       const a = await getJSON(`${FEED_MASTODON}/api/v1/accounts/lookup?acct=${FEED_ACCOUNT}`);
       const st = await getJSON(`${FEED_MASTODON}/api/v1/accounts/${a.id}/statuses?limit=40&exclude_replies=true`);
-      return st.filter(s => s.reblog).map(s => {
-        const r = s.reblog, img = (r.media_attachments || []).find(m => m.type === "image");
+      // rilanci e post scritti da @DendrOSM (le risposte no: exclude_replies; own, senza autore nella voce); la data è
+      // quella del rilancio o del post. Immagine: l'anteprima del primo allegato che ne ha una (le GIF su Mastodon sono
+      // video, gifv: si mostra il loro primo fotogramma)
+      return st.map(s => {
+        const r = s.reblog || s, img = (r.media_attachments || []).find(m => ["image", "gifv", "video"].includes(m.type) && m.preview_url);
         const html = String(r.content || "").replace(/<\/p>\s*<p>|<br\s*\/?>/g, " ");
-        return { date: localDay(s.created_at), user: r.account?.acct || "", url: r.url, img: img ? img.preview_url : "",
+        return { date: localDay(s.created_at), own: !s.reblog, user: r.account?.acct || "", url: r.url, img: img ? img.preview_url : "",
           text: new DOMParser().parseFromString(html, "text/html").body.textContent.trim() };
       });
     };
@@ -6645,7 +6649,7 @@ map.on("load", async () => {
     const entry = i => {
       switch (i.type) {
         case "post":
-          return row("post", `<div><b>@${esc(i.user)}</b> ${esc(i.text.length > 110 ? i.text.slice(0, 109).trimEnd() + "…" : i.text)}</div>`
+          return row("post", `<div>${i.own ? "" : `<b>@${esc(i.user)}</b> `}${esc(i.text.length > 110 ? i.text.slice(0, 109).trimEnd() + "…" : i.text)}</div>`
             + (i.img ? `<img class="fd-img" src="${esc(i.img)}" alt="" loading="lazy">` : ""), () => window.open(i.url, "_blank", "noopener"));
         case "cs": {
           const c = i.list[0].comment;
