@@ -1122,30 +1122,19 @@ window.DENDROSM_I18N = {
     "why/min_height": "For a tree on a roof or a terrace, min_height is the height of its base above the ground and height that of its top: the tree is height − min_height tall, and min_height is less than height (OSM wiki, Key:min_height). With these values height is used as it is written.",
     // TODO translate
     "issue/min_height": (mh, h) => `min_height=${mh} equal to or greater than height=${h}`,
-
+    
     // ---- Added in English on 2026-12-07 by scripts/i18n_missing.py: replace the English text with the translation ----
-    // TODO translate
-    "inat/skipValues/seedling": "the photo shows a self-sown seedling, not yet a tree, which is usually not mapped (a young tree planted with a stake is mapped instead, and can be linked).",
-    // TODO translate
-    "modeSwitch": "Switch map",
-    // TODO translate
-    "modeName/qa": "Quality check",
-    // TODO translate
-    "modeName/monumental": "Monumental trees",
-    // TODO translate
-    "modeName/inat": "iNaturalist observations",
-    // TODO translate
-    "modeName/everydoor": "Every Door plugin",
-    // TODO translate
-    "modeDesc/qa": "Errors and hints on OSM trees",
-    // TODO translate
-    "modeDesc/monumental": "Every monumental tree in the world",
-    // TODO translate
-    "modeDesc/inat": "To be linked to OSM trees",
-    // TODO translate
-    "modeDesc/everydoor": "For mapping trees on the ground",
-    // TODO translate
-    "cmp/liberty": ["Statue", "of Liberty"],
-    // TODO translate
-    "cmp/ref/liberty": a => `the Statue of Liberty, ${a} tall with its pedestal`,
+
+    "inat/skipValues/seedling": "la photo montre un semis spontané, pas encore un arbre, qui n'est généralement pas cartographié (un jeune arbre planté avec un tuteur peut être cartographié et relié).",
+    "modeSwitch": "Changer de carte",
+    "modeName/qa": "Contrôle qualité",
+    "modeName/monumental": "Arbres monumentaux",
+    "modeName/inat": "Observations iNaturalist",
+    "modeName/everydoor": "Plugin Every Door",
+    "modeDesc/qa": "Erreurs et conseils sur les arbres OSM",
+    "modeDesc/monumental": "Tous les arbres monumentaux du monde",
+    "modeDesc/inat": "À relier aux arbres OSM",
+    "modeDesc/everydoor": "Pour cartographier les arbres sur le terrain",
+    "cmp/liberty": ["Statue", "de la Liberté"],
+    "cmp/ref/liberty": a => `la Statue de la Liberté, haute de ${a} avec son piédestal`,
 };
