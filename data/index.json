@@ -208,13 +208,13 @@
    "updated": "2026-12-05T00:08:01Z"
   },
   "castiglia-e-leon": {
-   "count": 139740,
-   "errors": 532,
+   "count": 139754,
+   "errors": 531,
    "name": "Castiglia e León",
-   "osm_base": "2026-12-04T09:56:36Z",
-   "sha1": "6a5e5e33ce582f137a698fa354df8340e8a3b90b",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T09:58:00Z"
+   "osm_base": "2026-12-08T19:17:50Z",
+   "sha1": "03deb34083591838e8f8ec63f66093db0d64224a",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T19:20:01Z"
   },
   "castiglia-la-mancia": {
    "count": 58251,
@@ -256,10 +256,10 @@
    "count": 107,
    "errors": 0,
    "name": "Ceuta",
-   "osm_base": "2026-12-04T09:58:37Z",
-   "sha1": "b5a3cf4ad5000b128013420fe27141d6be452290",
-   "tried": "2026-12-04",
-   "updated": "2026-11-27T00:37:16Z"
+   "osm_base": "2026-12-08T19:18:51Z",
+   "sha1": "08e13927f94aaf9e103543a7565b84af7f48dcd0",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T19:20:09Z"
   },
   "cile": {
    "count": 232685,
@@ -271,13 +271,13 @@
    "updated": "2026-12-07T02:53:31Z"
   },
   "comunita-di-madrid": {
-   "count": 149175,
-   "errors": 1097,
+   "count": 150284,
+   "errors": 1073,
    "name": "Comunità di Madrid",
-   "osm_base": "2026-12-04T10:00:47Z",
-   "sha1": "5c81d47870967d3a41e05068631f11e11df28821",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:02:32Z"
+   "osm_base": "2026-12-08T19:19:52Z",
+   "sha1": "799a0b253cf423136cf90b3b35a3a78e885f6601",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T19:21:43Z"
   },
   "comunita-valenciana": {
    "count": 168043,
@@ -379,13 +379,13 @@
    "updated": "2026-12-04T10:05:01Z"
   },
   "galizia": {
-   "count": 55041,
-   "errors": 1296,
+   "count": 55091,
+   "errors": 1297,
    "name": "Galizia",
-   "osm_base": "2026-12-04T09:59:42Z",
-   "sha1": "cf99d2173a93d6e6d32e76375fce1607b8ca6799",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:02:01Z"
+   "osm_base": "2026-12-08T19:18:51Z",
+   "sha1": "f5f73d348542e47adb0e4afb7e7a3a443ee22773",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T19:20:54Z"
   },
   "galles": {
    "count": 59740,
@@ -497,12 +497,12 @@
   },
   "la-rioja": {
    "count": 5776,
-   "errors": 26,
+   "errors": 32,
    "name": "La Rioja",
-   "osm_base": "2026-12-04T10:00:47Z",
-   "sha1": "1c4f58d1d5226c31c0b7cfa4b529ee9425164565",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:02:10Z"
+   "osm_base": "2026-12-08T19:19:52Z",
+   "sha1": "42f52b5a56d70d03f2cf82c419e55b841fdb5c16",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T19:21:06Z"
   },
   "lazio": {
    "count": 71467,
@@ -661,9 +661,9 @@
    "count": 92,
    "errors": 12,
    "name": "Melilla",
-   "osm_base": "2026-12-04T10:01:48Z",
+   "osm_base": "2026-12-08T19:20:52Z",
    "sha1": "66ebcde0c791ad14bfa408a609fb4c7b26df4b77",
-   "tried": "2026-12-04",
+   "tried": "2026-12-08",
    "updated": "2026-12-04T10:02:38Z"
   },
   "midlands-occidentali": {
@@ -748,13 +748,13 @@
    "updated": "2026-12-04T10:02:50Z"
   },
   "navarra": {
-   "count": 13452,
+   "count": 13482,
    "errors": 57,
    "name": "Navarra",
-   "osm_base": "2026-12-04T10:01:48Z",
-   "sha1": "88b907ecb316135a94c5c5225731f8a9235f810b",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:03:04Z"
+   "osm_base": "2026-12-08T19:20:52Z",
+   "sha1": "d82a66a7cf1d7f5c4405659ecb06d2151cdb464b",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T19:22:10Z"
   },
   "nord-est-inghilterra": {
    "count": 12286,
@@ -1117,13 +1117,13 @@
    "updated": "2026-12-07T04:06:26Z"
   },
   "trentino-alto-adige": {
-   "count": 67811,
-   "errors": 481,
+   "count": 68171,
+   "errors": 480,
    "name": "Trentino-Alto Adige",
-   "osm_base": "2026-12-04T10:02:49Z",
-   "sha1": "f198446e5d65c4961df4c80c621a35799c8a0354",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:03:57Z"
+   "osm_base": "2026-12-08T19:21:52Z",
+   "sha1": "7f83f3ebe541a06659d910b1e72281c46400af9a",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T19:24:46Z"
   },
   "ulster-irlanda": {
    "count": 47000,
@@ -1145,12 +1145,12 @@
   },
   "valle-d-aosta": {
    "count": 18245,
-   "errors": 13,
+   "errors": 14,
    "name": "Valle d'Aosta",
-   "osm_base": "2026-12-04T10:01:48Z",
-   "sha1": "08d943272ea6071a3eace8643eb9d0ea0a34ea86",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:03:15Z"
+   "osm_base": "2026-12-08T19:20:52Z",
+   "sha1": "fbdc0b54fd56e2fd798f78f5c4b9a8ee37d54f1f",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T19:22:24Z"
   },
   "vaticano": {
    "count": 795,
@@ -1162,13 +1162,13 @@
    "updated": "2026-12-03T09:34:21Z"
   },
   "veneto": {
-   "count": 149866,
-   "errors": 778,
+   "count": 149941,
+   "errors": 772,
    "name": "Veneto",
-   "osm_base": "2026-12-04T10:02:49Z",
-   "sha1": "8d1452dc50180c0c5711469e7e0bff89b9b01bd5",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:04:47Z"
+   "osm_base": "2026-12-08T19:23:52Z",
+   "sha1": "b9b883ec8fd33841ea750f27ddc65445390bd9ca",
+   "tried": "2026-12-08",
+   "updated": "2026-12-08T19:26:26Z"
   },
   "venezuela": {
    "count": 62906,
