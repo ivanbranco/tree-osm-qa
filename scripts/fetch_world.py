@@ -70,13 +70,17 @@ BAD_CIRC = {"circumference", "circumference_species", "diameter_unit", "circ_dia
 BAD_HEIGHT = {"height", "height_species", "min_height", "number_invalid", "comma", "too_slender", "too_slender_species", "too_stocky"}
 
 
+COMMONS_IN_URL = ("commons.wikimedia.org/wiki/", "commons.m.wikimedia.org/wiki/", "upload.wikimedia.org/wikipedia/commons/")
+
+
 def has_photo(p):
-    """Vero se la scheda dell'albero mostra una foto: le stesse fonti di imageInfo in index.html (wikimedia_commons,
-    panoramax, image:fotoshi o fotoshi, image con un indirizzo o con un file di Commons (File:…), immagine dell'elemento
-    Wikidata), più la foto di iNaturalist solo con una licenza aperta (inat_lic in INAT_OPEN), come «Foto» in
-    Completezza."""
-    return bool(p.get("wikimedia_commons") or ft.panoramax_ids(p) or ft.fotoshi_tag(p)[0]
-                or str(p.get("image", "")).startswith(("http://", "https://", "File:")) or p.get("wd_img")
+    """Vero se l'albero ha una foto con licenza aperta, quelle che la scheda mostra (photoOpen in index.html):
+    wikimedia_commons, panoramax, image:fotoshi o fotoshi, image con un file di Commons (File:… o un link), immagine
+    dell'elemento Wikidata, foto di iNaturalist con inat_lic in INAT_OPEN. Non image con l'indirizzo di un altro sito
+    (licenza sconosciuta) né le foto di iNaturalist con un'altra licenza."""
+    image = str(p.get("image", ""))
+    return bool(p.get("wikimedia_commons") or p.get("panoramax") or ft.fotoshi_tag(p)[0] or p.get("wd_img")
+                or image.startswith("File:") or any(s in image for s in COMMONS_IN_URL)
                 or p.get("inat_lic") in ft.INAT_OPEN)
 
 
@@ -394,16 +398,18 @@ def fetch_map(key, spec):
     return {"elements": trees}
 
 
-# Vista Foto della mappa (issue #131): per ogni albero con foto (has_photo) "phn" = numero di foto, le stesse che
-# conta la galleria della scheda (galStatic e galMore in index.html): i file di Commons dei tag (wikimedia_commons=File:…,
-# image con un file o un link di Commons), le immagini (P18) e le vedute invernali (P5252) degli elementi di wikidata=*
-# che non sono taxon, le altre foto dei tag (image con l'indirizzo di un'immagine, panoramax, Fotoshi, Google Foto),
-# tutti i file delle categorie di Commons (wikimedia_commons=Category:… e quelle degli elementi Wikidata: P373 e il
-# collegamento a Commons; al massimo tre, come la galleria) senza contare due volte i file già contati, e le foto con
-# licenza Creative Commons delle osservazioni di iNaturalist (ref:inaturalist.org, e quelle collegate se sono piante).
+# Vista Foto della mappa (issue #131): per ogni albero con una foto con licenza aperta (has_photo) "phn" = numero di
+# foto con licenza aperta, le stesse che conta la galleria della scheda (galStatic e galMore in index.html): i file di
+# Commons dei tag (wikimedia_commons=File:…, image con un file o un link di Commons), le immagini (P18) e le vedute
+# invernali (P5252) degli elementi di wikidata=* che non sono taxon, panoramax e Fotoshi, tutti i file delle categorie
+# di Commons (wikimedia_commons=Category:… e quelle degli elementi Wikidata: P373 e il collegamento a Commons; al
+# massimo tre, come la galleria) senza contare due volte i file già contati, e le foto con licenza aperta (INAT_OPEN)
+# delle osservazioni di iNaturalist (ref:inaturalist.org, e quelle collegate se sono piante). Non image con
+# l'indirizzo di un altro sito né Google Foto: licenza sconosciuta.
 # "phf" = primo file della categoria, per la miniatura degli alberi che hanno solo la categoria.
 # Cache in data/photo_counts.json: "wd:Q…" {"c": [categorie], "f": [file]}, "cat:Category:…" {"n": file, "f1": primo
-# file}, "file:<nome>" {"c": [categorie]}, "inat:<id>" {"n": foto, "p": pianta}; ognuna con "d" (data). Si rilegge dopo
+# file}, "file:<nome>" {"c": [categorie]}, "inat:<id>" {"o": foto con licenza aperta, "p": pianta}; ognuna con "d"
+# (data). Si rilegge dopo
 # PHOTO_RECHECK_DAYS giorni più uno scarto fisso per voce (così non scadono tutte lo stesso giorno). La prima volta
 # sono circa 400 richieste (~10 minuti); se un servizio non risponde restano i dati in cache.
 PHOTO_CACHE = ft.DATA / "photo_counts.json"
@@ -412,7 +418,6 @@ PHOTO_PAUSE = 0.5          # s tra due richieste a Wikidata o Commons
 GAL_CATS = 3               # categorie per albero, come la galleria
 COMMONS_PAGE = re.compile(r"^https?://commons\.(?:m\.)?wikimedia\.org/wiki/[^/:?#]+:([^?#]+)", re.I)
 COMMONS_UPLOAD = re.compile(r"^https?://upload\.wikimedia\.org/wikipedia/commons/(?:thumb/)?[0-9a-f]/[0-9a-f]{2}/([^/?#]+)", re.I)
-IMAGE_URL = re.compile(r"^https?://\S+\.(?:jpe?g|png|webp|gif)$", re.I)
 
 
 def commons_title(name):
@@ -473,11 +478,8 @@ def photo_counts(features):
         for u in str(p.get("image", "")).split(";"):
             u = urllib.parse.unquote(u.strip())
             m = COMMONS_PAGE.match(u) or COMMONS_UPLOAD.match(u) or re.match(r"^File:(.+)$", u)
-            if m:
-                if re.search(r"\.[a-z0-9]{2,5}$", m.group(1).strip(), re.I):
-                    files.add(commons_title(m.group(1)))
-            elif IMAGE_URL.match(u):
-                other.add("u:" + u)
+            if m and re.search(r"\.[a-z0-9]{2,5}$", m.group(1).strip(), re.I):
+                files.add(commons_title(m.group(1)))
         cats = [commons_title(c)] if c.startswith("Category:") else []
         for q in qid_list(p):
             w = cache.get("wd:" + q, {})
@@ -489,16 +491,15 @@ def photo_counts(features):
         other.update("p:" + x for x in ft.panoramax_ids(p))
         if ft.fotoshi_tag(p)[0]:
             other.add("fs")
-        if str(p.get("gp_img", "")).startswith("https://lh3.googleusercontent.com/"):
-            other.add("gp")
         static[p["id"]] = (files, other)
         cats_of[p["id"]] = list(dict.fromkeys(cats))[:GAL_CATS]
+    inat_open = lambda p: p.get("inat_img") and p.get("inat_lic") in ft.INAT_OPEN
 
     def has_thumb(p):
         """Vero se la foto della scheda viene prima della categoria (imageInfo in index.html): un file di Commons,
-        Panoramax, Fotoshi, Google Foto o iNaturalist; non un indirizzo di un altro sito, che viene dopo."""
+        Panoramax, Fotoshi o iNaturalist con licenza aperta."""
         files, other = static[p["id"]]
-        return bool(files or any(not o.startswith("u:") for o in other) or p.get("inat_img"))
+        return bool(files or other or inat_open(p))
     # Commons: numero di file delle categorie, categorie dei file già contati (per non contarli due volte), primo file
     # delle categorie degli alberi che hanno solo quelle
     try:
@@ -538,9 +539,10 @@ def photo_counts(features):
                     v["f1"] = m[0]["title"][5:] if m else ""
     except Exception as e:
         ft.warn(f"Commons non risponde ({str(e)[:150]}): numero di foto dalla cache")
-    # iNaturalist: foto con licenza Creative Commons delle osservazioni
+    # iNaturalist: foto con licenza aperta delle osservazioni ("o"; le voci scritte prima, senza "o", si rileggono)
     try:
-        todo = sorted({i for p in trees for i in ids(p.get("ref:inaturalist.org")) + ids(p.get("inat_x")) if not fresh("inat:" + i)})
+        todo = sorted({i for p in trees for i in ids(p.get("ref:inaturalist.org")) + ids(p.get("inat_x"))
+                       if not fresh("inat:" + i) or "o" not in cache["inat:" + i]})
         for i in range(0, len(todo), 30):
             part = todo[i:i + 30]
             r = requests.get("https://api.inaturalist.org/v1/observations", headers=ft.HEADERS, timeout=60,
@@ -548,10 +550,11 @@ def photo_counts(features):
             time.sleep(ft.INAT_PAUSE)
             r.raise_for_status()
             for o in r.json().get("results", []):
-                cache["inat:" + str(o["id"])] = {"n": sum(1 for ph in o.get("photos") or [] if ph.get("license_code") and ph.get("url")),
+                cache["inat:" + str(o["id"])] = {"o": sum(1 for ph in o.get("photos") or [] if ph.get("license_code") in ft.INAT_OPEN and ph.get("url")),
                                                  "p": (o.get("taxon") or {}).get("iconic_taxon_name") == "Plantae", "d": d}
             for x in part:   # osservazioni cancellate o nascoste: nessuna foto
-                cache.setdefault("inat:" + x, {"n": 0, "p": False, "d": d})
+                if "o" not in cache.get("inat:" + x, {}) or cache["inat:" + x]["d"] != d:
+                    cache["inat:" + x] = {"o": 0, "p": False, "d": d}
     except Exception as e:
         ft.warn(f"iNaturalist non risponde ({str(e)[:150]}): numero di foto dalla cache")
     PHOTO_CACHE.write_text(json.dumps(cache, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -565,11 +568,11 @@ def photo_counts(features):
         known = False
         for i in dict.fromkeys(tag + linked):
             v = cache.get("inat:" + i)
-            if v:
+            if v and "o" in v:
                 known = True
                 if i in tag or v["p"]:
-                    n += v["n"]
-        if p.get("inat_img") and not known:
+                    n += v["o"]
+        if inat_open(p) and not known:
             n += 1
         p["phn"] = max(n, 1)
         if not has_thumb(p):

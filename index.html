@@ -934,6 +934,12 @@ const I18N = {
       ageTip: k => `I colori della barra dicono a quando risale il dato: la data di ${k === "circumference" ? "check_date:circumference=* (check_date:diameter=* per un albero con il solo diameter)" : `check_date:${k}=*`} se c'è, altrimenti quella dell'ultima modifica dell'albero su OSM. Verde meno di 5 anni fa, giallo tra 5 e 10 anni fa, arancione più di 10 anni fa. L'ultima modifica è la data dell'albero, non della misura: senza check_date, una misura vecchia su un albero modificato di recente per un altro tag conta nel verde. Toccando la parte arancione, o «>10 anni» sotto la barra, si evidenziano quegli alberi.`,
       oldTitle: "Evidenzia sulla mappa gli alberi con questo dato di più di 10 anni fa",
       hlOld: n => `Evidenziati: ${n} di più di 10 anni fa`,
+      // licenza delle foto: lics nell'ordine delle parti della barra (verde, giallo, arancione); licTitle e hlLic per
+      // giallo e arancione
+      lics: ["licenza aperta", "licenza sconosciuta", "licenza non aperta"],
+      licTitle: ["", "Evidenzia sulla mappa gli alberi con foto solo di licenza sconosciuta", "Evidenzia sulla mappa gli alberi con foto solo di licenza non aperta"],
+      hlLic: ["", "Evidenziati: foto di licenza sconosciuta", "Evidenziati: foto di licenza non aperta"],
+      photoOn: host => `Foto su ${host}`,
       masafTitle: "Elenco MASAF già su OSM", italy: "Italia", regions: "Per regione",
       masafRowTitle: "Evidenzia sulla mappa gli alberi dell'elenco MASAF non ancora su OSM",
       masafTip: "Alberi dell'elenco degli alberi monumentali d'Italia del MASAF già su OpenStreetMap: quelli con un elemento che ha il loro codice in ref:masaf, o con un albero monumentale dello stesso genere entro 25 m.",
@@ -948,7 +954,7 @@ const I18N = {
         height: k => `${k("height")}: in metri, dal suolo al punto più alto della chioma (es. height=12). Si misura con un ipsometro, un clinometro o un telemetro laser.`,
         circumference: k => `${k("circumference")}: circonferenza del tronco in metri, misurata a 1,30 m da terra con un metro a nastro (es. circumference=2.4). Conta anche un albero con ${k("diameter")}.`,
         diameter_crown: k => `${k("diameter_crown")}: diametro della chioma in metri (es. diameter_crown=8). Si misura a terra, da un bordo all'altro della chioma passando per il tronco.`,
-        photo: k => `Una foto dell'albero: ${k("wikimedia_commons")} (File:… o Category:…), ${k("panoramax")}, fotoshi:photo=* (o image:fotoshi=* o fotoshi=*) o ${k("image")}. Conta anche la foto (P18) dell'elemento Wikidata di ${k("wikidata")}, e una foto di iNaturalist con licenza aperta (CC0, CC BY o CC BY-SA) di un'osservazione in ref:inaturalist.org=* o collegata all'albero su iNaturalist.` } },
+        photo: k => `Una foto dell'albero: ${k("wikimedia_commons")} (File:… o Category:…), ${k("panoramax")}, fotoshi:photo=* (o image:fotoshi=* o fotoshi=*) o ${k("image")}. Conta anche la foto (P18) dell'elemento Wikidata di ${k("wikidata")}, e una foto di iNaturalist di un'osservazione in ref:inaturalist.org=* o collegata all'albero su iNaturalist. I colori della barra dicono la licenza della foto migliore dell'albero: verde una licenza aperta (Commons, Panoramax, Fotoshi, iNaturalist con CC0, CC BY o CC BY-SA), giallo una licenza sconosciuta (${k("image")} con l'indirizzo di un altro sito), arancione una licenza non aperta (iNaturalist con CC BY-NC o simili). La scheda e la galleria mostrano solo le foto con licenza aperta. Toccando la parte gialla o arancione, o la voce sotto la barra, si evidenziano quegli alberi.` } },
     // scheda Alberi da record (issue #15). how: come si calcola ogni primato (al passaggio del mouse sul nome)
     rec: "Alberi da record",
     rc: { names: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", elevation: "Quota più alta", isolated: "Più isolato" },
@@ -1831,6 +1837,10 @@ const I18N = {
       ageTip: k => `The colours of the bar tell how old the value is: the date of ${k === "circumference" ? "check_date:circumference=* (check_date:diameter=* for a tree with only diameter)" : `check_date:${k}=*`} if present, otherwise that of the last edit of the tree on OSM. Green less than 5 years ago, yellow between 5 and 10 years ago, orange more than 10 years ago. The last edit is the date of the tree, not of the measurement: without check_date, an old measurement on a tree recently edited for another tag counts in the green. Tapping the orange part, or ">10 years" below the bar, highlights those trees.`,
       oldTitle: "Highlight on the map the trees with this value older than 10 years",
       hlOld: n => `Highlighted: ${n} older than 10 years`,
+      lics: ["open licence", "unknown licence", "non-open licence"],
+      licTitle: ["", "Highlight on the map the trees with photos of unknown licence only", "Highlight on the map the trees with photos of non-open licence only"],
+      hlLic: ["", "Highlighted: photos of unknown licence", "Highlighted: photos of non-open licence"],
+      photoOn: host => `Photo on ${host}`,
       masafTitle: "MASAF list already on OSM", italy: "Italy", regions: "By region",
       masafRowTitle: "Highlight on the map the trees of the MASAF list not yet on OSM",
       masafTip: "Trees of the MASAF list of monumental trees of Italy already on OpenStreetMap: those with an element carrying their code in ref:masaf, or with a monumental tree of the same genus within 25 m.",
@@ -1845,7 +1855,7 @@ const I18N = {
         height: k => `${k("height")}: in metres, from the ground to the highest point of the crown (e.g. height=12). It is measured with a hypsometer, a clinometer or a laser rangefinder.`,
         circumference: k => `${k("circumference")}: trunk circumference in metres, measured 1.30 m above the ground with a tape measure (e.g. circumference=2.4). A tree with ${k("diameter")} counts too.`,
         diameter_crown: k => `${k("diameter_crown")}: crown diameter in metres (e.g. diameter_crown=8). It is measured on the ground, from one edge of the crown to the other through the trunk.`,
-        photo: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, fotoshi:photo=* (or image:fotoshi=* or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo with an open licence (CC0, CC BY or CC BY-SA) of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist.` } },
+        photo: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, fotoshi:photo=* (or image:fotoshi=* or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist. The colours of the bar tell the licence of the tree's best photo: green an open licence (Commons, Panoramax, Fotoshi, iNaturalist with CC0, CC BY or CC BY-SA), yellow an unknown licence (${k("image")} with the address of another site), orange a non-open licence (iNaturalist with CC BY-NC or similar). The tree card and the gallery show only photos with an open licence. Tapping the yellow or orange part, or its entry below the bar, highlights those trees.` } },
     rec: "Record trees",
     rc: { names: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", elevation: "Highest elevation", isolated: "Most isolated" },
       how: { height: "The highest value of height=*.",
@@ -4585,9 +4595,8 @@ map.on("load", async () => {
   // Scheda Completezza (issue #31): per ogni voce, quanti alberi in vista hanno quel dato. L'insieme è quello di
   // eachInView, lo stesso del conteggio «Alberi in vista» (zoom e filtri dei menu). Per ogni voce: has(p) dice se
   // l'albero ha il dato, miss è il filtro di MapLibre degli alberi a cui manca (per evidenziarli sulla mappa).
-  // La circonferenza conta anche con diameter=*, da cui la mappa ricava il tronco. La foto: le stesse fonti di
-  // has_photo in fetch_world.py (wikimedia_commons, panoramax, image:fotoshi o fotoshi, image con un indirizzo o File:…, wd_img,
-  // la foto di iNaturalist solo con una licenza aperta: inat_lic in INAT_OPEN).
+  // La circonferenza conta anche con diameter=*, da cui la mappa ricava il tronco. La foto: qualunque foto (photoLic),
+  // con la barra divisa per licenza (aperta, sconosciuta, non aperta: PHOTO_E).
   // punto dentro un Polygon o MultiPolygon GeoJSON (ray casting; i buchi interni escludono)
   const inRing = ([x, y], ring) => {
     let inside = false;
@@ -4607,6 +4616,12 @@ map.on("load", async () => {
   const SP = ["coalesce", ["get", "species"], ""], spStarts = s => ["==", ["index-of", s, SP], 0];
   const DIO_EXPR = ["any", ["in", ["coalesce", ["get", "genus"], ""], ["literal", DIO_GENERA]], ["in", SP, ["literal", DIO_GENERA]],
     ...DIO_GENERA.map(g => spStarts(g + " ")), ...DIO_SPECIES.map(s => ["any", ["==", SP, s], spStarts(s + " ")])];
+  // photoLic come espressioni: open = almeno una foto con licenza aperta, web = image con un indirizzo (http)
+  const IMG = ["to-string", ["coalesce", ["get", "image"], ""]];
+  const PHOTO_E = { open: ["any", ...["wikimedia_commons", "panoramax", "fotoshi:photo", "image:fotoshi", "fotoshi", "wd_img"].map(k => ["!", noTag(k)]),
+      ["in", ["to-string", ["coalesce", ["get", "inat_lic"], ""]], ["literal", INAT_OPEN]],
+      ["==", ["slice", IMG, 0, 5], "File:"], ...COMMONS_IN_URL.map(s => ["in", s, IMG])],
+    web: ["==", ["slice", IMG, 0, 4], "http"] };
   const COMP = {
     // issue #73: basta anche il solo genere
     species: { has: p => hasTag("species")(p) || hasTag("genus")(p), miss: ["all", noTag("species"), noTag("genus")] },
@@ -4621,12 +4636,7 @@ map.on("load", async () => {
     height: { has: hasTag("height"), miss: noTag("height") },
     circumference: { has: p => hasTag("circumference")(p) || hasTag("diameter")(p), miss: ["all", noTag("circumference"), noTag("diameter")] },
     diameter_crown: { has: hasTag("diameter_crown"), miss: noTag("diameter_crown") },
-    photo: { has: p => !!(p.wikimedia_commons || p.panoramax || p["fotoshi:photo"] || p["image:fotoshi"] || p.fotoshi || p.wd_img || INAT_OPEN.includes(p.inat_lic)
-        || /^(https?:\/\/|File:)/.test(p.image || "")),
-      miss: ["all", noTag("wikimedia_commons"), noTag("panoramax"), noTag("fotoshi:photo"), noTag("image:fotoshi"), noTag("fotoshi"), noTag("wd_img"),
-        ["!", ["in", ["to-string", ["coalesce", ["get", "inat_lic"], ""]], ["literal", INAT_OPEN]]],
-        ["!=", ["slice", ["to-string", ["coalesce", ["get", "image"], ""]], 0, 4], "http"],
-        ["!=", ["slice", ["to-string", ["coalesce", ["get", "image"], ""]], 0, 5], "File:"]] },
+    photo: { has: p => photoLic(p) >= 0, miss: ["all", ["!", PHOTO_E.open], ["!", PHOTO_E.web], noTag("inat_lic")] },
     sex: { has: hasTag("sex"), miss: ["all", DIO_EXPR, noTag("sex")], among: isDio, hlText: L.cp.hlSex },
   };
   for (const k in COMP) COMP[k].label = k === "photo" ? L.cp.photo : k === "sex" ? L.cp.sex : k === "species" ? L.cp.taxon : L.rows[k];
@@ -4639,6 +4649,12 @@ map.on("load", async () => {
   const OLD_HL = Object.fromEntries(AGE_KEYS.map(k => ["old:" + k, { label: COMP[k].label,
     miss: k === "circumference" ? ["any", oldT("circumference"), ["all", ["!", hasT("circumference")], oldT("diameter")]] : oldT(k),
     hlText: L.cp.hlOld(COMP[k].label.toLowerCase()) }]));
+  // evidenziazione delle foto per licenza (barra della voce «Foto»): "lic1" solo licenza sconosciuta, "lic0" solo non aperta
+  OLD_HL.lic1 = { label: COMP.photo.label, miss: ["all", ["!", PHOTO_E.open], PHOTO_E.web], hlText: L.cp.hlLic[1] };
+  OLD_HL.lic0 = { label: COMP.photo.label, miss: ["all", ["!", PHOTO_E.open], ["!", PHOTO_E.web], ["!", noTag("inat_lic")]], hlText: L.cp.hlLic[2] };
+  // barre divise in tre (split di compRow): nomi delle parti, chiavi di evidenziazione e suggerimenti di giallo e arancione
+  const SPLIT = k => k === "photo" ? { names: L.cp.lics, hl: [null, "lic1", "lic0"], titles: L.cp.licTitle }
+    : { names: L.cp.ages, hl: [null, null, "old:" + k], titles: ["", "", L.cp.oldTitle] };
   // gruppi di voci: nel tool QA i dati di base e, a parte, misure e foto; nella mappa dei monumentali il diametro
   // della chioma è l'unica voce facoltativa. In fondo, in entrambe, le piante dioiche (gruppo nascosto se non ce ne sono)
   const COMP_GROUPS = (WORLD ? [[L.cp.inView, "", ["species", "height", "circumference", "photo"]], [L.cp.optional, "", ["diameter_crown"]]]
@@ -4678,24 +4694,27 @@ map.on("load", async () => {
     hlChip.innerHTML = hl ? `<span>${esc(hl === "masaf" ? L.cp.hlMasaf : item.hlText || L.cp.hl(item.label.toLowerCase()))}</span><b>×</b>` : "";
     compEl.querySelectorAll(".cp-row").forEach(r => {
       r.classList.toggle("on", r.dataset.key === hl); r.setAttribute("aria-pressed", r.dataset.key === hl); });
-    compEl.querySelectorAll(".cp-age button").forEach(b => { const on = "old:" + b.closest(".cp-row").dataset.key === hl;
+    compEl.querySelectorAll(".cp-age button").forEach(b => { const on = b.dataset.hl === hl;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   };
   const toggleHl = k => { hl = hl === k ? null : k; applyHl(); };
   hlChip.onclick = () => toggleHl(hl);
   // una riga della scheda: nome, ⓘ con la spiegazione, numeri e barra; un tocco (o Invio) accende e spegne l'evidenziazione.
-  // Le voci di AGE_KEYS (age) hanno la barra in tre parti e sotto la riga delle età (setCompRow): un tocco sulla parte
-  // arancione o su «più di 10 anni» evidenzia gli alberi con il dato di più di 10 anni fa (OLD_HL)
-  const compRow = (key, label, tipHtml, title, small, age) => {
+  // Le voci con split (SPLIT: età delle misure di AGE_KEYS, licenza della foto) hanno la barra in tre parti e sotto la
+  // riga con le parti (setCompRow): un tocco su una parte con una chiave in split.hl (arancione delle età; giallo e
+  // arancione delle foto), o sulla sua voce sotto la barra, evidenzia quegli alberi (OLD_HL)
+  const compRow = (key, label, tipHtml, title, small, split) => {
     const r = document.createElement("div");
-    r.className = "cp-row" + (small ? " sm" : ""); r.tabIndex = 0; r.dataset.key = key; r.title = title;
+    r.className = "cp-row" + (small ? " sm" : ""); r.tabIndex = 0; r.dataset.key = key; r.title = title; r.split = split;
     r.setAttribute("role", "button"); r.setAttribute("aria-pressed", "false");
+    const cls = ["", "y", "o"], hlAttr = i => split.hl[i] ? ` data-hl="${split.hl[i]}" title="${esc(split.titles[i])}"` : "";
     r.innerHTML = `<div class="cp-top"><span class="lb">${small ? esc(label) : `<b>${esc(label)}</b>`}</span>${tipHtml
       ? `<span class="cp-info" tabindex="0">ⓘ<span class="tip">${tipHtml}</span></span>` : ""}<span class="nums"></span></div>`
-      + (age ? `<div class="cp-bar age"><i></i><i class="y"></i><i class="o" data-old="1" title="${esc(L.cp.oldTitle)}"></i></div>`
-        + `<div class="cp-age" hidden><span></span><span class="y"></span><button type="button" class="o" data-old="1" title="${esc(L.cp.oldTitle)}" aria-pressed="false"></button></div>`
+      + (split ? `<div class="cp-bar age">${cls.map((c, i) => `<i${c ? ` class="${c}"` : ""}${hlAttr(i)}></i>`).join("")}</div>`
+        + `<div class="cp-age" hidden>${cls.map((c, i) => split.hl[i] ? `<button type="button" class="${c}"${hlAttr(i)} aria-pressed="false"></button>`
+          : `<span${c ? ` class="${c}"` : ""}></span>`).join("")}</div>`
         : `<div class="cp-bar"><i></i></div>`);
-    r.onclick = e => { if (!e.target.closest(".cp-info")) toggleHl(e.target.closest("[data-old]") ? "old:" + key : key); };
+    r.onclick = e => { if (!e.target.closest(".cp-info")) toggleHl(e.target.closest("[data-hl]")?.dataset.hl || key); };
     r.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target === r) { e.preventDefault(); toggleHl(key); } };
     // la scheda scorre: la spiegazione si posiziona rispetto alla finestra, larga quanto la scheda, sotto la ⓘ (senza
     // spazio in mezzo, così il mouse ci arriva) o sopra se sotto non c'è posto
@@ -4714,8 +4733,9 @@ map.on("load", async () => {
   // "38% · 1.204 di 3.170": percentuale intera, ma mai 0% o 100% se non lo è davvero
   const compPct = (n, tot) => { const x = tot ? 100 * n / tot : 0;
     return (n && x < 0.5 ? "<1" : n < tot && x >= 99.5 ? ">99" : String(Math.round(x))) + "%"; };
-  // ag (voci di AGE_KEYS): [meno di 5 anni o senza data, da 5 a 10, più di 10, con la data] tra gli n alberi con il
-  // dato. Senza nessuna data (regione scritta prima di ts) la barra resta tutta verde e la riga delle età non si vede
+  // ag (voci con split): [verde, giallo, arancione, quanti con l'informazione] tra gli n alberi con il dato; per le
+  // età: [meno di 5 anni o senza data, da 5 a 10, più di 10, con la data]. Senza nessuna data (regione scritta prima
+  // di ts) la barra resta tutta verde e la riga delle parti non si vede
   const setCompRow = (r, n, tot, ag) => {
     r.querySelector(".nums").textContent = `${compPct(n, tot)} · ${fmtN(n)} ${L.cp.of} ${fmtN(tot)}`;
     const parts = ag && ag[3] ? ag.slice(0, 3) : [n, 0, 0];
@@ -4723,7 +4743,7 @@ map.on("load", async () => {
     const line = r.querySelector(".cp-age");
     if (line) {
       line.hidden = !(ag && ag[3] && n);
-      [...line.children].forEach((s, i) => { s.textContent = `${compPct(parts[i], n)} ${L.cp.ages[i]}`; s.hidden = !parts[i]; });   // le età a 0% non si scrivono
+      [...line.children].forEach((s, i) => { s.textContent = `${compPct(parts[i], n)} ${r.split.names[i]}`; s.hidden = !parts[i]; });   // le parti a 0% non si scrivono
     }
   };
   const wikiKey = k => link("https://wiki.openstreetmap.org/wiki/Key:" + k, k + "=*");
@@ -4784,7 +4804,7 @@ map.on("load", async () => {
       if (sub) h.append(" ", el("small", "", "· " + sub));
       compRows.append(h, ...keys.map(k => { COMP[k].head = h; const age = !WORLD && AGE_KEYS.includes(k);
         return COMP[k].row = compRow(k, COMP[k].label, L.cp.tips[k](wikiKey, dioList, dioSp) + (k === "photo" ? "" : " " + esc(L.cp.measured))
-          + (age ? " " + esc(L.cp.ageTip(k)) : ""), L.cp.rowTitle, false, age); }));
+          + (age ? " " + esc(L.cp.ageTip(k)) : ""), L.cp.rowTitle, false, age || k === "photo" ? SPLIT(k) : null); }));
     }
     compEl.append(compMsg, compRows, compNote);
     applyHl();
@@ -4798,15 +4818,17 @@ map.on("load", async () => {
     // cnt: alberi con il dato; den: alberi a cui la voce si applica (tutti, o quelli di among, es. i dioici per il sesso)
     const z = map.getZoom(), cnt = Object.fromEntries(COMP_KEYS.map(k => [k, 0])), den = { ...cnt };
     // ag: età del dato (measDate: check_date:<misura> o l'ultima modifica) degli alberi che lo hanno, per le voci di
-    // AGE_KEYS (setCompRow); per la circonferenza, senza circumference quella di diameter
-    const ag = WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]));
+    // AGE_KEYS (setCompRow); per la circonferenza, senza circumference quella di diameter. Per la foto la licenza
+    // (photoLic: 2 aperta, 1 sconosciuta, 0 non aperta)
+    const ag = { ...(WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]))), photo: [0, 0, 0, 0] };
     let tot = 0;
     eachInView(p => { tot++;
       for (const k of COMP_KEYS) { const c = COMP[k]; if (c.among && !c.among(p)) continue; den[k]++;
         if (!c.has(p)) continue;
         cnt[k]++;
         const a = ag[k];
-        if (a) { const t = measDate(p, k === "circumference" ? trunkKey(p) : k);
+        if (k === "photo") { a[3]++; a[2 - photoLic(p)]++; }
+        else if (a) { const t = measDate(p, k === "circumference" ? trunkKey(p) : k);
           if (t) a[3]++; a[!before(t, AGE_CUT[0]) ? 0 : !before(t, AGE_CUT[1]) ? 1 : 2]++; } } });
     // stati vuoti: nessuna regione, dati ancora in arrivo (del file della regione c'è solo la parte ridotta, o la
     // mappa dei monumentali non è ancora caricata), nessun albero nella vista
@@ -5224,7 +5246,7 @@ map.on("load", async () => {
   // fotografata; le celle sono fisse sul mondo, come mz di fetch_world.py, così spostando la mappa la scelta non cambia.
   // Il clic sulla miniatura apre la scheda e, sopra, la galleria.
   // Gli altri alberi restano disegnati come nella vista Alberi. Il filtro dei genus e delle specie vale anche qui.
-  // Un albero che ha solo un indirizzo di un altro sito (la foto intera, anche di alcuni MB) ha il riquadro senza foto.
+  // Solo gli alberi con una foto con licenza aperta (photoOpen; phn conta solo quelle)
   const PH_CELL = 96, PH_W = 120;
   const phMarkers = new Map();                       // id dell'albero -> marker
   let phKey = "";
@@ -5232,10 +5254,9 @@ map.on("load", async () => {
   const phThumb = (p, pos) => {
     if (p.phf) return phFile(p.phf);                 // solo una categoria di Commons: il suo primo file
     const i = imageInfo(p, pos);
-    if (!i || i.web) return null;
+    if (!i) return null;
     if (i.commons) return phFile(i.commons);
     if (i.pano) return `https://api.panoramax.xyz/api/pictures/${i.pano}/thumb.jpg`;
-    if (i.noref) return i.src.replace(/=w800$/, "=w" + PH_W);
     return i.src.replace(/\/medium\.(\w+)$/, "/small.$1");   // iNaturalist; Fotoshi è già una miniatura
   };
   // stesso criterio di taxonFilter, sugli alberi caricati
@@ -5256,7 +5277,7 @@ map.on("load", async () => {
     const w = b.getWest(), e = b.getEast(), s = b.getSouth(), nn = b.getNorth();
     for (const f of ALL) {
       const p = f.properties;
-      if (!p.phn || !taxonOk(p, tx)) continue;
+      if (!p.phn || !photoOpen(p) || !taxonOk(p, tx)) continue;
       const [lon, lat] = f.geometry.coordinates;
       if (lat < s || lat > nn || ((lon < w || lon > e) && (lon + 360 < w || lon + 360 > e) && (lon - 360 < w || lon - 360 > e))) continue;
       const la = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
@@ -7627,8 +7648,8 @@ const fotoshiId = p => {
 // Immagine della scheda (e della sua miniatura nella vista Foto della mappa dei monumentali), in ordine: prima le fonti
 // che hanno anche una versione piccola: wikimedia_commons=File:…, panoramax, image:fotoshi, image=File:… o un link a
 // Commons, immagine dell'elemento Wikidata (wd_img, P18, da fetch_trees.py; d'inverno la veduta invernale wd_img_w,
-// P5252, se c'è: vedi isWinter), Google Foto, iNaturalist, wikimedia_commons=Category:… (null: il primo file della
-// categoria lo cerca la scheda, quando è aperta); per ultimo image con l'indirizzo di un altro sito. Restituisce { src,
+// P5252, se c'è: vedi isWinter), iNaturalist con licenza aperta, wikimedia_commons=Category:… (null: il primo file della
+// categoria lo cerca la scheda, quando è aperta). Solo foto con licenza aperta (photoLic). Restituisce { src,
 // commons (nome del file, per chiedere a Commons autore e licenza), credit e href (crediti già noti, es. Fotoshi) }.
 // fonti della monumentalità di un albero "implicito" della mappa dei monumentali (imp): mon_src e la tutela su Wikidata
 function implicitSources(p) {
@@ -7675,19 +7696,32 @@ function imageInfo(p, pos) {
   const m = /commons\.(?:m\.)?wikimedia\.org\/wiki\/(File:[^?#]+)/.exec(web) || /^https?:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^\/?#]+)/i.exec(web);
   if (m) { let name = m[1]; try { name = decodeURIComponent(name); } catch (e) {} name = name.replace(/^File:/, ""); return { src: commonsFile(name), commons: name }; }
   if (p.wd_img) { const w = p.wd_img_w && pos && isWinter(+pos[1]) ? p.wd_img_w : p.wd_img; return { src: commonsFile(w), commons: w }; }
-  if (p.gp_img && /^https:\/\/lh3\.googleusercontent\.com\//.test(p.gp_img))
-    return { src: p.gp_img + "=w800", href: p.image, author: L.gphotos, noref: true };
   // foto di un'osservazione di iNaturalist (inat_img = "<id della foto>.<estensione>", scelta da fetch_trees.py tra
-  // ref:inaturalist.org e le osservazioni collegate al nodo), con autore e licenza; il credito porta all'osservazione
+  // ref:inaturalist.org e le osservazioni collegate al nodo), solo con una licenza aperta, con autore e licenza; il
+  // credito porta all'osservazione
   const im = /^(\d+)\.(\w+)$/.exec(p.inat_img || "");
-  if (im) return { src: `https://inaturalist-open-data.s3.amazonaws.com/photos/${im[1]}/medium.${im[2]}`,
+  if (im && INAT_OPEN.includes(p.inat_lic)) return { src: `https://inaturalist-open-data.s3.amazonaws.com/photos/${im[1]}/medium.${im[2]}`,
     href: `https://www.inaturalist.org/observations/${p.inat_obs}`, author: p.inat_by || "iNaturalist", lic: inatLicense(p.inat_lic) };
   // wikimedia_commons=Category:… senza altre foto: il primo file della categoria, che la scheda chiede a Commons
-  // quando si apre (cat in card)
-  if (/^Category:/.test(p.wikimedia_commons || "")) return null;
-  // per ultimo image con l'indirizzo di un altro sito: la foto intera, senza una versione piccola (issue #131)
-  if (web) return { src: web, web: true };
+  // quando si apre (cat in card). image con l'indirizzo di un altro sito (anche Google Foto) non si mostra: la licenza
+  // non si conosce (photoLic); la scheda ha solo il link (photoElsewhere)
   return null;
+}
+// Licenza delle foto di un albero (barra «Foto» di Completezza, issue #131): 2 = almeno una foto con licenza aperta
+// (Commons, anche con un link in image, Panoramax, Fotoshi, immagine di Wikidata, iNaturalist con inat_lic in
+// INAT_OPEN); 1 = solo image con l'indirizzo di un altro sito (licenza sconosciuta, anche Google Foto); 0 = solo una
+// foto di iNaturalist con un'altra licenza Creative Commons; -1 = nessuna foto. Le stesse regole nelle espressioni di
+// COMP.photo e in has_photo di fetch_world.py
+const COMMONS_IN_URL = ["commons.wikimedia.org/wiki/", "commons.m.wikimedia.org/wiki/", "upload.wikimedia.org/wikipedia/commons/"];
+const photoOpen = p => !!(p.wikimedia_commons || p.panoramax || p["fotoshi:photo"] || p["image:fotoshi"] || p.fotoshi || p.wd_img
+  || INAT_OPEN.includes(p.inat_lic) || /^File:/.test(p.image || "") || COMMONS_IN_URL.some(s => String(p.image || "").includes(s)));
+const photoLic = p => photoOpen(p) ? 2 : /^https?:\/\//.test(p.image || "") ? 1 : p.inat_lic ? 0 : -1;
+// link della scheda alle foto che non mostra: image con l'indirizzo di un altro sito, «Foto su monumentaltrees.com»
+// (Google Foto: il nome del servizio); le osservazioni di iNaturalist hanno già il loro link (recognitions)
+function photoElsewhere(p) {
+  return String(p.image || "").split(";").map(u => u.trim()).filter(u => /^https?:\/\//.test(u) && !COMMONS_IN_URL.some(s => u.includes(s)))
+    .map(u => { let host = u; try { host = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
+      return link(u, /(^|\.)google\.com$|^goo\.gl$|^photos\.app\.goo\.gl$/.test(host) ? L.gphotos : L.cp.photoOn(host)); });
 }
 // licenza di una foto di iNaturalist come la scrive Commons: cc-by-nc -> CC BY-NC, cc0 -> CC0
 const inatLicense = l => l === "cc0" ? "CC0" : String(l || "").toUpperCase().replace(/^CC-/, "CC ");
@@ -7763,9 +7797,9 @@ function panoCredit(f) {
 
 // ---- Galleria delle foto dell'albero: tutte le foto delle fonti che la scheda conosce, dalla più
 // recente (galOrdered): file di Commons (wikimedia_commons, image, l'immagine e la veduta invernale di Wikidata), i file della categoria
-// di Commons, Panoramax, Fotoshi, Google Foto, image=* con l'indirizzo di un'immagine, le foto delle osservazioni di
-// iNaturalist (ref:inaturalist.org e, solo piante, quelle collegate con il campo; solo foto con una licenza Creative
-// Commons, come la foto della scheda). L'icona in alto a destra sulla foto compare con almeno due foto. Le foto di
+// di Commons, Panoramax, Fotoshi, le foto delle osservazioni di iNaturalist (ref:inaturalist.org e, solo piante, quelle
+// collegate con il campo). Solo foto con una licenza aperta, come la foto della scheda (photoLic): niente image con
+// l'indirizzo di un altro sito né Google Foto, di iNaturalist solo CC0, CC BY e CC BY-SA. L'icona in alto a destra sulla foto compare con almeno due foto. Le foto di
 // iNaturalist e della categoria si cercano quando si apre la scheda (galPrep: servono per il numero sull'icona); autori,
 // licenze e date di Commons e Panoramax quando si apre la finestra (galDetails).
 // Stagioni: dalla data dello scatto (Commons: DateTimeOriginal, non la data di caricamento; Panoramax: datetime;
@@ -7824,15 +7858,12 @@ function galStatic(p, img) {
   for (let u of String(p.image || "").split(";")) {
     try { u = decodeURIComponent(u.trim()); } catch (e) { u = u.trim(); }
     const m = COMMONS_PAGE.exec(u) || COMMONS_UPLOAD.exec(u) || COMMONS_NAME.exec(u);
-    if (m) { if (/\.[a-z0-9]{2,5}$/i.test(m[1].trim())) files.push(m[1]); }
-    else if (/^https?:\/\/\S+\.(?:jpe?g|png|webp|gif)$/i.test(u)) out.push({ key: "u:" + u, kind: "url", src: u, big: u, href: u });
+    if (m && /\.[a-z0-9]{2,5}$/i.test(m[1].trim())) files.push(m[1]);
   }
   files.push(p.wd_img, p.wd_img_w);
   files.filter(Boolean).forEach(f => out.push(galCommonsItem(f)));
   panoramaxIds(p).forEach(id => out.push(galPanoItem(id)));
   if (fotoshiId(p)) out.push(galFotoshiItem(fotoshiId(p), p));
-  if (p.gp_img && /^https:\/\/lh3\.googleusercontent\.com\//.test(p.gp_img))
-    out.push({ key: "u:" + p.gp_img + "=w800", kind: "url", src: p.gp_img + "=w800", big: p.gp_img + "=w1600", href: p.image, author: L.gphotos, noref: true });
   return galMerge([], out);
 }
 // icona della galleria sulla foto della scheda (nascosta finché le foto sono meno di due)
@@ -7899,7 +7930,7 @@ function galMore(t) {
             const r = await fetch(`https://api.inaturalist.org/v1/observations?id=${part.join(",")}&per_page=${part.length}`).then(r => r.json());
             const by = new Map((r.results || []).map(o => [String(o.id), o]));
             galMerge(t.list, part.map(i => by.get(i)).filter(o => o && (tag.includes(String(o.id)) || o.taxon?.iconic_taxon_name === "Plantae"))
-              .flatMap(o => (o.photos || []).filter(ph => ph.license_code && ph.url).map(ph => galInatItem(o, ph))));
+              .flatMap(o => (o.photos || []).filter(ph => INAT_OPEN.includes(ph.license_code) && ph.url).map(ph => galInatItem(o, ph))));
           } catch (e) { break; }
         }
       })());
@@ -8590,6 +8621,7 @@ function card(p, pos) {
   // come Commons: la foto Panoramax mostrata ha già il link nel credito
   pano.forEach((id, i) => { if (id !== img?.pano) links.push(link(`https://api.panoramax.xyz/#focus=pic&pic=${id}`, pano.length > 1 ? `Panoramax ${i + 1}` : "Panoramax")); });
   if (fotoshiId(p) && !img?.href?.includes(fotoshiId(p))) links.push(link(`https://www.fotoshi.com/photo/${fotoshiId(p)}`, "Fotoshi"));
+  links.push(...photoElsewhere(p));   // foto con licenza sconosciuta: solo il link
   return `<div class="card"><h3>${titleHtml}${refHtml}${sexMark(p)}</h3>
     ${photo}
     <dl>${rows}${accessRow(p)}</dl>

@@ -600,7 +600,8 @@ def access_class(v):
 # data/wikidata_items.json, elementi di wikidata=* (i singoli alberi): {"Q…": {"taxon": bool, "coords": [[lon, lat]…]
 #   (P625), "image": file di Commons (P18), "winter": file della veduta invernale (P5252, se c'è), "taxa": [QID di P10241 "individuo del taxon"], "heritage": [[etichetta it,
 #   etichetta en, QID] di P1435 "tutela"; le voci scritte prima hanno solo le etichette],"wp": {"it": url, "en": url} (voci di Wikipedia), "mt": id di monumentaltrees.com
-#   (P9704), "mon": true se è istanza diretta (P31) di "pianta monumentale" (Q811534)}}
+#   (P9704), "mon": true se è istanza diretta (P31) di "pianta monumentale" (Q811534), "tree": true se è un albero
+#   (TREE_CLASSES; le voci scritte prima non lo hanno)}}
 # data/wikidata_taxa.json, elementi di species:wikidata, genus:wikidata e delle specie di P10241: {"Q…": {"taxon": bool,
 #   "names": [P225 nome scientifico], "ranks": [QID di P105 rango], "it": etichetta, "en": etichetta (e le altre
 #   lingue di NAME_LANGS), "alias": {"it": [alias nell'ordine di Wikidata], "en": […], …}}}; ci sono anche le specie di species_list.json usate
@@ -624,6 +625,11 @@ NAME_LANGS = ("it", "en", "fr", "ja")
 # ranghi (P105): species:wikidata non deve puntare a un genere o più su, genus:wikidata non a una specie o più giù
 RANK_GENUS_OR_ABOVE = {"Q34740", "Q3238261", "Q3181348", "Q5998839", "Q3025161", "Q227936", "Q164280", "Q35409", "Q36602"}
 RANK_SPECIES_OR_BELOW = {"Q7432", "Q68947", "Q767728", "Q279749"}
+# un elemento di wikidata=* è un albero se è istanza (P31, anche di una sottoclasse, P279) di albero, pianta
+# monumentale o monumento naturale (comprende "natural monument in Germany" e simili: su un nodo natural=tree è
+# l'albero stesso), o di un taxon (la specie usata come classe). Solo la tutela (P1435) di un albero è una fonte di
+# monument_denotation (wikidata_heritage): non quella di un'opera d'arte o di un edificio collegati all'albero
+TREE_CLASSES = ("Q10884", "Q811534", "Q23790")
 
 
 def qids(t, key):
@@ -642,10 +648,25 @@ def taxon_status(q):
     return None
 
 
+WD_RETRIES = 3       # tentativi in più dopo un 429 (troppe richieste)
+WD_WAIT_MAX = 120    # s: attesa massima per tentativo, anche se Retry-After chiede di più
+
+
 def wdqs(sparql):
-    """Righe del risultato di una query a Wikidata; solleva un'eccezione se non risponde."""
-    r = requests.post(WDQS_URL, data={"query": sparql}, timeout=120,
-                      headers={**HEADERS, "Accept": "application/sparql-results+json"})
+    """Righe del risultato di una query a Wikidata; solleva un'eccezione se non risponde.
+    Con 429 aspetta i secondi di Retry-After (60 se manca, al massimo WD_WAIT_MAX) e riprova fino a WD_RETRIES volte."""
+    for attempt in range(WD_RETRIES + 1):
+        r = requests.post(WDQS_URL, data={"query": sparql}, timeout=120,
+                          headers={**HEADERS, "Accept": "application/sparql-results+json"})
+        if r.status_code != 429 or attempt == WD_RETRIES:
+            break
+        try:
+            wait = int(r.headers.get("Retry-After", ""))
+        except ValueError:   # manca, o è una data invece dei secondi
+            wait = 60
+        wait = min(max(wait, 1), WD_WAIT_MAX)
+        print(f" Wikidata: troppe richieste (429), riprovo tra {wait} s ({attempt + 1}/{WD_RETRIES})")
+        time.sleep(wait)
     r.raise_for_status()
     return r.json()["results"]["bindings"]
 
@@ -676,7 +697,8 @@ def add(lst, v):
 
 
 def store_items(batch, rows):
-    found = {q: {"taxon": False, "coords": [], "image": "", "taxa": [], "heritage": [], "wp": {}} for q in batch}
+    found = {q: {"taxon": False, "coords": [], "image": "", "taxa": [], "heritage": [], "wp": {}, "tree": False}
+             for q in batch}
     for b in rows:
         e = found[qid_of(b, "item")]
         e["taxon"] = e["taxon"] or "name" in b
@@ -698,6 +720,8 @@ def store_items(batch, rows):
             e["mt"] = b["mt"]["value"]
         if "mon" in b:
             e["mon"] = True
+        if "tr" in b or "tcl" in b:
+            e["tree"] = True
     WD_ITEMS.update(found)
 
 
@@ -884,7 +908,7 @@ def wikipedia_taxon(t):
 def update_wikidata_cache(elements):
     """Chiede a Wikidata i dati dei QID usati dalla regione: per wikidata=* (alberi) se è un taxon,
     coordinate, immagine, specie (P10241), tutela (P1435), voci di Wikipedia, id di monumentaltrees.com (P9704) e se è
-    una pianta monumentale (P31 = Q811534); per species:wikidata, genus:wikidata e
+    una pianta monumentale (P31 = Q811534) o un albero (TREE_CLASSES); per species:wikidata, genus:wikidata e
     le specie di P10241 nome scientifico, rango ed etichette. Aggiorna e salva le due cache.
     I QID si rileggono a ogni aggiornamento, anche se sono già in cache: così le correzioni fatte su Wikidata
     arrivano nei check (le cache sono piccole, poche richieste). Le specie si chiedono una volta sola per esecuzione
@@ -892,10 +916,15 @@ def update_wikidata_cache(elements):
     tags = [el.get("tags", {}) for el in elements]
     wd = {q for t in tags for q in qids(t, "wikidata")}
     todo_items = sorted(wd)
-    ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon WHERE { "
+    ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon ?tr ?tcl WHERE { "
                  "VALUES ?item { " + v + " } "
                  # monumentali: id di monumentaltrees.com (P9704) e "istanza di" (solo diretta) pianta monumentale
                  "OPTIONAL { ?item wdt:P9704 ?mt } OPTIONAL { ?item wdt:P31 ?mon FILTER(?mon = wd:Q811534) } "
+                 # albero (TREE_CLASSES, o istanza di un taxon). Le sottoclassi si risalgono dall'elemento: scritto
+                 # con il valore fisso (VALUES ?tr) Wikidata scende da tutte le sottoclassi e va in timeout
+                 "OPTIONAL { ?item wdt:P31/wdt:P279* ?tr FILTER(?tr IN ("
+                 + ", ".join("wd:" + c for c in TREE_CLASSES) + ")) } "
+                 "OPTIONAL { ?item wdt:P31 ?tcl . ?tcl wdt:P225 ?tcn } "
                  f"OPTIONAL {{ ?item {wd_prop('P225')} ?name }} OPTIONAL {{ ?item {wd_prop('P625')} ?coord }} "
                  f"OPTIONAL {{ ?item {wd_prop('P18')} ?img }} OPTIONAL {{ ?item {wd_prop('P5252')} ?wimg }} "
                  "OPTIONAL { ?item wdt:P10241 ?taxon } "
@@ -1311,14 +1340,15 @@ def hint_props(t, osm_id=None, pos=None):
 
 
 def wikidata_heritage(t):
-    """[(QID, [etichetta it, etichetta en])] se l'elemento di wikidata=* ha una tutela (P1435) che non è in
-    HERITAGE_NOT_NATURAL e manca denotation=natural_monument (anche con monument=tree, issue #95). L'etichetta è
-    quella della prima tutela che resta."""
+    """[(QID, [etichetta it, etichetta en])] se l'elemento di wikidata=* è un albero (TREE_CLASSES) e ha una tutela
+    (P1435) che non è in HERITAGE_NOT_NATURAL, e manca denotation=natural_monument (anche con monument=tree, issue
+    #95). L'etichetta è quella della prima tutela che resta. Le voci della cache scritte prima, senza "tree", contano
+    ancora (si rileggono al prossimo aggiornamento della regione)."""
     if "natural_monument" in [x.strip() for x in str(t.get("denotation", "")).split(";")]:
         return []
     out = []
     for q in qids(t, "wikidata"):
-        if taxon_status(q) is True:
+        if taxon_status(q) is True or WD_ITEMS.get(q, {}).get("tree") is False:
             continue
         her = [h for h in WD_ITEMS.get(q, {}).get("heritage", []) if not (len(h) > 2 and h[2] in HERITAGE_NOT_NATURAL)]
         if her:

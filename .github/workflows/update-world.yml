@@ -11,6 +11,10 @@ on:
           - overpass.ch
           - fairwaymapper
           - public servers only
+      inat:
+        description: "Search iNaturalist again for the observations linked with the «OpenStreetMap (OSM)» field, even if the last search is less than 3 days old"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,6 +39,7 @@ jobs:
           FAIRWAYMAPPER_KEY: ${{ inputs.overpass == 'fairwaymapper' && secrets.FAIRWAYMAPPER_KEY || '' }}
           OVERPASS_CH_OVERPASS: ${{ inputs.overpass == 'overpass.ch' && '1' || '0' }}
           OVERPASS_CH_KEY: ${{ inputs.overpass == 'overpass.ch' && secrets.OVERPASS_CH_KEY || '' }}
+          INAT_FORCE: ${{ inputs.inat && '1' || '0' }}
         run: python scripts/fetch_world.py
       - name: Commit
         if: ${{ !cancelled() }}
