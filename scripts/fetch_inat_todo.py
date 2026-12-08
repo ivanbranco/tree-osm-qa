@@ -28,7 +28,12 @@ regioni (slug o gruppi di scripts/regions.json, es. "italia"; default tutte): le
     python.exe -I scripts\\fetch_inat_todo.py
     python.exe -I scripts\\fetch_inat_todo.py --species magnolia-grandiflora piemonte
     python.exe -I scripts\\fetch_inat_todo.py --species ginkgo-biloba,magnolia-grandiflora --regions italia austria
-    python.exe -I scripts\\fetch_inat_todo.py --classes      (solo le classi, senza rete)
+    python.exe -I scripts\\fetch_inat_todo.py --classes      (le classi, senza rete, poi le stelle)
+    python.exe -I scripts\\fetch_inat_todo.py --stars        (solo le stelle)
+    python.exe -I scripts\\fetch_inat_todo.py --all          (solo i file di ?inat=all, senza rete)
+
+Alla fine di ogni lancio riscrive anche i file di index.html?inat=all, data/inat/all/ (write_all(): le specie sommate
+senza punti, e i punti di ogni regione a parte), e data/inat/stars.json, le stelle blu della mappa (stars()).
 
 Ogni richiesta aspetta PAUSE s dopo la precedente: per una specie comune su tutte le regioni sono centinaia di richieste,
 quindi conviene lanciarlo per poche specie alla volta.
@@ -306,6 +311,93 @@ def write(page, s):
     print(f"scritto {f.relative_to(HERE.parent)}")
 
 
+STARS = OUT / "stars.json"
+STAR_CHUNK = 150    # osservazioni per richiesta (id=…)
+
+
+def stars():
+    """Stelle blu della mappa: le osservazioni in ref:inaturalist.org degli alberi delle regioni che passano i filtri
+    della mappa (senza il campo, posizione pubblica, accuratezza fino a ACC m, non scartate) e sono di una specie di
+    INAT_TAXA. Manca solo il campo sull'osservazione. Indipendenti dai conteggi: poche richieste (gli id, a gruppi di
+    STAR_CHUNK) per tutte le specie insieme; la lettura delle regioni richiede un paio di minuti. Scrive data/inat/stars.json:
+    {"updated": "AAAA-MM-GG", "stars": {"<slug>": [[lon, lat, id, "<scheda>"], …]}}; se iNaturalist non risponde non cambia."""
+    idx = json.loads(INDEX.read_text(encoding="utf-8"))["regions"]
+    refs = {}   # id dell'osservazione -> regione dell'albero
+    for n, slug in enumerate(sorted(idx), 1):
+        print(f"\r  stelle: {n}/{len(idx)} regioni ({slug})" + " " * 20, end="", flush=True)
+        f = DATA / "regions" / f"{slug}.geojson.gz"
+        if not f.exists():
+            continue
+        with gzip.open(f, "rt", encoding="utf-8") as fh:
+            for ft in json.load(fh)["features"]:
+                for v in str(ft["properties"].get("ref:inaturalist.org") or "").split(";"):
+                    if v.strip().isascii() and v.strip().isdigit():
+                        refs[v.strip()] = slug
+    print()
+    by_taxon = {t["taxon"]: page for page, t in INAT_TAXA.items()}
+    out, ids = {}, sorted(refs, key=int)
+    try:
+        for k in range(0, len(ids), STAR_CHUNK):
+            part = ids[k:k + STAR_CHUNK]
+            for o in get({"id": ",".join(part), "per_page": len(part),
+                          "fields": "(id:!t,location:!t,positional_accuracy:!t,taxon:(id:!t,ancestor_ids:!t),ofvs:(field_id:!t),"
+                                    "user:(preferences:(prefers_observation_fields_by:!t)))"}).get("results") or []:
+                tx = o.get("taxon") or {}
+                # la specie dell'elenco: il taxon stesso o un antenato (sottospecie, varietà…), come spOfObs in index.html
+                page = by_taxon.get(tx.get("id")) or next((by_taxon[a] for a in reversed(tx.get("ancestor_ids") or []) if a in by_taxon), None)
+                if not page or not o.get("location") or skipped(o):
+                    continue
+                lat, lon = map(float, o["location"].split(","))
+                out.setdefault(refs[str(o["id"])], []).append([round(lon, 5), round(lat, 5), o["id"], page])
+    except requests.RequestException as e:
+        print(f"iNaturalist non risponde ({e}): {STARS.relative_to(HERE.parent)} non cambia")
+        return
+    STARS.write_text(json.dumps({"updated": datetime.date.today().isoformat(),
+                                 "stars": {s: sorted(v) for s, v in sorted(out.items())}}, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"scritto {STARS.relative_to(HERE.parent)}: {sum(map(len, out.values()))} stelle in {len(out)} regioni")
+
+
+ALL = OUT / "all"   # ?inat=all: all/summary.json e i punti di una regione per volta, all/<slug>.json
+
+
+def write_all():
+    """File di index.html?inat=all, ricavati da quelli delle specie (le specie di INAT_SPECIES con un file):
+    - all/summary.json: le specie sommate, senza i punti, come le unisce la mappa: {"updated": il più vecchio,
+      "pages": [schede], "regions": {slug: somma}, "best": {slug: la classe migliore, o null se manca per una specie con
+      punti lì}, "dates": {slug: il giorno più vecchio, solo le regioni contate per tutte le specie}};
+    - all/<slug>.json: i punti della regione, {"<scheda>": [[lon, lat, acc], …]}, solo le regioni con punti.
+    Così la vista d'insieme di tutte le specie non scarica i punti (quasi tutto il peso), che arrivano a regione aperta.
+    I file di regioni che non hanno più punti si cancellano."""
+    files = {p: json.loads((OUT / f"{p}.json").read_text(encoding="utf-8")) for p in INAT_SPECIES if (OUT / f"{p}.json").exists()}
+    if not files:
+        return
+    regs, best, pts = {}, {}, {}
+    for page, d in files.items():
+        for s, n in (d.get("regions") or {}).items():
+            regs[s] = regs.get(s, 0) + n
+        for s, p in (d.get("points") or {}).items():
+            b = (d.get("best") or {}).get(s)
+            best[s] = None if b is None or best.get(s, 0) is None else max(best.get(s, 0), b)
+            pts.setdefault(s, {})[page] = p
+    dates = {}
+    if len(files) == len(INAT_SPECIES):
+        first = next(iter(files.values()))
+        for s in first.get("dates") or {}:
+            if all((d.get("dates") or {}).get(s) for d in files.values()):
+                dates[s] = min(d["dates"][s] for d in files.values())
+    ALL.mkdir(exist_ok=True)
+    (ALL / "summary.json").write_text(json.dumps({
+        "updated": min(d.get("updated") or "" for d in files.values()), "pages": sorted(files),
+        "regions": dict(sorted(regs.items(), key=lambda kv: (-kv[1], kv[0]))), "best": dict(sorted(best.items())),
+        "dates": dict(sorted(dates.items()))}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    for s, by in pts.items():
+        (ALL / f"{s}.json").write_text(json.dumps(dict(sorted(by.items())), separators=(",", ":")) + "\n", encoding="utf-8")
+    for f in ALL.glob("*.json"):
+        if f.stem != "summary" and f.stem not in pts:
+            f.unlink()
+    print(f"scritto {ALL.relative_to(HERE.parent)}: summary.json e {len(pts)} regioni")
+
+
 def recolor(files, force=None):
     """Classi delle regioni (classes) e riscrittura dei file cambiati."""
     for page in sorted(classes(files, force)):
@@ -313,9 +405,17 @@ def recolor(files, force=None):
 
 
 def main(argv):
-    if argv == ["--classes"]:   # solo le classi, senza rete: dopo l'aggiornamento di regioni già contate
+    if argv == ["--stars"]:     # solo le stelle (data/inat/stars.json)
+        stars()
+        return
+    if argv == ["--all"]:       # solo i file di ?inat=all (data/inat/all/), senza rete
+        write_all()
+        return
+    if argv == ["--classes"]:   # le classi, senza rete, e le stelle: dopo l'aggiornamento di regioni già contate
         recolor({p: json.loads((OUT / f"{p}.json").read_text(encoding="utf-8"))
                  for p in INAT_SPECIES if (OUT / f"{p}.json").exists()})
+        write_all()
+        stars()
         return
     species, names = args(argv)
     regs = pick_regions(regions(), names)
@@ -353,6 +453,7 @@ def main(argv):
                       end="", flush=True)
         except requests.RequestException as e:
             recolor({p: d for p, (d, _) in done.items()}, {p: r for p, (_, r) in done.items()})
+            write_all()
             sys.exit(f"\niNaturalist non risponde ({e}): data/inat/{page}.json non cambia")
         print()
         # "updated": il conteggio più vecchio tra le regioni contate (quello che mostra la mappa); classi ("best",
@@ -368,6 +469,8 @@ def main(argv):
         print(f"  {sum(counts.values())} nelle regioni ({len(counts)} regioni), {total} nel mondo")
     # classi alla fine, per tutte le specie contate insieme: ogni regione si legge una volta sola
     recolor({p: d for p, (d, _) in done.items()}, {p: r for p, (_, r) in done.items()})
+    write_all()   # i file di ?inat=all, dai file delle specie
+    stars()   # le stelle di tutte le specie, rifatte a ogni lancio (poche richieste)
 
 
 if __name__ == "__main__":

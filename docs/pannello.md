@@ -81,3 +81,5 @@ The "Feed" tab: what happened in the last 30 days (`FEED_DAYS` in `index.html`),
 When an iNaturalist entry of the QA tool opens the observations map, the map opens with the Feed tab already open on the observations button (instead of the tab of the observations).
 
 Where each type comes from: posts, changesets and the observations of the loaded region are read live from Mastodon, OSMCha and iNaturalist; the older changesets and the observations with no region loaded come from the daily update; edited trees and photos from the region data, at its latest update. The live sources are read when the tab is opened, again at most every 10 minutes; if one of them does not respond, the note below the buttons says so and the other entries stay. The note also says which region (or "All regions") and the date of the region's data.
+
+With no region loaded but a country divided into regions open (Italy, France…), trees, photos and observations are only those of its regions, and the note shows the name of the country (and counts only its regions). Posts and edits are still those of everywhere, and the edits still count the trees of all regions.

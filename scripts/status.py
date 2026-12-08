@@ -7,7 +7,8 @@ Non scrive niente nel repository: confronta i file tra loro. L'unica rete è il 
 specie che ha, alla versione di seedthree/species.json), letto da seedthree/vendor/ quando c'è. Gruppi:
 
 - iNaturalist: specie di INAT_TAXA (index.html) senza data/inat/<scheda>.json, regioni mai contate, conteggi vecchi,
-  colori delle regioni da ricalcolare (dati della regione cambiati dopo il calcolo: fetch_inat_todo.py --classes);
+  colori delle regioni da ricalcolare (dati della regione cambiati dopo il calcolo: fetch_inat_todo.py --classes),
+  data/inat/all/ diverso dai file delle specie (fetch_inat_todo.py --all);
 - schede delle specie: nel modello vecchio (scripts/species_template.html è cambiato) o generate da molto;
 - frasi sugli anni: date di «Più vecchio» (regioni e schede) senza una voce in scripts/year_events.json, schede da
   rifare per le voci aggiunte dopo;
@@ -111,6 +112,18 @@ def inat():
     group("iNaturalist: colori delle regioni", [f"{len(regs)} regioni con i colori da ricalcolare ({short(regs, 6)}), "
                                                 f"in {len(colors)} specie"] if regs else [],
           "python.exe -I scripts\\fetch_inat_todo.py --classes (senza rete)" if regs else None)
+    # file di ?inat=all (data/inat/all/, write_all): le specie e la somma per regione come nei file delle specie
+    files = {p: json.loads((ROOT / "data/inat" / f"{p}.json").read_text(encoding="utf-8"))
+             for p in f.INAT_SPECIES if (ROOT / "data/inat" / f"{p}.json").exists()}
+    summ = ROOT / "data/inat/all/summary.json"
+    s = json.loads(summ.read_text(encoding="utf-8")) if summ.exists() else {}
+    tot = {}
+    for d in files.values():
+        for r, n in (d.get("regions") or {}).items():
+            tot[r] = tot.get(r, 0) + n
+    off = files and (sorted(s.get("pages") or []) != sorted(files) or (s.get("regions") or {}) != tot)
+    group("iNaturalist: file di tutte le specie", ["data/inat/all/ non corrisponde ai file delle specie"] if off else [],
+          "python.exe -I scripts\\fetch_inat_todo.py --all (senza rete)" if off else None)
 
 
 # ---------------------------------------------------------------- schede delle specie
