@@ -177,6 +177,11 @@ FIXTURES = {
         "Q910009": {"taxon": False, "heritage": [["monumento archeologico", "archaeological monument", "Q43874039"]]},
         "Q910010": {"taxon": False, "heritage": [["monumento archeologico", "archaeological monument", "Q43874039"],
                                                  ["monumento naturale", "natural monument", "Q23790"]]},
+        # tutela di un albero (TREE_CLASSES) e di un elemento che non è un albero (un dipinto)
+        "Q910021": {"taxon": False, "tree": True, "heritage": [["bene culturale italiano", "Italian national heritage",
+                                                                "Q26971668"]]},
+        "Q910022": {"taxon": False, "tree": False, "heritage": [["bene culturale italiano", "Italian national heritage",
+                                                                 "Q26971668"]]},
     },
     # elementi di species:wikidata e genus:wikidata
     "WD_TAXA": {
@@ -811,6 +816,10 @@ CASES = [
     ("monument_denotation: non per una tutela solo culturale su Wikidata", {"natural": "tree", "wikidata": "Q910009"}, []),
     ("monument_denotation: tutela culturale e naturale su Wikidata", {"natural": "tree", "wikidata": "Q910010"},
      ["monument_denotation"]),
+    ("monument_denotation: tutela di un albero su Wikidata", {"natural": "tree", "wikidata": "Q910021"},
+     ["monument_denotation"]),
+    ("monument_denotation: non per la tutela di un elemento che non è un albero",
+     {"natural": "tree", "wikidata": "Q910022"}, []),
     ("monument_denotation: id di monumentaltrees.com su Wikidata", {"natural": "tree", "wikidata": "Q910005"},
      ["monument_denotation"]),
     ("fonte monumentale con natural_monument", {**MON, "ref:masaf": LISTED}, []),

@@ -61,7 +61,8 @@ TILE_HTTP_TIMEOUT = 360    # secondi di attesa della risposta (la query ha [time
 # mondo si divide in celle di CELL_PX pixel (tile da 512 px, come MapLibre) e in ogni cella si sceglie un albero
 # (rank: prima quelli con una foto, poi il più grande); "mz" = il primo zoom in cui un albero è scelto. Le celle di uno
 # zoom contengono esattamente quattro celle dello zoom dopo, quindi un albero visibile a uno zoom resta visibile
-# avvicinandosi. Gli alberi con mz vanno anche nel file ridotto <mappa>.low.geojson.gz, l'unico usato sotto FULL_Z.
+# avvicinandosi. Gli alberi con mz vanno anche nel file ridotto <mappa>.low.geojson.gz, l'unico usato sotto FULL_Z
+# (nelle viste Circonferenza e Altezza .low-circ e .low-height, con mzc e mzh: vedi LOW_FILES).
 FULL_Z = 7
 CELL_PX = 48
 # errori che rendono inaffidabili le misure: quegli alberi contano come senza misura nella scelta
@@ -84,35 +85,69 @@ def has_photo(p):
                 or p.get("inat_lic") in ft.INAT_OPEN)
 
 
+def sizes(p):
+    """(circonferenza, altezza) in metri, 0 se manca o non è affidabile: circonferenza misurata (o dal diametro, non
+    stimata), altezza leggibile, senza gli errori di BAD_CIRC e BAD_HEIGHT."""
+    issues = set(p["issues"].strip("|").split("|"))
+    circ = 2 * math.pi * p["tr"] if p.get("tr") and not p.get("tr_est") and not BAD_CIRC & issues else 0
+    h = ft.num(p.get("height")) if not BAD_HEIGHT & issues else None
+    return circ, h if h and h > 0 else 0
+
+
 def rank(p):
     """Chiave di scelta (più grande = prima): con una foto prima di tutto (la mappa a zoom bassi mostra soprattutto
     alberi con la foto), poi circonferenza misurata (o dal diametro), altezza, nome o wikidata, infine l'id più basso
     (ordine fisso tra un aggiornamento e l'altro)."""
-    issues = set(p["issues"].strip("|").split("|"))
-    circ = 2 * math.pi * p["tr"] if p.get("tr") and not p.get("tr_est") and not BAD_CIRC & issues else 0
-    h = ft.num(p.get("height")) if not BAD_HEIGHT & issues else None
-    return (has_photo(p), circ, h or 0, bool(p.get("name") or p.get("wikidata")), -p["id"])
+    circ, h = sizes(p)
+    return (has_photo(p), circ, h, bool(p.get("name") or p.get("wikidata")), -p["id"])
+
+
+# Viste Circonferenza e Altezza della mappa (issue #49): "cv" e "hv" = circonferenza e altezza affidabili (sizes), che la
+# pagina colora dal più piccolo al più grande della finestra; "mzc" e "mzh" come "mz", ma in ogni cella vince il tronco
+# più grosso (poi il più alto) o l'albero più alto (poi il più grosso); la foto conta solo dopo le misure
+def rank_circ(p):
+    circ, h = sizes(p)
+    return (circ, h, has_photo(p), bool(p.get("name") or p.get("wikidata")), -p["id"])
+
+
+def rank_height(p):
+    circ, h = sizes(p)
+    return (h, circ, has_photo(p), bool(p.get("name") or p.get("wikidata")), -p["id"])
+
+
+MZ_KEYS = (("mz", rank), ("mzc", rank_circ), ("mzh", rank_height))
+# file ridotti, uno per scelta: <mappa>.low (viste Alberi e Foto), .low-circ e .low-height (gli alberi con quella chiave)
+LOW_FILES = (("mz", "low"), ("mzc", "low-circ"), ("mzh", "low-height"))
 
 
 def add_min_zoom(fc):
-    """Scrive "mz" negli alberi scelti per gli zoom sotto FULL_Z; restituisce il numero di alberi con mz."""
+    """Scrive "mz", "mzc", "mzh" negli alberi scelti per gli zoom sotto FULL_Z (e "cv", "hv"); restituisce il numero di
+    alberi con almeno uno dei tre."""
     pos = []
     for f in fc["features"]:
+        p = f["properties"]
+        circ, h = sizes(p)
+        if circ:
+            p["cv"] = round(circ, 2)
+        if h:
+            p["hv"] = round(h, 1)
         lon, lat = f["geometry"]["coordinates"]
         lat = max(-85.0, min(85.0, lat))
         x = (lon + 180) / 360
         y = (1 - math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat))) / math.pi) / 2
-        pos.append((x, y, rank(f["properties"]), f["properties"]))
-    for z in range(FULL_Z):
-        n = 512 * 2 ** z / CELL_PX           # celle per lato
-        best = {}
-        for x, y, r, p in pos:
-            cell = (int(x * n), int(y * n))
-            if cell not in best or r > best[cell][0]:
-                best[cell] = (r, p)
-        for _, p in best.values():
-            p.setdefault("mz", z)
-    return sum(1 for *_, p in pos if "mz" in p)
+        pos.append((x, y, p))
+    for key, rk in MZ_KEYS:
+        ranked = [(x, y, rk(p), p) for x, y, p in pos]
+        for z in range(FULL_Z):
+            n = 512 * 2 ** z / CELL_PX           # celle per lato
+            best = {}
+            for x, y, r, p in ranked:
+                cell = (int(x * n), int(y * n))
+                if cell not in best or r > best[cell][0]:
+                    best[cell] = (r, p)
+            for _, p in best.values():
+                p.setdefault(key, z)
+    return sum(1 for *_, p in pos if any(k in p for k, _ in MZ_KEYS))
 
 
 # Alberi dell'elenco MASAF (scripts/masaf_trees.json, da update_masaf.py) non ancora su OpenStreetMap: la mappa dei
@@ -620,10 +655,14 @@ def update_map(key, index):
     raw = json.dumps(fc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     path = WORLD_DIR / f"{key}.geojson.gz"
     ft.write_gz(path, raw)
-    low = {"type": "FeatureCollection", "features": [f for f in fc["features"] if "mz" in f["properties"]]}
-    low_path = WORLD_DIR / f"{key}.low.geojson.gz"
-    ft.write_gz(low_path, json.dumps(low, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
-    print(f"{key}: {n_low} alberi visibili sotto zoom {FULL_Z} -> {low_path} ({low_path.stat().st_size / 1e3:.0f} KB)")
+    # un file ridotto per scelta (LOW_FILES): la pagina scarica solo quello della vista aperta
+    for mz_key, suffix in LOW_FILES:
+        low = {"type": "FeatureCollection", "features": [f for f in fc["features"] if mz_key in f["properties"]]}
+        low_path = WORLD_DIR / f"{key}.{suffix}.geojson.gz"
+        ft.write_gz(low_path, json.dumps(low, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        print(f"{key}: {len(low['features'])} alberi visibili sotto zoom {FULL_Z} ({mz_key}) -> {low_path} "
+              f"({low_path.stat().st_size / 1e3:.0f} KB)")
+    print(f"{key}: {n_low} alberi in almeno un file ridotto")
     # alberi dell'elenco MASAF non ancora su OSM, e conteggi per la scheda Completezza
     masaf, masaf_total, masaf_regions = masaf_missing(fc) if key == "monumental" else (None, 0, {})
     if masaf is not None:

@@ -322,6 +322,13 @@
   #view-row{display:none;gap:4px;margin-bottom:6px}
   body.world #view-row{display:flex}
   #panel #view-row select{margin-bottom:0;min-width:0;flex:1}
+  /* viste Circonferenza e Altezza (issue #49): barra come #scale, con il valore minimo e massimo nella finestra */
+  #size-scale{display:flex;align-items:center;gap:6px;font-size:11px;color:#555;margin:-2px 0 8px;cursor:help}
+  #size-scale[hidden]{display:none}
+  #size-scale span{white-space:nowrap;font-variant-numeric:tabular-nums}
+  #size-scale i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#2e9e45,#f0a020,#d00020);opacity:.8}
+  #size-scale.empty i{background:#bbb}
+  #size-scale.one i{background:#f0a020}
   /* miniatura della foto sulla mappa, con il numero di foto in basso a destra */
   .ph-thumb{width:40px;height:40px;border:2px solid #fff;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.45);background:#7d9b6a;cursor:pointer}
   .ph-thumb img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
@@ -514,7 +521,9 @@
   <div id="inat-row" hidden><select id="inat-sp" autocomplete="off"></select></div>
   <div id="issue-row"><select id="issue" autocomplete="off"><option value="" data-i18n="allIssues">Tutti gli errori</option></select><button id="dl" type="button" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9M4 6.5l4 4 4-4M2 14h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <!-- mappa dei monumentali: vista della mappa (issue #131) -->
-  <div id="view-row"><select id="view" autocomplete="off"><option value="" data-i18n="viewTrees">Vista: alberi</option><option value="photos" data-i18n="viewPhotos">Vista: foto</option></select></div>
+  <div id="view-row"><select id="view" autocomplete="off"><option value="" data-i18n="viewTrees">Vista: alberi</option><option value="photos" data-i18n="viewPhotos">Vista: foto</option><option value="circ" data-i18n="viewCirc">Vista: circonferenza</option><option value="height" data-i18n="viewHeight">Vista: altezza</option></select></div>
+  <!-- viste Circonferenza e Altezza (issue #49): colori dal valore più piccolo al più grande nella finestra -->
+  <div id="size-scale" hidden><span></span><i></i><span></span></div>
   <div id="count"></div>
   <button id="hl-chip" type="button" hidden></button>
   <div id="scale" hidden><span data-i18n="scaleLow">meno errori</span><i></i><span data-i18n="scaleHigh">più errori</span></div>
@@ -781,8 +790,16 @@ const fmtPct = (e, c) => !c || !e ? "0%" : 100 * e / c < 0.05 ? `<${(0.1).toLoca
 // se c'era. Senza argomento tiene la regione attuale. Con la finestra di un disegno della scheda aperta (issue #83) anche
 // &compare=side («Tronco a confronto») o &compare=top («Tronco visto dall'alto»): il link riapre scheda e finestra.
 let hashSlug = null, hashNode = null, hashCmp = null;
-// mappa dei monumentali: vista della mappa (issue #131), "photos" o "" (alberi); nell'indirizzo view=photos
-let hashView = WORLD && hashParams().get("view") === "photos" ? "photos" : "";
+// mappa dei monumentali: vista della mappa (issue #131), "photos", "circ", "height" (issue #49) o "" (alberi);
+// nell'indirizzo view=photos|circ|height
+let hashView = WORLD && ["photos", "circ", "height"].includes(hashParams().get("view")) ? hashParams().get("view") : "";
+// viste Circonferenza e Altezza: la misura che colora le chiome ("cv", "hv" di fetch_world.py), null nelle altre
+const sizeKey = () => hashView === "circ" ? "cv" : hashView === "height" ? "hv" : null;
+// sotto FULL_Z, quale scelta per zona di fetch_world.py vale: quella del file ridotto caricato (loadLow), "mzc" (il
+// tronco più grosso) e "mzh" (il più alto) nelle viste Circonferenza e Altezza, altrimenti (e con i dati scritti prima
+// dell'issue #49, senza quei file) "mz"
+let lowKey = "mz";
+const mzKey = () => lowKey;
 let openProps = null;   // proprietà dell'albero con la scheda aperta (quello di hashNode), per il menu delle modalità
 let currentIso = "";   // codice ISO della regione caricata (da regions.json), per i consigli che dipendono dal paese
 let currentHigh = null;   // specie da cercare sugli alberi in quota della regione caricata (elevation.high_species di regions.json)
@@ -1001,8 +1018,10 @@ const I18N = {
     countMid: n => `Problematici e monumentali in vista: ${n} (ingrandisci per vedere tutti)`,
     countAll: n => `Alberi in vista: ${n}`,
     countWorldLow: n => `Alberi in vista: ${n} (avvicinati per vederli tutti)`,
-    viewTrees: "Vista: alberi", viewPhotos: "Vista: foto",
+    viewTrees: "Vista: alberi", viewPhotos: "Vista: foto", viewCirc: "Vista: circonferenza", viewHeight: "Vista: altezza",
     phCount: n => n === 1 ? "1 foto" : `${fmtN(n)} foto`,
+    sizeM: v => `${v} m`, sizeNone: "Nessuna misura nella vista",
+    sizeTip: (circ, n) => `Colore del cerchio: ${circ ? "circonferenza" : "altezza"} dell'albero, dal più piccolo (verde) al più grande (rosso) fra i ${n} alberi con questa misura nella vista. Cerchi grigi più piccoli: alberi senza misura o con una misura segnalata come errore. Bordo azzurro: albero sacro.`,
     updated: d => `Dati aggiornati al ${d}`,
     // dati di una regione aggiornati più di OLD_DAYS giorni fa (issue #59)
     oldData: n => `${n} giorni fa`,
@@ -1480,7 +1499,7 @@ const I18N = {
       inat_other_node: "Un'osservazione di ref:inaturalist.org ha nel campo «OpenStreetMap (OSM)» di iNaturalist il link di un altro nodo, non di questo.",
       inat_sex: "sex=* indica un sesso e un'osservazione di iNaturalist dell'albero, della stessa specie, ha l'annotazione «Sesso» con l'altro.",
       inat_access: "access=* dell'albero dice che si può entrare (yes, public, designated) e un'osservazione di iNaturalist dell'albero indica un luogo privato in un campo come «Public or Private?», o access=private o no e l'osservazione indica un luogo pubblico.",
-      monument_denotation: "ref:masaf, ref:rami, ref:monumentaltrees, ref:CRFOP, ref:gid, ref:usop, heritage:operator=icnf o anf, le schede di monumentaltrees.com e gli elementi Wikidata con l'id di monumentaltrees.com (P9704) o istanza di pianta monumentale (Q811534) o con una tutela (P1435) indicano un albero monumentale, che in OSM ha denotation=natural_monument. È segnalato anche monument=tree senza denotation=natural_monument, da solo o con un'altra fonte. Sui ceppi ref:CRFOP e ref:gid non sono segnalati.",
+      monument_denotation: "ref:masaf, ref:rami, ref:monumentaltrees, ref:CRFOP, ref:gid, ref:usop, heritage:operator=icnf o anf, le schede di monumentaltrees.com e gli elementi Wikidata con l'id di monumentaltrees.com (P9704) o istanza di pianta monumentale (Q811534) o che sono un albero con una tutela (P1435) indicano un albero monumentale, che in OSM ha denotation=natural_monument. È segnalato anche monument=tree senza denotation=natural_monument, da solo o con un'altra fonte. Sui ceppi ref:CRFOP e ref:gid non sono segnalati.",
       register_country: "Tag dei registri nazionali degli alberi monumentali: ref:masaf, masaf:criteria e ref:rami (Italia), ref:icnf e heritage:operator=icnf (Portogallo), heritage:operator=anf (Lussemburgo), ref:CRFOP e ref:gid (Polonia), ref:usop (Cechia). Segnalati sugli alberi delle regioni di altre nazioni.",
       masaf_criteria: "Codici ammessi: a–g, a1, a2, a2.1, a2.2, a2.3, separati da virgole senza spazi.",
       masaf_removed: "Il codice ref:masaf corrisponde a un albero che l'elenco degli alberi monumentali d'Italia dà come rimosso. Fonte: Masaf - Direzione generale dell'economia montana e delle foreste - Difor4 - \"dataset AMI - Censimento alberi monumentali d'Italia vs. 11_2024\" (CC BY 4.0).",
@@ -1900,8 +1919,10 @@ const I18N = {
     countMid: n => `Trees with errors and monumental trees in view: ${n} (zoom in to see all)`,
     countAll: n => `Trees in view: ${n}`,
     countWorldLow: n => `Trees in view: ${n} (zoom in to see all)`,
-    viewTrees: "View: trees", viewPhotos: "View: photos",
+    viewTrees: "View: trees", viewPhotos: "View: photos", viewCirc: "View: circumference", viewHeight: "View: height",
     phCount: n => n === 1 ? "1 photo" : `${fmtN(n)} photos`,
+    sizeM: v => `${v} m`, sizeNone: "No measurements in view",
+    sizeTip: (circ, n) => `Circle colour: ${circ ? "circumference" : "height"} of the tree, from the smallest (green) to the largest (red) among the ${n} trees with this measurement in view. Smaller grey circles: trees without the measurement or with a measurement flagged as an error. Light blue border: sacred tree.`,
     updated: d => `Data updated on ${d}`,
     oldData: n => `${n} days ago`,
     requestUpdate: "Request an update of the region",
@@ -2338,7 +2359,7 @@ const I18N = {
       inat_other_node: "An observation of ref:inaturalist.org has in the iNaturalist field “OpenStreetMap (OSM)” the link of another node, not of this one.",
       inat_sex: "sex=* gives one sex and an iNaturalist observation of the tree, of the same species, has the annotation “Sex” with the other.",
       inat_access: "The tree's access=* says it can be entered (yes, public, designated) and an iNaturalist observation of the tree gives a private place in a field such as “Public or Private?”, or access=private or no and the observation gives a public place.",
-      monument_denotation: "ref:masaf, ref:rami, ref:monumentaltrees, ref:CRFOP, ref:gid, ref:usop, heritage:operator=icnf or anf, monumentaltrees.com pages and Wikidata items with a monumentaltrees.com ID (P9704) or instance of monumental tree (Q811534) or with a heritage designation (P1435) indicate a monumental tree, which in OSM has denotation=natural_monument. monument=tree without denotation=natural_monument is reported too, alone or with another source. On tree stumps ref:CRFOP and ref:gid are not reported.",
+      monument_denotation: "ref:masaf, ref:rami, ref:monumentaltrees, ref:CRFOP, ref:gid, ref:usop, heritage:operator=icnf or anf, monumentaltrees.com pages and Wikidata items with a monumentaltrees.com ID (P9704) or instance of monumental tree (Q811534) or that are a tree with a heritage designation (P1435) indicate a monumental tree, which in OSM has denotation=natural_monument. monument=tree without denotation=natural_monument is reported too, alone or with another source. On tree stumps ref:CRFOP and ref:gid are not reported.",
       register_country: "Tags of the national registers of monumental trees: ref:masaf, masaf:criteria and ref:rami (Italy), ref:icnf and heritage:operator=icnf (Portugal), heritage:operator=anf (Luxembourg), ref:CRFOP and ref:gid (Poland), ref:usop (Czechia). Reported on trees of regions in other countries.",
       masaf_criteria: "Allowed codes: a–g, a1, a2, a2.1, a2.2, a2.3, separated by commas without spaces.",
       masaf_removed: "The ref:masaf code belongs to a tree that the list of monumental trees of Italy reports as removed. Source: Masaf - Direzione generale dell'economia montana e delle foreste - Difor4 - \"dataset AMI - Censimento alberi monumentali d'Italia vs. 11_2024\" (CC BY 4.0).",
@@ -3778,8 +3799,8 @@ map.on("load", async () => {
   // da rifare. Le altre chiamate (dati nuovi, soglia di zoom) ricalcolano sempre
   const updateShapes = moved => {
     const src = map.getSource("shapes");
-    stShown = stOn && !!stM && map.getZoom() >= ST_Z;
-    if (map.getZoom() < SHAPE_Z) {
+    stShown = stOn && !!stM && map.getZoom() >= ST_Z && !sizeKey();
+    if (map.getZoom() < SHAPE_Z || sizeKey()) {       // viste Circonferenza e Altezza: solo cerchi, niente sagome
       if (!shapesEmpty) { src.setData(EMPTY); map.getSource("deco").setData(EMPTY); map.getSource("rows").setData(EMPTY); map.getSource("st").setData(EMPTY); shapesEmpty = true; }
       shapesWin = null;
       return;
@@ -3886,8 +3907,10 @@ map.on("load", async () => {
   // ALL_Z restano sulla mappa mentre MapLibre prepara i riquadri del file completo per il nuovo zoom o la nuova zona
   // mappa mondiale: il livello di base disegna, sotto FULL_Z, il file ridotto (sorgente "trees") secondo "mz"; niente
   // livello degli errori
-  const TIERS = [{ suf: "", cond: WORLD ? ["all", TREE, ["<", ["zoom"], FULL_Z], [">=", ["zoom"], ["coalesce", ["get", "mz"], 99]]]
-      : ["all", TREE, ["!", MON], ["!", HAS_ISSUES]], minZ: ALL_Z, src: "trees" },
+  // viste Circonferenza e Altezza: sotto FULL_Z la scelta per zona "mzc" o "mzh" (il più grosso o il più alto, issue #49)
+  // al posto di "mz" (mzKey); cond si rilegge a ogni apply()
+  const TIERS = [{ suf: "", get cond() { return WORLD ? ["all", TREE, ["<", ["zoom"], FULL_Z], [">=", ["zoom"], ["coalesce", ["get", mzKey()], 99]]]
+      : ["all", TREE, ["!", MON], ["!", HAS_ISSUES]]; }, minZ: ALL_Z, src: "trees" },
     ...(WORLD ? [] : [{ suf: "-iss", cond: ["all", TREE, ["!", MON], HAS_ISSUES], minZ: ALL_Z, src: "trees-min" }]),
     // iNaturalist: i monumentali compaiono con gli altri alberi (da ALL_Z), non prima
     { suf: "-top", cond: ["all", TREE, MON], minZ: INAT_SP ? ALL_Z : MON_Z, src: "trees-min" }];
@@ -3960,8 +3983,16 @@ map.on("load", async () => {
     ...(XMAS ? [{ id: "star", base: ["==", ["get", "dk"], "star"], spec: () => ({ type: "symbol", source: "deco", minzoom: SHAPE_Z,
       layout: { "icon-image": "xmas-star", "icon-size": radius("dr", 4, 32), "icon-allow-overlap": true,
         "icon-ignore-placement": true, "icon-pitch-alignment": "map", "icon-rotation-alignment": "map" } }) }] : []),
+    // viste Circonferenza e Altezza della mappa dei monumentali (issue #49): un cerchio grande colorato per albero, al
+    // posto di tutti gli altri livelli; colore, raggio e ordine li mette applySize
+    ...(WORLD ? [{ id: "size-dot", spec: tier => ({ type: "circle", source: tier.src, minzoom: tier.minZ, paint: {
+      "circle-radius": 6, "circle-color": "#9a9a9a", "circle-stroke-color": ["case", SACRED_S, "#1a9fe0", "#ffffff"],
+      "circle-stroke-width": ["case", SACRED_S, 2.5, 1.5] } }) }] : []),
   ];
-  const filterFor = (def, tier, rest) => ["all", ...(def.base ? [def.base] : []), tier.cond, ...rest];
+  // mappa dei monumentali: nelle viste Circonferenza e Altezza solo "size-dot", nelle altre tutti tranne quello
+  const NO_FEATURES = ["has", "_none"];              // nessun albero ha questa proprietà
+  const filterFor = (def, tier, rest) => WORLD && (def.id === "size-dot") !== !!sizeKey() ? NO_FEATURES
+    : ["all", ...(def.base ? [def.base] : []), tier.cond, ...rest];
   for (const tier of TIERS) for (const def of DEFS)
     map.addLayer({ id: def.id + tier.suf, ...def.spec(tier), filter: filterFor(def, tier, []) });
   // alberi finti dei filari (rowFeatures): sotto gli alberi veri ("crown" è il primo dei loro livelli). Il colore
@@ -3984,6 +4015,33 @@ map.on("load", async () => {
   // colore, opacità e contorno delle chiome secondo i due interruttori della legenda (colori delle specie, stagioni);
   // anche per gli alberi dell'elenco MASAF della mappa dei monumentali, quando i loro livelli ci sono
   const masafOpacity = () => seasonsOn ? ["case", BARE, 0.02, 0.35] : 0.35;
+  // Viste Circonferenza e Altezza della mappa dei monumentali (issue #49): al posto di chiome, tronchi e decorazioni
+  // (spenti da filterFor) un cerchio grande ("size-dot") del colore della barra (#size-scale, verde → arancio → rosso)
+  // secondo la posizione della misura dell'albero (sizeKey: cv o hv) fra quelle degli alberi nella finestra, dal più
+  // piccolo al più grande, con i più grandi sopra; senza misura un cerchio grigio più piccolo. Il bordo è bianco,
+  // azzurro per gli alberi sacri. sizeStops = [valore, colore, …] dell'ultimo calcolo (sizeRender)
+  const SIZE_RAMP = [[46, 158, 69], [240, 160, 32], [208, 0, 32]], SIZE_NONE = "#9a9a9a";
+  const sizeColor = f => {                           // colore della barra alla frazione f (0 = più piccolo, 1 = più grande)
+    const x = Math.min(1, Math.max(0, f)) * 2, i = Math.min(1, Math.floor(x)), t = x - i;
+    return `rgb(${SIZE_RAMP[i].map((c, j) => Math.round(c + (SIZE_RAMP[i + 1][j] - c) * t)).join(",")})`;
+  };
+  let sizeStops = null;
+  const applySize = () => {
+    const k = sizeKey();
+    if (!k) return;
+    const has = ["has", k];
+    const v = !sizeStops || !sizeStops.length ? SIZE_NONE
+      : sizeStops.length === 2 ? sizeStops[1] : ["interpolate", ["linear"], ["get", k], ...sizeStops];
+    // raggio in pixel: un po' più grande avvicinandosi; senza misura circa la metà
+    const r = ["interpolate", ["linear"], ["zoom"], ...[[3, 5], [8, 7], [14, 9]].flatMap(([z, px]) => [z, ["case", has, px, px / 2]])];
+    for (const t of TIERS) {
+      const id = "size-dot" + t.suf;
+      map.setPaintProperty(id, "circle-color", ["case", has, v, SIZE_NONE]);
+      map.setPaintProperty(id, "circle-radius", r);
+      map.setPaintProperty(id, "circle-opacity", ["case", has, 1, 0.7]);
+      map.setLayoutProperty(id, "circle-sort-key", ["coalesce", ["get", k], -1]);
+    }
+  };
   const applyCrowns = () => {
     for (const id of CROWN_IDS) {
       const poly = id.startsWith("crown-poly"), k = poly ? "fill" : "circle";
@@ -4327,6 +4385,7 @@ map.on("load", async () => {
   };
 
   let phRender = () => {};                            // vista Foto: vedi sotto, dopo openCard
+  let sizeRender = () => {}, sizeSig = "";            // viste Circonferenza e Altezza: vedi sotto, dopo phRender
   const apply = () => {
     const f = ["all"];
     const tx = document.getElementById("taxon").value;
@@ -4338,10 +4397,12 @@ map.on("load", async () => {
     map.setFilter("stumps", ["all", STUMP, ...rest]);
     map.setFilter("crown-issues", ["all", ISSUE, ...rest]);
     map.setFilter("crown-issues-mid", ["all", ISSUE_MID, ...rest]);
-    for (const id of ["masaf", "masaf-fill", "masaf-shape", "masaf-shape-line", "masaf-hl"])   // alberi MASAF: genere e specie
-      if (map.getLayer(id)) map.setFilter(id, rest.length ? ["all", ...rest] : null);
-    if (map.getLayer("masaf-palm")) map.setFilter("masaf-palm", ["all", PALM, ...rest]);
-    if (map.getLayer("masaf-trunk")) map.setFilter("masaf-trunk", ["all", ["has", "tr"], ...rest]);
+    // alberi MASAF: genere e specie; nelle viste Circonferenza e Altezza nascosti (non hanno le misure di OSM)
+    const mrest = sizeKey() ? [NO_FEATURES, ...rest] : rest;
+    for (const id of ["masaf", "masaf-fill", "masaf-shape", "masaf-shape-line", "masaf-hl"])
+      if (map.getLayer(id)) map.setFilter(id, mrest.length ? ["all", ...mrest] : null);
+    if (map.getLayer("masaf-palm")) map.setFilter("masaf-palm", ["all", PALM, ...mrest]);
+    if (map.getLayer("masaf-trunk")) map.setFilter("masaf-trunk", ["all", ["has", "tr"], ...mrest]);
     // candidati di Fotoshi: con «Tutti gli errori» e con la loro voce; non con un altro errore né con un genere o una
     // specie (non ne hanno)
     if (map.getLayer("fotoshi")) map.setLayoutProperty("fotoshi", "visibility", (!is || is === "fotoshi") && !tx ? "visible" : "none");
@@ -4350,6 +4411,7 @@ map.on("load", async () => {
   };
   const update = () => {
     phRender();                                       // miniature della vista Foto (mappa dei monumentali)
+    sizeRender();                                     // viste Circonferenza e Altezza: scala dei colori della finestra
     renderComp();                                     // scheda Completezza, se aperta
     renderRec();                                      // scheda Alberi da record, se aperta
     if (!current) { document.getElementById("count").textContent = ""; return; }
@@ -4441,7 +4503,7 @@ map.on("load", async () => {
       const p = ft.properties;
       // fuori da zoom 10 si vedono solo i problematici e, da zoom 9, i monumentali
       if (z < ALL_Z && (p.stump || (p.issues === "|" && !(z >= MON_Z && isMon(p))))) continue;
-      if (WORLD && z < FULL_Z && !(p.mz <= Math.floor(z))) continue;   // mappa mondiale: solo gli alberi mostrati
+      if (WORLD && z < FULL_Z && !(p[mzKey()] <= Math.floor(z))) continue;   // mappa mondiale: solo gli alberi mostrati
       if (p.issues !== "|") {                          // quasi tutti gli alberi non hanno errori
         const codes = p.issues.split("|").filter(Boolean);
         codes.forEach(i => inc(I, i));
@@ -4559,7 +4621,7 @@ map.on("load", async () => {
       if (x < w || x > e || y < s || y > n) continue;
       const p = ft.properties;
       if (p.stump) continue;
-      if (WORLD) { if (z < FULL_Z && !(p.mz <= zi)) continue; }
+      if (WORLD) { if (z < FULL_Z && !(p[mzKey()] <= zi)) continue; }
       else if (z < ALL_Z && p.issues === "|" && !(z >= MON_Z && isMon(p))) continue;
       if ((is && !matchIssue(is, p)) || (tx && !matchTaxon(tx, p))) continue;
       fn(p, ft);
@@ -5223,7 +5285,7 @@ map.on("load", async () => {
   });
   // anche i tronchi (singoli e multipli) aprono la scheda: da zoom 16 sono disegnati sopra la chioma
   for (const id of [...CROWN_IDS, ...TIERS.map(t => "crown-palm" + t.suf), ...TIERS.map(t => "trunk" + t.suf), ...TIERS.map(t => "stem" + t.suf),
-    "stumps", "crown-issues", "crown-issues-mid"]) {
+    ...(WORLD ? TIERS.map(t => "size-dot" + t.suf) : []), "stumps", "crown-issues", "crown-issues-mid"]) {
     // il punto dell'albero si prende dai dati caricati (ALL), come per #node= dell'indirizzo (issue #86): la geometria
     // di e.features viene dalle tessere che MapLibre ricava dal GeoJSON, con le coordinate arrotondate alla griglia
     // della tessera (a zoom basso anche di qualche metro), e per le sagome (poligoni) è il punto del clic. Scheda, link
@@ -5316,10 +5378,45 @@ map.on("load", async () => {
     }
     for (const [id, m] of phMarkers) if (!keep.has(id)) { m.remove(); phMarkers.delete(id); }
   };
+  // Viste Circonferenza e Altezza (issue #49): a ogni spostamento le misure (cv o hv) degli alberi disegnati nella
+  // finestra (eachInView: zoom, scelta per zona e filtri dei menu), in ordine; i colori si fissano agli 11 decili, così
+  // il colore dice la posizione nell'ordine e un solo albero enorme non lascia verdi tutti gli altri. Valori uguali in
+  // più decili: un solo punto, con il colore del decile di mezzo. La barra mostra il più piccolo e il più grande.
+  const sizeBox = document.getElementById("size-scale");
+  const fmtM = v => L.sizeM(v.toLocaleString(LOC, { maximumFractionDigits: 1 }));
+  sizeRender = () => {
+    const k = WORLD ? sizeKey() : null;
+    sizeBox.hidden = !k;
+    if (!k) { sizeSig = ""; sizeStops = null; return; }   // i cerchi li spegne filterFor
+    const vals = [];
+    if (current) eachInView(p => { if (p[k] > 0) vals.push(p[k]); });
+    vals.sort((a, b) => a - b);
+    const runs = [];                                   // [valore, frazioni dei decili con quel valore]
+    if (vals.length) for (let i = 0; i <= 10; i++) {
+      const v = vals[Math.round(i / 10 * (vals.length - 1))], last = runs[runs.length - 1];
+      if (last && last[0] === v) last[1].push(i / 10); else runs.push([v, [i / 10]]);
+    }
+    const stops = runs.flatMap(([v, fs]) => [v, sizeColor(runs.length === 1 ? 0.5 : fs.reduce((a, b) => a + b) / fs.length)]);
+    const [lo, , hi] = sizeBox.children;
+    sizeBox.classList.toggle("empty", !vals.length);
+    sizeBox.classList.toggle("one", runs.length === 1);   // un solo valore: barra del colore di mezzo, senza il massimo
+    lo.textContent = vals.length ? fmtM(vals[0]) : L.sizeNone;
+    hi.textContent = runs.length > 1 ? fmtM(vals[vals.length - 1]) : "";
+    sizeBox.title = L.sizeTip(k === "cv", fmtN(vals.length));
+    const sig = k + JSON.stringify(stops);
+    if (sig === sizeSig) return;
+    sizeSig = sig; sizeStops = stops; applySize();
+  };
   if (WORLD) {
     const viewSel = document.getElementById("view");
     viewSel.value = hashView;
-    viewSel.addEventListener("change", () => { hashView = viewSel.value; setHash(); phRender(); });
+    // loadLow: sotto FULL_Z il file ridotto della vista (poi apply); apply: livelli dei cerchi o delle chiome; update
+    // rifà miniature e scala dei colori
+    viewSel.addEventListener("change", () => {
+      hashView = viewSel.value; setHash(); sizeSig = null;
+      if (current) loadLow(current);
+      apply(); updateShapes();
+    });
   }
 
   // Mappa dei monumentali: alberi dell'elenco MASAF non ancora su OpenStreetMap (data/world/masaf.geojson.gz, da
@@ -5500,8 +5597,7 @@ map.on("load", async () => {
     const fullP = Promise.all([getGz(WORLD ? `${BASE}data/world/${slug}.geojson.gz` : `data/regions/${slug}.geojson.gz`), spNamesP])
       .then(([fc]) => fc);   // con i nomi comuni (SP_NAMES) già arrivati, per la scheda aperta dall'indirizzo
     fullP.catch(() => {});
-    if (WORLD) getGz(`${BASE}data/world/${slug}.low.geojson.gz`)
-      .then(low => { if (seq === loadSeq) { map.getSource("trees").setData(markColors(low)); update(); } }).catch(() => {});
+    if (WORLD) { lowFile = null; loadLow(slug); }
     const min = WORLD ? null : await getGz(`data/regions/${slug}.min.geojson.gz`).catch(() => null);
     if (seq !== loadSeq) return;                      // nel frattempo è stata scelta un'altra regione
     taxSel.value = ""; taxSig = "";                   // l'elenco genus/specie dipende dalla regione
@@ -5520,6 +5616,31 @@ map.on("load", async () => {
     if (!min) { apply(); map.getSource("trees-min").setData(reduce(fc)); }
     fitTo(fc.features);
     show(fc, "trees");
+  };
+  // Mappa mondiale: il file ridotto per gli zoom sotto FULL_Z (sorgente "trees") è uno per vista (LOW_FILES di
+  // fetch_world.py): <mappa>.low (Alberi, Foto), .low-circ e .low-height (Circonferenza e Altezza, issue #49), così si
+  // scarica solo quello della vista aperta. Se manca (dati scritti prima) si usa .low con "mz".
+  let lowFile = null;
+  const LOW_OF = { circ: ["low-circ", "mzc"], height: ["low-height", "mzh"] };
+  const loadLow = slug => {
+    const [suf, key] = LOW_OF[hashView] || ["low", "mz"], file = `${slug}.${suf}`;
+    if (file === lowFile) return;
+    lowFile = file;
+    const got = (low, k) => {
+      if (lowFile !== file || current !== slug) return;   // nel frattempo un'altra vista o un'altra mappa
+      map.getSource("trees").setData(markColors(low));
+      lowKey = k; apply();                               // filtri dei livelli e conteggi con la scelta del file
+    };
+    getLow(file).then(low => got(low, key))
+      .catch(() => suf === "low" ? null : getLow(`${slug}.low`).then(low => got(low, "mz")))
+      .catch(() => {});
+  };
+  // file ridotti già scaricati: tornando a una vista non si riscaricano (quelli non trovati si richiedono la volta dopo)
+  const lowCache = new Map();
+  const getLow = file => {
+    if (!lowCache.has(file)) lowCache.set(file, getGz(`${BASE}data/world/${file}.geojson.gz`)
+      .catch(e => { lowCache.delete(file); throw e; }));
+    return lowCache.get(file);
   };
   const selectRegion = slug => {
     closeCard();
