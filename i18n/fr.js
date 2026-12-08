@@ -108,6 +108,7 @@ window.DENDROSM_I18N = {
         height: k => `${k("height")} : en mètres, du sol au point le plus haut du houppier (ex. height=12). Se mesure avec un hypsomètre, un clinomètre ou un télémètre laser.`,
         circumference: k => `${k("circumference")} : circonférence du tronc en mètres, mesurée à 1,30 m du sol avec un mètre ruban (ex. circumference=2.4). Un arbre avec ${k("diameter")} compte aussi.`,
         diameter_crown: k => `${k("diameter_crown")} : diamètre du houppier en mètres (ex. diameter_crown=8). Se mesure au sol, d'un bord à l'autre du houppier en passant par le tronc.`,
+        // TODO check "cp/tips/photo": the English text changed and is now: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, fotoshi:photo=* (or image:fotoshi=* or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist. The colours of the bar tell the licence of the tree's best photo: green an open licence (Commons, Panoramax, Fotoshi, iNaturalist with CC0, CC BY or CC BY-SA), yellow an unknown licence (${k("image")} with the address of another site), orange a non-open licence (iNaturalist with CC BY-NC or similar). The tree card and the gallery show only photos with an open licence. Tapping the yellow or orange part, or its entry below the bar, highlights those trees.`
         photo: k => `Une photo de l'arbre : ${k("wikimedia_commons")} (File:… ou Category:…), ${k("panoramax")}, fotoshi:photo=* (ou image:fotoshi=* ou fotoshi=*) ou ${k("image")}. La photo (P18) de l'élément Wikidata de ${k("wikidata")} compte aussi, et une photo iNaturalist avec licence ouverte (CC0, CC BY ou CC BY-SA) d'une observation dans ref:inaturalist.org=* ou liée à l'arbre dans iNaturalist.` } },
     rec: "Arbres records",
     rc: { names: { height: "Le plus haut", trunk: "Tronc le plus épais", slender: "Le plus élancé", stocky: "Le plus trapu", crown: "Houppier le plus large", oldest: "Le plus vieux", elevation: "Altitude la plus haute", isolated: "Le plus isolé" },
@@ -464,10 +465,12 @@ window.DENDROSM_I18N = {
       leaf_cycle: "Valeurs documentées : deciduous, semi_deciduous, evergreen, semi_evergreen.",
       leaf_type_mismatch: "Comparaison avec la liste des espèces du Wiki OSM ou, si l'espèce n'y est pas, avec la liste des genres. Pour les palmiers (Arecaceae), palm et broadleaved sont valables tous les deux ; palm est admis aussi pour les plantes à l'aspect de palmier (Yucca, Cordyline, Dracaena, Cycas, Musa…), pas pour les autres feuillus. Pour Tamarix, needleleaved et broadleaved sont valables, pour Cycas aussi palm. Avec leaf_type=palm, le genre est pris aussi dans taxon.",
       leaf_cycle_mismatch: "Comparaison avec la liste des espèces du Wiki OSM ou, si l'espèce n'y est pas, avec la liste des genres. Les valeurs semi_ valent comme les pleines.",
+      // TODO check "why/link_format": the English text changed and is now: "wikidata needs a QID (Q…), wikimedia_commons a Commons title rather than the address of the page (File:… with the file extension, such as .jpg, or Category:…), written without characters encoded as in an address (%22…), panoramax a UUID, image a single http(s) address or a single Commons file (File:…); a Commons address goes without parameters (?uselang=…)."
       link_format: "wikidata attend un QID (Q…), wikimedia_commons un titre de Commons et pas l'adresse de la page (File:… avec l'extension du fichier, comme .jpg, ou Category:…), panoramax un UUID, image une seule adresse http(s) ou un seul fichier de Commons (File:…).",
       website_wikipedia: "website=* ou url=* avec l'adresse d'un article de Wikipédia : pour les articles il y a le tag wikipedia=*, qui désigne l'article de l'arbre individuel.",
       broken_link: "Sont signalés : pages 404 ou 410, sites qui n'existent plus et fichiers absents de Commons. Ne sont pas signalés 403, 429, erreurs de serveur et dépassements de délai, qui sont souvent des blocages à l'encontre des programmes automatiques.",
       commons_far: "Les coordonnées du fichier de Commons relié (wikimedia_commons ou image) sont à plus de 500 m de l'arbre. On utilise la position du sujet si le fichier l'indique, sinon la position de prise de vue.",
+      // TODO check "why/monument_denotation": the English text changed and is now: "ref:masaf, ref:rami, ref:monumentaltrees, ref:CRFOP, ref:gid, ref:usop, heritage:operator=icnf or anf, monumentaltrees.com pages and Wikidata items with a monumentaltrees.com ID (P9704) or instance of monumental tree (Q811534) or that are a tree with a heritage designation (P1435) indicate a monumental tree, which in OSM has denotation=natural_monument. monument=tree without denotation=natural_monument is reported too, alone or with another source. On tree stumps ref:CRFOP and ref:gid are not reported."
       monument_denotation: "ref:masaf, ref:rami, ref:monumentaltrees, ref:CRFOP, ref:gid, ref:usop, heritage:operator=icnf ou anf, les fiches de monumentaltrees.com et les éléments Wikidata avec l'identifiant de monumentaltrees.com (P9704) ou instance de plante monumentale (Q811534) ou avec une protection (P1435) indiquent un arbre monumental, qui dans OSM a denotation=natural_monument. monument=tree sans denotation=natural_monument est aussi signalé, seul ou avec une autre source. Sur les souches, ref:CRFOP et ref:gid ne sont pas signalés.",
       register_country: "Tags des registres nationaux d'arbres monumentaux : ref:masaf, masaf:criteria et ref:rami (Italie), ref:icnf et heritage:operator=icnf (Portugal), heritage:operator=anf (Luxembourg), ref:CRFOP et ref:gid (Pologne), ref:usop (Tchéquie). Signalés sur les arbres des régions d'autres pays.",
       masaf_criteria: "Codes admis : a–g, a1, a2, a2.1, a2.2, a2.3, séparés par des virgules sans espaces.",
@@ -728,7 +731,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "inat/intro": (sp, field, acc) => `Observations of <i>${sp}</i> on iNaturalist without the field “${field}”, with a public location and a known accuracy of up to ${acc} m. An observation no longer appears when the field contains the link of the node.`,
     // TODO translate
-    "inat/noRegion": "Choose a region: the observations are shown only in the covered regions. The regions with observations to link have the colour of the most accurate one with a tree of the species nearby (red when none has one; green when the colour has not been worked out yet), those without are grey.",
+    "inat/noRegion": "Choose a region: the observations are shown only in the covered regions. The regions with observations to link have the colour of the most accurate one with a tree of the species nearby (red when none has one; green when the colour has not been worked out yet), those without are grey. The regions with an observation already in ref:inaturalist.org of a tree are blue, with a star.",
     // TODO translate
     "inat/topTitle": "Regions with the most observations to link",
     // TODO translate
@@ -746,7 +749,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "inat/refShort": id => `node ${id}`,
     // TODO translate
-    "inat/clusterHint": "The circles with a number group the observations to link (from the counts), in the colour of the most accurate one with a tree of the species nearby (red when none has one): a click zooms in.",
+    "inat/clusterHint": "The circles with a number group the observations to link (from the counts), in the colour of the most accurate one with a tree of the species nearby (red when none has one): a click zooms in. The stars stay out of the circles.",
     // TODO translate
     "inat/tip": (name, n) => `${name} · ${n === 1 ? "1 observation" : `${fmtN(n)} observations`} to link`,
     // TODO translate
@@ -869,7 +872,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "fsTitle": "Tree photographed on Fotoshi",
     // TODO translate
-    "fsNote": "There is no tree on OpenStreetMap within 15 m of this point. Check the location and the nearby trees before adding it.",
+    "fsNote": "According to Fotoshi, there is no tree on OpenStreetMap near this point. Check the location and the nearby trees before adding it.",
     // TODO translate
     "fsReview": "Review and add to OSM",
     // TODO translate
@@ -879,7 +882,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "rows/access": "Access",
     // TODO translate
-    "access/yes": "open",
+    "access/yes": "public",
     // TODO translate
     "access/permissive": "open with the owner's permission",
     // TODO translate
@@ -1122,10 +1125,7 @@ window.DENDROSM_I18N = {
     "why/min_height": "For a tree on a roof or a terrace, min_height is the height of its base above the ground and height that of its top: the tree is height − min_height tall, and min_height is less than height (OSM wiki, Key:min_height). With these values height is used as it is written.",
     // TODO translate
     "issue/min_height": (mh, h) => `min_height=${mh} equal to or greater than height=${h}`,
-    
-    // ---- Added in English on 2026-12-07 by scripts/i18n_missing.py: replace the English text with the translation ----
 
-    "inat/skipValues/seedling": "la photo montre un semis spontané, pas encore un arbre, qui n'est généralement pas cartographié (un jeune arbre planté avec un tuteur peut être cartographié et relié).",
     "modeSwitch": "Changer de carte",
     "modeName/qa": "Contrôle qualité",
     "modeName/monumental": "Arbres monumentaux",
@@ -1137,4 +1137,62 @@ window.DENDROSM_I18N = {
     "modeDesc/everydoor": "Pour cartographier les arbres sur le terrain",
     "cmp/liberty": ["Statue", "de la Liberté"],
     "cmp/ref/liberty": a => `la Statue de la Liberté, haute de ${a} avec son piédestal`,
+
+    // ---- Added in English on 2026-12-08 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "cp/lics": ["open licence", "unknown licence", "non-open licence"],
+    // TODO translate
+    "cp/licTitle": ["", "Highlight on the map the trees with photos of unknown licence only", "Highlight on the map the trees with photos of non-open licence only"],
+    // TODO translate
+    "cp/hlLic": ["", "Highlighted: photos of unknown licence", "Highlighted: photos of non-open licence"],
+    // TODO translate
+    "cp/photoOn": host => `Photo on ${host}`,
+    // TODO translate
+    "cp/hlAccess": "Highlighted: no access=*",
+    // TODO translate
+    "cp/accs": ["open to all", "limited or other", "closed"],
+    // TODO translate
+    "cp/accTitle": ["Highlight on the map the trees open to all", "Highlight on the map the trees with limited access or another value", "Highlight on the map the trees closed to the public"],
+    // TODO translate
+    "cp/hlAcc": ["Highlighted: open to all", "Highlighted: limited access or other", "Highlighted: closed to the public"],
+    // TODO translate
+    "cp/tips/access": k => `${k("access")}: who can reach the tree, for example yes (everyone), private (only with the owner's permission), customers (customers only). A tree without ${k("access")} inside an area (park, garden, property) that has it counts too: the area's value applies, or its ${k("foot")}, as in the «Access» row of the tree card. The colours of the bar tell the value: green open to all (yes, permissive, public, designated), yellow other values (customers, residents, several values together…), orange closed (private, no). Tapping a part of the bar, or its entry below, highlights those trees.`,
+    // TODO translate
+    "viewTrees": "View: trees",
+    // TODO translate
+    "viewPhotos": "View: photos",
+    // TODO translate
+    "viewCirc": "View: circumference",
+    // TODO translate
+    "viewHeight": "View: height",
+    // TODO translate
+    "phCount": n => n === 1 ? "1 photo" : `${fmtN(n)} photos`,
+    // TODO translate
+    "sizeNone": "No measurements in view",
+    // TODO translate
+    "sizeTip": (circ, n) => `Circle colour: ${circ ? "circumference" : "height"} of the tree, from the smallest (green) to the largest (red) among the ${n} trees with this measurement in view. Smaller grey circles: trees without the measurement or with a measurement flagged as an error. Light blue border: sacred tree.`,
+    // TODO check "inat/skipValues/sapling": the English text changed and is now: "the photo shows a self-sown sapling, not yet a tree, which is usually not mapped (a young tree planted with a stake is mapped instead, and can be linked)." (it was "inat/skipValues/seedling", with "seedling" in place of "sapling")
+    "inat/skipValues/sapling": "la photo montre un semis spontané, pas encore un arbre, qui n'est généralement pas cartographié (un jeune arbre planté avec un tuteur peut être cartographié et relié).",
+    // TODO translate
+    "langSwitch": "Language and units",
+    // TODO translate
+    "hint/wdNoNode": (qs, k) => `On Wikidata ${k > 1 ? `the items ${qs} have` : `the item ${qs} has`} no “OpenStreetMap node ID” (P11693): the number of this node could be added there.`,
+    // TODO translate
+    "issueOpts/species_lang_mismatch": "species:xx points to another species or genus",
+    // TODO translate
+    "issueOpts/wikidata_other_node": "wikidata item linked to another node",
+    // TODO translate
+    "issueOpts/wikidata_links_node": "Wikidata item giving the node not in wikidata",
+    // TODO translate
+    "why/species_lang_mismatch": "The name in a language (species:it, species:pl…) is the common name of a species or genus, and species=* points to another species or genus.",
+    // TODO translate
+    "why/wikidata_other_node": "The item of wikidata=* is a tree, no other node of the region has the same wikidata, and on Wikidata its “OpenStreetMap node ID” (P11693) gives another node, not this one.",
+    // TODO translate
+    "why/wikidata_links_node": "A Wikidata item that is a tree gives this node in “OpenStreetMap node ID” (P11693), and on OSM wikidata is missing or has another value. No “Fix with JOSM”: Wikidata data is not copied to OSM without checking its legal status.",
+    // TODO translate
+    "issue/wikidata_other_node": (q, ns) => `wikidata=${q}: on Wikidata the item has ${ns.length > 1 ? "nodes" : "node"} ${ns.join(", ")} as “OpenStreetMap node ID”, not this one`,
+    // TODO translate
+    "issue/wikidata_links_node": (q, other) => `On Wikidata ${q} has this node as “OpenStreetMap node ID”; on OSM ${other ? "wikidata has another value" : "wikidata is missing"}`,
+    // TODO translate
+    "issue/species_lang_mismatch": (rows, sp) => `${rows.map(([kv, n]) => `${kv} is the common name of ${n}`).join("; ")}, but species=${sp}`,
 };
