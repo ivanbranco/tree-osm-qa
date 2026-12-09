@@ -3589,11 +3589,22 @@ def genus_words(g):
     return words
 
 
+def list_species_name(name):
+    """Nome della lista wiki di un sinonimo di whitelist.json (Sorbus intermedia -> Hedlundia intermedia); il nome
+    stesso se non è un sinonimo o se è il sinonimo di una sottospecie (Betula platyphylla: species e taxon:subspecies
+    li propone hint_sy)."""
+    n = norm_species(name)
+    if n in SYNONYMS and n not in SYNONYM_SSP:
+        return SPECIES_BIN.get(binomial(SYNONYMS[n]), name)
+    return name
+
+
 def genus_species(g):
     """Specie della lista wiki (con il nome scritto come nella lista) che un genus di più parole nomina: genere ed
     epiteto, con l'epiteto anche maiuscolo, seguiti da niente o dal solo autore del nome (genus=Cedrus Libani A. Rich.
-    -> Cedrus libani, genus=Quercus robur -> Quercus robur). None con più valori, con altro dopo l'epiteto (cultivar,
-    varietà) o se genere ed epiteto non sono una specie della lista."""
+    -> Cedrus libani, genus=Quercus robur -> Quercus robur). Per i sinonimi il nome della lista (genus=Sorbus
+    intermedia -> Hedlundia intermedia). None con più valori, con altro dopo l'epiteto (cultivar, varietà) o se genere
+    ed epiteto non sono una specie della lista."""
     if not g or ";" in g:
         return None
     w = name_words(g)   # senza il segno di ibrido (Platanus × hispanica)
@@ -3604,7 +3615,7 @@ def genus_species(g):
         full = f"{w[0]} {w[1].casefold()} {' '.join(w[2:])}"
         if (species_without_author(full) or "").split() != [w[0], w[1].casefold()] or species_author_uncertain(full):
             return None
-    return name
+    return list_species_name(name)
 
 
 # genus scritto male (genus_typo, voce 3.14): una lettera di differenza da un genere noto, due per i nomi di almeno 9
@@ -4600,9 +4611,10 @@ def checks(t, pos, osm_id=None):
     if gw is not None and len(gw) > 1:
         # g_sp: la specie della lista wiki che genus nomina (genus=Cedrus Libani A. Rich. -> Cedrus libani), se species
         # manca o dice la stessa specie: la correzione con JOSM toglie genus e, se manca, aggiunge species (con
-        # species:wikidata, leaf_type e leaf_cycle che mancano: gs_wd, gs_lt, gs_lc)
+        # species:wikidata, leaf_type e leaf_cycle che mancano: gs_wd, gs_lt, gs_lc). Per i sinonimi il nome della lista
+        # (genus=Sorbus intermedia -> Hedlundia intermedia); species con un sinonimo dello stesso nome vale come la stessa
         gsp, sp0 = genus_species(gf), str(sp or "").strip()
-        if gsp and sp0 and binomial(sp0) != binomial(gsp):
+        if gsp and sp0 and binomial(list_species_name(SPECIES_BIN.get(binomial(sp0), sp0))) != binomial(gsp):
             gsp = None
         flag("genus", **({"g_sp": gsp} if gsp else {}))
         if gsp and not sp0:
