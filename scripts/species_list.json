@@ -1,5 +1,5 @@
 {
-"count": 795,
+"count": 885,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -53,6 +53,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q1204865"
 },
+"Abies homolepis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1166864"
+},
 "Abies kawakamii": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -68,10 +73,20 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q978755"
 },
+"Abies nebrodensis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q657812"
+},
 "Abies nordmanniana": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q148920"
+},
+"Abies numidica": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q2004978"
 },
 "Abies pindrow": {
 "leaf_cycle": "evergreen",
@@ -153,10 +168,25 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q766133"
 },
+"Acer carpinifolium": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q284462"
+},
 "Acer circinatum": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q568923"
+},
+"Acer cissifolium": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q481767"
+},
+"Acer coriaceifolium": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q6666037"
 },
 "Acer davidii": {
 "leaf_cycle": "deciduous",
@@ -198,10 +228,20 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q19607254"
 },
+"Acer heldreichii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q601203"
+},
 "Acer henryi": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q608412"
+},
+"Acer hyrcanum": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q805008"
 },
 "Acer japonicum": {
 "leaf_cycle": "deciduous",
@@ -243,6 +283,21 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q9578380"
 },
+"Acer oblongum": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q4673169"
+},
+"Acer obtusifolium": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2777832"
+},
+"Acer oliverianum": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q3205552"
+},
 "Acer opalus": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -283,6 +338,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q161364"
 },
+"Acer rufinerve": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q285744"
+},
 "Acer saccharinum": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -292,6 +352,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q214733"
+},
+"Acer sempervirens": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q6666037"
 },
 "Acer spicatum": {
 "leaf_cycle": "deciduous",
@@ -367,6 +432,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q150691"
+},
+"Aesculus turbinata": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1132580"
 },
 "Aesculus × carnea": {
 "leaf_cycle": "deciduous",
@@ -518,6 +588,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q161702"
 },
+"Araucaria angustifolia": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q899179"
+},
 "Araucaria araucana": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -542,6 +617,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q41068995"
+},
+"Aria latifolia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q140811437"
 },
 "Aria torminalis": {
 "leaf_cycle": "deciduous",
@@ -588,6 +668,21 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q227763"
 },
+"Betula luminifera": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q4085303"
+},
+"Betula maximowicziana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1623892"
+},
+"Betula medwediewii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1333171"
+},
 "Betula nana": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -632,6 +727,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q930814"
+},
+"Betula × caerulea": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q882289"
 },
 "Brachychiton populneus": {
 "leaf_cycle": "evergreen",
@@ -688,6 +788,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q936355"
 },
+"Carya aquatica": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q5047664"
+},
 "Carya cordiformis": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -738,6 +843,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q22699"
 },
+"Castanopsis fargesii": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q11110842"
+},
 "Casuarina cunninghamiana": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -747,6 +857,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q163831"
+},
+"Catalpa bungei": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q11120066"
 },
 "Catalpa ovata": {
 "leaf_cycle": "deciduous",
@@ -793,10 +908,45 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q255375"
 },
+"Celtis biondii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q6146290"
+},
+"Celtis bungeana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1009478"
+},
+"Celtis jessoensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q847488"
+},
+"Celtis koraiensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1784359"
+},
 "Celtis occidentalis": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q470006"
+},
+"Celtis sinensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q706339"
+},
+"Celtis tenuifolia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q5058587"
+},
+"Cephalotaxus fortunei": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1439142"
 },
 "Cephalotaxus harringtonia": {
 "leaf_cycle": "evergreen",
@@ -817,6 +967,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q2452407"
+},
+"Cercis chinensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q12955905"
 },
 "Cercis siliquastrum": {
 "leaf_cycle": "deciduous",
@@ -858,6 +1013,16 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q158722"
 },
+"Citrus cavaleriei": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q15395690"
+},
+"Citrus trifoliata": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q15390761"
+},
 "Citrus × aurantium": {
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
@@ -867,6 +1032,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
 "wikidata": "Q500"
+},
+"Cladrastis delavayi": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15528900"
 },
 "Cladrastis kentukea": {
 "leaf_cycle": "deciduous",
@@ -902,6 +1072,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q5788662"
+},
+"Cornus controversa": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q926249"
 },
 "Cornus drummondii": {
 "leaf_cycle": "deciduous",
@@ -958,10 +1133,20 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q289855"
 },
+"Corylus americana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q468659"
+},
 "Corylus avellana": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q124969"
+},
+"Corylus chinensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1073905"
 },
 "Corylus colurna": {
 "leaf_cycle": "deciduous",
@@ -977,6 +1162,16 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q11076697"
+},
+"Corylus maxima": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1801446"
+},
+"Corylus × colurnoides": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15378154"
 },
 "Corymbia maculata": {
 "leaf_cycle": "evergreen",
@@ -1007,6 +1202,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q631650"
+},
+"Crataegus ambigua": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2080746"
 },
 "Crataegus aprica": {
 "leaf_cycle": "deciduous",
@@ -1188,6 +1388,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q5182576"
 },
+"Crataegus pinnatifida": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1141735"
+},
 "Crataegus pruinosa": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -1238,6 +1443,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q5182587"
 },
+"Crataegus submollis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2081113"
+},
 "Crataegus succulenta": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -1268,6 +1478,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q4095578"
 },
+"Crataegus venusta": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q17247182"
+},
 "Crataegus viridis": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -1288,6 +1503,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q1693676"
 },
+"Crataegus × lobata": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q21369854"
+},
 "Crataegus × media": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -1298,6 +1518,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q147388"
 },
+"Cunninghamia konishii": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q2782566"
+},
 "Cunninghamia lanceolata": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -1307,6 +1532,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q917216"
+},
+"Cupressus chengiana": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q138044"
 },
 "Cupressus sempervirens": {
 "leaf_cycle": "evergreen",
@@ -1337,6 +1567,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q771101"
+},
+"Diospyros rhombifolia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15246108"
 },
 "Dracaena draco": {
 "leaf_cycle": "evergreen",
@@ -1393,10 +1628,20 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q955858"
 },
+"Eucalyptus parvula": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q5405662"
+},
 "Eucalyptus sideroxylon": {
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
 "wikidata": "Q2667019"
+},
+"Eucommia ulmoides": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q131528"
 },
 "Euonymus europaeus": {
 "leaf_cycle": "deciduous",
@@ -1473,6 +1718,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q1439079"
 },
+"Firmiana simplex": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q776705"
+},
 "Frangula alnus": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -1488,10 +1738,35 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q518949"
 },
+"Fraxinus bungeana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q923901"
+},
+"Fraxinus chinensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2883428"
+},
 "Fraxinus excelsior": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q156907"
+},
+"Fraxinus lanuginosa": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1147634"
+},
+"Fraxinus latifolia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1581524"
+},
+"Fraxinus mandshurica": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1357301"
 },
 "Fraxinus ornus": {
 "leaf_cycle": "deciduous",
@@ -1502,6 +1777,21 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q161164"
+},
+"Fraxinus quadrangulata": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q882296"
+},
+"Fraxinus velutina": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q258068"
+},
+"Fraxinus xanthoxyloides": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q383086"
 },
 "Garrya elliptica": {
 "leaf_cycle": "evergreen",
@@ -1543,6 +1833,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q3108643"
 },
+"Gymnocladus chinensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15238052"
+},
 "Gymnocladus dioicus": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -1567,6 +1862,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q139936592"
+},
+"Hemiptelea davidii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q4135152"
 },
 "Hesperocyparis abramsiana": {
 "leaf_cycle": "evergreen",
@@ -1622,6 +1922,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q17248463"
+},
+"Idesia polycarpa": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q3147858"
 },
 "Ilex ambigua": {
 "leaf_cycle": "deciduous",
@@ -1748,10 +2053,20 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q630288"
 },
+"Juglans major": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1711441"
+},
 "Juglans mandshurica": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q311361"
+},
+"Juglans microcarpa": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q291675"
 },
 "Juglans nigra": {
 "leaf_cycle": "deciduous",
@@ -1768,6 +2083,16 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q958336"
 },
+"Juglans × bixbyi": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q21370127"
+},
+"Juniperus chinensis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q157697"
+},
 "Juniperus communis": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -1778,15 +2103,40 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q4299557"
 },
+"Juniperus sabina": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q148630"
+},
 "Juniperus scopulorum": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q533674"
 },
+"Juniperus thurifera": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1510186"
+},
 "Juniperus virginiana": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q157522"
+},
+"Juniperus × pfitzeriana": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q17165418"
+},
+"Kalopanax septemlobus": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15548174"
+},
+"Keteleeria fortunei": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q311957"
 },
 "Koelreuteria bipinnata": {
 "leaf_cycle": "deciduous",
@@ -1858,6 +2208,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q734085"
 },
+"Larix × marschlinsii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "needleleaved",
+"wikidata": "Q21177790"
+},
 "Laurus nobilis": {
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
@@ -1877,6 +2232,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
 "wikidata": "Q732933"
+},
+"Liquidambar acalycina": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15236930"
 },
 "Liquidambar formosana": {
 "leaf_cycle": "deciduous",
@@ -1907,6 +2267,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q92393421"
+},
+"Lithocarpus edulis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q150341"
 },
 "Livistona chinensis": {
 "leaf_cycle": "evergreen",
@@ -2878,6 +3243,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q162829"
 },
+"Prunus × blireana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q145394"
+},
 "Prunus × fruticans": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3138,6 +3508,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q854714"
 },
+"Quercus crassifolia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": null
+},
 "Quercus douglasii": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3157,6 +3532,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
 "wikidata": "Q3009480"
+},
+"Quercus faginea": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2432250"
 },
 "Quercus falcata": {
 "leaf_cycle": "deciduous",
@@ -3192,6 +3572,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q3815753"
+},
+"Quercus glauca": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q714124"
 },
 "Quercus graciliformis": {
 "leaf_cycle": "deciduous",
@@ -3243,6 +3628,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q4111870"
 },
+"Quercus ithaburensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2739106"
+},
 "Quercus kelloggii": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3258,10 +3648,20 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q2586757"
 },
+"Quercus lanata": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q4112167"
+},
 "Quercus laurifolia": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q4112143"
+},
+"Quercus libani": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1488985"
 },
 "Quercus lobata": {
 "leaf_cycle": "deciduous",
@@ -3272,6 +3672,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q1633311"
+},
+"Quercus macranthera": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1105707"
 },
 "Quercus macrocarpa": {
 "leaf_cycle": "deciduous",
@@ -3298,6 +3703,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q4112180"
 },
+"Quercus mongolica": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1367359"
+},
 "Quercus montana": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3307,6 +3717,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q2611816"
+},
+"Quercus myrsinifolia": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q1075985"
 },
 "Quercus myrtifolia": {
 "leaf_cycle": "evergreen",
@@ -3358,6 +3773,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q783224"
 },
+"Quercus phillyreoides": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q28811747"
+},
 "Quercus polymorpha": {
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
@@ -3397,6 +3817,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
 "wikidata": "Q980721"
+},
+"Quercus serrata": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q847209"
 },
 "Quercus shumardii": {
 "leaf_cycle": "deciduous",
@@ -3443,6 +3868,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q3768906"
 },
+"Quercus trojana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1914703"
+},
 "Quercus turbinella": {
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
@@ -3478,10 +3908,30 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q3009812"
 },
+"Quercus × heterophylla": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q11832170"
+},
 "Quercus × hispanica": {
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
 "wikidata": "Q15337558"
+},
+"Quercus × kewensis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q21370449"
+},
+"Quercus × libanerris": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q21370450"
+},
+"Quercus × turneri": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1325491"
 },
 "Quercus × undulata": {
 "leaf_cycle": "deciduous",
