@@ -1,65 +1,65 @@
 {
  "regions": {
   "monumental": {
-   "count": 95334,
-   "errors": 7705,
-   "implicit": 752,
-   "masaf": 3725,
+   "count": 95532,
+   "errors": 8197,
+   "implicit": 948,
+   "masaf": 3968,
    "masaf_regions": {
     "abruzzo": [
-     1,
+     0,
      323
     ],
     "basilicata": [
-     2,
+     1,
      191
     ],
     "calabria": [
-     13,
+     5,
      145
     ],
     "campania": [
-     6,
+     2,
      409
     ],
     "emilia-romagna": [
-     27,
+     16,
      133
     ],
     "friuli-venezia-giulia": [
-     115,
+     113,
      571
     ],
     "lazio": [
-     11,
+     8,
      210
     ],
     "liguria": [
-     48,
+     43,
      147
     ],
     "lombardia": [
-     190,
+     70,
      497
     ],
     "marche": [
-     27,
+     17,
      121
     ],
     "molise": [
-     6,
+     3,
      176
     ],
     "piemonte": [
-     192,
+     164,
      400
     ],
     "puglia": [
-     14,
+     8,
      290
     ],
     "sardegna": [
-     20,
+     15,
      428
     ],
     "sicilia": [
@@ -75,24 +75,25 @@
      137
     ],
     "umbria": [
-     42,
+     16,
      190
     ],
     "valle-d-aosta": [
-     13,
+     5,
      118
     ],
     "veneto": [
-     196,
+     194,
      292
     ]
    },
-   "masaf_size": 76,
+   "masaf_size": 77,
    "masaf_total": 5120,
    "masaf_version": "XI Aggiornamento, d.d.g. n. 604852 del 03/11/2026",
    "name": "Alberi monumentali",
-   "sha1": "9489bf6e0046ef521a766504383107f2ba13ffd2",
-   "updated": "2026-12-08T22:32:27Z"
+   "sha1": "c2d39913259eb12c3867b6b81172d45f07fe44d5",
+   "updated": "2026-12-09T16:42:28Z",
+   "wikidata": 10922
   }
  }
 }

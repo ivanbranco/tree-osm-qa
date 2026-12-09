@@ -2573,6 +2573,22 @@
 "en": "https://en.wikipedia.org/wiki/Chandelier_Tree"
 }
 },
+"Q106188982": {
+"coords": [
+[
+18.238,
+46.083472222
+]
+],
+"heritage": [],
+"image": "2019 The Almond Tree of the Snowy Hill in Pécs HU.jpg",
+"mon": true,
+"osm": [],
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
 "Q106230427": {
 "coords": [
 [
@@ -23486,14 +23502,14 @@
 ],
 "heritage": [
 [
-"natural monument in Germany",
-"natural monument in Germany",
-"Q21573182"
-],
-[
 "single natural monument in Thuringia",
 "single natural monument in Thuringia",
 "Q119494134"
+],
+[
+"natural monument in Germany",
+"natural monument in Germany",
+"Q21573182"
 ]
 ],
 "image": "Angerlinde Neustadt.jpg",
@@ -109756,6 +109772,30 @@
 "tree": true,
 "wp": {}
 },
+"Q55743195": {
+"coords": [
+[
+7.324854307,
+45.739166304
+]
+],
+"heritage": [
+[
+"Dichiarazione di notevole interesse pubblico",
+"Dichiarazione di notevole interesse pubblico",
+"Q55713838"
+]
+],
+"image": "2068AostaTiglioSOrso.jpg",
+"mon": true,
+"osm": [],
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {
+"it": "https://it.wikipedia.org/wiki/Tiglio_di_Sant%27Orso"
+}
+},
 "Q55743196": {
 "coords": [
 [
@@ -123869,6 +123909,30 @@
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Sobreiro_Monumental"
 }
+},
+"Q98444750": {
+"coords": [
+[
+-7.0863,
+40.9329
+]
+],
+"heritage": [
+[
+"Árvore de Interesse Público",
+"Tree of Public Interest",
+"Q52062847"
+]
+],
+"image": "",
+"mon": true,
+"osm": [],
+"taxa": [
+"Q156137"
+],
+"taxon": false,
+"tree": true,
+"wp": {}
 },
 "Q98444755": {
 "coords": [
