@@ -982,6 +982,41 @@ def update_wd_masaf():
     WD_MASAF_FILE.write_text(json.dumps(WD_MASAF, indent=0, sort_keys=True) + "\n", encoding="utf-8")
 
 
+# Le due query fisse (update_wd_nodes, update_wd_masaf) non dipendono dalla regione: main le fa partire in un thread
+# mentre scarica la prima regione da Overpass (start_wd_prefetch), così le attese dopo un 429 di Wikidata passano
+# durante il download invece di fermare la corsa. update_wikidata_cache aspetta che finiscano (wait_wd_prefetch) prima
+# di fare le sue query: niente richieste a Wikidata in parallelo.
+WD_PREFETCH = None
+
+
+def start_wd_prefetch(masaf):
+    """Avvia in un thread update_wd_nodes e, se masaf, update_wd_masaf."""
+    global WD_PREFETCH
+
+    def run():
+        update_wd_nodes()
+        if masaf:
+            update_wd_masaf()
+    ex = concurrent.futures.ThreadPoolExecutor(1)
+    WD_PREFETCH = ex.submit(run)
+    ex.shutdown(wait=False)
+
+
+def wait_wd_prefetch():
+    """Aspetta la fine delle query avviate da start_wd_prefetch (se ci sono)."""
+    global WD_PREFETCH
+    if WD_PREFETCH is None:
+        return
+    t0 = time.time()
+    try:
+        WD_PREFETCH.result()
+    except Exception as e:   # le due funzioni gestiscono già i loro errori: qui solo l'imprevisto
+        warn(f"Wikidata: query iniziali non riuscite ({str(e)[:150]})")
+    WD_PREFETCH = None
+    if (waited := time.time() - t0) >= 1:
+        print(f" Wikidata: attese {waited:.0f} s per le query iniziali")
+
+
 def update_wikidata_cache(elements):
     """Chiede a Wikidata i dati dei QID usati dalla regione: per wikidata=* (alberi) se è un taxon,
     coordinate, immagine, specie (P10241), tutela (P1435), voci di Wikipedia, id di monumentaltrees.com (P9704) e se è
@@ -995,7 +1030,8 @@ def update_wikidata_cache(elements):
     todo_items = sorted(wd)
     WD_USES.clear()
     WD_USES.update(collections.Counter(q for t in tags for q in qids(t, "wikidata")))
-    update_wd_nodes()
+    wait_wd_prefetch()   # query fisse partite all'inizio della corsa (main)
+    update_wd_nodes()    # se non sono partite prima: qui (una volta per esecuzione)
     if any("ref:masaf" in t for t in tags):   # check wikidata_masaf
         update_wd_masaf()
     ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon ?tr ?tcl ?osmn WHERE { "
@@ -6911,6 +6947,10 @@ def main(argv):
                                else all_but_recent(regions_index) if x == "all-but-recent"
                                else groups.get(x) or [by_slug[x]])}.values())
     ok = True
+    # query fisse di Wikidata in parallelo al download della prima regione (MASAF solo se c'è una regione italiana;
+    # negli altri casi update_wikidata_cache la fa se trova ref:masaf)
+    if todo:
+        start_wd_prefetch(any(r.get("iso", "").startswith("IT") for r in todo))
     for i, region in enumerate(todo, 1):
         print(f"== {region['name']} ({i}/{len(todo)})", flush=True)
         ok &= update_region(region, regions_index)
