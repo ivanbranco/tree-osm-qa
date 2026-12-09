@@ -1,5 +1,5 @@
 {
-  "_note": "Valori di source=* che indicano un import di alberi (issue #2), per i consigli della scheda. Il confronto ignora maiuscole, spazi ai lati e la barra finale; con più valori separati da ';' basta uno. undocumented: import senza documentazione; documented: valore -> pagina della wiki OSM che documenta l'import.",
+  "_note": "Import di alberi (issue #2), per i consigli della scheda. undocumented e documented: valori di source=*; il confronto ignora maiuscole, spazi ai lati e la barra finale; con più valori separati da ';' basta uno. undocumented: import senza documentazione; documented: valore -> pagina della wiki OSM che documenta l'import. documented_ref: chiavi di riferimento messe da un import documentato che non scrive source=* sugli alberi (basta che la chiave ci sia) -> pagina della wiki.",
   "undocumented": [
     "Comune Bolzano SIT - Stadtgemeinde Bozen GI",
     "Comune di Firenze",
@@ -20,5 +20,9 @@
     "bcc_dec_2016": "https://wiki.openstreetmap.org/wiki/Birmingham_City_Council_trees_data",
     "data.gov.au:Hobsons Bay City Council": "https://wiki.openstreetmap.org/wiki/Import/Catalogue/Hobsons_Bay_City_Council",
     "OGD Vienna": "https://wiki.openstreetmap.org/wiki/Austria/Import_OGD_Baumkataster_Wien"
+  },
+  "documented_ref": {
+    "ref:bukea": "https://wiki.openstreetmap.org/wiki/Import/DE:Stra%C3%9Fenbaumkataster_Hamburg",
+    "ref:hpa": "https://wiki.openstreetmap.org/wiki/Import/DE:Stra%C3%9Fenbaumkataster_Hamburg"
   }
 }

@@ -638,6 +638,14 @@ TREE_CLASSES = ("Q10884", "Q811534", "Q23790")
 WD_NODES_FILE = DATA / "wikidata_osm_nodes.json"
 WD_NODES = load_json(WD_NODES_FILE)
 WD_NODES_ASKED = False
+# data/wikidata_masaf.json: {"<codice MASAF normalizzato (masaf_code)>": ["Q…"]}, gli elementi di Wikidata con il codice
+# in P528 «numero di catalogo» e il qualificatore P972 «catalogo» = elenco degli alberi monumentali d'Italia
+# (MASAF_CATALOG), per il check wikidata_masaf. Si scaricano tutti insieme una volta per esecuzione (update_wd_masaf;
+# 9/12/2026: circa 2100 elementi); se Wikidata non risponde resta il file precedente
+MASAF_CATALOG = "Q55713737"
+WD_MASAF_FILE = DATA / "wikidata_masaf.json"
+WD_MASAF = load_json(WD_MASAF_FILE)
+WD_MASAF_ASKED = False
 # QID di wikidata=* della regione -> quanti nodi lo hanno (update_wikidata_cache): hint_wd_nb e wikidata_other_node solo se è uno
 WD_USES = {}
 
@@ -945,6 +953,35 @@ def update_wd_nodes():
     WD_NODES_FILE.write_text(json.dumps(WD_NODES, indent=0, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def masaf_wikidata_rows():
+    """[(QID, codice MASAF normalizzato)] degli elementi di Wikidata con il codice nell'elenco MASAF (P528 con
+    P972 = MASAF_CATALOG); solleva un'eccezione se Wikidata non risponde. Anche per fetch_world.py."""
+    rows = wdqs(f"SELECT ?item ?code WHERE {{ ?item p:P528 ?st . ?st ps:P528 ?code ; pq:P972 wd:{MASAF_CATALOG} . }}")
+    return [(qid_of(b, "item"), masaf_code(b["code"]["value"])) for b in rows if b["code"]["value"].strip()]
+
+
+def update_wd_masaf():
+    """Riscrive WD_MASAF_FILE (una volta per esecuzione)."""
+    global WD_MASAF_ASKED
+    if WD_MASAF_ASKED:
+        return
+    WD_MASAF_ASKED = True
+    try:
+        rows = masaf_wikidata_rows()
+    except Exception as e:
+        warn(f"Wikidata non risponde ({str(e)[:150]}): restano i codici MASAF di Wikidata letti prima")
+        return
+    out = {}
+    for q, code in rows:
+        add(out.setdefault(code, []), q)
+    if not out:   # una risposta vuota non è credibile: resta il file precedente
+        warn("Wikidata: nessun elemento con un codice MASAF, resta l'elenco precedente")
+        return
+    WD_MASAF.clear()
+    WD_MASAF.update({c: sorted(qs, key=lambda q: int(q[1:])) for c, qs in out.items()})
+    WD_MASAF_FILE.write_text(json.dumps(WD_MASAF, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def update_wikidata_cache(elements):
     """Chiede a Wikidata i dati dei QID usati dalla regione: per wikidata=* (alberi) se è un taxon,
     coordinate, immagine, specie (P10241), tutela (P1435), voci di Wikipedia, id di monumentaltrees.com (P9704) e se è
@@ -959,6 +996,8 @@ def update_wikidata_cache(elements):
     WD_USES.clear()
     WD_USES.update(collections.Counter(q for t in tags for q in qids(t, "wikidata")))
     update_wd_nodes()
+    if any("ref:masaf" in t for t in tags):   # check wikidata_masaf
+        update_wd_masaf()
     ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon ?tr ?tcl ?osmn WHERE { "
                  "VALUES ?item { " + v + " } "
                  "OPTIONAL { ?item wdt:P11693 ?osmn } "   # OpenStreetMap node ID (hint_wd_nb, wikidata_other_node)
@@ -1239,7 +1278,8 @@ def hint_props(t, osm_id=None, pos=None):
     hint_gl: genus:xx senza genus (genus_lang_genus) -> "genus:ru=Берёза|Betula": la correzione aggiunge genus;
     hint_nt: note=* (anche NOTE) -> righe "chiave=valore" separate da "\n" (issue #85);
     hint_imp_u: source=* di un import non documentato (scripts/imports.json) -> il valore;
-    hint_imp_d: source=* di un import documentato -> "valore|pagina della wiki";
+    hint_imp_d: source=* di un import documentato -> "valore|pagina della wiki"; per una chiave di documented_ref
+    (ref:bukea…) -> "valore|pagina della wiki|chiave";
     hint_mc: ref:masaf senza masaf:criteria -> i criteri dell'elenco MASAF (masaf_trees.json) per quei codici;
     hint_mf: solo nelle regioni italiane e non sui ceppi, codici di ref:masaf iscritti nell'elenco con le coordinate a
     più di MASAF_FAR_KM dall'albero (pos = [lon, lat]) -> righe "codice|km|comune dell'elenco" separate da "\n";
@@ -1282,7 +1322,7 @@ def hint_props(t, osm_id=None, pos=None):
             out["hint_mly"] = ip[1]
     if imp := import_source(t):
         if imp[0] == "d":
-            out["hint_imp_d"] = f"{imp[1]}|{imp[2]}"
+            out["hint_imp_d"] = f"{imp[1]}|{imp[2]}" + (f"|{imp[3]}" if imp[3] != "source" else "")
         else:
             out["hint_imp_u"] = imp[1]
     den = {x.strip() for x in str(t.get("denotation", "")).split(";")}
@@ -2557,6 +2597,16 @@ def same_species(a, b):
     return bool(a) and group_name(a) == group_name(b)
 
 
+def same_binomial(a, b):
+    """a e b hanno lo stesso genere ed epiteto, direttamente o per i sinonimi della whitelist, anche di un altro
+    genere (Sorbus intermedia = Hedlundia intermedia). Cultivar, varietà e autore dopo l'epiteto non contano."""
+    ba, bb = binomial(a), binomial(b)
+    if ba == bb:
+        return True
+    syn = {binomial(k): binomial(v) for k, v in SYNONYMS.items()}   # sinonimi come genere ed epiteto
+    return syn.get(ba, ba) == syn.get(bb, bb)
+
+
 def species_list_mismatches(t):
     """Incoerenze con le liste della wiki OSM: (codici, proprietà per i messaggi). species:wikidata si
     confronta con la lista delle specie; leaf_type e leaf_cycle con la specie e, se non è in lista, con il genere."""
@@ -3089,19 +3139,22 @@ def source_key(v):
 _IMPORTS = load_json(HERE / "imports.json")
 IMPORTS_UNDOC = {source_key(v): v for v in _IMPORTS.get("undocumented", [])}
 IMPORTS_DOC = {source_key(v): (v, url) for v, url in _IMPORTS.get("documented", {}).items()}
+# import documentati che non scrivono source=* sugli alberi, riconosciuti dalla chiave di riferimento (ref:bukea…)
+IMPORTS_REF = _IMPORTS.get("documented_ref", {})
 
 
 def import_source(t):
-    """("d", valore, pagina della wiki) per un import documentato, ("u", valore, None) per uno non documentato,
-    None se source=* non indica un import noto."""
-    if "source" not in t:
-        return None
-    for raw in str(t["source"]).split(";"):
+    """("d", valore, pagina della wiki, chiave) per un import documentato, ("u", valore, None, "source") per uno non
+    documentato, None se l'albero non viene da un import noto. Prima source=*, poi le chiavi di documented_ref."""
+    for raw in str(t.get("source", "")).split(";"):
         k = source_key(raw)
         if k in IMPORTS_DOC:
-            return ("d", raw.strip(), IMPORTS_DOC[k][1])
+            return ("d", raw.strip(), IMPORTS_DOC[k][1], "source")
         if k in IMPORTS_UNDOC:
-            return ("u", raw.strip(), None)
+            return ("u", raw.strip(), None, "source")
+    for key, url in IMPORTS_REF.items():
+        if str(t.get(key, "")).strip():
+            return ("d", str(t[key]).strip(), url, key)
     return None
 
 
@@ -3122,6 +3175,19 @@ def masaf_all_removed(t):
     """Vero se ref:masaf ha almeno un codice e l'elenco MASAF li dà tutti come rimossi (monument_denotation)."""
     codes = [masaf_code(x) for x in str(t.get("ref:masaf", "")).split(";") if x.strip()]
     return bool(codes) and all(MASAF_LIST.get(c) for c in codes)
+
+
+def wikidata_masaf(t):
+    """[(ref:masaf, [QID])] dei codici di ref:masaf che su Wikidata hanno un elemento (WD_MASAF: P528 con il catalogo
+    dell'elenco MASAF) quando nessuno di quegli elementi è in wikidata=* (che manca o ha un altro valore). Il
+    collegamento è per codice, quindi certo; niente correzione con JOSM (i dati di Wikidata non si copiano su OSM)."""
+    if "ref:masaf" not in t or not WD_MASAF:
+        return []
+    mine, out = set(qids(t, "wikidata")), []
+    for raw in (x.strip() for x in str(t["ref:masaf"]).split(";")):
+        if raw and (qs := WD_MASAF.get(masaf_code(raw))) and not mine & set(qs):
+            out.append((raw, qs))
+    return out
 
 
 def masaf_unknown(t):
@@ -3987,12 +4053,11 @@ def taxon_conflict(t):
     epithet = lambda w: len(w) >= 2 and EPITHET.fullmatch(w[1]) and w[1] not in NOT_EPITHETS
     sp = " ".join(str(t.get("species") or "").split())
     if sp and ";" not in sp and "=" not in sp and (sw := name_words(sp)) and (sg := genus_key(sw[0])) in KNOWN_GENERA:
-        if sg != tg:
+        both = epithet(tw) and epithet(sw)
+        # un sinonimo vale come la specie anche se il genere è un altro (species=Sorbus intermedia con
+        # taxon=Hedlundia intermedia)
+        if not (both and same_binomial(sp, tx)) and (sg != tg or both):
             return "species"
-        if epithet(tw) and epithet(sw) and (b := binomial(sp)) != (bt := binomial(tx)):
-            syn = {binomial(k): binomial(v) for k, v in SYNONYMS.items()}   # sinonimi come genere ed epiteto
-            if syn.get(b, b) != syn.get(bt, bt):
-                return "species"
     g = str(t.get("genus") or "").strip()
     if g and ";" not in g and len(gw := genus_words(g)) == 1 and (gk := genus_key(gw[0])) in KNOWN_GENERA and gk != tg:
         return "genus"
@@ -4029,13 +4094,11 @@ def name_taxon(t):
         return kind, val, "missing", "", sci
     want_g = genus_key(genus_of_species(val) if s else val)
     if sp and ";" not in sp and (sg := genus_key(genus_of_species(sp).lstrip("×"))) in KNOWN_GENERA:
-        if sg != want_g:
+        # un sinonimo vale come la specie anche se il genere è un altro (name=Oxelbeere, cioè Hedlundia intermedia,
+        # con species=Sorbus intermedia)
+        two = bool(s) and len(binomial(sp).split()) == 2
+        if not (two and same_binomial(sp, s)) and (sg != want_g or two):
             return kind, val, "mismatch", "species", sci
-        b, bs = binomial(sp), binomial(s or "")
-        if s and len(b.split()) == 2 and b != bs:
-            syn = {binomial(k): binomial(v) for k, v in SYNONYMS.items()}   # sinonimi come genere ed epiteto
-            if syn.get(b, b) != syn.get(bs, bs):
-                return kind, val, "mismatch", "species", sci
     if g and ";" not in g and (gk := genus_key(g.lstrip("× "))) in KNOWN_GENERA and gk != want_g:
         return kind, val, "mismatch", "genus", sci
     if s and not sp and g and genus_key(g.lstrip("× ")) == want_g:
@@ -4058,12 +4121,11 @@ def species_lang_conflict(t):
             continue
         lang, name = re.split(r"[-_]", k[8:])[0], " ".join(str(v).split())
         if s := SPECIES_NAMES.get((lang, name.casefold())):
-            if genus_key(genus_of_species(s).lstrip("×")) != sg:
+            # un sinonimo vale come la specie anche se il genere è un altro (species:de=Oxelbeere, cioè Hedlundia
+            # intermedia, con species=Sorbus intermedia)
+            two = len(binomial(sp).split()) == 2
+            if not (two and same_binomial(sp, s)) and (genus_key(genus_of_species(s).lstrip("×")) != sg or two):
                 out.append((k, v, s))
-            elif len((b := binomial(sp)).split()) == 2 and b != (bs := binomial(s)):
-                syn = {binomial(a): binomial(c) for a, c in SYNONYMS.items()}   # sinonimi come genere ed epiteto
-                if syn.get(b, b) != syn.get(bs, bs):
-                    out.append((k, v, s))
         elif ((key := (lang, SP_SUFFIX.sub("", name).casefold())) in GENUS_NAMES and genus_name_here(key)
               and genus_key(GENUS_NAMES[key]) != sg):
             out.append((k, v, GENUS_NAMES[key]))
@@ -4771,6 +4833,9 @@ def checks(t, pos, osm_id=None):
         flag("wikidata_links_node", wd_osm=";".join(back))
     if on := [(q, ns) for q, ns in nb if ns]:
         flag("wikidata_other_node", wd_on="\n".join(f"{q}|{';'.join(ns)}" for q, ns in on))
+    # codici di ref:masaf che hanno un elemento su Wikidata non in wikidata=*: wd_masaf righe "codice|QID;…"
+    if wm := wikidata_masaf(t):
+        flag("wikidata_masaf", wd_masaf="\n".join(f"{c}|{';'.join(qs)}" for c, qs in wm))
     if bad := bad_numeric_tags(t):
         flag("number_invalid", bad_num=";".join(bad))
     if bad := bad_link_tags(t):
@@ -6204,10 +6269,17 @@ def local_regions(names, row, label):
 
 
 def write_records(rec, path=None):
-    """Scrive rec in RECORDS_FILE (o in path), una regione per riga."""
-    (path or RECORDS_FILE).write_text("{\n" + ",\n".join(
-        f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'), ensure_ascii=False, sort_keys=True)}"
-        for k, v in sorted(rec.items())) + "\n}\n", encoding="utf-8")
+    """Scrive rec in RECORDS_FILE (o in path), una regione per riga. Prima in un file temporaneo accanto, poi lo
+    sostituisce all'originale (os.replace): se il PC si spegne durante la scrittura, resta il file di prima intero."""
+    path = path or RECORDS_FILE
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("{\n" + ",\n".join(
+            f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'), ensure_ascii=False, sort_keys=True)}"
+            for k, v in sorted(rec.items())) + "\n}\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 
 # Scheda «Feed» del sito: a ogni aggiornamento di una regione, gli alberi modificati negli ultimi FEED_DAYS giorni

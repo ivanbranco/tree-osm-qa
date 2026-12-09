@@ -35,6 +35,7 @@ COUNTRY = "IT"              # nazione della regione degli alberi finti, se il ca
 REMOVED = "001/A001/RM/01"  # codice MASAF finto, rimosso dall'elenco
 LISTED = "002/A002/RM/02"   # codice MASAF finto, iscritto (albero singolo)
 GROUP_CODE = "004/A004/RM/04"   # codice MASAF finto, iscritto come filare singolo
+WD_CODE = "005/A005/RM/05"      # codice MASAF finto, iscritto, con due elementi su Wikidata (wikidata_masaf)
 MEMBER = 9001               # id di un nodo membro di un insieme omogeneo MASAF (FIXTURES["MASAF_GROUPS"])
 YEAR = datetime.date.today().year   # date_too_recent conta gli anni da oggi: le date dei casi sono relative a questo
 
@@ -60,6 +61,9 @@ _GENERA = {
     "Yucca": {"leaf_type": "broadleaved", "leaf_cycle": ["evergreen"]},
     "Cycas": {"leaf_type": "needleleaved", "leaf_cycle": ["evergreen"]},
     "Trachycarpus": {"leaf_type": "broadleaved", "leaf_cycle": ["evergreen"]},   # palma: nella lista è broadleaved
+    # sinonimo di un altro genere: Sorbus intermedia = Hedlundia intermedia (FIXTURES["SYNONYMS"])
+    "Sorbus": {"leaf_type": "broadleaved", "leaf_cycle": ["deciduous"]},
+    "Hedlundia": {"leaf_type": "broadleaved", "leaf_cycle": ["deciduous"]},
 }
 _DEN = {"natural_monument": 50000, "urban": 100000, "avenue": 50000, "park": 20000, "rarevalue": 3}
 
@@ -85,7 +89,8 @@ FIXTURES = {
     "WD_WHITELIST": {"quercus robur": {"Q920009"}},
     "TYPO_WHITELIST": {"quercus robar"},
     "HERITAGE_NOT_NATURAL": {"Q43874039"},       # monumento archeologico
-    "SYNONYMS": {"quercus pedunculata": "Quercus robur", "quercus pedunculiflora": "Quercus robur"},
+    "SYNONYMS": {"quercus pedunculata": "Quercus robur", "quercus pedunculiflora": "Quercus robur",
+                 "sorbus intermedia": "Hedlundia intermedia"},
     # sinonimo di una sottospecie (whitelist.json: "Quercus pedunculiflora": "Quercus robur subsp. pedunculiflora")
     "SYNONYM_SSP": {"quercus pedunculiflora": "Quercus robur subsp. pedunculiflora"},
     "GROUP_NAME": {"quercus pedunculata": "Quercus robur", "quercus robur": "Quercus robur",
@@ -109,11 +114,13 @@ FIXTURES = {
     "SPECIES_NAMES": {("pl", "klon zwyczajny"): "Acer platanoides", ("it", "bagolaro"): "Celtis australis",
                       ("en", "english oak"): "Quercus robur", ("fr", "mirabellier"): "Prunus domestica",
                       ("it", "rosa canina"): "Rosa canina", ("ru", "дуб черешчатый"): "Quercus robur",
+                      ("de", "oxelbeere"): "Hedlundia intermedia",
                       # dal preset JOSM, con la forma in hiragana (ja_species_names)
                       ("ja", "シラカシ"): "Quercus myrsinifolia", ("ja", "しらかし"): "Quercus myrsinifolia"},
     "SPECIES_NAME_FORM": {("pl", "klon zwyczajny"): "Klon zwyczajny", ("it", "bagolaro"): "Bagolaro",
                           ("en", "english oak"): "English Oak", ("fr", "mirabellier"): "Mirabellier",
                           ("it", "rosa canina"): "Rosa canina", ("ru", "дуб черешчатый"): "Дуб черешчатый",
+                          ("de", "oxelbeere"): "Oxelbeere",
                           ("ja", "シラカシ"): "シラカシ", ("ja", "しらかし"): "しらかし"},
     "SPECIES_NAME_SSP": {("fr", "mirabellier"): "Prunus domestica subsp. syriaca"},
     "SINGLE_SPECIES": {},
@@ -124,7 +131,9 @@ FIXTURES = {
     "DEN_COUNTS": _DEN,
     "DEN_COMMON": sorted((v for v, n in _DEN.items() if n >= ft.DEN_COMMON_MIN), key=len, reverse=True),
     "MASAF_LIST": {ft.masaf_code(REMOVED): ["morte naturale", "D.M. 1/2020"], ft.masaf_code(LISTED): None,
-                   ft.masaf_code(GROUP_CODE): None},
+                   ft.masaf_code(GROUP_CODE): None, ft.masaf_code(WD_CODE): None},
+    # elementi di Wikidata con un codice MASAF in P528 (wikidata_masaf)
+    "WD_MASAF": {ft.masaf_code(WD_CODE): ["Q910001", "Q910040"]},
     # tipo degli alberi iscritti (masaf_shared, masaf_group_single: masaf_code_failures)
     "MASAF_TYPE_OF": {ft.masaf_code(LISTED): "albero singolo", ft.masaf_code(GROUP_CODE): "filare singolo"},
     # posizione e comune degli alberi iscritti (hint_mf, HINT_CASES): LISTED dove sono gli alberi finti, GROUP_CODE lontano
@@ -644,6 +653,14 @@ CASES = [
     ("species_lang_mismatch: non con la stessa specie", {**OAK, "species:en": "English oak"}, []),
     ("species_lang_mismatch: non con un sinonimo", {"natural": "tree", "species": "Quercus pedunculata",
      "species:en": "English oak"}, []),
+    ("species_lang_mismatch: non con un sinonimo di un altro genere", {"natural": "tree",
+     "species": "Sorbus intermedia", "species:de": "Oxelbeere"}, []),
+    ("species_lang_mismatch: nome di una specie, species di un altro genere",
+     {"natural": "tree", "species": "Sorbus aria", "species:de": "Oxelbeere"}, ["species_lang_mismatch"]),
+    ("name_taxon_mismatch: non con un sinonimo di un altro genere", {"natural": "tree",
+     "species": "Sorbus intermedia", "name": "Oxelbeere"}, []),
+    ("taxon_mismatch: non con un sinonimo di un altro genere", {"natural": "tree",
+     "species": "Sorbus intermedia", "taxon": "Hedlundia intermedia"}, []),
     ("species_lang_mismatch: non con una cultivar della stessa specie",
      {"natural": "tree", "species": "Quercus robur 'Fastigiata'", "species:en": "English oak"}, []),
     ("species_lang_mismatch: non con il nome del genere di species", {**OAK, "species:it": "Quercia"}, []),
@@ -899,6 +916,13 @@ CASES = [
     ("masaf_unknown: anche sui ceppi", {"natural": "tree_stump", "denotation": "natural_monument",
                                         "ref:masaf": "003/A003/RM/03"}, ["masaf_unknown"]),
     ("masaf_unknown: non fuori dall'Italia", {**MON, "ref:masaf": "003/A003/RM/03"}, ["register_country"], None, "PL"),
+    ("wikidata_masaf: manca wikidata", {**MON, "ref:masaf": WD_CODE}, ["wikidata_masaf"]),
+    ("wikidata_masaf: codice scritto in un altro modo", {**MON, "ref:masaf": "05/A005/RM/05"}, ["wikidata_masaf"]),
+    ("wikidata_masaf: tra più codici", {**MON, "ref:masaf": f"{LISTED};{WD_CODE}"}, ["wikidata_masaf"]),
+    ("wikidata_masaf: wikidata ha un altro valore", {**MON, "ref:masaf": WD_CODE, "wikidata": "Q910031"},
+     ["wikidata_masaf"]),
+    ("wikidata_masaf: non se wikidata è uno degli elementi", {**MON, "ref:masaf": WD_CODE, "wikidata": "Q910001"}, []),
+    ("wikidata_masaf: non per un codice senza elemento", {**MON, "ref:masaf": LISTED}, []),
     ("register_country: ref:CRFOP in Italia", {**MON, "ref:CRFOP": "81025"}, ["register_country"]),
     ("register_country: ref:masaf in Polonia", {**MON, "ref:masaf": LISTED}, ["register_country"], None, "PL"),
     ("register_country: ref:rami in Polonia", {**MON, "ref:rami": "123"}, ["register_country"], None, "PL"),
@@ -1187,6 +1211,15 @@ HINT_CASES = [
     ("hint_inat_acc: non con un luogo pubblico", {**OAK, "ref:inaturalist.org": "37;38"}, None, "hint_inat_acc", False),
     ("hint_inat_acc: non per il solo luogo pubblico", {**OAK, "ref:inaturalist.org": "38"}, None, "hint_inat_acc", False),
     ("hint_inat_acc: non da un'altra specie", {**OAK, "ref:inaturalist.org": "39"}, None, "hint_inat_acc", False),
+    # import di scripts/imports.json: source=* documentato o non documentato, chiave di documented_ref (ref:bukea…)
+    ("hint_imp_d: source documentato", {**OAK, "source": "survey;OGD Vienna"}, None, "hint_imp_d",
+     "OGD Vienna|https://wiki.openstreetmap.org/wiki/Austria/Import_OGD_Baumkataster_Wien"),
+    ("hint_imp_u: source non documentato", {**OAK, "source": "opendata.paris.fr/"}, None, "hint_imp_u", "opendata.paris.fr/"),
+    ("hint_imp_d: chiave ref:bukea", {**OAK, "ref:bukea": "12345"}, None, "hint_imp_d",
+     "12345|https://wiki.openstreetmap.org/wiki/Import/DE:Stra%C3%9Fenbaumkataster_Hamburg|ref:bukea"),
+    ("hint_imp_d: prima source, poi ref:hpa", {**OAK, "source": "OGD Vienna", "ref:hpa": "7"}, None, "hint_imp_d",
+     "OGD Vienna|https://wiki.openstreetmap.org/wiki/Austria/Import_OGD_Baumkataster_Wien"),
+    ("hint_imp_d: non senza source né ref", OAK, None, "hint_imp_d", False),
     # taxon=* con l'autore del nome: la specie senza l'autore
     ("hint_tx: taxon con l'autore", {"natural": "tree", "taxon": "Quercus robur L."}, None, "hint_tx", "species|Quercus robur"),
     ("hint_tx: genere con l'autore", {"natural": "tree", "taxon": "Tilia L."}, None, "hint_tx", "genus|Tilia"),

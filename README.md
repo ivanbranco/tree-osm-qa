@@ -25,7 +25,7 @@ Map of OpenStreetMap trees (`natural=tree`, and stumps `natural=tree_stump`), di
 * **Compares regions**: error ranking, by number or by percentage, and trends over time of errors and number of trees
 * **Finds the record trees**: the Record trees tab shows the tallest tree, the thickest trunk, the most slender and the stockiest tree, the widest crown and the oldest tree, for all the loaded regions, for a country, for a region or for a species, each with its top ten; the three tallest can be compared to scale, and the oldest come with what happened in the world that year
 * **Shows what is new**: the Feed tab lists, day by day, the posts written or boosted by @DendrOSM on Mastodon, the changesets made with DendrOSM, the edited trees with their users, the recently taken tree photos and the new iNaturalist observations to link
-* **World map of monumental trees**: all the monumental trees in the world, without the QA part, to share; it also counts how many trees of the Italian MASAF list are already on OpenStreetMap, by region
+* **World map of monumental trees**: all the monumental trees in the world, without the QA part, to share; it also shows the trees of the Italian MASAF list not yet on OpenStreetMap and the Wikidata items of monumental trees that no OSM tree links, and counts how many trees of the MASAF list are already on OpenStreetMap, by region
 * **Every Door plugin**: tree species as shortcuts and the crown legend of the map, for mapping trees on the ground with [Every Door](https://every-door.app/)
 * In Italian and English; other languages can be added by volunteers ([Translating DendrOSM](docs/translating.md))
 

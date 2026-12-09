@@ -153,11 +153,10 @@ def add_min_zoom(fc):
 # Alberi dell'elenco MASAF (scripts/masaf_trees.json, da update_masaf.py) non ancora su OpenStreetMap: la mappa dei
 # monumentali li mostra con il contorno tratteggiato. Un albero dell'elenco è già su OSM se un nodo (in Italia, anche
 # non monumentale), una via o una relazione (es. una coppia di glicini mappata come relazione) ha il suo codice in
-# ref:masaf, oppure se un albero OSM monumentale dello stesso genere è entro MASAF_NEAR metri (mappato senza ref:masaf;
-# non i membri di un insieme omogeneo monumentali solo per il gruppo, group_only: il codice del gruppo conta già).
+# ref:masaf. Niente confronto per vicinanza (scelta del 9/12/2026): un albero dell'elenco accanto a un albero OSM senza
+# ref:masaf aiuta a riconoscerli e a collegarli.
 MASAF_TREES = ft.HERE / "masaf_trees.json"
-MASAF_NEAR = 25
-MASAF_CROWN_R = 5.0        # m, come CROWN_R_BY_DEN per natural_monument in index.html
+MASAF_CROWN_R = 5.0       # m, come CROWN_R_BY_DEN per natural_monument in index.html
 MASAF_CROWN_R_WIDE = 6.0   # m, per gli alberi iscritti anche per l'ampiezza della chioma (criterio a2.3)
 # ref:masaf su vie e relazioni (i dati del tool hanno solo i nodi): una query leggera, solo i tag
 MASAF_OTHER_QUERY = """[out:json][timeout:300];
@@ -192,7 +191,7 @@ def masaf_missing(fc):
     data = ft.load_json(MASAF_TREES)
     if not data.get("trees"):
         return {"type": "FeatureCollection", "features": []}, 0, {}
-    codes, mon = masaf_codes_other(), []
+    codes = masaf_codes_other()
     print(f"MASAF: {len(codes)} codici su vie e relazioni")
     italy = [r["slug"] for r in ft.REGIONS if r.get("group") == "Italia"]
     for slug in italy:                     # ref:masaf anche sugli alberi non monumentali
@@ -201,62 +200,186 @@ def masaf_missing(fc):
             for f in json.loads(gzip.decompress(path.read_bytes()))["features"]:
                 codes.update(ft.masaf_code(r) for r in str(f["properties"].get("ref:masaf", "")).split(";") if r.strip())
     for f in fc["features"]:
-        p = f["properties"]
-        codes.update(ft.masaf_code(r) for r in str(p.get("ref:masaf", "")).split(";") if r.strip())
-        if group_only(p):                  # monumentale solo come membro di un insieme omogeneo: niente vicinanza
-            continue
-        genus = (p.get("genus") or str(p.get("species", "")).split(" ")[0]).lower()
-        mon.append((f["geometry"]["coordinates"], genus))
-    grid = {}
-    for (lon, lat), g in mon:
-        grid.setdefault((int(lat * 1000), int(lon * 1000)), []).append(([lon, lat], g))   # celle di ~100 m
-
-    def near_same_genus(t):
-        cx, cy = int(t["lat"] * 1000), int(t["lon"] * 1000)
-        return any(g and g == t.get("g", "").lower() and ft.distance_m(pos, [t["lon"], t["lat"]]) <= MASAF_NEAR
-                   for dx in (-1, 0, 1) for dy in (-1, 0, 1) for pos, g in grid.get((cx + dx, cy + dy), []))
-
+        codes.update(ft.masaf_code(r) for r in str(f["properties"].get("ref:masaf", "")).split(";") if r.strip())
     feats, regions = [], {}
     for t in data["trees"]:
-        on_osm = t["c"] in codes or near_same_genus(t)
+        on_osm = ft.masaf_code(t["c"]) in codes
         if slug := MASAF_REGIONS.get(t["c"].rsplit("/", 1)[-1]):
             r = regions.setdefault(slug, [0, 0])
             r[0] += on_osm
             r[1] += 1
         if on_osm:
             continue
-        words = t.get("s", "").split()
-        sp = " ".join(words[:2]) if len(words) > 1 and words[1][:1].islower() else ""   # senza l'autore
-        # specie da mostrare senza l'autore (es. "Wisteria sinensis (Sims) Sweet" -> "Wisteria sinensis"), con i ranghi
-        # infraspecifici (subsp., var.) come in species_without_author di fetch_trees.py
-        props = {"masaf": t["c"], **{k: t[k] for k in ("v", "co", "pr", "lo", "t", "h", "ci") if k in t},
-                 "genus": t.get("g", ""), "sp_full": ft.species_without_author(t.get("s", "")) or t.get("s", ""),
+        props = {"masaf": t["c"], **{k: t[k] for k in ("v", "co", "pr", "lo", "t") if k in t},
                  "cr": ",".join(t.get("cr", []))}
-        if sp:
-            props["species"] = sp
-        # tipo e ciclo delle foglie stimati dalle liste della wiki (specie, o genere), per disegnare la chioma come gli
-        # alberi OSM: colore da lc, forma (lobi o stella) da lt (issue #17)
-        est = {"species": sp, "genus": t.get("g", "")}
-        if lt := ft.leaf_type_estimate(est):
-            props["lt"] = lt
-        if lc := ft.leaf_cycle_estimate(est):
-            props["lc"] = lc
-        # chioma: come un monumentale OSM senza diameter_crown (5 m di raggio), 6 m se l'albero è iscritto anche per
-        # l'ampiezza della chioma (criterio a2.3). "crr" = raggio della chioma ("cr" qui sono i criteri)
-        props["crr"] = MASAF_CROWN_R_WIDE if "a2.3" in t.get("cr", []) else MASAF_CROWN_R
-        # tronco come per gli alberi OSM (sizes di fetch_trees.py): dalla circonferenza dell'elenco, altrimenti stimato
-        # dall'altezza con i rapporti della specie (tr_est); "tr" = raggio del tronco
-        _, circ, circ_est = ft.sizes({**est, "denotation": "natural_monument",
-                                     **({"height": str(t["h"])} if t.get("h") else {}),
-                                     **({"circumference": str(t["ci"])} if t.get("ci") else {})})
-        if circ:
-            props["tr"] = round(circ / (2 * math.pi), 3)
-            if circ_est:
-                props["tr_est"] = True
+        # chioma: 6 m di raggio se l'albero è iscritto anche per l'ampiezza della chioma (criterio a2.3)
+        props.update(drawing_props(t.get("s", ""), t.get("g", ""), t.get("h"), t.get("ci"),
+                                   MASAF_CROWN_R_WIDE if "a2.3" in t.get("cr", []) else MASAF_CROWN_R))
         feats.append({"type": "Feature", "properties": props,
                       "geometry": {"type": "Point", "coordinates": [t["lon"], t["lat"]]}})
     print(f"MASAF: {len(data['trees'])} alberi iscritti, {len(feats)} non ancora su OSM")
     return {"type": "FeatureCollection", "features": feats}, len(data["trees"]), regions
+
+
+def drawing_props(species, genus, h, ci, crr):
+    """Proprietà per la scheda e il disegno di un albero non su OSM (elenco MASAF, Wikidata), come gli alberi OSM:
+    "sp_full" la specie senza l'autore (es. "Wisteria sinensis (Sims) Sweet" -> "Wisteria sinensis"), con i ranghi
+    infraspecifici (subsp., var.) come species_without_author di fetch_trees.py; "species" solo genere ed epiteto;
+    "genus"; "h" e "ci" (m); "lt" e "lc" tipo e ciclo delle foglie stimati dalle liste della wiki (specie, o genere),
+    per colore e forma della chioma (issue #17); "crr" il raggio della chioma (come un monumentale OSM senza
+    diameter_crown); "tr" il raggio del tronco dalla circonferenza, o stimato dall'altezza con i rapporti della specie
+    ("tr_est", sizes di fetch_trees.py)."""
+    words = (species or "").split()
+    sp = " ".join(words[:2]) if len(words) > 1 and words[1][:1].islower() else ""
+    genus = genus or (words[0] if words and words[0][:1].isupper() else "")
+    props = {"crr": crr}
+    if genus:
+        props["genus"] = genus
+    if full := ft.species_without_author(species or "") or species:
+        props["sp_full"] = full
+    if sp:
+        props["species"] = sp
+    if h:
+        props["h"] = h
+    if ci:
+        props["ci"] = ci
+    est = {"species": sp, "genus": genus}
+    if lt := ft.leaf_type_estimate(est):
+        props["lt"] = lt
+    if lc := ft.leaf_cycle_estimate(est):
+        props["lc"] = lc
+    _, circ, circ_est = ft.sizes({**est, "denotation": "natural_monument", **({"height": str(h)} if h else {}),
+                                  **({"circumference": str(ci)} if ci else {})})
+    if circ:
+        props["tr"] = round(circ / (2 * math.pi), 3)
+        if circ_est:
+            props["tr_est"] = True
+    return props
+
+
+# Elementi di Wikidata istanza diretta (P31) di «pianta monumentale» (Q811534) con coordinate (P625) che nessun albero
+# OSM ha in wikidata=*: la mappa dei monumentali li mostra come gli alberi MASAF non su OSM (stessa icona). Le
+# sottoclassi (alberi commemorativi, della luna…) no. Si tolgono gli elementi di un albero che non c'è più (P576
+# «data di scioglimento», P582 «data di fine»), quelli che indicano già un nodo con P11693 «OpenStreetMap node ID»
+# (sulla mappa sarebbero un doppione; il check wikidata_links_node chiede di aggiungere wikidata al nodo) e quelli con
+# un codice dell'elenco MASAF (P528 con il catalogo MASAF_CATALOG di fetch_trees.py): vale l'albero MASAF, e se è già
+# su OSM il check wikidata_masaf chiede di aggiungere wikidata. Niente confronto per vicinanza (scelta del 9/12/2026).
+# Alberi OSM con wikidata: tutti quelli di WD_OSM_QUERY (tutto il mondo, solo i tag), più quelli dei dati del sito
+# (mappa e regioni del tool QA) se Overpass non risponde. Nella scheda i dati si mostrano solo da leggere: niente
+# «Sistema con JOSM» con i valori di Wikidata.
+# Proprietà: "wd" QID, "n" etichetta (mul, altrimenti in una lingua ufficiale della nazione dell'albero, poi l'inglese,
+# poi la prima in ordine di lingua), "n_<lingua>"
+# l'etichetta nelle lingue di NAME_LANGS se è diversa, "img" il file di Commons (P18), più quelle di drawing_props: specie
+# da P10241 «individuo del taxon» (nome scientifico P225), altezza P2048 e circonferenza P2547 «perimetro» in metri.
+WD_OSM_QUERY = """[out:json][timeout:300];
+nwr["natural"~"^(tree|tree_row|tree_group|tree_stump)$"]["wikidata"];
+out tags;"""
+WD_MON = "wdt:P31 wd:Q811534"
+WD_MAX_H, WD_MAX_CI = 130, 40   # m: oltre, la misura su Wikidata non si usa (unità sbagliata o altro)
+
+
+def wd_rows(sparql, label):
+    """Righe di una query a Wikidata (ft.wdqs), con due tentativi in più se si interrompe."""
+    for attempt in range(3):
+        try:
+            return ft.wdqs(sparql)
+        except Exception as e:
+            if attempt == 2:
+                raise
+            print(f" Wikidata ({label}): {str(e)[:120]}, riprovo tra 30 s", flush=True)
+            time.sleep(30)
+
+
+def osm_wikidata_qids(fc):
+    """QID di wikidata=* degli alberi OSM (WD_OSM_QUERY); se Overpass non risponde, quelli dei dati del sito."""
+    qs = set()
+    add = lambda v: qs.update(q.strip() for q in str(v or "").split(";") if re.fullmatch(r"Q\d+", q.strip()))
+    data = ft.run_overpass(WD_OSM_QUERY, "alberi con wikidata", False)
+    if data:
+        for el in data["elements"]:
+            add(el.get("tags", {}).get("wikidata"))
+        return qs
+    ft.warn("Wikidata: Overpass non risponde, confronto con i soli alberi dei dati del sito")
+    for f in fc["features"]:
+        add(f["properties"].get("wikidata"))
+    for slug in ft.load_json(ft.INDEX, "regions"):
+        path = ft.OUT_DIR / f"{slug}.geojson.gz"
+        if path.exists():
+            for f in json.loads(gzip.decompress(path.read_bytes()))["features"]:
+                add(f["properties"].get("wikidata"))
+    return qs
+
+
+def wikidata_missing(fc):
+    """FeatureCollection degli elementi Wikidata di alberi monumentali non collegati da OSM; None se Wikidata non
+    risponde (resta il file precedente)."""
+    qid = lambda b, v="item": b[v]["value"].rsplit("/", 1)[-1]
+    try:
+        coords = wd_rows(f"SELECT ?item ?c WHERE {{ ?item {WD_MON} ; wdt:P625 ?c }}", "coordinate")
+        skip = {qid(b) for b in wd_rows(f"SELECT DISTINCT ?item WHERE {{ ?item {WD_MON} . {{ ?item wdt:P576 [] }} "
+                                        "UNION { ?item wdt:P582 [] } UNION { ?item wdt:P11693 [] } }", "esclusi")}
+        skip |= {q for q, _ in ft.masaf_wikidata_rows()}
+        labels = wd_rows(f"SELECT ?item ?l WHERE {{ ?item {WD_MON} ; rdfs:label ?l }}", "etichette")
+        # lingue ufficiali (P37, codice P424) della nazione (P17), per scegliere l'etichetta locale
+        # (in due query: con il percorso intero Wikidata interrompe la risposta)
+        country = wd_rows(f"SELECT ?item ?c WHERE {{ ?item {WD_MON} ; wdt:P17 ?c }}", "nazioni")
+        cs = " ".join(sorted({"wd:" + qid(b, "c") for b in country}))
+        codes = {}
+        for b in wd_rows(f"SELECT ?c ?code WHERE {{ VALUES ?c {{ {cs} }} ?c wdt:P37/wdt:P424 ?code }}", "lingue"):
+            codes.setdefault(qid(b, "c"), set()).add(b["code"]["value"])
+        local = [(qid(b), code) for b in country for code in codes.get(qid(b, "c"), ())]
+        imgs = wd_rows(f"SELECT ?item ?img WHERE {{ ?item {WD_MON} ; wdt:P18 ?img }}", "immagini")
+        taxa = wd_rows(f"SELECT ?item ?n WHERE {{ ?item {WD_MON} ; wdt:P10241 ?t . ?t wdt:P225 ?n }}", "specie")
+        meas = {k: wd_rows(f"SELECT ?item ?v WHERE {{ ?item {WD_MON} ; p:{p}/psn:{p}/wikibase:quantityAmount ?v }}", k)
+                for k, p in (("h", "P2048"), ("ci", "P2547"))}
+    except Exception as e:
+        ft.warn(f"Wikidata non risponde ({str(e)[:150]}): restano gli alberi di Wikidata letti prima")
+        return None
+    linked = osm_wikidata_qids(fc)
+    items = {}
+    for b in coords:
+        q = qid(b)
+        if q in skip or q in linked or q in items:
+            continue
+        if m := ft.POINT.match(b["c"]["value"]):
+            items[q] = {"pos": [round(float(m.group(1)), 6), round(float(m.group(2)), 6)], "names": {}}
+    for b in labels:
+        if it := items.get(qid(b)):
+            it["names"][b["l"].get("xml:lang", "")] = b["l"]["value"]
+    for q, code in local:
+        if it := items.get(q):
+            it.setdefault("local", set()).add(code)
+    for b in imgs:
+        if (it := items.get(qid(b))) and "img" not in it:
+            it["img"] = urllib.parse.unquote(b["img"]["value"].rsplit("/", 1)[-1]).replace("_", " ")
+    for b in taxa:
+        if (it := items.get(qid(b))) and "sp" not in it:
+            it["sp"] = b["n"]["value"]
+    for k, rows in meas.items():
+        top = WD_MAX_H if k == "h" else WD_MAX_CI
+        for b in rows:
+            try:
+                v = float(b["v"]["value"])
+            except ValueError:
+                continue
+            if (it := items.get(qid(b))) and k not in it and 0 < v <= top:
+                it[k] = round(v, 2)
+    feats = []
+    for q, it in sorted(items.items(), key=lambda x: int(x[0][1:])):
+        names = it["names"]
+        loc = it.get("local", set())
+        langs = sorted(names, key=lambda lg: (lg != "mul", lg not in loc, lg != "en", lg))
+        props = {"wd": q}
+        if langs:
+            props["n"] = names[langs[0]]
+            props.update({f"n_{lg}": names[lg] for lg in ft.NAME_LANGS if names.get(lg, props["n"]) != props["n"]})
+        if it.get("img"):
+            props["img"] = it["img"]
+        props.update(drawing_props(it.get("sp", ""), "", it.get("h"), it.get("ci"), MASAF_CROWN_R))
+        feats.append({"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": it["pos"]}})
+    print(f"Wikidata: {len(coords)} alberi monumentali con coordinate, {len(skip)} esclusi (non più esistenti, con "
+          f"P11693 o un codice MASAF), {len(feats)} non collegati da OSM", flush=True)
+    return {"type": "FeatureCollection", "features": feats}
 
 
 # Alberi monumentali secondo altre fonti ma senza denotation=natural_monument su OSM (issue #13): quelli che nel tool
@@ -668,7 +791,12 @@ def update_map(key, index):
     masaf, masaf_total, masaf_regions = masaf_missing(fc) if key == "monumental" else (None, 0, {})
     if masaf is not None:
         ft.write_gz(WORLD_DIR / "masaf.geojson.gz", json.dumps(masaf, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    # alberi monumentali di Wikidata non collegati da OSM (None se Wikidata non risponde: resta il file precedente)
+    wd = wikidata_missing(fc) if key == "monumental" else None
+    if wd is not None:
+        ft.write_gz(WORLD_DIR / "wikidata.geojson.gz", json.dumps(wd, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
     errors = sum(1 for f in fc["features"] if f["properties"]["issues"] != "|")
+    old_wd = index.get(key, {}).get("wikidata")
     index[key] = {"name": spec["name"], "count": len(fc["features"]), "errors": errors,
                   "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                   "sha1": hashlib.sha1(raw).hexdigest()}
@@ -679,6 +807,8 @@ def update_map(key, index):
         index[key]["masaf_total"] = masaf_total        # alberi iscritti; masaf_regions: {slug: [già su OSM, iscritti]}
         index[key]["masaf_regions"] = masaf_regions
         index[key]["masaf_version"] = ft.load_json(MASAF_TREES).get("version", "")
+    if wd is not None or old_wd is not None:   # alberi di Wikidata non su OSM (il numero di prima se non risponde)
+        index[key]["wikidata"] = len(wd["features"]) if wd is not None else old_wd
     print(f"{key}: {len(fc['features'])} alberi ({sum(1 for f in fc['features'] if 'qa' in f['properties'])} "
           f"nelle regioni del tool QA) -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
     return True

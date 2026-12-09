@@ -194,7 +194,7 @@ window.DENDROSM_I18N = {
       masafCriteria: v => `D'après la liste MASAF on pourrait ajouter masaf:criteria=${v}`,
       masafFar: (code, km, co) => `Dans la liste MASAF, les coordonnées de ${code}${co ? ` (${co})` : ""} sont à ${km} km de cet arbre`,
       importUndoc: v => `Arbre issu d'un import non documenté (source=${v})`,
-      importDoc: v => `Arbre importé (source=${v}) :`, importDocLink: "documentation de l'import",
+      importDoc: v => `Arbre importé (${v}) :`, importDocLink: "documentation de l'import",
       masafSize: (c, s, n) => `La circonférence (${c}) atteint le seuil MASAF pour ${n} (${s}) : ce pourrait être un arbre monumental`,
       commonsImage: f => `image=* pointe vers un fichier de Wikimedia Commons : on pourrait le remplacer par wikimedia_commons=${f}`,
       imagePage: (site, mly) => site === "mapillary.com" ? `image=* contient une photo de Mapillary : pour Mapillary il y a le tag mapillary=*${mly ? `, on pourrait utiliser mapillary=${mly}` : ""}`

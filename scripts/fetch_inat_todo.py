@@ -10,12 +10,14 @@ data/inat/<scheda>.json (la mappa e la scheda leggono solo quello della loro spe
     {"taxon": 64350, "all": <nel mondo, con accuratezza ≤ 20 m>, "linked": <di queste, con il campo>,
      "total": <da collegare nel mondo>, "updated": "AAAA-MM-GG",
      "regions": {"<slug>": n}, "dates": {"<slug>": "AAAA-MM-GG"}, "best": {"<slug>": 0-3}, "trees": {"<slug>": sha1},
-     "points": {"<slug>": [[lon, lat, acc], …]}}
+     "points": {"<slug>": [[lon, lat, acc(, gruppo)], …]}}
 
 "all" e "linked" sono i numeri della sezione «Su iNaturalist» delle schede (così le schede non chiedono niente
 all'API). "points": la posizione di ogni osservazione da collegare della regione, con l'accuratezza in metri (nei file
 più vecchi manca: la mappa usa 20 m); la mappa le raggruppa in cerchi con il numero sotto lo zoom delle osservazioni dal
-vivo, e da quello zoom non chiede niente dove non ce ne sono. "dates":
+vivo, e da quello zoom non chiede niente dove non ce ne sono. Il quarto numero, solo nei punti che ne hanno uno, è il
+gruppo di osservazioni (groups: 1, 2… nella regione; gli autori servono solo a calcolarlo e non si salvano): la mappa
+dà un alone ai cerchi che contengono un gruppo. "dates":
 il giorno in cui è stata contata ogni regione (anche quelle con 0); "updated" è il più vecchio, quello che mostra la mappa.
 "best": per ogni regione con punti, la classe di accuratezza migliore tra le osservazioni con un albero della specie
 nel raggio (0 nessuna, 1 arancio, 2 giallo, 3 viola, come nella mappa a regione aperta), calcolata con gli alberi di
@@ -40,6 +42,7 @@ quindi conviene lanciarlo per poche specie alla volta.
 """
 import datetime
 import gzip
+import heapq
 import json
 import math
 import re
@@ -132,7 +135,7 @@ def get(params, base=True):
         try:
             r = requests.get(API, headers=HEADERS, timeout=120,
                              params={"fields": "(id:!t,location:!t,positional_accuracy:!t,ofvs:(field_id:!t),"
-                                               "user:(preferences:(prefers_observation_fields_by:!t)))", **(FILTERS if base else {}), **params})
+                                               "user:(id:!t,preferences:(prefers_observation_fields_by:!t)))", **(FILTERS if base else {}), **params})
             time.sleep(PAUSE)
             r.raise_for_status()
             return r.json()
@@ -144,9 +147,10 @@ def get(params, base=True):
 
 
 def observations(taxon, box):
-    """Punti [(lon, lat, accuratezza in m)] delle osservazioni da collegare della specie nel riquadro (ovest, sud, est,
-    nord), a pagine di PER_PAGE per id crescente. Una ricerca per regione: scaricare tutte quelle del mondo richiedeva
-    più di 10 s a pagina. L'accuratezza serve alla mappa per colorare i cerchi (albero della specie nel raggio o no).
+    """Punti [(lon, lat, accuratezza in m, autore)] delle osservazioni da collegare della specie nel riquadro (ovest,
+    sud, est, nord), a pagine di PER_PAGE per id crescente. Una ricerca per regione: scaricare tutte quelle del mondo
+    richiedeva più di 10 s a pagina. L'accuratezza serve alla mappa per colorare i cerchi (albero della specie nel
+    raggio o no), l'autore (il suo numero, non salvato) per i gruppi di osservazioni (groups).
     Con ovest > est il riquadro passa i 180°: due ricerche, fino a 180 e da -180."""
     w, s, e, n = box
     if w > e:
@@ -159,7 +163,7 @@ def observations(taxon, box):
             if o.get("location") and not skipped(o):
                 lat, lon = map(float, o["location"].split(","))
                 acc = o.get("positional_accuracy")
-                pts.append((lon, lat, ACC if acc is None else acc))
+                pts.append((lon, lat, ACC if acc is None else acc, (o.get("user") or {}).get("id")))
         if len(res) < PER_PAGE:
             return pts
         above = res[-1]["id"]
@@ -210,6 +214,61 @@ def best_class(pts, trees):
             if best == 3:
                 break
     return best
+
+
+# Gruppi di osservazioni, come GR_R, GR_N, GR_U e grCompute in index.html: almeno GR_N osservazioni di almeno GR_U
+# autori diversi, tutte entro GR_R m dal centro (la media delle posizioni). Ricerca avida: il punto con più vicini
+# entro GR_R, il centro spostato sulla media (fino a tre volte), i punti tolti; un punto sta in un solo gruppo.
+GR_R, GR_N, GR_U = 10, 3, 2
+
+
+def groups(pts):
+    """Numero del gruppo di ogni punto (lon, lat, acc, autore) di una regione, 0 fuori dai gruppi. I vicini si cercano
+    in caselle di GR_R m; il punto con più vicini si sceglie da una coda, ricontando quando lo si prende (i conteggi
+    possono solo scendere, man mano che i punti finiscono nei gruppi)."""
+    n = len(pts)
+    out = [0] * n
+    if n < GR_N:
+        return out
+    cell = lambda x, y: (math.floor(x * 111320 * math.cos(math.radians(y)) / GR_R), math.floor(y * 110540 / GR_R))
+    grid = {}
+    for i, p in enumerate(pts):
+        grid.setdefault(cell(p[0], p[1]), []).append(i)
+    used = set()
+
+    def within(c):
+        gx, gy = cell(c[0], c[1])
+        return [j for a in (-1, 0, 1) for b in (-1, 0, 1) for j in grid.get((gx + a, gy + b), ())
+                if j not in used and dist_m(c, pts[j]) <= GR_R]
+
+    def mean(g):
+        return (sum(pts[j][0] for j in g) / len(g), sum(pts[j][1] for j in g) / len(g))
+
+    heap = [(-len(within(p)), i) for i, p in enumerate(pts)]
+    heapq.heapify(heap)
+    gid = 0
+    while heap:
+        neg, i = heapq.heappop(heap)
+        if i in used:
+            continue
+        g = within(pts[i])
+        if len(g) < GR_N:
+            continue
+        if len(g) < -neg:          # ha perso vicini: torna in coda con il conteggio giusto
+            heapq.heappush(heap, (-len(g), i))
+            continue
+        for _ in range(3):
+            g2 = within(mean(g))
+            if len(g2) < GR_N:
+                break
+            g = g2
+        if len({pts[j][3] for j in g}) < GR_U:
+            continue
+        gid += 1
+        for j in g:
+            used.add(j)
+            out[j] = gid
+    return out
 
 
 def sha(idx, slug):
@@ -296,6 +355,14 @@ def previous(page):
     return {}
 
 
+def save(f, text):
+    """Scrive in un file accanto e poi lo rinomina: se il programma si chiude a metà, il file resta quello di prima
+    (mai troncato), così si può chiudere la finestra in qualsiasi momento."""
+    tmp = f.with_name(f.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(f)
+
+
 def write(page, s):
     # una riga per regione: con un punto per riga il file sarebbe lunghissimo
     head = {k: v for k, v in s.items() if k != "points"}
@@ -306,7 +373,7 @@ def write(page, s):
     lines.append("}}")
     OUT.mkdir(exist_ok=True)
     f = OUT / f"{page}.json"
-    f.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    save(f, "\n".join(lines) + "\n")
     json.loads(f.read_text(encoding="utf-8"))   # il file scritto a mano dev'essere JSON valido
     print(f"scritto {f.relative_to(HERE.parent)}")
 
@@ -352,8 +419,8 @@ def stars():
     except requests.RequestException as e:
         print(f"iNaturalist non risponde ({e}): {STARS.relative_to(HERE.parent)} non cambia")
         return
-    STARS.write_text(json.dumps({"updated": datetime.date.today().isoformat(),
-                                 "stars": {s: sorted(v) for s, v in sorted(out.items())}}, ensure_ascii=False) + "\n", encoding="utf-8")
+    save(STARS, json.dumps({"updated": datetime.date.today().isoformat(),
+                            "stars": {s: sorted(v) for s, v in sorted(out.items())}}, ensure_ascii=False) + "\n")
     print(f"scritto {STARS.relative_to(HERE.parent)}: {sum(map(len, out.values()))} stelle in {len(out)} regioni")
 
 
@@ -365,7 +432,7 @@ def write_all():
     - all/summary.json: le specie sommate, senza i punti, come le unisce la mappa: {"updated": il più vecchio,
       "pages": [schede], "regions": {slug: somma}, "best": {slug: la classe migliore, o null se manca per una specie con
       punti lì}, "dates": {slug: il giorno più vecchio, solo le regioni contate per tutte le specie}};
-    - all/<slug>.json: i punti della regione, {"<scheda>": [[lon, lat, acc], …]}, solo le regioni con punti.
+    - all/<slug>.json: i punti della regione, {"<scheda>": [[lon, lat, acc(, gruppo)], …]}, solo le regioni con punti.
     Così la vista d'insieme di tutte le specie non scarica i punti (quasi tutto il peso), che arrivano a regione aperta.
     I file di regioni che non hanno più punti si cancellano."""
     files = {p: json.loads((OUT / f"{p}.json").read_text(encoding="utf-8")) for p in INAT_SPECIES if (OUT / f"{p}.json").exists()}
@@ -386,12 +453,12 @@ def write_all():
             if all((d.get("dates") or {}).get(s) for d in files.values()):
                 dates[s] = min(d["dates"][s] for d in files.values())
     ALL.mkdir(exist_ok=True)
-    (ALL / "summary.json").write_text(json.dumps({
+    save(ALL / "summary.json", json.dumps({
         "updated": min(d.get("updated") or "" for d in files.values()), "pages": sorted(files),
         "regions": dict(sorted(regs.items(), key=lambda kv: (-kv[1], kv[0]))), "best": dict(sorted(best.items())),
-        "dates": dict(sorted(dates.items()))}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        "dates": dict(sorted(dates.items()))}, ensure_ascii=False, separators=(",", ":")) + "\n")
     for s, by in pts.items():
-        (ALL / f"{s}.json").write_text(json.dumps(dict(sorted(by.items())), separators=(",", ":")) + "\n", encoding="utf-8")
+        save(ALL / f"{s}.json", json.dumps(dict(sorted(by.items())), separators=(",", ":")) + "\n")
     for f in ALL.glob("*.json"):
         if f.stem != "summary" and f.stem not in pts:
             f.unlink()
@@ -441,13 +508,15 @@ def main(argv):
             n_all = get({"taxon_id": taxon, "per_page": 0, **some}, base=False).get("total_results", 0)
             n_linked = get({"taxon_id": taxon, "per_page": 0, **some, f"field:{FIELD}": ""}, base=False).get("total_results", 0)
             for k, (slug, box, g) in enumerate(regs, 1):
-                inside = [(x, y, a) for x, y, a in observations(taxon, box) if in_geometry(x, y, g)]
+                inside = [p for p in observations(taxon, box) if in_geometry(p[0], p[1], g)]
                 counts.pop(slug, None)
                 points.pop(slug, None)
                 if inside:
                     counts[slug] = len(inside)
-                    # 5 decimali: circa un metro, basta per i cerchi della mappa; accuratezza in metri interi (per eccesso)
-                    points[slug] = sorted([round(x, 5), round(y, 5), math.ceil(a)] for x, y, a in inside)
+                    # 5 decimali: circa un metro, basta per i cerchi della mappa; accuratezza in metri interi (per
+                    # eccesso); il numero del gruppo di osservazioni solo per i punti che ne hanno uno (l'autore no)
+                    points[slug] = sorted([round(x, 5), round(y, 5), math.ceil(a)] + ([k] if k else [])
+                                          for (x, y, a, _), k in zip(inside, groups(inside)))
                 dates[slug] = today
                 print(f"\r  {k}/{len(regs)} regioni, {sum(counts.get(s, 0) for s, _, _ in regs[:k])} osservazioni",
                       end="", flush=True)

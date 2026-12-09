@@ -550,8 +550,8 @@
       <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#1a9fe0" stroke-width="3"/></svg> <span data-i18n="legSacred">Albero sacro</span></li>
       <!-- mappa dei monumentali: gli alberi sacri si vedono solo come monumentali e sacri insieme (contorno metà e metà) -->
       <li class="world-only"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 3A8 8 0 0 0 11 19" fill="none" stroke="#e6a800" stroke-width="3"/><path d="M11 3A8 8 0 0 1 11 19" fill="none" stroke="#1a9fe0" stroke-width="3"/></svg> <span data-i18n="legMonSacred">Monumentale e sacro</span></li>
-      <!-- mappa dei monumentali: alberi dell'elenco MASAF non ancora su OSM -->
-      <li class="world-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#f2c14e" fill-opacity=".25" stroke="#e6a800" stroke-width="2.5" stroke-dasharray="4 2.5"/></svg> <span data-i18n="legMasaf">Elenco MASAF</span></li>
+      <!-- mappa dei monumentali: alberi dell'elenco MASAF non ancora su OSM e di Wikidata non collegati (legWd se nella vista non ci sono alberi MASAF) -->
+      <li class="world-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#f2c14e" fill-opacity=".25" stroke="#e6a800" stroke-width="2.5" stroke-dasharray="4 2.5"/></svg> <span data-i18n="legMasaf">Alberi Wikidata/MASAF</span></li>
       <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#7b3fc4" stroke-width="2"/></svg> <span data-i18n="legLandmark">Landmark</span></li>
       <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#d00020" stroke-width="2"/></svg> <span data-i18n="legIssues">Con problemi</span></li>
       <!-- interruttore delle stagioni (#51): con le stagioni accese l'icona è divisa in tre (foglie in alto a sinistra, autunno in alto a destra, spoglio in basso), spente è quella di sempre (.plain) -->
@@ -903,7 +903,7 @@ const I18N = {
     issueGroups: { size: "Misure", name: "Nome della specie e del genere", wikidata: "Wikidata",
       links: "Link, fonti e monumentali", other: "Altri tag" },
     legend: "Legenda", legMonument: "Albero monumentale", legSacred: "Albero sacro", legLandmark: "Landmark", legIssues: "Con problemi",
-    legMonSacred: "Monumentale e sacro", legMasaf: "Elenco MASAF", legToggle: "Clic per mostrare o nascondere",
+    legMonSacred: "Monumentale e sacro", legMasaf: "Alberi Wikidata/MASAF", legWd: "Alberi Wikidata", legToggle: "Clic per mostrare o nascondere",
     legTrunk: "Tronco", legTrunkEst: "Tronco stimato", legStump: "Ceppo", legRow: "Filare",
     legStems: "Più tronchi", legIvy: "Coperto d'edera", legFruit: "Fiori e frutti (stagionali)", legXmas: "Albero di Natale", legMart: "Martenitsa",
     legColors: "Colori delle specie (attivi)", legColorsOff: "Colori delle specie (spenti)",
@@ -916,7 +916,7 @@ const I18N = {
       legMonument: "denotation=natural_monument o monument=tree, o membro di una relazione con ref:masaf (insieme omogeneo dell'elenco MASAF)",
       legSacred: "ref:zapis=*, sacred_tree=*, place_of_worship=sacred_tree o religion=shinto",
       legMonSacred: "denotation=natural_monument e anche ref:zapis=*, sacred_tree=*, place_of_worship=sacred_tree o religion=shinto (da zoom 16)",
-      legMasaf: "Alberi dell'elenco degli alberi monumentali d'Italia del MASAF che su OpenStreetMap non hanno ancora un nodo con il loro ref:masaf né un albero monumentale dello stesso genere entro 25 m (da zoom 7)",
+      legMasaf: "Alberi monumentali di Wikidata (istanza di Q811534) che nessun albero di OpenStreetMap ha in wikidata, e alberi dell'elenco degli alberi monumentali d'Italia del MASAF che nessun elemento di OpenStreetMap ha in ref:masaf (da zoom 7)",
       legLandmark: "denotation=landmark",
       legIssues: "Almeno un errore",
       legDeciduous: "leaf_cycle=deciduous o semi_deciduous, o stimato",
@@ -976,7 +976,7 @@ const I18N = {
       photoOn: host => `Foto su ${host}`,
       masafTitle: "Elenco MASAF già su OSM", italy: "Italia", regions: "Per regione",
       masafRowTitle: "Evidenzia sulla mappa gli alberi dell'elenco MASAF non ancora su OSM",
-      masafTip: "Alberi dell'elenco degli alberi monumentali d'Italia del MASAF già su OpenStreetMap: quelli con un elemento che ha il loro codice in ref:masaf, o con un albero monumentale dello stesso genere entro 25 m.",
+      masafTip: "Alberi dell'elenco degli alberi monumentali d'Italia del MASAF già su OpenStreetMap: quelli con un elemento che ha il loro codice in ref:masaf.",
       masafLeft: n => `${n} non ancora su OSM`,
       masafSoon: "Il conteggio «X di Y» e le regioni arriveranno con il prossimo aggiornamento della mappa dei monumentali.",
       dio: "Piante dioiche", sex: "Sesso", hlSex: "Evidenziati: dioici senza sex=*",
@@ -1199,7 +1199,7 @@ const I18N = {
       masafCriteria: v => `Secondo l'elenco MASAF si potrebbe aggiungere masaf:criteria=${v}`,
       masafFar: (code, km, co) => `Nell'elenco MASAF le coordinate di ${code}${co ? ` (${co})` : ""} sono a ${km} km da questo albero`,
       importUndoc: v => `Albero da un import non documentato (source=${v})`,
-      importDoc: v => `Albero importato (source=${v}):`, importDocLink: "documentazione dell'import",
+      importDoc: v => `Albero importato (${v}):`, importDocLink: "documentazione dell'import",
       masafSize: (c, s, n) => `La circonferenza (${c}) raggiunge la soglia MASAF per ${n} (${s}): potrebbe essere un albero monumentale`,
       commonsImage: f => `image=* punta a un file di Wikimedia Commons: si potrebbe sostituire con wikimedia_commons=${f}`,
       // hint_ip, hint_mly (fetch_trees.py): image=* è una pagina web; mly: identificativo della foto di Mapillary
@@ -1228,6 +1228,7 @@ const I18N = {
       sequoiaNote: "In questo paese il nome comune «sequoia» indica spesso anche la sequoia gigante (Sequoiadendron giganteum): conviene verificare che l'albero non lo sia",
     },
     masafNote: (l, code) => `Dall’${l("elenco degli alberi monumentali d’Italia")} del MASAF (${code}): non ancora su OpenStreetMap.`,
+    wdNote: (l, q) => `Elemento ${l(q)} di Wikidata: nessun albero su OpenStreetMap ha wikidata=${q}.`,
     masafSource: "Fonte: Masaf - Direzione generale dell'economia montana e delle foreste - Difor4 - \"dataset AMI - Censimento alberi monumentali d'Italia vs. 11_2024\" (CC BY 4.0)",
     // alberi fotografati su Fotoshi e non su OSM (issue #21): voce del menu errori, conteggio e riquadro
     notOnOsmGroup: "Alberi non su OSM", fotoshiIssues: "Fotografati su Fotoshi",
@@ -1260,6 +1261,7 @@ const I18N = {
       wikidata_redirect: "Elemento Wikidata reindirizzato", wikidata_deleted: "Elemento Wikidata cancellato",
       wikidata_far: "Elemento wikidata a più di 1 km", wikidata_photo_far: "Foto dell'elemento wikidata a più di 500 m",
       wikidata_other_node: "Elemento wikidata collegato a un altro nodo", wikidata_links_node: "Elemento Wikidata che indica il nodo non in wikidata",
+      wikidata_masaf: "Elemento Wikidata del codice MASAF non in wikidata",
       wikidata_rank: "species/genus:wikidata con il rango sbagliato", wikidata_name_mismatch: "Nome su Wikidata diverso da species/genus",
       wikidata_tree_species: "Specie diversa da quella su Wikidata",
       leaf_type_mismatch: "leaf_type diverso da quello della specie", leaf_cycle_mismatch: "leaf_cycle diverso da quello della specie",
@@ -1566,6 +1568,7 @@ const I18N = {
       wikidata_photo_far: "L'elemento su Wikidata non ha coordinate, ma la sua immagine (P18) ha coordinate su Commons, e distano più di 500 m dall'albero. Si usa la posizione del soggetto se il file la indica, altrimenti la posizione di scatto.",
       wikidata_other_node: "L'elemento di wikidata=* è un albero, nella regione nessun altro nodo ha lo stesso wikidata, e su Wikidata il suo «OpenStreetMap node ID» (P11693) indica un altro nodo, non questo.",
       wikidata_links_node: "Un elemento di Wikidata che è un albero indica questo nodo con «OpenStreetMap node ID» (P11693), e su OSM wikidata manca o ha un altro valore. Niente «Sistema con JOSM»: i dati di Wikidata non si copiano su OSM senza controllarne lo stato legale.",
+      wikidata_masaf: "Su Wikidata un elemento ha il codice di ref:masaf come «numero di catalogo» (P528) dell'elenco degli alberi monumentali d'Italia, e su OSM wikidata manca o non è quell'elemento. Niente «Sistema con JOSM»: i dati di Wikidata non si copiano su OSM senza controllarne lo stato legale.",
       wikidata_rank: "species:wikidata indica una specie (o un rango inferiore), genus:wikidata un genere (rango: P105).",
       wikidata_name_mismatch: "Confronto con il nome scientifico dell'elemento su Wikidata (P225), solo genere ed epiteto.",
       wikidata_tree_species: "Confronto con la specie dell'albero su Wikidata (P10241, individuo del taxon): species, species:wikidata e, senza species, taxon, species:la, species:wikipedia, name." },
@@ -1646,6 +1649,8 @@ const I18N = {
       // P11693 (wd_on, wd_osm, fetch_trees.py): ns = nodi di P11693 dell'elemento; other = wikidata=* c'è
       wikidata_other_node: (q, ns) => `wikidata=${q}: su Wikidata l'elemento ha come «OpenStreetMap node ID» ${ns.length > 1 ? "i nodi" : "il nodo"} ${ns.join(", ")}, non questo`,
       wikidata_links_node: (q, other) => `Su Wikidata ${q} ha come «OpenStreetMap node ID» questo nodo; su OSM ${other ? "wikidata ha un altro valore" : "manca wikidata"}`,
+      // wd_masaf (fetch_trees.py): code = valore di ref:masaf, qs = elementi con quel codice, other = wikidata=* c'è
+      wikidata_masaf: (code, qs, other) => `Su Wikidata ${qs.join(", ")} ${qs.length > 1 ? "hanno" : "ha"} il codice MASAF ${code}; su OSM ${other ? "wikidata ha un altro valore" : "manca wikidata"}`,
       // q, g: QID da spostare in genus:wikidata e genere da aggiungere (wd_rank_g, fetch_trees.py), se ci sono
       wikidata_rank: (kq, rank, want, q, g) => `${kq} su Wikidata ha rango «${rank}», non ${want}`
         + (q ? `: usare genus:wikidata=${q}` + (g ? ` e genus=${g}` : "") : ""),
@@ -1846,7 +1851,7 @@ const I18N = {
     issueGroups: { size: "Measurements", name: "Species and genus name", wikidata: "Wikidata",
       links: "Links, sources and monumental trees", other: "Other tags" },
     legend: "Legend", legMonument: "Monumental tree", legSacred: "Sacred tree", legLandmark: "Landmark", legIssues: "With errors",
-    legMonSacred: "Monumental and sacred", legMasaf: "MASAF list", legToggle: "Click to show or hide",
+    legMonSacred: "Monumental and sacred", legMasaf: "Wikidata/MASAF trees", legWd: "Wikidata trees", legToggle: "Click to show or hide",
     legTrunk: "Trunk", legTrunkEst: "Estimated trunk", legStump: "Stump", legRow: "Tree row",
     legStems: "Multiple trunks", legIvy: "Covered in ivy", legFruit: "Flowers and fruits (seasonal)", legXmas: "Christmas tree", legMart: "Martenitsa",
     legColors: "Species colours (on)", legColorsOff: "Species colours (off)",
@@ -1858,7 +1863,7 @@ const I18N = {
       legMonument: "denotation=natural_monument or monument=tree, or member of a relation with ref:masaf (homogeneous group of the MASAF list)",
       legSacred: "ref:zapis=*, sacred_tree=*, place_of_worship=sacred_tree or religion=shinto",
       legMonSacred: "denotation=natural_monument and also ref:zapis=*, sacred_tree=*, place_of_worship=sacred_tree or religion=shinto (from zoom 16)",
-      legMasaf: "Trees of the MASAF list of monumental trees of Italy that on OpenStreetMap have no node with their ref:masaf yet, nor a monumental tree of the same genus within 25 m (from zoom 7)",
+      legMasaf: "Monumental trees of Wikidata (instance of Q811534) that no OpenStreetMap tree has in wikidata, and trees of the MASAF list of monumental trees of Italy that no OpenStreetMap element has in ref:masaf (from zoom 7)",
       legLandmark: "denotation=landmark",
       legIssues: "At least one error",
       legDeciduous: "leaf_cycle=deciduous or semi_deciduous, or estimated",
@@ -1912,7 +1917,7 @@ const I18N = {
       photoOn: host => `Photo on ${host}`,
       masafTitle: "MASAF list already on OSM", italy: "Italy", regions: "By region",
       masafRowTitle: "Highlight on the map the trees of the MASAF list not yet on OSM",
-      masafTip: "Trees of the MASAF list of monumental trees of Italy already on OpenStreetMap: those with an element carrying their code in ref:masaf, or with a monumental tree of the same genus within 25 m.",
+      masafTip: "Trees of the MASAF list of monumental trees of Italy already on OpenStreetMap: those with an element carrying their code in ref:masaf.",
       masafLeft: n => `${n} not yet on OSM`,
       masafSoon: "The \"X of Y\" count and the regions will arrive with the next update of the monumental trees map.",
       dio: "Dioecious trees", sex: "Sex", hlSex: "Highlighted: dioecious, no sex=*",
@@ -2108,7 +2113,7 @@ const I18N = {
       masafCriteria: v => `According to the MASAF list, masaf:criteria=${v} could be added`,
       masafFar: (code, km, co) => `In the MASAF list the coordinates of ${code}${co ? ` (${co})` : ""} are ${km} km from this tree`,
       importUndoc: v => `Tree from an undocumented import (source=${v})`,
-      importDoc: v => `Imported tree (source=${v}):`, importDocLink: "import documentation",
+      importDoc: v => `Imported tree (${v}):`, importDocLink: "import documentation",
       masafSize: (c, s, n) => `The circumference (${c}) reaches the MASAF threshold for ${n} (${s}): it could be a monumental tree`,
       commonsImage: f => `image=* points to a Wikimedia Commons file: it could be replaced with wikimedia_commons=${f}`,
       imagePage: (site, mly) => site === "mapillary.com" ? `image=* contains a Mapillary photo: Mapillary has its own tag, mapillary=*${mly ? `; mapillary=${mly} could be used` : ""}`
@@ -2131,6 +2136,7 @@ const I18N = {
       sequoiaNote: "In this country the common name \"sequoia\" is often used for the giant sequoia (Sequoiadendron giganteum) too: check that the tree is not one",
     },
     masafNote: (l, code) => `From the MASAF ${l("list of monumental trees of Italy")} (${code}): not on OpenStreetMap yet.`,
+    wdNote: (l, q) => `Wikidata item ${l(q)}: no tree on OpenStreetMap has wikidata=${q}.`,
     masafSource: "Source: Masaf - Direzione generale dell'economia montana e delle foreste - Difor4 - \"dataset AMI - Censimento alberi monumentali d'Italia vs. 11_2024\" (CC BY 4.0)",
     notOnOsmGroup: "Trees not on OSM", fotoshiIssues: "Photographed on Fotoshi",
     countFotoshi: n => `Fotoshi trees not on OSM in view: ${n}`,
@@ -2162,6 +2168,7 @@ const I18N = {
       wikidata_redirect: "Wikidata item is a redirect", wikidata_deleted: "Wikidata item deleted",
       wikidata_far: "wikidata item more than 1 km away", wikidata_photo_far: "wikidata item photo more than 500 m away",
       wikidata_other_node: "wikidata item linked to another node", wikidata_links_node: "Wikidata item giving the node not in wikidata",
+      wikidata_masaf: "Wikidata item of the MASAF code not in wikidata",
       wikidata_rank: "species/genus:wikidata with the wrong rank", wikidata_name_mismatch: "Name on Wikidata differs from species/genus",
       wikidata_tree_species: "Species differs from Wikidata",
       leaf_type_mismatch: "leaf_type differs from the species", leaf_cycle_mismatch: "leaf_cycle differs from the species",
@@ -2452,6 +2459,7 @@ const I18N = {
       wikidata_is_taxon: "wikidata=* links the item of the individual tree; the species is linked with species:wikidata=*.",
       wikidata_other_node: "The item of wikidata=* is a tree, no other node of the region has the same wikidata, and on Wikidata its “OpenStreetMap node ID” (P11693) gives another node, not this one.",
       wikidata_links_node: "A Wikidata item that is a tree gives this node in “OpenStreetMap node ID” (P11693), and on OSM wikidata is missing or has another value. No “Fix with JOSM”: Wikidata data is not copied to OSM without checking its legal status.",
+      wikidata_masaf: "On Wikidata an item has the code of ref:masaf as “catalog code” (P528) of the list of monumental trees of Italy, and on OSM wikidata is missing or is not that item. No “Fix with JOSM”: Wikidata data is not copied to OSM without checking its legal status.",
       wikidata_far: "The coordinates of the Wikidata item (P625) are more than 1 km from the tree.",
       wikidata_photo_far: "The Wikidata item has no coordinates, but its image (P18) has coordinates on Commons, more than 500 m from the tree. The object location is used if the file gives one, otherwise the camera location.",
       wikidata_rank: "species:wikidata points to a species (or a lower rank), genus:wikidata to a genus (rank: P105).",
@@ -2523,6 +2531,7 @@ const I18N = {
       wikidata_far: (q, km) => `wikidata=${q}: the coordinates of the Wikidata item are ${km} km from this tree`,
       wikidata_other_node: (q, ns) => `wikidata=${q}: on Wikidata the item has ${ns.length > 1 ? "nodes" : "node"} ${ns.join(", ")} as “OpenStreetMap node ID”, not this one`,
       wikidata_links_node: (q, other) => `On Wikidata ${q} has this node as “OpenStreetMap node ID”; on OSM ${other ? "wikidata has another value" : "wikidata is missing"}`,
+      wikidata_masaf: (code, qs, other) => `On Wikidata ${qs.join(", ")} ${qs.length > 1 ? "have" : "has"} the MASAF code ${code}; on OSM ${other ? "wikidata has another value" : "wikidata is missing"}`,
       wikidata_photo_far: (q, f, m, obj) => `wikidata=${q}: the ${obj ? "object location" : "camera location"} of the item's image (${f}) is ${m} m from this tree`,
       wikidata_rank: (kq, rank, want, q, g) => `${kq} has rank "${rank}" on Wikidata, not ${want}`
         + (q ? `: use genus:wikidata=${q}` + (g ? ` and genus=${g}` : "") : ""),
@@ -3241,9 +3250,9 @@ const inatTodoP = !INAT_SP ? Promise.resolve(null) : INAT_SP.all
     const out = { updated: ok.map(d => d.updated).sort()[0], regions: {}, points: {}, dates: {}, best: {}, stars };
     for (const d of ok) {
       for (const [s, n] of Object.entries(d.regions || {})) out.regions[s] = (out.regions[s] || 0) + n;
-      // ogni punto si porta dietro la sua scheda ([lon, lat, acc, scheda]): la mappa lo confronta solo con gli alberi
-      // della sua specie (refreshPts), non con quelli delle altre specie dell'elenco
-      for (const [s, p] of Object.entries(d.points || {})) out.points[s] = (out.points[s] || []).concat(p.map(q => [q[0], q[1], q[2], d.page]));
+      // ogni punto si porta dietro la sua scheda ([lon, lat, acc, scheda, gruppo di osservazioni se c'è]): la mappa lo
+      // confronta solo con gli alberi della sua specie (refreshPts), non con quelli delle altre specie dell'elenco
+      for (const [s, p] of Object.entries(d.points || {})) out.points[s] = (out.points[s] || []).concat(p.map(q => [q[0], q[1], q[2], d.page, q[3]]));
       for (const s of Object.keys(d.points || {})) { const b = (d.best || {})[s];
         out.best[s] = b == null || out.best[s] === null ? null : Math.max(out.best[s] ?? 0, b); }
     }
@@ -4492,10 +4501,11 @@ map.on("load", async () => {
     map.setFilter("stumps", ["all", STUMP, ...rest]);
     map.setFilter("crown-issues", ["all", ISSUE, ...rest]);
     map.setFilter("crown-issues-mid", ["all", ISSUE_MID, ...rest]);
-    // alberi MASAF: genere e specie; nelle viste Circonferenza e Altezza nascosti (non hanno le misure di OSM)
+    // alberi MASAF e Wikidata: genere e specie; nelle viste Circonferenza e Altezza nascosti (non hanno le misure di OSM)
     const mrest = sizeKey() ? [NO_FEATURES, ...rest] : rest;
-    for (const id of ["masaf", "masaf-fill", "masaf-shape", "masaf-shape-line", "masaf-hl"])
+    for (const id of ["masaf", "masaf-fill", "masaf-shape", "masaf-shape-line"])
       if (map.getLayer(id)) map.setFilter(id, mrest.length ? ["all", ...mrest] : null);
+    if (map.getLayer("masaf-hl")) map.setFilter("masaf-hl", ["all", ["has", "masaf"], ...mrest]);   // solo l'elenco MASAF
     if (map.getLayer("masaf-palm")) map.setFilter("masaf-palm", ["all", PALM, ...mrest]);
     if (map.getLayer("masaf-trunk")) map.setFilter("masaf-trunk", ["all", ["has", "tr"], ...mrest]);
     // candidati di Fotoshi: con «Tutti gli errori» e con la loro voce; non con un altro errore né con un genere o una
@@ -4556,7 +4566,7 @@ map.on("load", async () => {
       "species_unidentified", "species_truncated", "species_author", "species_parentheses", "species_genus_abbr", "species_lang_only", "taxon_lang_only", "lang_name_caps", "not_a_tree", "underscore", "multiple_values", "tag_in_value",
       "not_latin", "placeholder_value", "stump_taxon", "genus", "genus_lowercase", "genus_typo", "genus_family", "genus_common_name", "genus_mismatch", "name_taxon_missing", "name_taxon_mismatch", "species_lang_mismatch", "taxon_mismatch", "name_botanical"]],
     ["wikidata", ["wikidata_mismatch", "wikidata_name_mismatch", "wikidata_rank", "wikidata_not_taxon",
-      "wikidata_redirect", "wikidata_deleted", "wikidata_is_taxon", "wikipedia_is_taxon", "wikidata_tree_species", "wikidata_far", "wikidata_photo_far", "wikidata_other_node", "wikidata_links_node"]],
+      "wikidata_redirect", "wikidata_deleted", "wikidata_is_taxon", "wikipedia_is_taxon", "wikidata_tree_species", "wikidata_far", "wikidata_photo_far", "wikidata_other_node", "wikidata_links_node", "wikidata_masaf"]],
     ["links", ["link_format", "broken_link", "website_wikipedia", "commons_far", "photo_shared", "ref_shared", "inat_field_number", "inat_species", "inat_far", "inat_missing", "inat_other_node", "inat_sex", "inat_access", "monument_denotation", "masaf_criteria", "masaf_removed", "masaf_unknown",
       "masaf_shared", "masaf_group_single", "register_country"]],
   ];
@@ -5534,7 +5544,8 @@ map.on("load", async () => {
   }
 
   // Mappa dei monumentali: alberi dell'elenco MASAF non ancora su OpenStreetMap (data/world/masaf.geojson.gz, da
-  // fetch_world.py), da FULL_Z, con il contorno dorato tratteggiato. La chioma è colorata e sagomata come quella degli
+  // fetch_world.py) e alberi monumentali di Wikidata non collegati da OSM (data/world/wikidata.geojson.gz, "wd"; nella
+  // stessa sorgente, gli stessi livelli), da FULL_Z, con il contorno dorato tratteggiato. La chioma è colorata e sagomata come quella degli
   // alberi OSM, da leaf_type e leaf_cycle stimati dalla specie (lt, lc; issue #17): sotto SHAPE_Z un cerchio colorato
   // con sopra l'anello tratteggiato (un'immagine disegnata al volo, come la X dei ceppi), da SHAPE_Z la sagoma (lobi,
   // stella o cerchio) con il contorno tratteggiato.
@@ -5571,14 +5582,15 @@ map.on("load", async () => {
         "circle-opacity": ["case", ["to-boolean", ["get", "tr_est"]], 0.45, 1], "circle-pitch-alignment": "map" } });
     // evidenziazione degli alberi MASAF non su OSM (scheda Completezza, toggleHl("masaf")): a ogni zoom, anche sotto
     // FULL_Z dove gli altri livelli non li disegnano; un punto piccolo da lontano, poi un cerchio attorno alla chioma
-    map.addLayer({ id: "masaf-hl", type: "circle", source: "masaf", layout: { visibility: "none" },
+    map.addLayer({ id: "masaf-hl", type: "circle", source: "masaf", layout: { visibility: "none" }, filter: ["has", "masaf"],
       paint: { "circle-radius": byZoom(z => z < FULL_Z ? 3 : ["+", crownPx(z), 4]), "circle-color": HL_COLOR, "circle-opacity": 0.3,
         "circle-stroke-color": HL_COLOR, "circle-stroke-width": 2, "circle-pitch-alignment": "map" } });
     // sagome: come shapeRing per gli alberi OSM (raggio 5 m, id ricavato dal codice MASAF per variare lobi e rotazione);
     // senza leaf_type stimato, un cerchio
     const codeId = s => [...String(s)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    const keyOf = p => p.masaf || p.wd;   // codice MASAF o QID di Wikidata
     const masafShape = f => {
-      const r = f.properties.crr || MASAF_R, p = { ...f.properties, id: codeId(f.properties.masaf), cr: r };
+      const r = f.properties.crr || MASAF_R, p = { ...f.properties, id: codeId(keyOf(f.properties)), cr: r };
       const ft = { geometry: f.geometry, properties: p };
       let ring = isShaped(ft) ? shapeRing(ft) : null;
       if (!ring) {
@@ -5589,23 +5601,40 @@ map.on("load", async () => {
       }
       return { type: "Feature", properties: f.properties, geometry: { type: "Polygon", coordinates: ring } };
     };
-    const masafPos = new Map();   // codice MASAF -> punto dell'albero (le sagome sono poligoni)
-    getGz(`${BASE}data/world/masaf.geojson.gz`).then(fc => {
-      fc.features.forEach(f => masafPos.set(f.properties.masaf, f.geometry.coordinates));
-      markColors(fc, null, null, p => codeId(p.masaf));   // stagioni e colori delle specie, come per gli alberi OSM
+    const masafPos = new Map();   // codice MASAF o QID -> punto dell'albero (le sagome sono poligoni)
+    // i due file insieme; se uno manca (o non si legge) restano gli alberi dell'altro
+    const optGz = url => getGz(url).catch(() => ({ features: [] }));
+    Promise.all([optGz(`${BASE}data/world/masaf.geojson.gz`), optGz(`${BASE}data/world/wikidata.geojson.gz`)]).then(([m, w]) => {
+      const fc = { type: "FeatureCollection", features: [...m.features, ...w.features] };
+      fc.features.forEach(f => masafPos.set(keyOf(f.properties), f.geometry.coordinates));
+      markColors(fc, null, null, p => codeId(keyOf(p)));   // stagioni e colori delle specie, come per gli alberi OSM
       map.getSource("masaf").setData(fc);
       map.getSource("masaf-shapes").setData({ type: "FeatureCollection", features: fc.features.map(masafShape) });
+      legMasafText();
     }).catch(() => {});
+    // legenda: «Alberi Wikidata/MASAF» se nella vista c'è un albero dell'elenco MASAF (in Italia), altrimenti
+    // «Alberi Wikidata»; stessa icona e stessa spiegazione (legTips.legMasaf)
+    const legSpan = document.querySelector('.leg [data-i18n="legMasaf"], .leg [data-i18n="legWd"]');
+    const legMasafText = () => {
+      if (!legSpan) return;
+      const b = map.getBounds();
+      let it = false;
+      for (const [k, [lon, lat]] of masafPos) if (!/^Q\d+$/.test(k) && b.contains([lon, lat])) { it = true; break; }
+      legSpan.dataset.i18n = it ? "legMasaf" : "legWd";
+      legSpan.textContent = L[legSpan.dataset.i18n];
+    };
+    map.on("moveend", legMasafText);
     for (const id of ["masaf", "masaf-fill", "masaf-palm", "masaf-shape", "masaf-hl"]) {
       map.on("click", id, e => {
-        const f = e.features[0];
+        const f = e.features[0], key = keyOf(f.properties);
         if (map.queryRenderedFeatures(e.point, { layers: CROWN_IDS }).length) return;   // un albero OSM ha la precedenza
         // cerchio e anello sono due livelli sullo stesso albero: il secondo clic non riapre la stessa scheda
-        if (cardPopup && cardPopup.getElement()?.querySelector(`[data-masaf="${CSS.escape(f.properties.masaf)}"]`)) return;
+        if (cardPopup && cardPopup.getElement()?.querySelector(`[data-masaf="${CSS.escape(key)}"]`)) return;
         closeCard();
-        const pos = masafPos.get(f.properties.masaf) || [e.lngLat.lng, e.lngLat.lat];
-        cardPopup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false })
-          .setLngLat(pos).setHTML(`<div data-masaf="${esc(f.properties.masaf)}">${masafCard(f.properties, pos)}</div>`).addTo(map);
+        const pos = masafPos.get(key) || [e.lngLat.lng, e.lngLat.lat];
+        cardPopup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false }).setLngLat(pos)
+          .setHTML(`<div data-masaf="${esc(key)}">${f.properties.masaf ? masafCard(f.properties, pos) : wdCard(f.properties, pos)}</div>`).addTo(map);
+        fillPhoto(cardPopup.getElement());   // crediti della foto di Commons (alberi di Wikidata)
       });
       map.on("mouseenter", id, () => map.getCanvas().style.cursor = "pointer");
       map.on("mouseleave", id, () => map.getCanvas().style.cursor = "");
@@ -6133,7 +6162,7 @@ map.on("load", async () => {
     const INAT_PT_Z = 17;
     map.setGlyphs("https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf");
     map.addSource("inat-pts", { type: "geojson", data: EMPTY, cluster: true, clusterRadius: 40, clusterMaxZoom: INAT_Z - 1,
-      clusterProperties: { near: ["max", ["get", "near"]] } });
+      clusterProperties: { near: ["max", ["get", "near"]], gst: ["max", ["get", "gst"]] } });   // gst: gruppi di osservazioni (GR_RANK)
     const CL = ["has", "point_count"], NEAR_COL = CLS_COL;
     map.addLayer({ id: "inat-cl", type: "circle", source: "inat-pts", maxzoom: INAT_Z, filter: CL, paint: {
       "circle-color": NEAR_COL, "circle-opacity": 0.85, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
@@ -6168,7 +6197,19 @@ map.on("load", async () => {
       // le stelle della regione al posto dei loro punti (stesse coordinate, 5 decimali)
       const st = (current && inatTodo && inatTodo.stars[current]) || [], at = p => p[0].toFixed(5) + "," + p[1].toFixed(5);
       const stAt = new Set(st.map(at));
-      map.getSource("inat-pts").setData(fc(list.filter(p => !stAt.has(at(p))).map(p => pt([p[0], p[1]], { near: near(p) }))));
+      // gruppi di osservazioni dei conteggi (il numero del gruppo dallo script, dopo la scheda: [lon, lat, acc, scheda,
+      // gruppo]): centro e raggio dai loro punti, cosa c'è su OSM nel cerchio (grClassify); ogni punto di un gruppo ha
+      // gst (GR_RANK del colore), che i cerchi con il numero prendono al massimo: l'alone dei cerchi con un gruppo
+      const gOf = p => p[4] ? p[3] + ":" + p[4] : "";
+      const byG = new Map();
+      for (const p of list) { const k = gOf(p); if (k) (byG.get(k) || byG.set(k, []).get(k)).push(p); }
+      const pg = [...byG].map(([k, ps]) => {
+        const c = [ps.reduce((s, p) => s + p[0], 0) / ps.length, ps.reduce((s, p) => s + p[1], 0) / ps.length];
+        return { k, c, r: Math.max(...ps.map(p => distM(c, p))), sp: INAT_TAXA[ps[0][3]] };
+      }).filter(g => g.sp);
+      grClassify(pg);
+      const gst = new Map(pg.map(g => [g.k, GR_RANK[g.st]]));
+      map.getSource("inat-pts").setData(fc(list.filter(p => !stAt.has(at(p))).map(p => pt([p[0], p[1]], { near: near(p), gst: gst.get(gOf(p)) || 0 }))));
       map.getSource("inat-spts").setData(fc(st.map(p => pt([p[0], p[1]], { id: p[2] }))));
     };
     map.on("click", "inat-cl", async e => {
@@ -6267,7 +6308,8 @@ map.on("load", async () => {
         inatTodo.points[s] = null;
         (inatTodo.regions[s] ? getJSON(`data/inat/all/${encodeURIComponent(s)}.json`) : Promise.resolve({}))
           .catch(() => (delete inatTodo.dates[s], {})).then(by => {
-            inatTodo.points[s] = Object.entries(by).flatMap(([k, l]) => l.map(q => [q[0], q[1], q[2], k]));
+            // [lon, lat, acc, scheda, gruppo di osservazioni (se c'è)]
+            inatTodo.points[s] = Object.entries(by).flatMap(([k, l]) => l.map(q => [q[0], q[1], q[2], k, q[3]]));
             if (current === s) { ptsOf = null; lastKey = ""; load(); }
           });
       }
@@ -6378,6 +6420,37 @@ map.on("load", async () => {
     const GR_ORDER = ["none", "nosp", "sp", "other"];   // legenda ed elenco del pannello
     let grOn = true, grs = [], openGr = 0;
     try { grOn = localStorage.getItem("inatGroups") !== "0"; } catch (e) {}
+    const GR_RANK = { none: 4, nosp: 3, sp: 2, other: 1 };   // alone dei cerchi con il numero: il colore più importante
+    // cosa c'è su OSM nel cerchio di ogni gruppo ({c, r, sp}: centro, raggio, specie di INAT_TAXA): g.st e g.tree (il più
+    // vicino al centro del caso trovato). Un solo passaggio sugli alberi della regione: i gruppi in caselle di 0,001°
+    // (il raggio con il margine resta sotto i 50 m), gli alberi fuori dal riquadro di tutti i gruppi scartati subito
+    const grClassify = list => {
+      if (!list.length) return;
+      const K = 1000, cells = new Map(), box = [180, 90, -180, -90];
+      for (const g of list) {
+        g.by = {};
+        const key = Math.floor(g.c[0] * K) + "," + Math.floor(g.c[1] * K);
+        (cells.get(key) || cells.set(key, []).get(key)).push(g);
+        box[0] = Math.min(box[0], g.c[0]); box[1] = Math.min(box[1], g.c[1]); box[2] = Math.max(box[2], g.c[0]); box[3] = Math.max(box[3], g.c[1]);
+      }
+      const m = 2 / K;
+      for (const f of ALL) {
+        const c = f.geometry.coordinates, p = f.properties;
+        if (c[0] < box[0] - m || c[0] > box[2] + m || c[1] < box[1] - m || c[1] > box[3] + m || p.stump) continue;
+        const gx = Math.floor(c[0] * K), gy = Math.floor(c[1] * K);
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const g of cells.get((gx + i) + "," + (gy + j)) || []) {
+          const d = distM(g.c, c);
+          if (d > g.r + GR_M) continue;
+          const k = (p.sp_key || p.species) === g.sp.name ? "sp" : !p.species && (isSpOf(g.sp, p) || (!p.genus && !p.taxon)) ? "nosp" : "other";
+          if (!g.by[k] || d < g.by[k].d) g.by[k] = { f, d };
+        }
+      }
+      for (const g of list) {
+        g.st = ["sp", "nosp", "other"].find(k => g.by[k]) || "none";
+        g.tree = g.st === "none" ? null : g.by[g.st].f;
+        delete g.by;
+      }
+    };
     const grMean = l => [l.reduce((s, o) => s + o.c[0], 0) / l.length, l.reduce((s, o) => s + o.c[1], 0) / l.length];
     const grCompute = () => {
       const was = grs.find(g => g.id === openGr);   // gruppo aperto: resta aperto se c'è ancora la sua prima osservazione
@@ -6403,20 +6476,7 @@ map.on("load", async () => {
           grs.push({ c, r: Math.max(...g.map(o => distM(c, o.c))), obs: g, sp: g[0].sp, users });
         }
       }
-      // alberi nel cerchio: per ogni caso il più vicino al centro
-      for (const g of grs) {
-        const rr = g.r + GR_M, dy = rr / 111000 * 1.5, dx = dy / Math.cos(g.c[1] * Math.PI / 180), by = {};
-        for (const f of ALL) {
-          const c = f.geometry.coordinates, p = f.properties;
-          if (Math.abs(c[1] - g.c[1]) > dy || Math.abs(c[0] - g.c[0]) > dx || p.stump) continue;
-          const d = distM(g.c, c);
-          if (d > rr) continue;
-          const k = (p.sp_key || p.species) === g.sp.name ? "sp" : !p.species && (isSpOf(g.sp, p) || (!p.genus && !p.taxon)) ? "nosp" : "other";
-          if (!by[k] || d < by[k].d) by[k] = { f, d };
-        }
-        g.st = ["sp", "nosp", "other"].find(k => by[k]) || "none";
-        g.tree = g.st === "none" ? null : by[g.st].f;
-      }
+      grClassify(grs);
       grs.sort((a, b) => GR_ORDER.indexOf(a.st) - GR_ORDER.indexOf(b.st) || b.users - a.users || b.obs.length - a.obs.length);
       grs.forEach((g, i) => { g.id = i + 1; for (const o of g.obs) o.grp = g.id; });
       openGr = was ? (grs.find(g => g.obs.some(o => o.id === was.obs[0].id)) || { id: 0 }).id : 0;
@@ -6448,6 +6508,12 @@ map.on("load", async () => {
     map.addLayer({ id: "inat-gr-line", type: "line", source: "inat-gr-poly", minzoom: GR_Z,
       paint: { "line-color": GR_C, "line-width": 2, "line-dasharray": [2.5, 2] } }, "inat-links");
     map.on("zoom", () => { if (grOn && grs.length && map.getZoom() >= GR_Z) grPoly(); });
+    // sotto INAT_Z (conteggi): alone dietro i cerchi con il numero e i punti che contengono un gruppo (gst, dallo
+    // script), del colore più importante; avvicinandosi resta solo sui cerchi che contengono ancora il gruppo
+    const GR_RC = ["match", ["get", "gst"], 4, GR_COL.none, 3, GR_COL.nosp, 2, GR_COL.sp, GR_COL.other];
+    map.addLayer({ id: "inat-gr-clhalo", type: "circle", source: "inat-pts", maxzoom: INAT_Z, filter: [">", ["get", "gst"], 0],
+      layout: { visibility: grOn ? "visible" : "none" }, paint: { "circle-color": GR_RC, "circle-blur": 0.6, "circle-opacity": 0.85,
+        "circle-radius": ["case", CL, ["*", 2, ["step", ["get", "point_count"], 12, 10, 15, 50, 19, 200, 24]], 18] } }, "inat-pt");
     // interruttore sotto i menu
     const grSw = document.getElementById("inat-gr");
     grSw.checked = grOn;
@@ -6457,6 +6523,7 @@ map.on("load", async () => {
       grOn = grSw.checked;
       try { localStorage.setItem("inatGroups", grOn ? "1" : "0"); } catch (e) {}
       if (popup && openGr) popup.remove();
+      map.setLayoutProperty("inat-gr-clhalo", "visibility", grOn ? "visible" : "none");
       grDraw(); renderInat();
     };
     // scheda del gruppo: persone, osservazioni e raggio, cosa c'è su OSM nel cerchio, le osservazioni (un clic apre la loro scheda)
@@ -7825,6 +7892,9 @@ const issueBase = (i, p) => {
         return T[i](q, String(ns || "").split(";").filter(Boolean)); }).join("\n");
     case "wikidata_links_node":  // wd_osm: "QID;…" (fetch_trees.py)
       return String(p.wd_osm || "").split(";").filter(Boolean).map(q => T[i](q, !!String(p.wikidata || "").trim())).join("\n");
+    case "wikidata_masaf":       // wd_masaf: righe "codice|QID;…" (fetch_trees.py)
+      return String(p.wd_masaf || "").split("\n").filter(Boolean).map(r => { const [c, qs] = r.split("|");
+        return T[i](c, String(qs || "").split(";").filter(Boolean), !!String(p.wikidata || "").trim()); }).join("\n");
     case "wikidata_photo_far":   // wd_ph_far: righe "QID|metri|tipo|File:…" (fetch_trees.py)
       return String(p.wd_ph_far || "").split("\n").filter(Boolean).map(x => { const [q, m, k, ...f] = x.split("|");
         return T[i](q, f.join("|"), Number(m).toLocaleString(LOC), k === "object"); }).join("\n");
@@ -8983,6 +9053,21 @@ function masafCard(p, pos) {
     <div class="note">${esc(L.masafSource)}</div>
     <div>${link(osmAt(pos), L.openOnOsm)}</div></div>`;
 }
+// Scheda di un albero monumentale di Wikidata non collegato da OpenStreetMap (mappa dei monumentali, fetch_world.py):
+// nome (etichetta nella lingua del sito, se c'è, altrimenti quella locale), foto (P18) con il credito di Commons
+// (fillPhoto), specie, altezza e circonferenza, il link all'elemento. Solo da leggere: i dati di Wikidata non si copiano
+// su OSM senza controllarne lo stato legale
+function wdCard(p, pos) {
+  const name = p["n_" + LANG] || p.n || p.species || p.genus || L.unknownSpecies;
+  const photo = p.img ? `<div class="photo" data-commons="${esc(p.img)}"><img src="${esc(commonsFile(p.img))}" alt="" loading="lazy" onerror="this.parentNode.remove()" onload="this.parentNode.classList.add('loaded')">
+      <a class="credit" target="_blank" rel="noopener"></a></div>` : "";
+  const rows = [[L.rows.species, p.sp_full ? `<i>${esc(p.sp_full)}</i>` : ""],
+    [L.rows.height, p.h ? cardLen(p.h) : ""], [L.rows.circumference, p.ci ? cardLen(p.ci) : ""]]
+    .filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  return `<div class="card"><h3>${esc(name)}</h3>${photo}${rows ? `<dl>${rows}</dl>` : ""}
+    <div class="rec off">${L.wdNote(q => link(`https://www.wikidata.org/wiki/${q}`, q), esc(p.wd))}</div>
+    <div>${link(osmAt(pos), L.openOnOsm)}</div></div>`;
+}
 // Riquadro di un albero fotografato su Fotoshi e non su OSM (livello "fotoshi"): la foto con il credito, se
 // update_fotoshi_candidates.py ne ha letto autore e licenza (photo, fs_author, fs_license), e il link al loro editor
 // per controllarlo e aggiungerlo a OSM
@@ -10010,11 +10095,11 @@ function hints(p, pos) {
     if (all || (a <= b ? m >= a && m <= b : m >= a || m <= b))
       out.push(H.sexHint(all ? "" : H.sexPeriod(month(a), month(b)), L.sexTraits[sk].female, L.sexTraits[sk].male));
   }
-  // import (source=*, scripts/imports.json): per ultimo, perché non propone una modifica. Un consiglio con il link
-  // alla documentazione è HTML ({html}), già escapato
+  // import (source=* o una chiave come ref:bukea, scripts/imports.json): per ultimo, perché non propone una modifica.
+  // Un consiglio con il link alla documentazione è HTML ({html}), già escapato
   if (p.hint_imp_u) out.push(H.importUndoc(p.hint_imp_u));
-  if (p.hint_imp_d) { const [v, url] = p.hint_imp_d.split("|");
-    out.push({ html: `${esc(H.importDoc(v))} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(H.importDocLink)}</a>` }); }
+  if (p.hint_imp_d) { const [v, url, key = "source"] = p.hint_imp_d.split("|");
+    out.push({ html: `${esc(H.importDoc(`${key}=${v}`))} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(H.importDocLink)}</a>` }); }
   return out;
 }
 </script>
