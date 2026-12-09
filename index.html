@@ -312,6 +312,15 @@
   #panel select:disabled{opacity:.45;cursor:not-allowed}   /* menu senza alberi da filtrare (nessuna regione) */
   #issue-row,#taxon-row,#inat-row,#region-row{display:flex;gap:4px;margin-bottom:6px}
   #issue-row[hidden],#taxon-row[hidden],#inat-row[hidden]{display:none}   /* osservazioni di iNaturalist (INAT_SP): niente menu di errori e specie */
+  /* interruttore (gruppi di osservazioni iNat): testo a sinistra, levetta a destra */
+  #panel .switch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:13px;cursor:pointer}
+  #panel .switch-row[hidden]{display:none}
+  #panel .switch-row input{position:absolute;opacity:0;width:1px;height:1px}
+  #panel .switch-row i{display:block;position:relative;flex:none;width:30px;height:17px;border-radius:9px;background:#bbb;transition:background .15s}
+  #panel .switch-row i::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .15s}
+  #panel .switch-row input:checked+i{background:#2e7d32}
+  #panel .switch-row input:checked+i::after{left:15px}
+  #panel .switch-row input:focus-visible+i{outline:2px solid #1a5fb4;outline-offset:2px}
   #inat .old{color:#b35c00}   /* conteggi vecchi di almeno INAT_OLD_DAYS giorni, come #updated .old */
   #inat .req-upd{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
   #inat .req-upd svg{flex:none}
@@ -521,6 +530,8 @@
   <div id="taxon-row"><select id="taxon" autocomplete="off"><option value="" data-i18n="allTaxa">Tutti i genus e le specie</option></select><button id="sp-pages" type="button"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 2.5C7 2.5 3 6 3 10.5c0 1 .2 1.9.5 2.5 6-.2 10-4 10-10.5ZM2 14.5l6-6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <!-- osservazioni di iNaturalist (INAT_SP): la specie della mappa al posto del menu dei genus e delle specie -->
   <div id="inat-row" hidden><select id="inat-sp" autocomplete="off"></select></div>
+  <!-- osservazioni di iNaturalist: interruttore dei gruppi di osservazioni (cerchi e aloni) -->
+  <label id="inat-gr-row" class="switch-row" hidden><span>Gruppi di osservazioni</span><input type="checkbox" id="inat-gr" role="switch"><i aria-hidden="true"></i></label>
   <div id="issue-row"><select id="issue" autocomplete="off"><option value="" data-i18n="allIssues">Tutti gli errori</option></select><button id="dl" type="button" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9M4 6.5l4 4 4-4M2 14h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <!-- mappa dei monumentali: vista della mappa (issue #131) -->
   <div id="view-row"><select id="view" autocomplete="off"><option value="" data-i18n="viewTrees">Vista: alberi</option><option value="photos" data-i18n="viewPhotos">Vista: foto</option><option value="circ" data-i18n="viewCirc">Vista: circonferenza</option><option value="height" data-i18n="viewHeight">Vista: altezza</option></select></div>
@@ -1083,6 +1094,18 @@ const I18N = {
       hidShort: (why, acc) => why === "noAcc" ? "accuratezza non indicata" : `accuratezza ${acc} m`,
       candTitle: (sp, r) => `${sp} su OSM entro ${r} m`,
       noCandTitle: (sp, r) => `Nessun albero di ${sp} (o del solo genere) su OSM entro ${r} m`,
+      // gruppi di osservazioni (interruttore sotto i menu): cerchi da vicino, aloni da lontano
+      grToggle: "Gruppi di osservazioni",
+      grIntro: (n, u, r) => `Gruppo: almeno ${n} osservazioni di almeno ${u} persone diverse, tutte entro ${r} m dal centro. Il colore dice cosa c'è su OSM nel cerchio.`,
+      grList: "Gruppi di osservazioni",
+      grLabel: (n, u) => `${n} oss. · ${u} pers.`,
+      grText: (n, u, r) => `${n} osservazioni di ${u} persone entro ${r} m`,
+      // st: cosa c'è su OSM nel cerchio (dopo i due punti il link dell'albero)
+      grIn: (st, sp) => st === "none" ? `Nessun albero su OSM nel cerchio.` : st === "sp" ? `Nel cerchio c'è un albero di ${sp} su OSM:`
+        : st === "nosp" ? "Nel cerchio c'è un albero su OSM senza la specie:" : "Nel cerchio c'è un albero di un'altra specie su OSM:",
+      grLeg: { none: "nessun albero su OSM", nosp: "albero senza specie", sp: "albero della specie", other: "albero di un'altra specie" },
+      grLegTitle: "gruppo di osservazioni, nel cerchio:",
+      grShort: (st, id) => st === "none" ? "nessun albero" : st === "sp" ? `albero ${id} della specie` : st === "nosp" ? `albero ${id} senza specie` : `albero ${id} di un'altra specie`,
       openAt: (osm, id) => `Apri questo punto in ${osm} o ${id}`,   // osm, id: link già pronti
       genusOnly: "senza species",
       copy: "Copia il link del nodo", copied: "Copiato", card: "Scheda",
@@ -2000,6 +2023,16 @@ const I18N = {
       hidShort: (why, acc) => why === "noAcc" ? "accuracy not given" : `accuracy ${acc} m`,
       candTitle: (sp, r) => `${sp} on OSM within ${r} m`,
       noCandTitle: (sp, r) => `No ${sp} tree (or genus only) on OSM within ${r} m`,
+      grToggle: "Groups of observations",
+      grIntro: (n, u, r) => `Group: at least ${n} observations by at least ${u} different people, all within ${r} m of the centre. The colour tells what is on OSM in the circle.`,
+      grList: "Groups of observations",
+      grLabel: (n, u) => `${n} obs. · ${u} people`,
+      grText: (n, u, r) => `${n} observations by ${u} people within ${r} m`,
+      grIn: (st, sp) => st === "none" ? "No tree on OSM in the circle." : st === "sp" ? `In the circle there is a ${sp} tree on OSM:`
+        : st === "nosp" ? "In the circle there is a tree on OSM without the species:" : "In the circle there is a tree of another species on OSM:",
+      grLeg: { none: "no tree on OSM", nosp: "tree without species", sp: "tree of the species", other: "tree of another species" },
+      grLegTitle: "group of observations, in the circle:",
+      grShort: (st, id) => st === "none" ? "no tree" : st === "sp" ? `tree ${id} of the species` : st === "nosp" ? `tree ${id} without species` : `tree ${id} of another species`,
       openAt: (osm, id) => `Open this spot in ${osm} or ${id}`,
       genusOnly: "without species",
       copy: "Copy the link of the node", copied: "Copied", card: "Card",
@@ -6218,8 +6251,9 @@ map.on("load", async () => {
             .map(f => ({ f, d: distM(o.c, f.geometry.coordinates) })).filter(x => x.d <= rOf(o)).sort((a, b) => a.d - b.d);
         o.cls = o.cand.length ? accCls(o.acc) : 0;   // classe di accuratezza (INAT_CLS), 0 senza alberi vicini
       }
-      map.getSource("inat-obs").setData(fc(vis.map(o => pt(o.c, { id: o.id, near: o.hid ? -1 : o.cls, ref: !!o.ref, hid: !!o.hid }))));
-      map.getSource("inat-links").setData(fc(vis.flatMap(o => o.cand.map(x => ({ type: "Feature", properties: { near: o.cls, ref: !!o.ref },
+      grCompute();   // gruppi di osservazioni (o.grp: il numero del gruppo, 0 fuori dai gruppi)
+      map.getSource("inat-obs").setData(fc(vis.map(o => pt(o.c, { id: o.id, near: o.hid ? -1 : o.cls, ref: !!o.ref, hid: !!o.hid, grp: o.grp || 0 }))));
+      map.getSource("inat-links").setData(fc(vis.flatMap(o => o.cand.map(x => ({ type: "Feature", properties: { near: o.cls, ref: !!o.ref, grp: o.grp || 0 },
         geometry: { type: "LineString", coordinates: [o.c, x.f.geometry.coordinates] } })))));
       renderInat();
     };
@@ -6329,6 +6363,136 @@ map.on("load", async () => {
       map.on("mouseenter", l, () => map.getCanvas().style.cursor = "pointer");
       map.on("mouseleave", l, () => map.getCanvas().style.cursor = "");
     }
+    // ---- Gruppi di osservazioni (interruttore «Gruppi di osservazioni» sotto i menu, grOn, ricordato nel browser).
+    // Gruppo: almeno GR_N osservazioni della stessa specie (non nascoste, non già in ref:inaturalist.org) di almeno GR_U
+    // persone diverse, tutte entro GR_R m dal centro (la media delle posizioni): un albero non si allunga, i filari e i
+    // boschi restano fuori. Ricerca avida: il punto con più vicini entro GR_R, il centro spostato sulla media (fino a tre
+    // volte), i punti tolti; un'osservazione sta in un solo gruppo. Il colore dice cosa c'è su OSM nel cerchio (raggio
+    // del gruppo + GR_M m di margine), in quest'ordine: un albero della specie («sp»), un albero senza species, del genere
+    // giusto o senza genere («nosp»), un albero di un'altra specie («other»), nessun albero («none»).
+    // Disegno: da GR_Z un cerchio tratteggiato largo quanto il gruppo (almeno GR_MIN_PX pixel), sotto GR_Z un alone
+    // sfumato, più largo con più persone. Niente scritte: persone e osservazioni nella scheda del gruppo (clic).
+    // Solo le osservazioni della vista (al massimo INAT_MAX).
+    const GR_R = 10, GR_N = 3, GR_U = 2, GR_M = 5, GR_MIN_PX = 12, GR_Z = 16;
+    const GR_COL = { none: INAT_COLS[0], nosp: "#00838f", sp: INAT_COLS[1], other: "#616161" };
+    const GR_ORDER = ["none", "nosp", "sp", "other"];   // legenda ed elenco del pannello
+    let grOn = true, grs = [], openGr = 0;
+    try { grOn = localStorage.getItem("inatGroups") !== "0"; } catch (e) {}
+    const grMean = l => [l.reduce((s, o) => s + o.c[0], 0) / l.length, l.reduce((s, o) => s + o.c[1], 0) / l.length];
+    const grCompute = () => {
+      const was = grs.find(g => g.id === openGr);   // gruppo aperto: resta aperto se c'è ancora la sua prima osservazione
+      grs = [];
+      const bySp = new Map();
+      for (const o of vis) {
+        o.grp = 0;
+        if (!o.hid && !o.ref) (bySp.get(o.sp.name) || bySp.set(o.sp.name, []).get(o.sp.name)).push(o);
+      }
+      for (const pts of bySp.values()) {
+        const used = new Set(), bad = new Set();
+        const within = c => pts.filter(o => !used.has(o) && distM(c, o.c) <= GR_R);
+        for (;;) {
+          let best = null, bn = 0;
+          for (const o of pts) if (!used.has(o) && !bad.has(o)) { const n = within(o.c).length; if (n > bn) { bn = n; best = o; } }
+          if (!best || bn < GR_N) break;
+          let g = within(best.c);
+          for (let i = 0; i < 3; i++) { const g2 = within(grMean(g)); if (g2.length < GR_N) break; g = g2; }
+          const users = new Set(g.map(o => o.user)).size;
+          if (users < GR_U) { bad.add(best); continue; }
+          for (const o of g) used.add(o);
+          const c = grMean(g);
+          grs.push({ c, r: Math.max(...g.map(o => distM(c, o.c))), obs: g, sp: g[0].sp, users });
+        }
+      }
+      // alberi nel cerchio: per ogni caso il più vicino al centro
+      for (const g of grs) {
+        const rr = g.r + GR_M, dy = rr / 111000 * 1.5, dx = dy / Math.cos(g.c[1] * Math.PI / 180), by = {};
+        for (const f of ALL) {
+          const c = f.geometry.coordinates, p = f.properties;
+          if (Math.abs(c[1] - g.c[1]) > dy || Math.abs(c[0] - g.c[0]) > dx || p.stump) continue;
+          const d = distM(g.c, c);
+          if (d > rr) continue;
+          const k = (p.sp_key || p.species) === g.sp.name ? "sp" : !p.species && (isSpOf(g.sp, p) || (!p.genus && !p.taxon)) ? "nosp" : "other";
+          if (!by[k] || d < by[k].d) by[k] = { f, d };
+        }
+        g.st = ["sp", "nosp", "other"].find(k => by[k]) || "none";
+        g.tree = g.st === "none" ? null : by[g.st].f;
+      }
+      grs.sort((a, b) => GR_ORDER.indexOf(a.st) - GR_ORDER.indexOf(b.st) || b.users - a.users || b.obs.length - a.obs.length);
+      grs.forEach((g, i) => { g.id = i + 1; for (const o of g.obs) o.grp = g.id; });
+      openGr = was ? (grs.find(g => g.obs.some(o => o.id === was.obs[0].id)) || { id: 0 }).id : 0;
+      grDraw();
+    };
+    // metri per pixel a una latitudine e a uno zoom (tessere da 512 px); punto a m metri dal centro c nella direzione a
+    const grMpp = (lat, z) => 40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * 2 ** z);
+    const grAt = (c, m, a) => [c[0] + m * Math.cos(a) / 111320 / Math.cos(c[1] * Math.PI / 180), c[1] + m * Math.sin(a) / 111320];
+    const grProps = g => ({ id: g.id, st: g.st, u: g.users });
+    // il cerchio è largo quanto il gruppo (+2 m), ma almeno GR_MIN_PX pixel: si ridisegna con lo zoom
+    const grPoly = () => {
+      const z = Math.max(map.getZoom(), GR_Z), rOfG = g => Math.max(g.r + 2, GR_MIN_PX * grMpp(g.c[1], z));
+      map.getSource("inat-gr-poly").setData(fc(grOn ? grs.map(g => ({ type: "Feature", properties: grProps(g), geometry: { type: "Polygon",
+        coordinates: [Array.from({ length: 49 }, (_, i) => grAt(g.c, rOfG(g), i / 48 * 2 * Math.PI))] } })) : []));
+    };
+    const grDraw = () => {
+      grPoly();
+      map.getSource("inat-gr").setData(fc(grOn ? grs.map(g => pt(g.c, grProps(g))) : []));
+    };
+    for (const s of ["inat-gr", "inat-gr-poly"]) map.addSource(s, { type: "geojson", data: EMPTY });
+    const GR_C = ["match", ["get", "st"], "nosp", GR_COL.nosp, "sp", GR_COL.sp, "other", GR_COL.other, GR_COL.none];
+    // sotto linee e punti delle osservazioni
+    map.addLayer({ id: "inat-gr-halo", type: "circle", source: "inat-gr", maxzoom: GR_Z, paint: { "circle-color": GR_C,
+      "circle-blur": 1, "circle-opacity": 0.8, "circle-pitch-alignment": "map",
+      // più persone, alone più largo (fino a 6 persone); più largo dei punti che lo coprono
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, ["+", 12, ["*", 4, ["min", 6, ["get", "u"]]]], GR_Z, ["+", 18, ["*", 6, ["min", 6, ["get", "u"]]]]] } }, "inat-links");
+    map.addLayer({ id: "inat-gr-fill", type: "fill", source: "inat-gr-poly", minzoom: GR_Z,
+      paint: { "fill-color": GR_C, "fill-opacity": 0.14 } }, "inat-links");
+    map.addLayer({ id: "inat-gr-line", type: "line", source: "inat-gr-poly", minzoom: GR_Z,
+      paint: { "line-color": GR_C, "line-width": 2, "line-dasharray": [2.5, 2] } }, "inat-links");
+    map.on("zoom", () => { if (grOn && grs.length && map.getZoom() >= GR_Z) grPoly(); });
+    // interruttore sotto i menu
+    const grSw = document.getElementById("inat-gr");
+    grSw.checked = grOn;
+    document.getElementById("inat-gr-row").hidden = false;
+    document.querySelector("#inat-gr-row span").textContent = L.inat.grToggle;
+    grSw.onchange = () => {
+      grOn = grSw.checked;
+      try { localStorage.setItem("inatGroups", grOn ? "1" : "0"); } catch (e) {}
+      if (popup && openGr) popup.remove();
+      grDraw(); renderInat();
+    };
+    // scheda del gruppo: persone, osservazioni e raggio, cosa c'è su OSM nel cerchio, le osservazioni (un clic apre la loro scheda)
+    const openGroup = g => {
+      closeCard();
+      if (popup) popup.remove();
+      openGr = g.id;
+      const t = g.tree && g.tree.properties;
+      const tree = t ? ` ${link(nodeUrl(t.id), String(t.id))}${g.st === "other" && (t.species || t.genus) ? ` (<i>${esc(t.species || t.genus)}</i>)` : ""} <button type="button" data-card="${t.id}">${esc(L.inat.card)}</button>` : "";
+      const list = g.obs.map(o => `<li><a href="#" data-obs="${o.id}">${o.id}</a> <span class="note">${esc(L.inat.by(o.user, o.date))} · ${esc(L.inat.acc(o.acc))}</span></li>`).join("");
+      const me = popup = new maplibregl.Popup({ maxWidth: "300px", focusAfterOpen: false }).setLngLat(g.c).setHTML(`<div class="card inat-card">
+        <h3>${esc(L.inat.grText(g.obs.length, g.users, Math.max(1, Math.round(g.r))))}</h3><div><i>${esc(g.sp.name)}</i></div>
+        <p>${esc(L.inat.grIn(g.st, g.sp.name))}${tree}</p>
+        <ul class="inat-gr-obs">${list}</ul>
+        <div>${L.inat.openAt(link(`https://www.openstreetmap.org/#map=20/${g.c[1].toFixed(6)}/${g.c[0].toFixed(6)}`, "OSM"),
+          link(`https://www.openstreetmap.org/edit?editor=id#map=20/${g.c[1].toFixed(6)}/${g.c[0].toFixed(6)}`, "iD"))}</div></div>`).addTo(map);
+      const pe = popup.getElement();
+      pe.querySelectorAll("[data-obs]").forEach(a => a.onclick = ev => {
+        ev.preventDefault();
+        const o = vis.find(x => String(x.id) === a.dataset.obs);
+        if (o) openObs(o);
+      });
+      pe.querySelector("[data-card]")?.addEventListener("click", () => { me.remove(); openCard(g.tree.properties, g.tree.geometry.coordinates); });
+      me.on("close", () => { if (openGr === g.id) openGr = 0; });
+    };
+    // il clic su un'osservazione dentro il gruppo vale più di quello sul gruppo
+    const grClick = e => {
+      if (map.queryRenderedFeatures(e.point, { layers: ["inat-obs", "inat-star"] }).length) return;
+      const g = grs.find(x => x.id === e.features[0].properties.id);
+      if (g) openGroup(g);
+    };
+    for (const l of ["inat-gr-fill", "inat-gr-halo"]) {
+      map.on("click", l, grClick);
+      map.on("mouseenter", l, () => map.getCanvas().style.cursor = "pointer");
+      map.on("mouseleave", l, () => map.getCanvas().style.cursor = "");
+    }
     // scheda del pannello: spiegazione, legenda, stato o i due elenchi (con alberi vicini / senza)
     const dot = c => `<span class="inat-dot" style="background:${c}"></span>`;
     // conteggi fatti almeno INAT_OLD_DAYS giorni fa: «⚠ N giorni fa» in arancione, come i dati vecchi di una regione
@@ -6362,12 +6526,23 @@ map.on("load", async () => {
       el.innerHTML = (allObs ? `<p class="note"><b>${esc(L.inat.allOn)}</b></p>` : "")
         + `<div class="note">${L.inat.intro(esc(sp.name), esc(INAT_FIELD), INAT_ACC)}</div>
         <div class="inat-leg">${dot("#2e7d32")}${esc(sp.all ? L.inat.legTreeAll : L.inat.legTree(sp.name))}<br>${esc(L.inat.legNear)}:<br>${[3, 2, 1].map(c => `<span class="inat-acc">${dot(INAT_CLS[c].col)}${esc(c === 1 ? L.inat.legAccOver(INAT_CLS[2].max) : L.inat.legAcc(INAT_CLS[c].max))}</span><br>`).join("")}${dot(INAT_CLS[0].col)}${esc(L.inat.legFar)}<br><span class="inat-star" style="color:${INAT_STAR}">★</span>${esc(L.inat.legRef)}${allObs ? `<br>${dot(INAT_HID)}${esc(L.inat.legHid)}` : ""}</div>`
+        // gruppi di osservazioni (se accesi): legenda dei colori e regola
+        + (grOn ? `<div class="inat-leg">${esc(L.inat.grLegTitle)}<br>${GR_ORDER.map(k => `<span class="inat-acc">${dot(GR_COL[k])}${esc(L.inat.grLeg[k])}</span>`).join("<br>")}</div>
+          <div class="note">${esc(L.inat.grIntro(GR_N, GR_U, GR_R))}</div>` : "")
         + (msg ? `<p>${esc(msg)}</p>${topHtml}` : (total > INAT_MAX ? `<p class="note">${esc(L.inat.tooMany(fmtN(total), INAT_MAX))}</p>` : "")
+          + (grOn ? `<h4>${esc(L.inat.grList)} (${fmtN(grs.length)})</h4><ul>${grs.map(g => `<li>${dot(GR_COL[g.st])}<a href="#" data-gr-open="${g.id}">${esc(L.inat.grLabel(g.obs.length, g.users))}</a>${sp.all ? ` <i>${esc(g.sp.name)}</i>` : ""} <span class="note">${esc(L.inat.grShort(g.st, g.tree && g.tree.properties.id))}</span></li>`).join("")}</ul>` : "")
           + (refd.length ? `<h4>${esc(L.inat.refList)} (${fmtN(refd.length)})</h4><ul>${refd.map(item).join("")}</ul>` : "")
           + `<h4>${esc(L.inat.near)} (${fmtN(near.length)})</h4><ul>${near.map(item).join("")}</ul>`
           + `<h4>${esc(L.inat.far)} (${fmtN(far.length)})</h4><ul>${far.map(item).join("")}</ul>`
           + (allObs ? `<h4>${esc(L.inat.hidList)} (${fmtN(hidd.length)})</h4><ul>${hidd.map(item).join("")}</ul>` : ""));
       el.querySelectorAll("[data-region]").forEach(a => a.onclick = ev => { ev.preventDefault(); selectRegion(a.dataset.region); });
+      el.querySelectorAll("[data-gr-open]").forEach(a => a.onclick = ev => {
+        ev.preventDefault();
+        const g = grs.find(x => String(x.id) === a.dataset.grOpen);
+        if (!g) return;
+        map.once("moveend", () => openGroup(g));
+        map.easeTo({ center: g.c, zoom: Math.max(map.getZoom(), 18) });
+      });
       el.querySelectorAll("[data-obs]").forEach(a => a.onclick = ev => {
         ev.preventDefault();
         const o = vis.find(x => String(x.id) === a.dataset.obs);
@@ -6510,8 +6685,9 @@ map.on("load", async () => {
       const st = await getJSON(`${FEED_MASTODON}/api/v1/accounts/${postAcct}/statuses?limit=40&exclude_replies=true${maxId ? "&max_id=" + maxId : ""}`);
       // rilanci e post scritti da @DendrOSM (le risposte no: exclude_replies; own, senza autore nella voce); la data è
       // quella del rilancio o del post. Immagine: l'anteprima del primo allegato che ne ha una (le GIF su Mastodon sono
-      // video, gifv: si mostra il loro primo fotogramma). next: l'id da cui chiedere la pagina dopo (nessuno: finiti)
-      return { next: st.length ? st[st.length - 1].id : null, list: st.map(s => {
+      // video, gifv: si mostra il loro primo fotogramma). next: l'id da cui chiedere la pagina dopo; una pagina non piena
+      // è l'ultima (exclude_replies è applicato prima del limite: i 40 sono tutti post), niente next
+      return { next: st.length === 40 ? st[st.length - 1].id : null, list: st.map(s => {
         const r = s.reblog || s, img = (r.media_attachments || []).find(m => ["image", "gifv", "video"].includes(m.type) && m.preview_url);
         const html = String(r.content || "").replace(/<\/p>\s*<p>|<br\s*\/?>/g, " ");
         return { id: s.id, date: localDay(s.created_at), own: !s.reblog, user: r.account?.acct || "", url: r.url, img: img ? img.preview_url : "",
