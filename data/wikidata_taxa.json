@@ -6674,12 +6674,22 @@
 "mandarin",
 "mandarin orange"
 ],
+"fr": [
+"Citrus deliciosa",
+"mandarinier"
+],
 "it": [
 "mandarino"
+],
+"ja": [
+"マンダリンミカン",
+"マンダリン"
 ]
 },
 "en": "Citrus reticulata",
+"fr": "Citrus reticulata",
 "it": "Citrus reticulata",
+"ja": "マンダリンオレンジ",
 "names": [
 "Citrus reticulata"
 ],
@@ -19611,9 +19621,12 @@
 "Q15889125": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Pinus sylvestris var. sylvestriformis",
+"fr": "Pinus sylvestris var. sylvestriformis",
 "it": "Pinus sylvestris var. sylvestriformis",
 "names": [
 "Pinus sylvestris var. sylvestriformis"
@@ -22672,10 +22685,16 @@
 "Spanish dagger",
 "Tree lily"
 ],
-"it": []
+"fr": [
+"Yucca"
+],
+"it": [],
+"ja": []
 },
 "en": "Yucca gloriosa",
+"fr": "Yucca gloriosa",
 "it": "Yucca gloriosa",
+"ja": "アツバキミガヨラン",
 "names": [
 "Yucca gloriosa"
 ],
@@ -29868,13 +29887,17 @@
 "India date palm",
 "Date-sugar palm"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Elate sylvestris"
 ],
 "en": "Phoenix sylvestris",
+"fr": "Phoenix sylvestris",
 "it": "Phoenix sylvestris",
+"ja": "サトウナツメヤシ",
 "names": [
 "Phoenix sylvestris"
 ],
@@ -35730,9 +35753,11 @@
 "Q309213": {
 "alias": {
 "en": [],
+"fr": [],
 "it": [
 "Sofora"
-]
+],
+"ja": []
 },
 "en": "Sophora",
 "fr": "Sophora",
@@ -48256,7 +48281,9 @@
 },
 "Q672980": {
 "en": "Forsythia",
+"fr": "Forsythia",
 "it": "Forsythia",
+"ja": "レンギョウ属",
 "names": [
 "Forsythia"
 ],

@@ -130,10 +130,10 @@
    "count": 14423,
    "errors": 103,
    "name": "Basilicata",
-   "osm_base": "2026-12-04T10:08:56Z",
-   "sha1": "9bc6b8536ef52837b2df970020dbadb222eb5f60",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:10:08Z"
+   "osm_base": "2026-12-09T07:43:46Z",
+   "sha1": "cab7adeee04491f0d67bd4c380923b52e1e083a1",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:44:56Z"
   },
   "bassa-austria": {
    "count": 187677,
@@ -238,19 +238,19 @@
    "count": 28500,
    "errors": 43,
    "name": "Calabria",
-   "osm_base": "2026-12-04T10:08:56Z",
-   "sha1": "0fc02059deca6853f2204e99670eee96d8570b89",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:10:42Z"
+   "osm_base": "2026-12-09T07:43:46Z",
+   "sha1": "35531d74eae55cb700a5b592095ff67fcf437587",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:45:32Z"
   },
   "campania": {
    "count": 15703,
    "errors": 81,
    "name": "Campania",
-   "osm_base": "2026-12-04T10:07:56Z",
-   "sha1": "ab35ac2cde7ebb676a0177d5368b301d11b6fcf5",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:09:17Z"
+   "osm_base": "2026-12-09T07:42:40Z",
+   "sha1": "92e801a1242a19362e14047a4a35e26b49863b0a",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:44:46Z"
   },
   "canarie": {
    "count": 65897,
@@ -397,13 +397,13 @@
    "updated": "2026-12-05T00:26:04Z"
   },
   "emilia-romagna": {
-   "count": 240956,
-   "errors": 2349,
+   "count": 241022,
+   "errors": 3455,
    "name": "Emilia-Romagna",
-   "osm_base": "2026-12-04T10:04:49Z",
-   "sha1": "ad141be76d735692534c9832fa75db9a4584c7c9",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:06:22Z"
+   "osm_base": "2026-12-09T07:39:36Z",
+   "sha1": "3f02d1b0bcfc42a6d483ce944c0752ec19e79e99",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:42:05Z"
   },
   "espace-mittelland": {
    "count": 210875,
@@ -442,13 +442,13 @@
    "updated": "2026-12-05T14:42:55Z"
   },
   "friuli-venezia-giulia": {
-   "count": 30552,
+   "count": 30794,
    "errors": 350,
    "name": "Friuli-Venezia Giulia",
-   "osm_base": "2026-12-04T10:03:46Z",
-   "sha1": "a86242a6a5ef1dba280f1080f7ff7b97c37a3b52",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:05:01Z"
+   "osm_base": "2026-12-09T07:39:36Z",
+   "sha1": "d3996b04014c304712511ed7420c7a1d04715834",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:40:55Z"
   },
   "galizia": {
    "count": 55091,
@@ -577,13 +577,13 @@
    "updated": "2026-12-08T19:21:06Z"
   },
   "lazio": {
-   "count": 71467,
-   "errors": 456,
+   "count": 71483,
+   "errors": 457,
    "name": "Lazio",
-   "osm_base": "2026-12-04T10:06:55Z",
-   "sha1": "0ab96f4023bc40ab4654dfaf93b7194c2ae9dcb2",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:08:23Z"
+   "osm_base": "2026-12-09T07:41:38Z",
+   "sha1": "596d391964d8f3475cfc6ee0069f9931f5cf4086",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:43:52Z"
   },
   "leinster": {
    "count": 604761,
@@ -712,13 +712,13 @@
    "updated": "2026-12-05T19:40:44Z"
   },
   "marche": {
-   "count": 32554,
+   "count": 32555,
    "errors": 197,
    "name": "Marche",
-   "osm_base": "2026-12-04T10:06:55Z",
-   "sha1": "3a704af224791ff6b9901b9f1c6e83bfcb86b9a7",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:07:41Z"
+   "osm_base": "2026-12-09T07:41:38Z",
+   "sha1": "160cc8fa8adac5578815fbdd39cda5ad72b78c0b",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:42:46Z"
   },
   "mazowieckie": {
    "count": 350148,
@@ -775,13 +775,13 @@
    "updated": "2026-12-05T19:14:09Z"
   },
   "molise": {
-   "count": 57854,
+   "count": 57855,
    "errors": 65,
    "name": "Molise",
-   "osm_base": "2026-12-04T10:06:55Z",
-   "sha1": "65fc348f9a0587a7d8746855f2e4ad721b7f9b43",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:08:40Z"
+   "osm_base": "2026-12-09T07:42:40Z",
+   "sha1": "9555314bf40844e5149c14e75d3fdf16c65bf361",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:44:09Z"
   },
   "monaco": {
    "count": 658,
@@ -1055,12 +1055,12 @@
   },
   "sardegna": {
    "count": 5459,
-   "errors": 44,
+   "errors": 45,
    "name": "Sardegna",
-   "osm_base": "2026-12-04T10:09:56Z",
-   "sha1": "0c6e0d49eddd64a1d2efe5050c428be4434f6fdc",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:12:03Z"
+   "osm_base": "2026-12-09T07:43:46Z",
+   "sha1": "e3684ea981444b864ef434122a5c6aece14ad193",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:46:12Z"
   },
   "sassonia": {
    "count": 240891,
@@ -1282,10 +1282,10 @@
    "count": 17860,
    "errors": 110,
    "name": "Umbria",
-   "osm_base": "2026-12-04T10:05:51Z",
-   "sha1": "caba8b2bf3cc813dadc58a86c47e00ad7d478b32",
-   "tried": "2026-12-04",
-   "updated": "2026-12-04T10:07:25Z"
+   "osm_base": "2026-12-09T07:40:28Z",
+   "sha1": "54e06805fbe2ab040f3e4c25b85ee699e7bf606c",
+   "tried": "2026-12-09",
+   "updated": "2026-12-09T07:42:25Z"
   },
   "valle-d-aosta": {
    "count": 18245,
