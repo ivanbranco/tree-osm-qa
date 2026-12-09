@@ -877,7 +877,8 @@ const I18N = {
       moreErr: n => n === 1 ? "e 1 altro" : `e altri ${fmtN(n)}`,
       regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`, allPhotos: "Mostra tutte le foto",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
-      today: "Oggi", yesterday: "Ieri", everywhere: "Tutte le regioni", lastDays: n => `ultimi ${n} giorni`,
+      today: "Oggi", yesterday: "Ieri", everywhere: "Tutte le regioni", lastDays: n => `ultimi ${n} giorni`, allPosts: "tutti i post",
+      noPosts: "Nessun post.", olderPosts: "Mostra i post più vecchi",
       treesAt: d => `alberi: dati al ${d}`, loading: "carico…", fail: s => `${s} non risponde`,
       none: n => `Niente negli ultimi ${n} giorni.`,
       more: n => `Mostra altri (${n})`, noComment: "(senza commento)",
@@ -958,6 +959,9 @@ const I18N = {
       lics: ["licenza aperta", "licenza sconosciuta", "licenza non aperta"],
       licTitle: ["", "Evidenzia sulla mappa gli alberi con foto solo di licenza sconosciuta", "Evidenzia sulla mappa gli alberi con foto solo di licenza non aperta"],
       hlLic: ["", "Evidenziati: foto di licenza sconosciuta", "Evidenziati: foto di licenza non aperta"],
+      // voce «Specie o genere»: taxa nell'ordine delle parti della barra (verde species, giallo solo genus)
+      taxa: ["specie", "solo genere", ""], taxTitle: ["", "Evidenzia sulla mappa gli alberi con il solo genere", ""],
+      hlGenus: "Evidenziati: solo genere",
       photoOn: host => `Foto su ${host}`,
       masafTitle: "Elenco MASAF già su OSM", italy: "Italia", regions: "Per regione",
       masafRowTitle: "Evidenzia sulla mappa gli alberi dell'elenco MASAF non ancora su OSM",
@@ -973,7 +977,7 @@ const I18N = {
       tips: {
         access: k => `${k("access")}: chi può arrivare all'albero, ad esempio yes (tutti), private (solo con il permesso del proprietario), customers (solo i clienti). Conta anche un albero senza ${k("access")} dentro un'area (parco, giardino, proprietà) che ce l'ha: vale quello dell'area, o il suo ${k("foot")}, come nella riga «Accesso» della scheda. I colori della barra dicono il valore: verde aperto a tutti (yes, permissive, public, designated), giallo gli altri valori (customers, residents, più valori insieme…), arancione chiuso (private, no). Toccando una parte della barra, o la sua voce sotto, si evidenziano quegli alberi.`,
         sex: (k, g, s) => `${k("sex")}: male o female. Vale per le specie dioiche, con fiori maschili e femminili su alberi diversi: la barra conta solo gli alberi di queste specie nella vista (generi ${g}; specie ${s}) e si vede solo se ce n'è almeno uno. Si riconosce dai fiori e dai frutti, nella loro stagione.`,
-        species: k => `${k("species")}: il nome scientifico, genere ed epiteto (es. Quercus robur). Si riconosce da foglie, corteccia, fiori e frutti, o da un cartellino sul posto. Se si conosce solo il genere, va in ${k("genus")}: conta anche un albero con il solo genere.`,
+        species: k => `${k("species")}: il nome scientifico, genere ed epiteto (es. Quercus robur). Si riconosce da foglie, corteccia, fiori e frutti, o da un cartellino sul posto. Se si conosce solo il genere, va in ${k("genus")}: conta anche un albero con il solo genere. I colori della barra: verde con la specie, giallo con il solo genere. Toccando la parte gialla, o «solo genere» sotto la barra, si evidenziano quegli alberi.`,
         leaf_type: k => `${k("leaf_type")}: broadleaved (latifoglia), needleleaved (aghifoglia), palm (palma) o leafless (senza foglie). Si vede guardando le foglie. Conta anche un albero senza ${k("leaf_type")} con una specie o un genere per cui la lista della wiki OSM dà il valore.`,
         leaf_cycle: k => `${k("leaf_cycle")}: deciduous (perde le foglie per una parte dell'anno) o evergreen (le tiene tutto l'anno); ci sono anche semi_deciduous e semi_evergreen. Si vede sul posto nella stagione fredda o secca. Conta anche un albero senza ${k("leaf_cycle")} con una specie o un genere per cui la lista della wiki OSM dà un solo valore.`,
         height: k => `${k("height")}: in metri, dal suolo al punto più alto della chioma (es. height=12). Si misura con un ipsometro, un clinometro o un telemetro laser.`,
@@ -1804,7 +1808,8 @@ const I18N = {
       moreErr: n => n === 1 ? "and 1 more" : `and ${fmtN(n)} more`,
       regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`, allPhotos: "Show all photos",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
-      today: "Today", yesterday: "Yesterday", everywhere: "All regions", lastDays: n => `last ${n} days`,
+      today: "Today", yesterday: "Yesterday", everywhere: "All regions", lastDays: n => `last ${n} days`, allPosts: "all posts",
+      noPosts: "No posts.", olderPosts: "Show older posts",
       treesAt: d => `trees: data as of ${d}`, loading: "loading…", fail: s => `${s} not responding`,
       none: n => `Nothing in the last ${n} days.`,
       more: n => `Show more (${n})`, noComment: "(no comment)",
@@ -1879,6 +1884,8 @@ const I18N = {
       lics: ["open licence", "unknown licence", "non-open licence"],
       licTitle: ["", "Highlight on the map the trees with photos of unknown licence only", "Highlight on the map the trees with photos of non-open licence only"],
       hlLic: ["", "Highlighted: photos of unknown licence", "Highlighted: photos of non-open licence"],
+      taxa: ["species", "genus only", ""], taxTitle: ["", "Highlight on the map the trees with only the genus", ""],
+      hlGenus: "Highlighted: genus only",
       photoOn: host => `Photo on ${host}`,
       masafTitle: "MASAF list already on OSM", italy: "Italy", regions: "By region",
       masafRowTitle: "Highlight on the map the trees of the MASAF list not yet on OSM",
@@ -1893,7 +1900,7 @@ const I18N = {
       tips: {
         access: k => `${k("access")}: who can reach the tree, for example yes (everyone), private (only with the owner's permission), customers (customers only). A tree without ${k("access")} inside an area (park, garden, property) that has it counts too: the area's value applies, or its ${k("foot")}, as in the «Access» row of the tree card. The colours of the bar tell the value: green open to all (yes, permissive, public, designated), yellow other values (customers, residents, several values together…), orange closed (private, no). Tapping a part of the bar, or its entry below, highlights those trees.`,
         sex: (k, g, s) => `${k("sex")}: male or female. It applies to dioecious species, with male and female flowers on separate trees: the bar counts only the trees of these species in view (genera ${g}; species ${s}) and appears only if there is at least one. It is recognised from flowers and fruits, in their season.`,
-        species: k => `${k("species")}: the scientific name, genus and epithet (e.g. Quercus robur). It is recognised from leaves, bark, flowers and fruits, or from a label on site. If only the genus is known, it goes in ${k("genus")}: a tree with only the genus counts too.`,
+        species: k => `${k("species")}: the scientific name, genus and epithet (e.g. Quercus robur). It is recognised from leaves, bark, flowers and fruits, or from a label on site. If only the genus is known, it goes in ${k("genus")}: a tree with only the genus counts too. The colours of the bar: green with the species, yellow with only the genus. Tapping the yellow part, or «genus only» below the bar, highlights those trees.`,
         leaf_type: k => `${k("leaf_type")}: broadleaved, needleleaved, palm or leafless. It can be seen by looking at the leaves. A tree without ${k("leaf_type")} counts too if the OSM wiki list gives the value for its species or genus.`,
         leaf_cycle: k => `${k("leaf_cycle")}: deciduous (loses its leaves for part of the year) or evergreen (keeps them all year); there are also semi_deciduous and semi_evergreen. It can be seen on site in the cold or dry season. A tree without ${k("leaf_cycle")} counts too if the OSM wiki list gives a single value for its species or genus.`,
         height: k => `${k("height")}: in metres, from the ground to the highest point of the crown (e.g. height=12). It is measured with a hypsometer, a clinometer or a laser rangefinder.`,
@@ -4784,9 +4791,12 @@ map.on("load", async () => {
   OLD_HL.lic0 = { label: COMP.photo.label, miss: ["all", ["!", PHOTO_E.open], ["!", PHOTO_E.web], ["!", noTag("inat_lic")]], hlText: L.cp.hlLic[2] };
   // evidenziazione per classe di accesso (barra della voce «Accesso»): "acc0" aperti, "acc1" limitati o altro, "acc2" chiusi
   ACC_HL.forEach((miss, i) => { OLD_HL["acc" + i] = { label: COMP.access.label, miss, hlText: L.cp.hlAcc[i] }; });
+  // evidenziazione degli alberi con il solo genere (parte gialla della voce «Specie o genere»)
+  OLD_HL.genusOnly = { label: COMP.species.label, miss: ["all", noTag("species"), ["!", noTag("genus")]], hlText: L.cp.hlGenus };
   // barre divise in tre (split di compRow): nomi delle parti, chiavi di evidenziazione e suggerimenti di giallo e arancione
   const SPLIT = k => k === "photo" ? { names: L.cp.lics, hl: [null, "lic1", "lic0"], titles: L.cp.licTitle }
     : k === "access" ? { names: L.cp.accs, hl: ["acc0", "acc1", "acc2"], titles: L.cp.accTitle }
+    : k === "species" ? { names: L.cp.taxa, hl: [null, "genusOnly", null], titles: L.cp.taxTitle }
     : { names: L.cp.ages, hl: [null, null, "old:" + k], titles: ["", "", L.cp.oldTitle] };
   // gruppi di voci: nel tool QA i dati di base e, a parte, misure e foto; nella mappa dei monumentali le voci
   // facoltative sono il diametro della chioma e l'accesso. In fondo, in entrambe, le piante dioiche (gruppo nascosto se non ce ne sono)
@@ -4937,7 +4947,7 @@ map.on("load", async () => {
       if (sub) h.append(" ", el("small", "", "· " + sub));
       compRows.append(h, ...keys.map(k => { COMP[k].head = h; const age = !WORLD && AGE_KEYS.includes(k);
         return COMP[k].row = compRow(k, COMP[k].label, L.cp.tips[k](wikiKey, dioList, dioSp) + (k === "photo" || k === "access" ? "" : " " + esc(L.cp.measured))
-          + (age ? " " + esc(L.cp.ageTip(k)) : ""), L.cp.rowTitle, false, age || k === "photo" || k === "access" ? SPLIT(k) : null); }));
+          + (age ? " " + esc(L.cp.ageTip(k)) : ""), L.cp.rowTitle, false, age || ["photo", "access", "species"].includes(k) ? SPLIT(k) : null); }));
     }
     compEl.append(compMsg, compRows, compNote);
     applyHl();
@@ -4953,7 +4963,7 @@ map.on("load", async () => {
     // ag: età del dato (measDate: check_date:<misura> o l'ultima modifica) degli alberi che lo hanno, per le voci di
     // AGE_KEYS (setCompRow); per la circonferenza, senza circumference quella di diameter. Per la foto la licenza
     // (photoLic: 2 aperta, 1 sconosciuta, 0 non aperta)
-    const ag = { ...(WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]))), photo: [0, 0, 0, 0], access: [0, 0, 0, 0] };
+    const ag = { ...(WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]))), photo: [0, 0, 0, 0], access: [0, 0, 0, 0], species: [0, 0, 0, 0] };
     let tot = 0;
     eachInView(p => { tot++;
       for (const k of COMP_KEYS) { const c = COMP[k]; if (c.among && !c.among(p)) continue; den[k]++;
@@ -4962,6 +4972,7 @@ map.on("load", async () => {
         const a = ag[k];
         if (k === "photo") { a[3]++; a[2 - photoLic(p)]++; }
         else if (k === "access") { a[3]++; a[accClass(accValue(p))]++; }
+        else if (k === "species") { a[3]++; a[hasTag("species")(p) ? 0 : 1]++; }   // verde species, giallo solo genus
         else if (a) { const t = measDate(p, k === "circumference" ? trunkKey(p) : k);
           if (t) a[3]++; a[!before(t, AGE_CUT[0]) ? 0 : !before(t, AGE_CUT[1]) ? 1 : 2]++; } } });
     // stati vuoti: nessuna regione, dati ancora in arrivo (del file della regione c'è solo la parte ridotta, o la
@@ -6414,7 +6425,7 @@ map.on("load", async () => {
 
   // ---- Feed: le novità degli ultimi FEED_DAYS giorni in un'unica lista, sotto il titolo del giorno (dal più recente).
   // Tipi (FEED_TYPES): post di Mastodon scritti o rilanciati da @DendrOSM, senza le risposte (dal vivo; per i rilanci la
-  // data è quella del rilancio); changeset
+  // data è quella del rilancio; nel filtro dei post tutti, senza limite di giorni: postsAll); changeset
   // con #dendrosm o con la fonte del sito (dal vivo, dai feed RSS di due filtri salvati su OSMCha, ognuno con gli
   // ultimi 50; solo senza regione caricata, perché coprono pochi giorni), raggruppati per utente e giorno; alberi
   // modificati con almeno un errore, uno per riga, con utente e changeset di DendrOSM o no (dai file di save_feed in
@@ -6453,7 +6464,8 @@ map.on("load", async () => {
     const dayName = d => {
       const n = Math.round((Date.parse(localDay(Date.now()) + "T00:00:00") - Date.parse(d + "T00:00:00")) / 864e5);
       return n === 0 ? L.fd.today : n === 1 ? L.fd.yesterday
-        : new Date(d + "T00:00:00").toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short" });
+        : new Date(d + "T00:00:00").toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short",
+          ...(d.slice(0, 4) !== localDay(Date.now()).slice(0, 4) ? { year: "numeric" } : {}) });   // l'anno solo se non è questo (post vecchi)
     };
     // elenco di nomi tagliato tra un nome e l'altro: «A, B, C, …» se tutto supera max caratteri
     const nameList = (names, max) => {
@@ -6488,18 +6500,45 @@ map.on("load", async () => {
       }
       return [...seen.values()];
     };
-    const loadPosts = async () => {
-      const a = await getJSON(`${FEED_MASTODON}/api/v1/accounts/lookup?acct=${FEED_ACCOUNT}`);
-      const st = await getJSON(`${FEED_MASTODON}/api/v1/accounts/${a.id}/statuses?limit=40&exclude_replies=true`);
+    // post: nessun limite di giorni nel filtro «post» (lo storico intero), FEED_DAYS negli altri. Mastodon li dà a pagine
+    // di 40, dal più recente: la prima (dal vivo, live «post», rifatta dopo FEED_TTL) e le più vecchie chieste solo con
+    // «Mostra i post più vecchi» (postOld; non cambiano, restano finché la pagina è aperta)
+    let postAcct = null;
+    const postOld = { list: [], next: null, end: false, busy: false };
+    const postPage = async maxId => {
+      postAcct = postAcct || (await getJSON(`${FEED_MASTODON}/api/v1/accounts/lookup?acct=${FEED_ACCOUNT}`)).id;
+      const st = await getJSON(`${FEED_MASTODON}/api/v1/accounts/${postAcct}/statuses?limit=40&exclude_replies=true${maxId ? "&max_id=" + maxId : ""}`);
       // rilanci e post scritti da @DendrOSM (le risposte no: exclude_replies; own, senza autore nella voce); la data è
       // quella del rilancio o del post. Immagine: l'anteprima del primo allegato che ne ha una (le GIF su Mastodon sono
-      // video, gifv: si mostra il loro primo fotogramma)
-      return st.map(s => {
+      // video, gifv: si mostra il loro primo fotogramma). next: l'id da cui chiedere la pagina dopo (nessuno: finiti)
+      return { next: st.length ? st[st.length - 1].id : null, list: st.map(s => {
         const r = s.reblog || s, img = (r.media_attachments || []).find(m => ["image", "gifv", "video"].includes(m.type) && m.preview_url);
         const html = String(r.content || "").replace(/<\/p>\s*<p>|<br\s*\/?>/g, " ");
-        return { date: localDay(s.created_at), own: !s.reblog, user: r.account?.acct || "", url: r.url, img: img ? img.preview_url : "",
+        return { id: s.id, date: localDay(s.created_at), own: !s.reblog, user: r.account?.acct || "", url: r.url, img: img ? img.preview_url : "",
           text: new DOMParser().parseFromString(html, "text/html").body.textContent.trim() };
-      });
+      }) };
+    };
+    const loadPosts = () => postPage();
+    // tutti i post caricati (prima pagina e più vecchie, senza doppi) e se ce ne sono altri da chiedere
+    const postsAll = () => {
+      const P = src.post?.data;
+      if (!P) return { list: [], more: false };
+      const seen = new Set(P.list.map(x => x.id));
+      const next = postOld.next || P.next;
+      return { list: [...P.list, ...postOld.list.filter(x => !seen.has(x.id))], more: !postOld.end && !!next && P.list.length > 0 };
+    };
+    // chiede le pagine più vecchie finché i post caricati non arrivano a n (o finiscono)
+    const morePosts = async n => {
+      if (postOld.busy) return;
+      postOld.busy = true; render();
+      try {
+        while (!postOld.end && postsAll().list.length < n) {
+          const p = await postPage(postOld.next || src.post.data.next);
+          postOld.list.push(...p.list);
+          if (p.next) postOld.next = p.next; else postOld.end = true;
+        }
+      } catch (e) { src.post.err = true; }
+      postOld.busy = false; render();
     };
     // file di save_feed (vedi sopra); prima del primo aggiornamento con il feed non ci sono: niente alberi né foto
     // (data/feed.json), alberi per giorno senza utente (data/feed/<regione>.json)
@@ -6579,12 +6618,13 @@ map.on("load", async () => {
       memo = { all: ALL, r: R, cut, out };
       return out;
     };
-    const items = detail => {
+    // allPosts: i post senza limite di giorni (per il filtro dei post)
+    const items = (detail, allPosts = false) => {
       const cut = cutDay(), out = [], want = types();
       // senza regione caricata: alberi, foto e osservazioni delle regioni della nazione aperta (openGroup), se c'è
       const inOpen = s => !openGroup || groupOf(s) === openGroup;
-      const P = live("post", loadPosts);
-      for (const x of P.data || []) if (x.date >= cut) out.push({ type: "post", ...x });
+      live("post", loadPosts);
+      for (const x of postsAll().list) if (allPosts || x.date >= cut) out.push({ type: "post", ...x });
       const csById = new Map();   // changeset di OSMCha -> la sua voce, per contarci gli alberi di DendrOSM
       // file dell'Action giornaliera «Update feed» (fetch_feed.py): changeset di OSMCha degli ultimi 30 giorni e
       // osservazioni di iNaturalist da collegare per giorno, specie e regione
@@ -6811,9 +6851,12 @@ map.on("load", async () => {
       if (!want.includes(filter)) filter = "all";
       nameEl.textContent = L.fd.title(L.fd.f[filter]);
       const detail = !!INAT_SP || filter === "obs";
-      const all = items(detail), sum = detail ? items(false) : all;
-      const count = t => t === "all" ? sum.length : t === "obs" ? items(true).filter(i => i.type === "obs").length : all.filter(i => i.type === t).length;
-      bar.innerHTML = want.map(t => `<button type="button" data-f="${t}" class="${t === filter ? "on" : ""}" title="${esc(L.fd.btn[t])}" aria-pressed="${t === filter}">${icon(t)}${fmtN(count(t))}</button>`).join("");
+      const all = items(detail, filter === "post"), sum = detail || filter === "post" ? items(false) : all;
+      // il numero di un pulsante è quello che mostra il suo filtro: per i post tutti quelli caricati («+» se ce ne sono altri)
+      const PA = postsAll();
+      const count = t => t === "all" ? sum.length : t === "obs" ? items(true).filter(i => i.type === "obs").length
+        : t === "post" ? PA.list.length : all.filter(i => i.type === t).length;
+      bar.innerHTML = want.map(t => `<button type="button" data-f="${t}" class="${t === filter ? "on" : ""}" title="${esc(L.fd.btn[t])}" aria-pressed="${t === filter}">${icon(t)}${fmtN(count(t))}${t === "post" && PA.more ? "+" : ""}</button>`).join("");
       bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; shown = FEED_PAGE; photoOpen.clear(); render(); });
       const list = filter === "all" ? all : all.filter(i => i.type === filter);
       const frag = document.createDocumentFragment();
@@ -6826,7 +6869,7 @@ map.on("load", async () => {
       // (non per post e modifiche, che sono di tutte) e le regioni contate solo tra le sue
       const own = Object.keys(idx).filter(s => !openGroup || groupOf(s) === openGroup);
       const inFile = !current && src.file?.data ? Object.keys(src.file.data).filter(s => idx[s] && own.includes(s)).length : -1;
-      note.textContent = [current ? regionName(current) : openGroup && !["post", "cs"].includes(filter) ? groupName(openGroup) : L.fd.everywhere, L.fd.lastDays(FEED_DAYS),
+      note.textContent = [current ? regionName(current) : openGroup && !["post", "cs"].includes(filter) ? groupName(openGroup) : L.fd.everywhere, filter === "post" ? L.fd.allPosts : L.fd.lastDays(FEED_DAYS),
         current && idx[current]?.updated ? L.fd.treesAt(new Date(idx[current].updated).toLocaleDateString(LOC)) : "",
         inFile >= 0 && inFile < own.length && ["all", "tree", "photo"].includes(filter) ? L.fd.regionsIn(fmtN(inFile), fmtN(own.length)) : "",
         failed.length ? L.fd.fail(failed.join(", ")) : "", waiting || (current && partial) ? L.fd.loading : ""].filter(Boolean).join(" · ");
@@ -6839,10 +6882,13 @@ map.on("load", async () => {
         if (i.date !== day) { day = i.date; frag.append(Object.assign(document.createElement("h4"), { textContent: dayName(day) })); }
         frag.append(entry(i));
       }
-      if (!list.length && !waiting) frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: L.fd.none(FEED_DAYS) }));
-      if (list.length > shown) {
-        const b = Object.assign(document.createElement("button"), { type: "button", className: "fd-more", textContent: L.fd.more(fmtN(list.length - shown)) });
-        b.onclick = () => { shown += FEED_PAGE; render(); };
+      if (!list.length && !waiting) frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: filter === "post" ? L.fd.noPosts : L.fd.none(FEED_DAYS) }));
+      // nel filtro dei post, finiti quelli caricati, il pulsante chiede a Mastodon i più vecchi (morePosts)
+      const older = filter === "post" && list.length <= shown && PA.more;
+      if (list.length > shown || older) {
+        const b = Object.assign(document.createElement("button"), { type: "button", className: "fd-more",
+          textContent: older ? (postOld.busy ? L.fd.loading : L.fd.olderPosts) : L.fd.more(fmtN(list.length - shown)), disabled: older && postOld.busy });
+        b.onclick = () => { shown += FEED_PAGE; if (filter === "post") morePosts(shown); else render(); };
         frag.append(b);
       }
       const top = el.scrollTop;
