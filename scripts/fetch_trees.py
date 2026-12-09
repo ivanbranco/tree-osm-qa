@@ -4128,16 +4128,22 @@ def name_taxon(t):
         return None
     if not sp and not g and not str(t.get("taxon") or "").strip():
         return kind, val, "missing", "", sci
-    want_g = genus_key(genus_of_species(val) if s else val)
+    # per una specie va bene anche il genere di un suo sinonimo della whitelist (name=ソメイヨシノ, cioè Prunus ×
+    # yedoensis, con genus=Cerasus: Cerasus × yedoensis è un sinonimo)
+    want_g = {genus_key(genus_of_species(val) if s else val)}
+    if s:
+        want_g |= {genus_key(a) for a, n in SYNONYMS.items() if norm_species(n) == norm_species(val)}
     if sp and ";" not in sp and (sg := genus_key(genus_of_species(sp).lstrip("×"))) in KNOWN_GENERA:
         # un sinonimo vale come la specie anche se il genere è un altro (name=Oxelbeere, cioè Hedlundia intermedia,
         # con species=Sorbus intermedia)
         two = bool(s) and len(binomial(sp).split()) == 2
-        if not (two and same_binomial(sp, s)) and (sg != want_g or two):
+        if not (two and same_binomial(sp, s)) and (sg not in want_g or two):
             return kind, val, "mismatch", "species", sci
-    if g and ";" not in g and (gk := genus_key(g.lstrip("× "))) in KNOWN_GENERA and gk != want_g:
+    if g and ";" not in g and (gk := genus_key(g.lstrip("× "))) in KNOWN_GENERA and gk not in want_g:
         return kind, val, "mismatch", "genus", sci
-    if s and not sp and g and genus_key(g.lstrip("× ")) == want_g:
+    # il consiglio solo con il genere del nome della lista: con quello di un sinonimo (genus=Cerasus) species=Prunus …
+    # darebbe genus_mismatch
+    if s and not sp and g and genus_key(g.lstrip("× ")) == genus_key(genus_of_species(val)):
         return kind, val, "hint", "", sci
     return None
 
@@ -6464,8 +6470,9 @@ def save_feed(slug, els, feats):
     FEED_DIR.mkdir(parents=True, exist_ok=True)
     (FEED_DIR / f"{slug}.json").write_text(json.dumps({"d": today.isoformat(), "e": full}, separators=(",", ":"),
                                                       ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f" feed: {len(recent)} alberi modificati dal {cut} in {len(rows)} gruppi ({len(errs)} con errori), "
-          f"{len(photos)} foto recenti")
+    # nel feed vanno solo gli alberi con errori; gli altri servono ai gruppi (alberi dei changeset, utente)
+    print(f" feed: {len(errs)} alberi con errori modificati dal {cut} ({len(recent)} alberi modificati in tutto, "
+          f"in {len(rows)} gruppi), {len(photos)} foto recenti")
 
 
 # «Dentro un edificio» (check in_building): alberi (natural=tree) il cui nodo è dentro un edificio, cioè una way o una
@@ -6642,26 +6649,35 @@ def polygon_size(wkt):
 
 def region_access(region):
     """{"d": oggi, "a": [[area, access, foot, id degli alberi con ids_delta], …]} della regione (vedi «Accesso dell'area»); None
-    se QLever non risponde. Una query (ql_area_query): le aree con access=* della regione, poi gli alberi che le
-    toccano."""
+    se QLever non risponde. Due query (ql_area_query) con le stesse condizioni (le aree con access=* della regione, poi
+    gli alberi che le toccano): la prima dà le coppie albero-area senza geometria, la seconda una volta sola la
+    geometria di ogni area che contiene alberi. Con la geometria in ogni riga la risposta ripeteva il poligono intero
+    per ogni albero dell'area: in renania-settentrionale-vestfalia (boschi e zone militari grandi con migliaia di alberi)
+    oltre 10 GB di memoria e la corsa non finiva (9/12/2026)."""
     skip = ", ".join(f'"{a}"' for a in AREA_ACCESS_SKIP_AMENITY)
-    try:
-        rows = ql_area_query(region["rel"], "?tree ?a ?av ?fv ?ga", f"""
+    area = f"""
   ?a osmkey:access ?av ; geo:hasGeometry/geo:asWKT ?ga .
   OPTIONAL {{ ?a osmkey:foot ?fv }} OPTIONAL {{ ?a osmkey:highway ?hw }} OPTIONAL {{ ?a osmkey:building ?bd }}
   OPTIONAL {{ ?a osmkey:amenity ?am }}
   FILTER (!CONTAINS(STR(?a), "/node/") && !BOUND(?hw) && (!BOUND(?bd) || ?bd = "no")
-          && (!BOUND(?am) || ?am NOT IN ({skip})))""", """
+          && (!BOUND(?am) || ?am NOT IN ({skip})))"""
+    trees_q = """
   ?tree osmkey:natural ?nat ; geo:hasGeometry/geo:asWKT ?gt .
-  FILTER (?nat IN ("tree", "tree_stump"))""")
+  FILTER (?nat IN ("tree", "tree_stump"))"""
+    try:
+        rows = ql_area_query(region["rel"], "?tree ?a ?av ?fv", area, trees_q)
+        geoms = ql_area_query(region["rel"], "DISTINCT ?a ?ga", area, trees_q)
     except Exception as e:
         print(f"{region['slug']}: «Accesso dell'area» non calcolato ({e})")
         return None
+    # superficie di ogni area (polygon_size), None se non è un poligono
+    sizes = {g["a"]: polygon_size(g["ga"]) if g["ga"][:20].lstrip().upper().startswith(("POLYGON", "MULTIPOLYGON"))
+             else None for g in geoms}
     best = {}    # id del nodo -> (superficie, area, access, foot)
     for r in rows:
-        if "/node/" not in r["tree"] or not r["ga"].lstrip().upper().startswith(("POLYGON", "MULTIPOLYGON")):
+        if "/node/" not in r["tree"] or (size := sizes.get(r["a"])) is None:
             continue
-        tid, size = osm_ref(r["tree"]).split("/")[1], polygon_size(r["ga"])
+        tid = osm_ref(r["tree"]).split("/")[1]
         if tid not in best or size < best[tid][0]:
             best[tid] = (size, osm_ref(r["a"]), r["av"], r.get("fv") or "")
     trees = collections.defaultdict(list)    # (area, access, foot) -> id degli alberi

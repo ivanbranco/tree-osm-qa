@@ -33,6 +33,7 @@ window.DENDROSM_I18N = {
     issueGroups: { size: "Mesures", name: "Nom de l'espèce et du genre", wikidata: "Wikidata",
       links: "Liens, sources et arbres monumentaux", other: "Autres tags" },
     legend: "Légende", legMonument: "Arbre monumental", legSacred: "Arbre sacré", legLandmark: "Landmark", legIssues: "Avec problèmes",
+    // TODO check "legMasaf": the English text changed and is now: "Wikidata/MASAF trees"
     legMonSacred: "Monumental et sacré", legMasaf: "Liste MASAF", legToggle: "Cliquez pour afficher ou masquer",
     legTrunk: "Tronc", legTrunkEst: "Tronc estimé", legStump: "Souche", legRow: "Alignement",
     legStems: "Plusieurs troncs", legIvy: "Couvert de lierre", legFruit: "Fleurs et fruits (saisonniers)", legXmas: "Sapin de Noël", legMart: "Martenitsa",
@@ -46,6 +47,7 @@ window.DENDROSM_I18N = {
       legMonument: "denotation=natural_monument ou monument=tree, ou membre d'une relation avec ref:masaf (ensemble homogène de la liste MASAF)",
       legSacred: "ref:zapis=*, sacred_tree=*, place_of_worship=sacred_tree ou religion=shinto",
       legMonSacred: "denotation=natural_monument et aussi ref:zapis=*, sacred_tree=*, place_of_worship=sacred_tree ou religion=shinto (à partir du zoom 16)",
+      // TODO check "legTips/legMasaf": the English text changed and is now: "Monumental trees of Wikidata (instance of Q811534) that no OpenStreetMap tree has in wikidata, and trees of the MASAF list of monumental trees of Italy that no OpenStreetMap element has in ref:masaf (from zoom 7)"
       legMasaf: "Arbres de la liste des arbres monumentaux d'Italie du MASAF qui, sur OpenStreetMap, n'ont pas encore de nœud avec leur ref:masaf ni d'arbre monumental du même genre à moins de 25 m (à partir du zoom 7)",
       legLandmark: "denotation=landmark",
       legIssues: "Au moins une erreur",
@@ -94,12 +96,14 @@ window.DENDROSM_I18N = {
       hlOld: n => `En évidence : ${n} de plus de 10 ans`,
       masafTitle: "Liste MASAF déjà sur OSM", italy: "Italie", regions: "Par région",
       masafRowTitle: "Met en évidence sur la carte les arbres de la liste MASAF pas encore sur OSM",
+      // TODO check "cp/masafTip": the English text changed and is now: "Trees of the MASAF list of monumental trees of Italy already on OpenStreetMap: those with an element carrying their code in ref:masaf."
       masafTip: "Arbres de la liste des arbres monumentaux d'Italie du MASAF déjà sur OpenStreetMap : ceux qui ont un élément portant leur code dans ref:masaf, ou un arbre monumental du même genre à moins de 25 m.",
       masafLeft: n => `${n} pas encore sur OSM`,
       masafSoon: "Le décompte « X sur Y » et les régions arriveront avec la prochaine mise à jour de la carte des monumentaux.",
       dio: "Plantes dioïques", sex: "Sexe", hlSex: "En évidence : dioïques sans sex=*",
       tips: {
         sex: (k, g, s) => `${k("sex")} : male ou female. Vaut pour les espèces dioïques, à fleurs mâles et femelles sur des arbres différents : la barre ne compte que les arbres de ces espèces visibles (genres ${g} ; espèces ${s}) et ne s'affiche que s'il y en a au moins un. On le reconnaît aux fleurs et aux fruits, pendant leur saison.`,
+        // TODO check "cp/tips/species": the English text changed and is now: k => `${k("species")}: the scientific name, genus and epithet (e.g. Quercus robur). It is recognised from leaves, bark, flowers and fruits, or from a label on site. If only the genus is known, it goes in ${k("genus")}: a tree with only the genus counts too. The colours of the bar: green with the species, yellow with only the genus. Tapping the yellow part, or «genus only» below the bar, highlights those trees.`
         species: k => `${k("species")} : le nom scientifique, genre et épithète (ex. Quercus robur). On le reconnaît aux feuilles, à l'écorce, aux fleurs et aux fruits, ou à une étiquette sur place. Si l'on ne connaît que le genre, il va dans ${k("genus")} : un arbre avec le seul genre compte aussi.`,
         // TODO check "cp/tips/leaf_type": the English text changed and is now: k => `${k("leaf_type")}: broadleaved, needleleaved, palm or leafless. It can be seen by looking at the leaves. A tree without ${k("leaf_type")} counts too if the OSM wiki list gives the value for its species or genus.`
         leaf_type: k => `${k("leaf_type")} : broadleaved (feuillu), needleleaved (conifère), palm (palmier) ou leafless (sans feuilles). Se voit en regardant les feuilles.`,
@@ -194,6 +198,7 @@ window.DENDROSM_I18N = {
       masafCriteria: v => `D'après la liste MASAF on pourrait ajouter masaf:criteria=${v}`,
       masafFar: (code, km, co) => `Dans la liste MASAF, les coordonnées de ${code}${co ? ` (${co})` : ""} sont à ${km} km de cet arbre`,
       importUndoc: v => `Arbre issu d'un import non documenté (source=${v})`,
+      // TODO check "hint/importDoc": the English text changed and is now: v => `Imported tree (${v}):`
       importDoc: v => `Arbre importé (${v}) :`, importDocLink: "documentation de l'import",
       masafSize: (c, s, n) => `La circonférence (${c}) atteint le seuil MASAF pour ${n} (${s}) : ce pourrait être un arbre monumental`,
       commonsImage: f => `image=* pointe vers un fichier de Wikimedia Commons : on pourrait le remplacer par wikimedia_commons=${f}`,
@@ -1195,4 +1200,53 @@ window.DENDROSM_I18N = {
     "issue/wikidata_links_node": (q, other) => `On Wikidata ${q} has this node as “OpenStreetMap node ID”; on OSM ${other ? "wikidata has another value" : "wikidata is missing"}`,
     // TODO translate
     "issue/species_lang_mismatch": (rows, sp) => `${rows.map(([kv, n]) => `${kv} is the common name of ${n}`).join("; ")}, but species=${sp}`,
+
+    // ---- Added in English on 2026-12-09 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "fd/allPosts": "all posts",
+    // TODO translate
+    "fd/noPosts": "No posts.",
+    // TODO translate
+    "fd/olderPosts": "Show older posts",
+    // TODO translate
+    "legWd": "Wikidata trees",
+    // TODO translate
+    "cp/taxa": ["species", "genus only", ""],
+    // TODO translate
+    "cp/taxTitle": ["", "Highlight on the map the trees with only the genus", ""],
+    // TODO translate
+    "cp/hlGenus": "Highlighted: genus only",
+    // TODO translate
+    "inat/grToggle": "Groups of observations",
+    // TODO translate
+    "inat/grIntro": (n, u, r) => `Group: at least ${n} observations by at least ${u} different people, all within ${r} m of the centre. The colour tells what is on OSM in the circle.`,
+    // TODO translate
+    "inat/grList": "Groups of observations",
+    // TODO translate
+    "inat/grLabel": (n, u) => `${n} obs. · ${u} people`,
+    // TODO translate
+    "inat/grText": (n, u, r) => `${n} observations by ${u} people within ${r} m`,
+    // TODO translate
+    "inat/grIn": (st, sp) => st === "none" ? "No tree on OSM in the circle." : st === "sp" ? `In the circle there is a ${sp} tree on OSM:`
+        : st === "nosp" ? "In the circle there is a tree on OSM without the species:" : "In the circle there is a tree of another species on OSM:",
+    // TODO translate
+    "inat/grLeg/none": "no tree on OSM",
+    // TODO translate
+    "inat/grLeg/nosp": "tree without species",
+    // TODO translate
+    "inat/grLeg/sp": "tree of the species",
+    // TODO translate
+    "inat/grLeg/other": "tree of another species",
+    // TODO translate
+    "inat/grLegTitle": "group of observations, in the circle:",
+    // TODO translate
+    "inat/grShort": (st, id) => st === "none" ? "no tree" : st === "sp" ? `tree ${id} of the species` : st === "nosp" ? `tree ${id} without species` : `tree ${id} of another species`,
+    // TODO translate
+    "wdNote": (l, q) => `Wikidata item ${l(q)}: no tree on OpenStreetMap has wikidata=${q}.`,
+    // TODO translate
+    "issueOpts/wikidata_masaf": "Wikidata item of the MASAF code not in wikidata",
+    // TODO translate
+    "why/wikidata_masaf": "On Wikidata an item has the code of ref:masaf as “catalog code” (P528) of the list of monumental trees of Italy, and on OSM wikidata is missing or is not that item. No “Fix with JOSM”: Wikidata data is not copied to OSM without checking its legal status.",
+    // TODO translate
+    "issue/wikidata_masaf": (code, qs, other) => `On Wikidata ${qs.join(", ")} ${qs.length > 1 ? "have" : "has"} the MASAF code ${code}; on OSM ${other ? "wikidata has another value" : "wikidata is missing"}`,
 };
