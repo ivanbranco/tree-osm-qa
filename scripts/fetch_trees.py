@@ -6528,19 +6528,35 @@ def wall_distance(pos, wkt):
     return best
 
 
-def ql_area_query(rel, select, area, trees):
+def ql_area_query(region, select, area, trees):
     """Righe di una query «alberi dentro aree della regione» (vedi BUILDINGS_FILE): prima le aree (area: SPARQL che
-    lega ?a e la sua geometria ?ga, con i suoi filtri) che toccano la relazione rel, anche a cavallo del confine, poi
-    gli alberi (trees: SPARQL che lega ?tree e ?gt) che toccano le aree (geof:sfIntersects: dentro o sul bordo).
-    Possono esserci alberi appena fuori dal confine, in un'area a cavallo: non danno fastidio, l'aggiornamento della
-    regione cerca solo i suoi."""
-    return qlever(f"""SELECT {select} WHERE {{
-  osmrel:{rel} geo:hasGeometry/geo:asWKT ?rel_g .
-{area}
+    lega ?a e la sua geometria ?ga, con i suoi filtri) che toccano la relazione della regione, anche a cavallo del
+    confine, poi gli alberi (trees: SPARQL che lega ?tree e ?gt) che toccano le aree (geof:sfIntersects: dentro o sul
+    bordo). Possono esserci alberi appena fuori dal confine, in un'area a cavallo: non danno fastidio, l'aggiornamento
+    della regione cerca solo i suoi.
+    Una regione che passa i 180° (est del bbox oltre 180: Estremo Oriente russo) ha in QLever un confine diviso a ±180,
+    il cui riquadro copre tutte le longitudini: la query prendeva gli edifici del mondo intero e QLever la rifiutava
+    («Tried to allocate 41.9 GB», 10/12/2026). Per queste regioni una query per lato dei 180°, con le aree filtrate
+    prima dal riquadro del lato (lon_boxes) e poi dal confine; le righe si sommano (un'area a cavallo dei 180° può
+    tornare due volte: chi legge le righe tiene una sola riga per albero o per area)."""
+    rel = f'  osmrel:{region["rel"]} geo:hasGeometry/geo:asWKT ?rel_g .'
+
+    def one(box):
+        if box:    # nell'ordine provato il 10/12/2026: riquadro, aree, confine
+            s, w, n, e = box
+            head = (f'  BIND("POLYGON(({w} {s}, {e} {s}, {e} {n}, {w} {n}, {w} {s}))"^^geo:wktLiteral AS ?box)'
+                    f"{area}\n  FILTER geof:sfIntersects(?box, ?ga)\n{rel}")
+        else:
+            head = f"{rel}{area}"
+        return qlever(f"""SELECT {select} WHERE {{
+{head}
   FILTER geof:sfIntersects(?rel_g, ?ga)
 {trees}
   FILTER geof:sfIntersects(?ga, ?gt)
 }}""", QL_AREA_TIMEOUT)
+    if region["bbox"][3] <= 180:
+        return one(None)
+    return [r for box in lon_boxes(region["bbox"]) for r in one(box)]
 
 
 def region_buildings(region):
@@ -6548,7 +6564,7 @@ def region_buildings(region):
     edificio»); None se QLever non risponde. Una query (ql_area_query): gli edifici della regione, poi gli alberi che
     li toccano."""
     try:
-        rows = ql_area_query(region["rel"], "?tree ?gt ?a ?bt ?ga", """
+        rows = ql_area_query(region, "?tree ?gt ?a ?bt ?ga", """
   ?a osmkey:building ?bt ; geo:hasGeometry/geo:asWKT ?ga .
   FILTER (?bt != "no" && !CONTAINS(STR(?a), "/node/"))""", """
   ?tree osmkey:natural "tree" ; geo:hasGeometry/geo:asWKT ?gt .""")
@@ -6665,8 +6681,8 @@ def region_access(region):
   ?tree osmkey:natural ?nat ; geo:hasGeometry/geo:asWKT ?gt .
   FILTER (?nat IN ("tree", "tree_stump"))"""
     try:
-        rows = ql_area_query(region["rel"], "?tree ?a ?av ?fv", area, trees_q)
-        geoms = ql_area_query(region["rel"], "DISTINCT ?a ?ga", area, trees_q)
+        rows = ql_area_query(region, "?tree ?a ?av ?fv", area, trees_q)
+        geoms = ql_area_query(region, "DISTINCT ?a ?ga", area, trees_q)
     except Exception as e:
         print(f"{region['slug']}: «Accesso dell'area» non calcolato ({e})")
         return None

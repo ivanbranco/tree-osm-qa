@@ -448,6 +448,7 @@ window.DENDROSM_I18N = {
       species_genus_abbr: "Dans species=* le genre s'écrit en toutes lettres (Prunus avium, pas P. avium). Le genre proposé est celui de genus=*, s'il commence par cette lettre, ou bien l'unique genre de la liste du Wiki avec cette initiale et une espèce avec cette épithète.",
       species_author: "species=* ne contient que le nom, sans l'auteur qui a décrit l'espèce (L., Mill., …).",
       species_lang_only: "species:xx accompagne species=*, il ne le remplace pas : le nom scientifique est le même dans toutes les langues.",
+      // TODO check "why/taxon_lang_only": the English text changed and is now: "taxon:xx is the name of taxon=* in a language: it goes alongside it, not instead of it. For a species or a genus there are more precise keys: species=* with species:xx, genus=* with genus:xx."
       taxon_lang_only: "taxon:xx est le nom de taxon=* dans une langue : il l'accompagne, il ne le remplace pas.",
       genus_common_name: "genus=* contient le nom scientifique du genre (ex. Salix), le même dans toutes les langues. Le nom commun va dans genus:xx (ex. genus:fr).",
       genus_typo: "Le genre n'est pas dans les listes du Wiki OSM, mais n'en diffère que d'une lettre d'un genre qui y figure (de deux pour les noms d'au moins 9 lettres). Ne sont pas signalés les noms de moins de 4 lettres et les noms avec plus d'un genre également proche.",
@@ -533,6 +534,7 @@ window.DENDROSM_I18N = {
       tag_in_value: kv => `${kv} contient « = » : probablement un tag écrit dans la valeur`,
       not_latin: kv => `${kv} n'est pas en alphabet latin, comme les noms scientifiques : le nom dans la langue locale va dans species:xx (ex. species:fr)`,
       species_lang_only: kv => `il y a ${kv} mais species=* manque (le nom scientifique)`,
+      // TODO check "issue/taxon_lang_only": the English text changed and is now: kv => `${kv} is present without taxon=*: the common name goes in species:xx or genus:xx, together with species=* or genus=*`
       taxon_lang_only: kv => `il y a ${kv} mais taxon=* manque`,
       // TODO check "issue/taxon_lang_mv": the English text changed and is now: (kv, kind, n, nkv, add) => `${kv} without taxon=*: use ${nkv}` + (add ? ` and ${add}` : "")
       taxon_lang_mv: (kv, kind, n, nkv, add) => `il y a ${kv} mais taxon=* manque : ${kind === "g" ? `c'est le nom du genre ${n}`
@@ -1266,4 +1268,8 @@ window.DENDROSM_I18N = {
     "care/ok": "Got it",
     // TODO translate
     "care/close": "Close",
+
+    // ---- Added in English on 2026-12-10 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "fd/newPosts": "New posts",
 };

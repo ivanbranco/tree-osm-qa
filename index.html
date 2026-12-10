@@ -71,6 +71,12 @@
   #feed-md{display:inline-flex;vertical-align:-3px;margin-left:5px;color:#999}
   #feed-box[open] #feed-md{position:absolute;top:10px;right:12px;margin:0}
   #feed-md:hover{color:#222}
+  /* post nuovo su Mastodon non ancora visto (fd-new): logo che si accende e si spegne di netto (step-end, senza
+     sfumare) tra il colore dei post del Feed e il grigio, finché non si apre il Feed o si tocca il logo; con «riduci
+     movimento» resta acceso */
+  #feed-md.fd-new{color:#6364ff;animation:fd-new 1.2s step-end infinite}
+  @keyframes fd-new{50%{color:#999}}
+  @media (prefers-reduced-motion:reduce){#feed-md.fd-new{animation:none}}
   /* scheda Completezza: una barra per voce (quanti alberi in vista hanno quel dato); un tocco sulla riga evidenzia
      sulla mappa gli alberi a cui manca */
   #comp{margin-top:8px;font-size:13px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
@@ -89,6 +95,14 @@
   .inat-star{display:inline-block;width:10px;margin-right:5px;font-size:14px;line-height:1;text-align:center}
   .inat-acc{margin-left:15px}   /* classi di accuratezza nella legenda, una per riga sotto «con alberi vicini» */
   .inat-card img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:4px;margin-bottom:4px}
+  /* foto dell'osservazione: la prima grande; sotto, una riga di cinque caselle con le miniature delle altre (clic:
+     scambia con la grande); se non ci stanno tutte, quattro miniature e «+N» */
+  .inat-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 4px}
+  .inat-thumbs button{display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}
+  .inat-thumbs button:focus-visible{outline:2px solid #2a7}
+  .inat-card .inat-thumbs img{width:100%;height:auto;aspect-ratio:1;max-height:none;margin:0;border-radius:3px}
+  .inat-thumbs a{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:3px;
+    background:#eee;color:#333;font-size:12px;text-decoration:none}
   .inat-card h4{margin:8px 0 2px;font-size:12px}
   .inat-cand{border-top:1px solid #eee;padding:4px 0}
   .inat-cand button{font-size:11px;margin-top:2px}
@@ -382,6 +396,10 @@
   .card h3 .sex.unknown svg{width:calc(.85em * 47 / 24)}
   .card h3 .sex .tip .more{display:block;margin-top:4px}
   .card h3 .ref{font-weight:400;color:#555}   /* ref=* tra parentesi dopo il titolo (issue #89) */
+  /* 📏 delle misure dal LiDAR (lidarPick): il riquadro è largo quanto la scheda, almeno 270 px, sotto le righe */
+  .card dl:has(.lidar-pick){position:relative}
+  .card .lidar-pick{border-bottom:0;color:#1a5fb4}.card .lidar-pick:hover{text-decoration:underline}
+  .card .lidar-pick .tip{color:#222;font-size:12px;line-height:1.4;padding:6px 8px;white-space:normal;min-width:270px;text-decoration:none;cursor:auto}
   .card .mdate{color:#777}   /* check_date:<misura> dopo il valore della misura (issue #99) */
   /* pallino dell'età di check_date:<misura>, con i colori della barra di Completezza (.cp-bar i.y, i.o) */
   .card .mage{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px;cursor:help}
@@ -795,7 +813,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 75 };
+const LANG_DONE = { fr: 74 };
 const LANG_MIN = 70, LANGS_HIDDEN = [];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -924,7 +942,7 @@ const I18N = {
       regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`, allPhotos: "Mostra tutte le foto",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Oggi", yesterday: "Ieri", everywhere: "Tutte le regioni", lastDays: n => `ultimi ${n} giorni`, allPosts: "tutti i post",
-      noPosts: "Nessun post.", olderPosts: "Mostra i post più vecchi",
+      noPosts: "Nessun post.", olderPosts: "Mostra i post più vecchi", newPosts: "Nuovi post",
       treesAt: d => `alberi: dati al ${d}`, loading: "carico…", fail: s => `${s} non risponde`,
       none: n => `Niente negli ultimi ${n} giorni.`,
       more: n => `Mostra altri (${n})`, noComment: "(senza commento)",
@@ -1146,6 +1164,8 @@ const I18N = {
       copy: "Copia il link del nodo", copied: "Copiato", card: "Scheda",
       howTo: field => `Sull'osservazione, nel campo «${field}», va il link del nodo.`,
       // finestra «Non si può abbinare?» (openSkip; campo INAT_SKIP)
+      // miniatura delle altre foto dell'osservazione, «+N» foto in più su iNaturalist
+      thumb: "Mostra questa foto", morePhotos: n => n === 1 ? "Un'altra foto su iNaturalist" : `Altre ${n} foto su iNaturalist`,
       skip: "Non si può abbinare?",
       skipTitle: "Osservazione impossibile da abbinare",
       skipIntro: "Se l'albero di questa osservazione è impossibile da identificare, segnalalo su iNaturalist: non comparirà più tra quelle da abbinare.",
@@ -1422,6 +1442,19 @@ const I18N = {
     sexPhotoAlt: { "Ginkgo biloba": { female: "Semi di Ginkgo biloba", male: "Coni maschili di Ginkgo biloba" }, "Acer negundo": { female: "Fiori femminili di Acer negundo", male: "Infiorescenze maschili di Acer negundo" }, "Populus nigra": { female: "Amenti femminili di Populus nigra", male: "Amenti maschili di Populus nigra" }, "Populus alba": { female: "Amenti femminili di Populus alba", male: "Amenti maschili di Populus alba" }, "Taxus baccata": { female: "Semi di Taxus baccata con l'arillo rosso", male: "Coni maschili di Taxus baccata" } },
     fromDiameter: " (da diameter)",
     measChecked: kv => `Data dell'ultima verifica della misura: ${kv}`,   // suggerimento sulla data dopo una misura (issue #99)
+    // riquadro 📏 delle righe Altezza e Diametro chioma in Francia (Scopus, LiDAR HD dell'IGN): i nomi in francese sono
+    // quelli dei pulsanti e dei riquadri di Scopus
+    lidar: { link: "misura sul LiDAR", label: "Misurare sul LiDAR HD dell'IGN, in Scopus",
+      hTitle: "Altezza dal LiDAR HD dell'IGN", hIntro: "Scopus si apre con un profilo di 40 m attorno all'albero:",
+      cTitle: "Diametro della chioma dal LiDAR HD dell'IGN",
+      cIntro: "Due profili di 40 m attorno all'albero, uno nord-sud e uno est-ovest. Per ciascuno:",
+      steps: ["clicca «Valider»;", "se ci sono alberi vicini, restringi la banda con le maniglie blu;"],
+      hStep: "con il righello clicca la cima, poi il suolo sotto: l'altezza è il «Dénivelé» (il segno meno non conta).",
+      cStep: "con il righello clicca i due bordi della chioma e leggi la distanza orizzontale.",
+      cMean: "Il diametro è la media delle due misure.",
+      date: "La data del volo è in «Point sélectionné» → Acquisition.",
+      tags: tags => `Tag: ${tags}.`, flight: "data del volo",
+      open: "Apri Scopus →", openTwo: (ns, ew) => `Apri Scopus: ${ns} · ${ew}`, ns: "nord-sud →", ew: "est-ovest →" },
     measAge: [kv => `Misura verificata da 5 a 10 anni fa (${kv})`, kv => `Misura verificata più di 10 anni fa (${kv})`],   // pallino giallo, arancione
     // finestra «Tronco a confronto» (issue #14), dall'iconcina accanto all'altezza o dal tasto C
     cmp: { title: "Tronco a confronto", close: "Chiudi", pick: "Confronta con il tronco tipico (tasto C)",
@@ -1880,7 +1913,7 @@ const I18N = {
       regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`, allPhotos: "Show all photos",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Today", yesterday: "Yesterday", everywhere: "All regions", lastDays: n => `last ${n} days`, allPosts: "all posts",
-      noPosts: "No posts.", olderPosts: "Show older posts",
+      noPosts: "No posts.", olderPosts: "Show older posts", newPosts: "New posts",
       treesAt: d => `trees: data as of ${d}`, loading: "loading…", fail: s => `${s} not responding`,
       none: n => `Nothing in the last ${n} days.`,
       more: n => `Show more (${n})`, noComment: "(no comment)",
@@ -2085,6 +2118,7 @@ const I18N = {
       genusOnly: "without species",
       copy: "Copy the link of the node", copied: "Copied", card: "Card",
       howTo: field => `On the observation, the field “${field}” takes the link of the node.`,
+      thumb: "Show this photo", morePhotos: n => n === 1 ? "1 more photo on iNaturalist" : `${n} more photos on iNaturalist`,
       skip: "Can't be matched?",
       skipTitle: "Observation impossible to match",
       skipIntro: "If the tree of this observation is impossible to identify, mark it on iNaturalist: it will no longer appear among those to match.",
@@ -2332,6 +2366,17 @@ const I18N = {
     sexPhotoAlt: { "Ginkgo biloba": { female: "Ginkgo biloba seeds", male: "Ginkgo biloba male cones" }, "Acer negundo": { female: "Acer negundo female flowers", male: "Acer negundo male inflorescences" }, "Populus nigra": { female: "Populus nigra female catkins", male: "Populus nigra male catkins" }, "Populus alba": { female: "Populus alba female catkins", male: "Populus alba male catkins" }, "Taxus baccata": { female: "Taxus baccata seeds with red arils", male: "Taxus baccata male cones" } },
     fromDiameter: " (from diameter)",
     measChecked: kv => `Date the measurement was last checked: ${kv}`,
+    lidar: { link: "measure on LiDAR", label: "Measure on IGN's LiDAR HD, in Scopus",
+      hTitle: "Height from IGN's LiDAR HD", hIntro: "Scopus opens with a 40 m profile around the tree:",
+      cTitle: "Crown diameter from IGN's LiDAR HD",
+      cIntro: "Two 40 m profiles around the tree, one north–south and one east–west. For each one:",
+      steps: ["click «Valider»;", "if there are trees nearby, narrow the band with the blue handles;"],
+      hStep: "with the ruler, click the top, then the ground below it: the height is the «Dénivelé» (ignore the minus sign).",
+      cStep: "with the ruler, click the two edges of the crown and read the horizontal distance.",
+      cMean: "The diameter is the average of the two measurements.",
+      date: "The flight date is in «Point sélectionné» → Acquisition.",
+      tags: tags => `Tags: ${tags}.`, flight: "flight date",
+      open: "Open Scopus →", openTwo: (ns, ew) => `Open Scopus: ${ns} · ${ew}`, ns: "north–south →", ew: "east–west →" },
     measAge: [kv => `Measurement checked 5 to 10 years ago (${kv})`, kv => `Measurement checked more than 10 years ago (${kv})`],
     cmp: { title: "Trunk comparison", close: "Close", pick: "Compare with the typical trunk (C key)",
       pickScale: "View the tree to scale (C key)",
@@ -6436,7 +6481,7 @@ map.on("load", async () => {
       obs = (r.results || []).filter(o => o.location && !inatSkipped(o) && (allObs || o.positional_accuracy != null)).map(o => {
         const [lat, lon] = o.location.split(",").map(Number);
         return { id: o.id, c: [lon, lat], acc: o.positional_accuracy, date: o.observed_on || "", user: o.user?.login || "",
-          photo: o.photos?.[0]?.url || "", sp: spOfObs(o.taxon), hid: hidWhy(o) };
+          photo: o.photos?.[0]?.url || "", photos: (o.photos || []).map(p => p.url).filter(Boolean), sp: spOfObs(o.taxon), hid: hidWhy(o) };
       }).filter(o => !open || inGeometry(o.c, open.geometry));   // fuori dalla regione non ci sono alberi da confrontare
       // in memoria per i ritagli (full: la risposta le contiene tutte, non solo le prime INAT_MAX); al massimo 20 viste
       inatCache.unshift({ region: current, all: allObs, box: vb, full: total <= INAT_MAX, obs: obs.map(o => ({ ...o })) });
@@ -6459,8 +6504,15 @@ map.on("load", async () => {
         return `<div class="inat-cand"><b>${Math.round(x.d)} m</b> · ${link(nodeUrl(p.id), String(p.id))}${p.species ? "" : ` · ${esc(L.inat.genusOnly)}`}
           ${p.circumference ? `<br>${esc(L.rows.circumference)} ${esc(lenTxt(p.circumference))}` : ""}${p.height ? ` · ${esc(L.rows.height)} ${esc(lenTxt(p.height))}` : ""}
           <div><button type="button" data-copy="${p.id}">${esc(L.inat.copy)}</button> <button type="button" data-card="${p.id}">${esc(L.inat.card)}</button></div></div>`; }).join("");
+      // foto: la prima grande, sotto le miniature delle altre in una riga di cinque caselle; se sono più di cinque, quattro
+      // miniature e «+N» (apre l'osservazione). Le URL di iNaturalist sono quelle «square», la grande è «small»
+      const ph = o.photos?.length ? o.photos : o.photo ? [o.photo] : [], big = u => u.replace("/square.", "/small.");
+      const more = ph.length > 6 ? ph.length - 5 : 0;
+      const photoHtml = !ph.length ? "" : `<a href="${obsLink(o.id)}" target="_blank" rel="noopener"><img data-main src="${esc(big(ph[0]))}" alt=""></a>
+        ${ph.length > 1 ? `<div class="inat-thumbs">${ph.slice(1, more ? 5 : 6).map(u => `<button type="button" data-u="${esc(u)}" title="${esc(L.inat.thumb)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}
+          ${more > 0 ? `<a href="${obsLink(o.id)}" target="_blank" rel="noopener" title="${esc(L.inat.morePhotos(more))}">+${more}</a>` : ""}</div>` : ""}`;
       popup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false }).setLngLat(o.c).setHTML(`<div class="card inat-card">
-        ${o.photo ? `<a href="${obsLink(o.id)}" target="_blank" rel="noopener"><img src="${esc(o.photo.replace("/square.", "/small."))}" alt=""></a>` : ""}
+        ${photoHtml}
         <h3>${link(obsLink(o.id), "iNaturalist " + o.id)}</h3>${sp.all ? `<div><i>${esc(o.sp.name)}</i></div>` : ""}
         <div>${esc(L.inat.by(o.user, o.date))} · ${esc(o.acc == null ? L.inat.noAcc : L.inat.acc(o.acc))}</div>
         ${o.hid ? `<h4>${esc(L.inat.hidTitle)}</h4><div class="note">${esc(L.inat.hidWhy(o.hid, INAT_ACC))}</div>`
@@ -6471,6 +6523,14 @@ map.on("load", async () => {
         <div class="note">${esc(L.inat.howTo(INAT_FIELD))}</div>
         ${o.ref || o.hid ? "" : `<div class="note"><a href="#" data-skip>${esc(L.inat.skip)}</a></div>`}</div>`).addTo(map);
       const pe = popup.getElement();
+      // clic su una miniatura: scambia la sua foto con quella grande
+      const mainImg = pe.querySelector("img[data-main]");
+      let mainU = ph[0];
+      pe.querySelectorAll(".inat-thumbs [data-u]").forEach(bt => bt.onclick = () => {
+        const u = bt.dataset.u;
+        bt.dataset.u = mainU; bt.querySelector("img").src = mainU;
+        mainU = u; mainImg.src = big(u);
+      });
       pe.querySelector("[data-skip]")?.addEventListener("click", e => { e.preventDefault(); openSkip(o.id); });
       pe.querySelectorAll("[data-copy]").forEach(bt => bt.onclick = () => {
         navigator.clipboard.writeText(nodeUrl(bt.dataset.copy)).then(() => { bt.textContent = L.inat.copied; }, () => {}); });
@@ -6719,7 +6779,7 @@ map.on("load", async () => {
     // scheda (fo: come in loadObs del Feed)
     inatFeed = {
       show: fo => {
-        const o = { id: fo.id, c: fo.c, acc: fo.acc, date: fo.observed, user: fo.user, photo: fo.photo, sp: fo.t, hid: fo.hid, region: current };
+        const o = { id: fo.id, c: fo.c, acc: fo.acc, date: fo.observed, user: fo.user, photo: fo.photo, photos: fo.photos, sp: fo.t, hid: fo.hid, region: current };
         extra = extra.filter(x => x.id !== o.id).concat(o);
         map.once("moveend", () => {
           refreshTrees();
@@ -6744,7 +6804,7 @@ map.on("load", async () => {
         if (!o?.location || inatSkipped(o)) return;
         const [lat, lon] = o.location.split(",").map(Number);
         inatFeed.show({ id: o.id, c: [lon, lat], acc: o.positional_accuracy, observed: o.observed_on || "", user: o.user?.login || "",
-          photo: o.photos?.[0]?.url || "", t: spOfObs(o.taxon), hid: hidWhy(o) });
+          photo: o.photos?.[0]?.url || "", photos: (o.photos || []).map(p => p.url).filter(Boolean), t: spOfObs(o.taxon), hid: hidWhy(o) });
       };
       map.on("idle", start);
     }
@@ -6892,7 +6952,7 @@ map.on("load", async () => {
         const [lat, lon] = o.location.split(",").map(Number);
         const t = taxa.find(t => o.taxon && (o.taxon.id === t.taxon || (o.taxon.ancestor_ids || []).includes(t.taxon)));
         return { id: o.id, c: [lon, lat], acc: o.positional_accuracy, date: localDay(o.created_at), observed: o.observed_on || "",
-          user: o.user?.login || "", photo: o.photos?.[0]?.url || "", t, hid: obsHid(o) };
+          user: o.user?.login || "", photo: o.photos?.[0]?.url || "", photos: (o.photos || []).map(p => p.url).filter(Boolean), t, hid: obsHid(o) };
       }).filter(o => o.t && (!open || inGeometry(o.c, open.geometry)));
       return { total: r.total_results || 0, obs };
     };
@@ -7176,6 +7236,7 @@ map.on("load", async () => {
     function render() {
       nameEl.textContent = box.open ? L.fd.title(L.fd.f[filter]) : L.feed;
       if (!box.open) return;
+      markSeen();
       const want = types();
       if (!want.includes(filter)) filter = "all";
       nameEl.textContent = L.fd.title(L.fd.f[filter]);
@@ -7226,6 +7287,39 @@ map.on("load", async () => {
       fitSideLists();
     }
     onFeed = render;
+    // avviso dei post nuovi: all'apertura della pagina e poi al massimo ogni NEW_TTL (un'ora: i post sono rari; con la
+    // pagina in vista, e quando torna in vista dopo più di NEW_TTL) si chiede a Mastodon
+    // l'ultimo post o rilancio di @DendrOSM (senza le risposte, come nel Feed). Se è più recente dell'ultimo visto su
+    // questo browser (localStorage feedSeen), il logo di Mastodon nel titolo si colora e pulsa (fd-new) finché non si
+    // apre il Feed o si tocca il logo. Alla prima visita non c'è un ultimo visto: si segna quello di adesso, senza avviso.
+    // Gli id di Mastodon sono numeri crescenti in stringhe: più lunga = più grande, a parità di lunghezza l'ordine alfabetico
+    const md = document.getElementById("feed-md"), mdTitle = md.title, SEEN = "feedSeen";
+    const idGt = (a, b) => !!a && (!b || a.length > b.length || (a.length === b.length && a > b));
+    const NEW_TTL = 60 * 60e3;
+    let newest = null, checked = 0;
+    function markSeen() {
+      const top = src.post?.data?.list[0]?.id;
+      if (idGt(top, newest)) newest = top;
+      if (newest) try { localStorage.setItem(SEEN, newest); } catch (e) {}
+      md.classList.remove("fd-new"); md.title = mdTitle;
+    }
+    const checkNew = async () => {
+      if (box.hidden || document.hidden || Date.now() - checked < NEW_TTL) return;
+      checked = Date.now();
+      try {
+        postAcct = postAcct || (await getJSON(`${FEED_MASTODON}/api/v1/accounts/lookup?acct=${FEED_ACCOUNT}`)).id;
+        const [s] = await getJSON(`${FEED_MASTODON}/api/v1/accounts/${postAcct}/statuses?limit=1&exclude_replies=true`);
+        if (s && idGt(s.id, newest)) newest = s.id;
+        let seen = null;
+        try { seen = localStorage.getItem(SEEN); } catch (e) {}
+        if (!seen || box.open) markSeen();
+        else if (idGt(newest, seen)) { md.classList.add("fd-new"); md.title = `${L.fd.newPosts} · ${mdTitle}`; }
+      } catch (e) {}
+    };
+    md.addEventListener("click", markSeen);
+    checkNew();
+    setInterval(checkNew, NEW_TTL);
+    document.addEventListener("visibilitychange", checkNew);
     let toObs = false;
     try { toObs = !!INAT_SP && sessionStorage.getItem(FEED_TO_OBS) === "1"; sessionStorage.removeItem(FEED_TO_OBS); } catch (e) {}
     if (toObs) { filter = "obs"; box.open = true; }   // l'evento toggle chiude le altre schede e ridisegna
@@ -9168,6 +9262,35 @@ function fotoshiCard(p) {
 const osmAt = ([lon, lat]) => { const a = Number(lat).toFixed(6), o = Number(lon).toFixed(6);
   return `https://www.openstreetmap.org/?mlat=${a}&mlon=${o}#map=19/${a}/${o}`; };
 
+// ---- Misure dal LiDAR HD dell'IGN (Francia), con Scopus (https://github.com/julesrumeau/Scopus): nelle regioni
+// francesi le righe «Altezza» e «Diametro chioma» ci sono anche senza il tag, con «📏 misura sul LiDAR»; con una misura
+// di più di 10 anni fa (measDate, AGE_CUT, come il consiglio sulle misure vecchie) c'è un 📏 dopo il valore. Il 📏 apre
+// un riquadro con i passi da fare in Scopus, i tag da scrivere (la data è quella del volo del riquadro LiDAR, che Scopus
+// mostra) e il link. Il LiDAR HD è sotto Licence Ouverte Etalab; il valore lo misura chi mappa: niente Fix with JOSM.
+// Non sui ceppi né nella mappa dei monumentali
+const LIDAR_KEYS = ["height", "diameter_crown"];
+const lidarNeed = p => WORLD || p.stump || currentIso.slice(0, 2).toUpperCase() !== "FR" ? []
+  : LIDAR_KEYS.filter(k => !p[k] || before(measDate(p, k), AGE_CUT[1]));
+// indirizzo di Scopus: linea A–B di 40 m centrata sull'albero (nord-sud, o est-ovest con ew), banda di 5 m, mappa a
+// zoom 19 e punto selezionato sull'albero (sel: così Scopus mostra subito la data del volo, «Acquisition»)
+const scopusUrl = (pos, ew) => {
+  const [lon, lat] = pos, dy = 20 / 111320, dx = dy / Math.cos(lat * Math.PI / 180), f = x => x.toFixed(6);
+  const ab = ew ? `${f(lat)}/${f(lon - dx)}/${f(lat)}/${f(lon + dx)}` : `${f(lat + dy)}/${f(lon)}/${f(lat - dy)}/${f(lon)}`;
+  return `https://julesrumeau.github.io/Scopus/#map=19/${f(lat)}/${f(lon)}&profil=${ab}/5&sel=${f(lat)}/${f(lon)}`;
+};
+// 📏 (con txt: «📏 misura sul LiDAR») e il riquadro della misura k, aperto e chiuso da togglePop come quelli dei consigli
+function lidarPick(k, pos, txt) {
+  const T = L.lidar, a = (url, t) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  const steps = (last, extra = "") => [...T.steps, last].map((s, i) => `${i + 1}. ${esc(s)}<br>`).join("") + extra;
+  const tags = esc(T.tags(`${k}=…, check_date:${k}=<${T.flight}>, source:${k}=IGN LiDAR HD`));
+  const body = k === "height"
+    ? `<b>${esc(T.hTitle)}</b><br>${esc(T.hIntro)}<br>${steps(T.hStep)}${esc(T.date)}<br>${tags}<br>${a(scopusUrl(pos), T.open)}`
+    : `<b>${esc(T.cTitle)}</b><br>${esc(T.cIntro)}<br>${steps(T.cStep, esc(T.cMean) + "<br>")}${esc(T.date)}<br>${tags}<br>`
+      + T.openTwo(a(scopusUrl(pos), T.ns), a(scopusUrl(pos, true), T.ew));
+  return `<span class="pop lidar-pick" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(T.label)}"
+    onclick="togglePop(this, event)" onkeydown="togglePop(this, event)">📏${txt ? " " + esc(txt) : ""}<span class="tip">${body}</span></span>`;
+}
+
 function card(p, pos) {
   // nome comune della specie nella lingua del sito (da Wikidata, vedi common_name in fetch_trees.py)
   // varietà e cultivar: il tag se c'è, altrimenti quello che è scritto in species; la riga «Specie» mostra species
@@ -9216,9 +9339,12 @@ function card(p, pos) {
     return ` <span class="mage ${i ? "o" : "y"}" role="img" title="${t}" aria-label="${t}"></span>`; };
   const mDate = k => p["md_" + k] ? " " + mSpan(k, `(${mYear(k)})`) + mAge(k) : "";
   const fromDiamHtml = p.md_diameter ? `${esc(L.fromDiameter.replace(/\)$/, ", "))}${mSpan("diameter", mYear("diameter"))})${mAge("diameter")}` : esc(L.fromDiameter);
-  const rows = ROWS.filter(([k]) => (k === "diameter" ? p[k] && !fromDiam : p[k] || (k === "circumference" && fromDiam)) && k !== titleKey && !(k === "planted_date" && p.start_date) && !(k === "genus" && p.species && !genusIssue && !p.sp_gen) && !(k === "species" && p.sp_gen)).map(([k, label, f]) => k === "circumference" && fromDiam
+  // misure da prendere dal LiDAR (lidarNeed): le mancanti hanno comunque la riga, con «📏 misura sul LiDAR»
+  const lidar = lidarNeed(p), lidarMiss = new Set(lidar.filter(k => !p[k]));
+  const rows = ROWS.filter(([k]) => (k === "diameter" ? p[k] && !fromDiam : p[k] || lidarMiss.has(k) || (k === "circumference" && fromDiam)) && k !== titleKey && !(k === "planted_date" && p.start_date) && !(k === "genus" && p.species && !genusIssue && !p.sp_gen) && !(k === "species" && p.sp_gen)).map(([k, label, f]) => k === "circumference" && fromDiam
     ? `<dt>${label}</dt><dd>${cardLen(String(Number((dm * Math.PI).toFixed(3))))}${fromDiamHtml}${planPick(p)}</dd>`
-    : `<dt>${label}</dt><dd>${IMP_ROWS.has(k) ? cardLen(p[k]) : k === "multi_stemmed" ? stemsHtml(p[k]) : k === "species" ? spLink(esc(p.sp_base || p[k])) : IV_WD[k] ? ivLink(k, esc(f ? f(p[k]) : p[k])) : esc(f ? f(p[k]) : p[k])}${MEAS_KEYS.includes(k) ? mDate(k) : ""}${k === "height" ? comparePick(p) : k === "circumference" || (k === "multi_stemmed" && p.circumference == null && !fromDiam) ? planPick(p) : ""}</dd>`).join("");
+    : lidarMiss.has(k) ? `<dt>${label}</dt><dd>${lidarPick(k, pos, L.lidar.link)}</dd>`
+    : `<dt>${label}</dt><dd>${IMP_ROWS.has(k) ? cardLen(p[k]) : k === "multi_stemmed" ? stemsHtml(p[k]) : k === "species" ? spLink(esc(p.sp_base || p[k])) : IV_WD[k] ? ivLink(k, esc(f ? f(p[k]) : p[k])) : esc(f ? f(p[k]) : p[k])}${MEAS_KEYS.includes(k) ? mDate(k) : ""}${lidar.includes(k) ? " " + lidarPick(k, pos) : ""}${k === "height" ? comparePick(p) : k === "circumference" || (k === "multi_stemmed" && p.circumference == null && !fromDiam) ? planPick(p) : ""}</dd>`).join("");
   const issues = p.issues.split("|").filter(Boolean).map(i => [i, issueText(i, p)]);
   const rec = recognitions(p);
   const links = [osmMenu(p, pos)];
