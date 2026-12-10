@@ -1249,4 +1249,21 @@ window.DENDROSM_I18N = {
     "why/wikidata_masaf": "On Wikidata an item has the code of ref:masaf as “catalog code” (P528) of the list of monumental trees of Italy, and on OSM wikidata is missing or is not that item. No “Fix with JOSM”: Wikidata data is not copied to OSM without checking its legal status.",
     // TODO translate
     "issue/wikidata_masaf": (code, qs, other) => `On Wikidata ${qs.join(", ")} ${qs.length > 1 ? "have" : "has"} the MASAF code ${code}; on OSM ${other ? "wikidata has another value" : "wikidata is missing"}`,
+
+    // ---- Added in English on 2026-12-10 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "care/title": "Respect the trees you visit",
+    // TODO translate
+    "care/intro": "Many monumental trees are old and more fragile than they look. A few simple steps help to preserve them:",
+    // TODO translate
+    "care/items": ["Do not climb the trunk or sit in the hollows, even for a photo",
+        "Stay behind the fences, if the tree has them",
+        "Do not walk on the root zone, especially after rain, when the soil compacts easily",
+        "Do not carve, hang or leave anything in the hollows of the trunk",
+        "Do not pick branches, fruit or bark, even if they have fallen",
+        "Many trees are on private land: check the access on the tree's card before going"],
+    // TODO translate
+    "care/ok": "Got it",
+    // TODO translate
+    "care/close": "Close",
 };
