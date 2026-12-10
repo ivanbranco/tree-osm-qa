@@ -5811,6 +5811,12 @@ map.on("load", async () => {
     taxSel.value = ""; taxSig = "";
     apply(); updateTaxa(); updateShapes(); onFeed();
   };
+  // uscendo dalla pagina (cambio di specie o passaggio alla modalità iNat, che la ricaricano) si liberano subito gli
+  // alberi e la mappa (worker con la copia dei dati, contesto WebGL): con una regione grande (Leinster, 100 MB) la
+  // pagina nuova nella stessa scheda arrivava a «Out of memory» mentre quella vecchia era ancora in memoria. Se Chrome
+  // la rimette dalla cache indietro/avanti, senza mappa, si ricarica
+  addEventListener("pagehide", () => { loadSeq++; ALL = []; SHAPED = []; DECO = []; try { map.remove(); } catch (e) {} });
+  addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   // apre una nazione divisa in regioni: si vedono le sue regioni, colorate in classifica tra loro; gli alberi
   // di una regione caricata altrove (es. Bulgaria) si tolgono
   const openCountry = g => {
