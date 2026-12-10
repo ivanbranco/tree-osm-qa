@@ -489,6 +489,20 @@
   #iskip{width:440px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);box-sizing:border-box;padding:0;border:0;border-radius:8px;
     background:#fff;color:#222;box-shadow:0 4px 24px #0006;overflow-y:auto;outline:none;font-size:13px;line-height:1.45}
   #iskip::backdrop{background:#0006}
+  /* finestra «Rispetta gli alberi» della mappa dei monumentali (openCare): come #iskip, con il pulsante in fondo */
+  #care{width:440px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);box-sizing:border-box;padding:0;border:0;border-radius:8px;
+    background:#fff;color:#222;box-shadow:0 4px 24px #0006;overflow-y:auto;outline:none;font-size:13px;line-height:1.45}
+  #care::backdrop{background:#0006}
+  #care .in{padding:10px 12px 12px}
+  #care header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #care h2{font-size:15px;margin:0}
+  #care p{margin:8px 0}
+  #care ul{margin:4px 0 0;padding-left:18px}
+  #care li{margin:3px 0}
+  #care-x{font:20px/1 system-ui,sans-serif;width:28px;height:28px;border:0;border-radius:4px;background:none;color:#666;cursor:pointer}
+  #care-x:hover{background:#f2f2f2;color:#222}
+  #care-ok{display:block;margin:12px 0 0 auto;padding:5px 14px;border:0;border-radius:4px;background:#2e7d32;color:#fff;font:inherit;cursor:pointer}
+  #care-ok:hover{background:#1b5e20}
   #iskip p{margin:8px 0}
   #iskip ul{margin:4px 0 0;padding-left:18px}
   #iskip li{margin:3px 0}
@@ -636,6 +650,12 @@
 <dialog id="iskip" aria-labelledby="iskip-title" tabindex="-1"><div class="in">
   <header><h2 id="iskip-title"></h2><button id="iskip-x" type="button">×</button></header>
   <div id="iskip-body"></div>
+</div></dialog>
+<!-- «Rispetta gli alberi»: mappa dei monumentali, solo alla prima visita (openCare) -->
+<dialog id="care" aria-labelledby="care-title" tabindex="-1"><div class="in">
+  <header><h2 id="care-title"></h2><button id="care-x" type="button">×</button></header>
+  <div id="care-body"></div>
+  <button id="care-ok" type="button"></button>
 </div></dialog>
 <!-- galleria delle foto dell'albero: riempita da openGallery -->
 <dialog id="gal" aria-labelledby="gal-title" tabindex="-1"><div class="in">
@@ -849,6 +869,15 @@ const I18N = {
     colorBg: "Sfondo a colori (tasto B)",
     dice: "Un errore a caso (tasto D)",
     keysBtn: "Scorciatoie da tastiera (tasto ?)", keysTitle: "Scorciatoie da tastiera",
+    // finestra «Rispetta gli alberi» della mappa dei monumentali, solo alla prima visita (openCare)
+    care: { title: "Rispetta gli alberi che visiti", intro: "Molti alberi monumentali sono vecchi e più fragili di quanto sembrano. Qualche attenzione aiuta a conservarli:",
+      items: ["Non arrampicarti sul tronco e non sederti nelle cavità, nemmeno per una foto",
+        "Resta dietro le recinzioni, se l'albero ne ha",
+        "Non calpestare la zona delle radici, soprattutto dopo la pioggia, quando il terreno si compatta facilmente",
+        "Non incidere niente, non appendere niente e non lasciare niente nelle cavità del tronco",
+        "Non raccogliere rami, frutti o corteccia, nemmeno se sono a terra",
+        "Molti alberi sono su terreni privati: guarda l'accesso nella scheda dell'albero prima di andarci"],
+      ok: "Ho capito", close: "Chiudi" },
     keyZ: "Con una scheda aperta: centra la mappa sull'albero; premuto di nuovo, torna alla vista di prima",
     keyC: "Con una scheda aperta: confronto del tronco, se l'albero ce l'ha",
     keyB: "Sfondo OpenStreetMap o in scala di grigi",
@@ -1797,6 +1826,14 @@ const I18N = {
     colorBg: "Colour background (B key)",
     dice: "A random error (D key)",
     keysBtn: "Keyboard shortcuts (? key)", keysTitle: "Keyboard shortcuts",
+    care: { title: "Respect the trees you visit", intro: "Many monumental trees are old and more fragile than they look. A few simple steps help to preserve them:",
+      items: ["Do not climb the trunk or sit in the hollows, even for a photo",
+        "Stay behind the fences, if the tree has them",
+        "Do not walk on the root zone, especially after rain, when the soil compacts easily",
+        "Do not carve, hang or leave anything in the hollows of the trunk",
+        "Do not pick branches, fruit or bark, even if they have fallen",
+        "Many trees are on private land: check the access on the tree's card before going"],
+      ok: "Got it", close: "Close" },
     keyZ: "With a card open: centres the map on the tree; pressed again, goes back to the view from before",
     keyC: "With a card open: trunk comparison, if the tree has it",
     keyB: "OpenStreetMap or grayscale background",
@@ -3442,6 +3479,28 @@ function openSkip(id) {
 { const dlg = document.getElementById("iskip");
   document.getElementById("iskip-x").onclick = () => dlg.close();
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); }); }
+// finestra «Rispetta gli alberi» (sul modello di un cartello sugli ulivi millenari della Provenza): solo nella mappa
+// dei monumentali e solo alla prima visita. Chiusa in qualunque modo (×, pulsante, Esc, clic fuori), non torna: careSeen
+// nella memoria del browser. Se la memoria non si legge (navigazione bloccata) non si mostra, per non riaprirla ogni volta
+if (MODE === "monumental") {
+  let seen = true;
+  try { seen = localStorage.getItem("careSeen") === "1"; } catch (e) {}
+  if (!seen) {
+    const dlg = document.getElementById("care"), x = document.getElementById("care-x"), ok = document.getElementById("care-ok");
+    document.getElementById("care-title").textContent = L.care.title;
+    // testo senza esc (definita più avanti nella pagina): elementi con textContent
+    const p = document.createElement("p"), ul = document.createElement("ul");
+    p.textContent = L.care.intro;
+    for (const t of L.care.items) ul.append(Object.assign(document.createElement("li"), { textContent: t }));
+    document.getElementById("care-body").append(p, ul);
+    x.title = L.care.close; x.setAttribute("aria-label", L.care.close);
+    ok.textContent = L.care.ok;
+    x.onclick = ok.onclick = () => dlg.close();
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", () => { try { localStorage.setItem("careSeen", "1"); } catch (e) {} });
+    dlg.showModal(); ok.focus();
+  }
+}
 map.addControl({ onAdd() { const d = document.createElement("div"); d.className = "maplibregl-ctrl maplibregl-ctrl-group keys-ctrl"; d.append(keysBtn); return d; },
   onRemove() {} }, "top-right");
 // il dado si aggiunge dopo il ?, così sta sotto
