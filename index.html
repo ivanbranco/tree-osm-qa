@@ -493,7 +493,10 @@
   #care{width:440px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);box-sizing:border-box;padding:0;border:0;border-radius:8px;
     background:#fff;color:#222;box-shadow:0 4px 24px #0006;overflow-y:auto;outline:none;font-size:13px;line-height:1.45}
   #care::backdrop{background:#0006}
-  #care .in{padding:10px 12px 12px}
+  #care figure{margin:0}
+  #care figure img{display:block;width:100%;height:200px;object-fit:cover;background:#e8efe3}
+  #care figcaption{padding:3px 12px 0;font-size:11px;font-style:italic;color:#777}
+  #care .in{padding:6px 12px 12px}
   #care header{display:flex;justify-content:space-between;align-items:center;gap:8px}
   #care h2{font-size:15px;margin:0}
   #care p{margin:8px 0}
@@ -652,7 +655,10 @@
   <div id="iskip-body"></div>
 </div></dialog>
 <!-- «Rispetta gli alberi»: mappa dei monumentali, solo alla prima visita (openCare) -->
-<dialog id="care" aria-labelledby="care-title" tabindex="-1"><div class="in">
+<dialog id="care" aria-labelledby="care-title" tabindex="-1">
+<!-- foto e didascalia secondo la lingua (CARE_PHOTOS) -->
+<figure><img id="care-img" alt=""><figcaption id="care-photo"></figcaption></figure>
+<div class="in">
   <header><h2 id="care-title"></h2><button id="care-x" type="button">×</button></header>
   <div id="care-body"></div>
   <button id="care-ok" type="button"></button>
@@ -3482,12 +3488,27 @@ function openSkip(id) {
 // finestra «Rispetta gli alberi» (sul modello di un cartello sugli ulivi millenari della Provenza): solo nella mappa
 // dei monumentali e solo alla prima visita. Chiusa in qualunque modo (×, pulsante, Esc, clic fuori), non torna: careSeen
 // nella memoria del browser. Se la memoria non si legge (navigazione bloccata) non si mostra, per non riaprirla ogni volta
+// Foto della finestra: un albero del paese della lingua, solo foto in CC0 di Wikimedia Commons (niente credito
+// obbligatorio). La didascalia è il nome dell'albero, scritto qui nella lingua della foto e non in I18N (in i18n/<lingua>.js
+// resterebbe la didascalia inglese sotto un'altra foto). Le lingue senza foto propria prendono quella italiana, con la
+// didascalia in inglese (en_it).
+// pos: object-position del taglio nella fascia (più alto = più in basso, verso il tronco)
+const CARE_PHOTOS = {
+  it: { file: "Quercia delle Checche in Val d'Orcia.jpg", caption: "La Quercia delle Checche in Val d'Orcia", pos: "50% 80%" },
+  en: { file: "Downe Yew 1.jpg", caption: "The Downe Yew (England)", pos: "50% 70%" },
+  en_it: { file: "Quercia delle Checche in Val d'Orcia.jpg", caption: "The Quercia delle Checche in Val d'Orcia (Italy)", pos: "50% 80%" },
+  fr: { file: "Clavette - Chêne 01.jpg", caption: "Le chêne vert de Clavette (Charente-Maritime)", pos: "50% 45%" },
+};
 if (MODE === "monumental") {
   let seen = true;
   try { seen = localStorage.getItem("careSeen") === "1"; } catch (e) {}
   if (!seen) {
     const dlg = document.getElementById("care"), x = document.getElementById("care-x"), ok = document.getElementById("care-ok");
     document.getElementById("care-title").textContent = L.care.title;
+    const ph = CARE_PHOTOS[LANG] || CARE_PHOTOS.en_it, img = document.getElementById("care-img");
+    img.src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(ph.file) + "?width=960";
+    img.style.objectPosition = ph.pos;
+    document.getElementById("care-photo").textContent = ph.caption;
     // testo senza esc (definita più avanti nella pagina): elementi con textContent
     const p = document.createElement("p"), ul = document.createElement("ul");
     p.textContent = L.care.intro;
