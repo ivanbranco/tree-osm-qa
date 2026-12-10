@@ -160,5 +160,13 @@
   {"slug": "volga", "name": "Volga", "name_en": "Volga", "group": "Russia", "group_en": "Russia", "group_rel": 60189, "iso": "RU", "rel": 1075831, "bbox": [49.8, 41.7, 61.7, 61.7]},
   {"slug": "urali", "name": "Urali", "name_en": "Urals", "group": "Russia", "group_en": "Russia", "group_rel": 60189, "iso": "RU", "rel": 1113276, "bbox": [51.9, 57.1, 73.8, 86.1]},
   {"slug": "siberia", "name": "Siberia", "name_en": "Siberia", "group": "Russia", "group_en": "Russia", "group_rel": 60189, "iso": "RU", "rel": 1221148, "bbox": [49.0, 70.3, 81.5, 119.2]},
-  {"slug": "estremo-oriente-russo", "name": "Estremo Oriente russo", "name_en": "Russian Far East", "group": "Russia", "group_en": "Russia", "group_rel": 60189, "iso": "RU", "rel": 1221185, "bbox": [42.1, 98.6, 77.4, 191.1]}
+  {"slug": "estremo-oriente-russo", "name": "Estremo Oriente russo", "name_en": "Russian Far East", "group": "Russia", "group_en": "Russia", "group_rel": 60189, "iso": "RU", "rel": 1221185, "bbox": [42.1, 98.6, 77.4, 191.1]},
+  {"slug": "nuovo-galles-del-sud", "name": "Nuovo Galles del Sud", "name_en": "New South Wales", "group": "Australia", "group_en": "Australia", "group_rel": 80500, "iso": "AU-NSW", "rel": 2316593, "bbox": [-37.53, 140.99, -28.14, 159.34]},
+  {"slug": "victoria", "name": "Victoria", "name_en": "Victoria", "group": "Australia", "group_en": "Australia", "group_rel": 80500, "iso": "AU-VIC", "rel": 2316741, "bbox": [-39.2, 140.96, -33.98, 150.04]},
+  {"slug": "queensland", "name": "Queensland", "name_en": "Queensland", "group": "Australia", "group_en": "Australia", "group_rel": 80500, "iso": "AU-QLD", "rel": 2316595, "bbox": [-29.18, 137.99, -9.08, 153.62]},
+  {"slug": "australia-meridionale", "name": "Australia Meridionale", "name_en": "South Australia", "group": "Australia", "group_en": "Australia", "group_rel": 80500, "iso": "AU-SA", "rel": 2316596, "bbox": [-38.12, 129.0, -25.99, 141.01]},
+  {"slug": "australia-occidentale", "name": "Australia Occidentale", "name_en": "Western Australia", "group": "Australia", "group_en": "Australia", "group_rel": 80500, "iso": "AU-WA", "rel": 2316598, "bbox": [-35.25, 112.86, -13.5, 129.02]},
+  {"slug": "tasmania", "name": "Tasmania", "name_en": "Tasmania", "group": "Australia", "group_en": "Australia", "group_rel": 80500, "iso": "AU-TAS", "rel": 2369652, "bbox": [-55.18, 143.74, -39.19, 159.09]},
+  {"slug": "territorio-del-nord", "name": "Territorio del Nord", "name_en": "Northern Territory", "group": "Australia", "group_en": "Australia", "group_rel": 80500, "iso": "AU-NT", "rel": 2316594, "bbox": [-26.0, 129.0, -10.85, 138.03]},
+  {"slug": "territorio-della-capitale-australiana", "name": "Territorio della Capitale Australiana", "name_en": "Australian Capital Territory", "group": "Australia", "group_en": "Australia", "group_rel": 80500, "iso": "AU-ACT", "rel": 2354197, "bbox": [-35.93, 148.76, -35.12, 149.4]}
 ]
