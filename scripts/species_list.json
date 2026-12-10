@@ -1,5 +1,5 @@
 {
-"count": 885,
+"count": 938,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -2303,6 +2303,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q1066106"
 },
+"Maclura tricuspidata": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q602322"
+},
 "Macromeles tschonoskii": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -2367,6 +2372,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q942031"
+},
+"Magnolia macrophylla": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1093540"
 },
 "Magnolia obovata": {
 "leaf_cycle": "deciduous",
@@ -2718,10 +2728,25 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q156800"
 },
+"Micromeles meliosmifolia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q136746871"
+},
+"Micromeles vestita": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q89177881"
+},
 "Morus alba": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q157307"
+},
+"Morus cathayana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q10905799"
 },
 "Morus nigra": {
 "leaf_cycle": "deciduous",
@@ -2768,6 +2793,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q7071273"
 },
+"Nyssa biflora": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q7071274"
+},
 "Nyssa sinensis": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -2803,6 +2833,16 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q1138533"
 },
+"Parrotia subaequalis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15606277"
+},
+"Parrotiopsis jacquemontiana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1331298"
+},
 "Paulownia tomentosa": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -2817,6 +2857,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q481711"
+},
+"Phellodendron chinense": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q5232988"
 },
 "Phoenix canariensis": {
 "leaf_cycle": "evergreen",
@@ -2858,6 +2903,16 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q39529"
 },
+"Picea breweriana": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q476655"
+},
+"Picea engelmannii": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q165387"
+},
 "Picea glauca": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -2868,25 +2923,55 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q1151932"
 },
+"Picea koyamae": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q391374"
+},
 "Picea laxa": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q50847339"
+},
+"Picea likiangensis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q2427077"
 },
 "Picea maximowiczii": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q2411222"
 },
+"Picea obovata": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1137607"
+},
 "Picea omorika": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q147824"
 },
+"Picea orientalis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1145286"
+},
 "Picea pungens": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q146025"
+},
+"Picea retroflexa": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q3322417"
+},
+"Picea schrenkiana": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q2093561"
 },
 "Picea sitchensis": {
 "leaf_cycle": "evergreen",
@@ -2897,6 +2982,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q1548216"
+},
+"Picea wilsonii": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q2703200"
 },
 "Pinus banksiana": {
 "leaf_cycle": "evergreen",
@@ -2918,6 +3008,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q165091"
 },
+"Pinus coulteri": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1137001"
+},
 "Pinus densata": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -2938,6 +3033,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q539249"
 },
+"Pinus halepensis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q211457"
+},
 "Pinus heldreichii": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -2947,6 +3047,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q301636"
+},
+"Pinus monophylla": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q583885"
 },
 "Pinus monticola": {
 "leaf_cycle": "evergreen",
@@ -3003,6 +3108,16 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q2045958"
 },
+"Pinus rigida": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q837410"
+},
+"Pinus sabiniana": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q2473331"
+},
 "Pinus strobus": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -3013,6 +3128,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q133128"
 },
+"Pinus tabuliformis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1073968"
+},
 "Pinus taeda": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -3022,6 +3142,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q747652"
+},
+"Pistacia chinensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q163273"
 },
 "Platanus glabrata": {
 "leaf_cycle": "deciduous",
@@ -3063,15 +3188,30 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q161374"
 },
+"Platycarya strobilacea": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q10901838"
+},
 "Platycladus orientalis": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q33482"
 },
+"Podocarpus macrophyllus": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q165063"
+},
 "Podocarpus nubigenus": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q823016"
+},
+"Poliothyrsis sinensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q3394252"
 },
 "Populus alba": {
 "leaf_cycle": "deciduous",
@@ -3093,6 +3233,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q149319"
 },
+"Populus laurifolia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1869852"
+},
 "Populus nigra": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3102,6 +3247,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q182756"
+},
+"Populus szechuanica": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1073825"
 },
 "Populus tremula": {
 "leaf_cycle": "deciduous",
@@ -3158,6 +3308,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q131517"
 },
+"Prunus davidiana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q3408638"
+},
 "Prunus domestica": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3172,6 +3327,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q3269605"
+},
+"Prunus insititia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q10878191"
 },
 "Prunus japonica": {
 "leaf_cycle": "deciduous",
@@ -3228,6 +3388,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q165321"
 },
+"Prunus speciosa": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2705488"
+},
 "Prunus spinosa": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3278,6 +3443,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q156687"
 },
+"Ptelea trifoliata": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1326200"
+},
 "Pterocarya fraxinifolia": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3312,6 +3482,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q3410269"
+},
+"Pteroceltis tatarinowii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q4383088"
 },
 "Punica granatum": {
 "leaf_cycle": "deciduous",
@@ -3473,6 +3648,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q6323361"
 },
+"Quercus castaneifolia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1010050"
+},
 "Quercus cedrosensis": {
 "leaf_cycle": "evergreen",
 "leaf_type": "broadleaved",
@@ -3511,7 +3691,7 @@
 "Quercus crassifolia": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
-"wikidata": null
+"wikidata": "Q15336999"
 },
 "Quercus douglasii": {
 "leaf_cycle": "deciduous",
@@ -3943,6 +4123,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q147861"
 },
+"Rhus potaninii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15224862"
+},
 "Rhus typhina": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -4043,6 +4228,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q157540"
 },
+"Salix daphnoides": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q159476"
+},
 "Salix euxina": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -4058,6 +4248,16 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q157518"
 },
+"Salix hookeriana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2091516"
+},
+"Salix humilis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q3469829"
+},
 "Salix magnifica": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -4067,6 +4267,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q158912"
+},
+"Salix purpurea": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q39708"
 },
 "Salix viminalis": {
 "leaf_cycle": "deciduous",
@@ -4122,6 +4327,16 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q146198"
+},
+"Sorbus forrestii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q21325577"
+},
+"Sorbus randaiensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q716461"
 },
 "Sorbus scalaris": {
 "leaf_cycle": "deciduous",
@@ -4213,6 +4428,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q1144815"
 },
+"Taxus × media": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q6292155"
+},
 "Terminalia boivinii": {
 "leaf_cycle": null,
 "leaf_type": "broadleaved",
@@ -4233,10 +4453,20 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q147417"
 },
+"Thujopsis dolabrata": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1330391"
+},
 "Tilia americana": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q163981"
+},
+"Tilia chinensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q4392776"
 },
 "Tilia cordata": {
 "leaf_cycle": "deciduous",
@@ -4252,6 +4482,16 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q142912"
+},
+"Tilia mandshurica": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q857321"
+},
+"Tilia miqueliana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q856646"
 },
 "Tilia mongolica": {
 "leaf_cycle": "deciduous",
@@ -4278,15 +4518,35 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q163760"
 },
+"Tilia × flaccida": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q136820544"
+},
 "Tipuana tipu": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q2716902"
 },
+"Toona sinensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q855853"
+},
 "Torminalis glaberrima": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q41297526"
+},
+"Torreya grandis": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q1548337"
+},
+"Toxicodendron vernicifluum": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q28933284"
 },
 "Trachycarpus fortunei": {
 "leaf_cycle": "evergreen",
@@ -4327,6 +4587,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q3547946"
+},
+"Ulmus chenmoui": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2109862"
 },
 "Ulmus crassifolia": {
 "leaf_cycle": "deciduous",
