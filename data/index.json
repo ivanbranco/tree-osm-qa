@@ -1,1399 +1,1462 @@
 {
  "regions": {
   "abruzzo": {
-   "count": 691118,
+   "count": 691918,
    "errors": 1703,
    "name": "Abruzzo",
-   "osm_base": "2026-12-05T00:27:36Z",
-   "sha1": "620b64374be66538066787e33ad40bd5b167e920",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:30:44Z"
+   "osm_base": "2026-12-10T14:46:48Z",
+   "sha1": "d4521876a4d7143b8a96241a80d525dca1987a6e",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:50:01Z"
   },
   "albania": {
-   "count": 17975,
-   "errors": 50,
+   "count": 17976,
+   "errors": 51,
    "name": "Albania",
-   "osm_base": "2026-12-06T05:46:36Z",
-   "sha1": "45a2809914276c45750b05e4bc33d5ed7d7051c9",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T05:48:07Z"
+   "osm_base": "2026-12-10T13:02:54Z",
+   "sha1": "89b988351f2ac94f7990aae2e445c44d06ac76bb",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:04:33Z"
   },
   "alta-austria": {
-   "count": 98387,
-   "errors": 1848,
+   "count": 98497,
+   "errors": 1859,
    "name": "Alta Austria",
-   "osm_base": "2026-12-05T00:03:21Z",
-   "sha1": "241b2a75698b3117e595b6ac17ae915ff23c3b3f",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:06:03Z"
+   "osm_base": "2026-12-10T12:25:02Z",
+   "sha1": "263e0b3c5507344a60f7b55ca870ca5a14a108de",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:27:30Z"
   },
   "alta-francia": {
-   "count": 128514,
-   "errors": 490,
+   "count": 128872,
+   "errors": 491,
    "name": "Alta Francia",
-   "osm_base": "2026-12-06T15:17:05Z",
-   "sha1": "c2c0f018584e27ac25c5fd57c110d467438d1c6f",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:20:17Z"
+   "osm_base": "2026-12-10T13:31:18Z",
+   "sha1": "5728c4f80faac45778d0930c7b4a65365ac554df",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:33:38Z"
   },
   "alvernia-rodano-alpi": {
-   "count": 385828,
-   "errors": 7501,
+   "count": 386344,
+   "errors": 7352,
    "name": "Alvernia-Rodano-Alpi",
-   "osm_base": "2026-12-06T05:49:22Z",
-   "sha1": "10c51f5eb4f50e8b4b463ded549250b8146499d8",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T05:53:04Z"
+   "osm_base": "2026-12-10T13:24:10Z",
+   "sha1": "223ae1f3436ffbf0e0b85b1edb1f60f7e27009fd",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:27:33Z"
   },
   "amburgo": {
    "count": 270629,
-   "errors": 2617,
+   "errors": 2615,
    "name": "Amburgo",
-   "osm_base": "2026-12-10T09:42:48Z",
-   "sha1": "d262aa112e63d104bee5aead992f491d85d91532",
+   "osm_base": "2026-12-10T12:29:06Z",
+   "sha1": "98b64eedb769e66dd24ff6c92c4334f7c0e9d69f",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T09:46:55Z"
+   "updated": "2026-12-10T12:31:19Z"
   },
   "andalusia": {
-   "count": 190515,
-   "errors": 3072,
+   "count": 190553,
+   "errors": 3077,
    "name": "Andalusia",
-   "osm_base": "2026-12-05T14:36:49Z",
-   "sha1": "47f1f2bce8cf5c642f92d16de0d76f05016dd9e3",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:38:49Z"
+   "osm_base": "2026-12-10T14:28:19Z",
+   "sha1": "bbec3c1f62b88cf71f6e64f0ee0b713d162343f6",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:30:32Z"
   },
   "andorra": {
    "count": 849,
    "errors": 3,
    "name": "Andorra",
-   "osm_base": "2026-12-05T19:38:36Z",
-   "sha1": "62f52c371ab4b00ca37a6a61eee383762eeeab1f",
-   "tried": "2026-12-05",
-   "updated": "2026-12-03T09:33:42Z"
+   "osm_base": "2026-12-10T13:07:01Z",
+   "sha1": "218629079123d5974f497964af664b0a907acf54",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:08:19Z"
   },
   "aragona": {
-   "count": 41367,
-   "errors": 233,
+   "count": 41369,
+   "errors": 232,
    "name": "Aragona",
-   "osm_base": "2026-12-07T02:57:42Z",
-   "sha1": "b10edff393d544636d7ef3f520a41c15bb067932",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T03:00:04Z"
+   "osm_base": "2026-12-10T14:29:21Z",
+   "sha1": "7bd8b6c5da175713196928bc163d71e85a33a9de",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:31:13Z"
   },
   "arizona": {
-   "count": 123512,
-   "errors": 193,
+   "count": 123909,
+   "errors": 243,
    "name": "Arizona",
-   "osm_base": "2026-12-06T05:42:31Z",
-   "sha1": "94f63b4b706b73023a56d79b1890ab64d393c293",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T05:44:43Z"
+   "osm_base": "2026-12-10T14:51:54Z",
+   "sha1": "aee695186da6cca81391f49309cb00fa4df0e93c",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:54:28Z"
   },
   "armenia": {
-   "count": 25847,
-   "errors": 1749,
+   "count": 25848,
+   "errors": 1756,
    "name": "Armenia",
-   "osm_base": "2026-12-06T15:31:21Z",
-   "sha1": "71aee9231c3a006cc470d055e0f9ff1a250fc9e5",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:34:12Z"
+   "osm_base": "2026-12-10T12:57:42Z",
+   "sha1": "b69430e2fd67b14d703c9a1c8076e91fe882230f",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:00:57Z"
   },
   "assia": {
-   "count": 205185,
-   "errors": 2271,
+   "count": 205186,
+   "errors": 2265,
    "name": "Assia",
-   "osm_base": "2026-12-10T09:56:59Z",
-   "sha1": "9071c0073f6457b130aa459ab043f53493174e58",
+   "osm_base": "2026-12-10T12:30:06Z",
+   "sha1": "c301740fde3f2c13d20df632950bb0605cf5d721",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T10:02:45Z"
+   "updated": "2026-12-10T12:33:49Z"
   },
   "asturie": {
-   "count": 10610,
+   "count": 10640,
    "errors": 153,
    "name": "Asturie",
-   "osm_base": "2026-12-07T02:58:44Z",
-   "sha1": "e912300f6c9ecd7f66d6e5c9f539490099f18917",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T03:00:21Z"
+   "osm_base": "2026-12-10T14:30:18Z",
+   "sha1": "21514bd89df16084dedf6c4f86152a1965ecc87c",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:31:29Z"
   },
   "baden-wurttemberg": {
-   "count": 648926,
-   "errors": 2199,
+   "count": 648948,
+   "errors": 2198,
    "name": "Baden-Württemberg",
-   "osm_base": "2026-12-10T09:59:01Z",
-   "sha1": "95ce4c58dc1c8cf36b8552095cd386930bc72a58",
+   "osm_base": "2026-12-10T12:33:07Z",
+   "sha1": "91815c57b7b5fe01fdbba9dc1ca5da5b48d7a635",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T10:05:48Z"
+   "updated": "2026-12-10T12:35:34Z"
   },
   "basilicata": {
    "count": 14423,
-   "errors": 103,
+   "errors": 104,
    "name": "Basilicata",
-   "osm_base": "2026-12-09T07:43:46Z",
-   "sha1": "cab7adeee04491f0d67bd4c380923b52e1e083a1",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T07:44:56Z"
+   "osm_base": "2026-12-10T14:49:51Z",
+   "sha1": "7cd7b1df6fc997627a1739c68509ee7fa1698e8a",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:51:47Z"
   },
   "bassa-austria": {
    "count": 187898,
    "errors": 590,
    "name": "Bassa Austria",
-   "osm_base": "2026-12-09T22:21:51Z",
-   "sha1": "e9c20d296764f82bc876c9fdc4dcd968028e6386",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:26:42Z"
+   "osm_base": "2026-12-10T12:23:00Z",
+   "sha1": "cc53380fd9c6e6a4c8eba49973bd1d212be5d794",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:26:29Z"
   },
   "bassa-sassonia": {
    "count": 254433,
-   "errors": 1782,
+   "errors": 1781,
    "name": "Bassa Sassonia",
-   "osm_base": "2026-12-10T09:45:51Z",
-   "sha1": "4d8a77c7f10cf68864a20fe148063f96e898be27",
+   "osm_base": "2026-12-10T12:34:09Z",
+   "sha1": "a1ef4d1b40e3c8e2ae7091accdffb0f0082bba2b",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T09:48:24Z"
+   "updated": "2026-12-10T12:36:43Z"
   },
   "baviera": {
    "count": 556295,
-   "errors": 3216,
+   "errors": 3212,
    "name": "Baviera",
-   "osm_base": "2026-12-10T09:53:56Z",
-   "sha1": "8daa8b38d8ac64ea3f758391ee75ba80df2c2ce9",
+   "osm_base": "2026-12-10T12:36:15Z",
+   "sha1": "1b99e59166053f3737a51790de9aed55810437de",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T09:59:06Z"
+   "updated": "2026-12-10T12:38:22Z"
   },
   "berlino": {
-   "count": 287315,
+   "count": 287328,
    "errors": 623,
    "name": "Berlino",
-   "osm_base": "2026-12-09T17:41:25Z",
-   "sha1": "2c4bc777b86c7f71bc1d6ec9d21e5df2be913a52",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T17:43:42Z"
+   "osm_base": "2026-12-10T12:37:19Z",
+   "sha1": "f9f9745d6cd063a5da722d9b7cef0ef987fe8121",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:39:07Z"
   },
   "borgogna-franca-contea": {
-   "count": 202600,
-   "errors": 573,
+   "count": 202924,
+   "errors": 524,
    "name": "Borgogna-Franca Contea",
-   "osm_base": "2026-12-06T05:51:31Z",
-   "sha1": "e3c2b37d91e9e20b5aeab698145af33ba875223a",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T05:54:01Z"
+   "osm_base": "2026-12-10T13:26:16Z",
+   "sha1": "c0508a809790a5d45dfeef7258a046086bf4ea25",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:28:45Z"
   },
   "bosnia-erzegovina": {
    "count": 35885,
    "errors": 108,
    "name": "Bosnia ed Erzegovina",
-   "osm_base": "2026-12-05T19:16:08Z",
-   "sha1": "1078d4184159dffeaa581a52cf9e638388607e0c",
-   "tried": "2026-12-05",
-   "updated": "2026-12-03T09:30:36Z"
+   "osm_base": "2026-12-10T13:00:47Z",
+   "sha1": "77dc618018ff127b3731086068b84b8761321294",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:02:58Z"
   },
   "brandeburgo": {
    "count": 298721,
    "errors": 817,
    "name": "Brandeburgo",
-   "osm_base": "2026-12-10T09:55:58Z",
-   "sha1": "734e68911bba6d2aba8816b156a42f5cdbc78c67",
+   "osm_base": "2026-12-10T12:37:19Z",
+   "sha1": "4eb74d8f99a49fbb7c24dfc67e814f8425e7c860",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T10:00:15Z"
+   "updated": "2026-12-10T12:40:14Z"
   },
   "brema": {
    "count": 27064,
    "errors": 66,
    "name": "Brema",
-   "osm_base": "2026-12-10T09:45:51Z",
+   "osm_base": "2026-12-10T12:39:21Z",
    "sha1": "e55ec49bae0e07cf6fde3aa768044fe2f2327611",
    "tried": "2026-12-10",
    "updated": "2026-12-10T09:50:46Z"
   },
   "bretagna": {
-   "count": 135816,
-   "errors": 624,
+   "count": 135829,
+   "errors": 625,
    "name": "Bretagna",
-   "osm_base": "2026-12-08T21:17:31Z",
-   "sha1": "01ed062b6a5627d52b7b32d53cb89830b42fa7f7",
-   "tried": "2026-12-08",
-   "updated": "2026-12-08T21:20:16Z"
+   "osm_base": "2026-12-10T13:23:08Z",
+   "sha1": "86366d1d96590ed6d21d7f2a37b9b2f71586e488",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:25:39Z"
   },
   "bulgaria": {
-   "count": 30349,
+   "count": 30354,
    "errors": 64,
    "name": "Bulgaria",
-   "osm_base": "2026-12-09T22:05:38Z",
-   "sha1": "93c7c6ffd40e2877c28e13e1c54eed9f7937ef4a",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:07:07Z"
+   "osm_base": "2026-12-10T12:15:50Z",
+   "sha1": "3863d7d48f165136dbcc72894fb8e2f3761e3ab4",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:17:12Z"
   },
   "burgenland": {
-   "count": 15026,
-   "errors": 82,
+   "count": 15038,
+   "errors": 84,
    "name": "Burgenland",
-   "osm_base": "2026-12-05T00:07:21Z",
-   "sha1": "58e84238ead6a8beea333b0effc0e9f8c15b0414",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:08:35Z"
+   "osm_base": "2026-12-10T12:28:04Z",
+   "sha1": "bc19047837da4a1ff081e6aec6d7ab1b1fa7ea2a",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:30:02Z"
   },
   "calabria": {
    "count": 28500,
-   "errors": 43,
+   "errors": 44,
    "name": "Calabria",
-   "osm_base": "2026-12-09T07:43:46Z",
-   "sha1": "35531d74eae55cb700a5b592095ff67fcf437587",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T07:45:32Z"
+   "osm_base": "2026-12-10T14:49:51Z",
+   "sha1": "65c90848066b7e7e750505c121752f45d6822891",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:52:21Z"
   },
   "campania": {
    "count": 15703,
    "errors": 81,
    "name": "Campania",
-   "osm_base": "2026-12-09T07:42:40Z",
-   "sha1": "92e801a1242a19362e14047a4a35e26b49863b0a",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T07:44:46Z"
+   "osm_base": "2026-12-10T14:48:49Z",
+   "sha1": "dca3c93c4269ad9d3cee4bcb5741fa89cc0743df",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:50:52Z"
   },
   "canarie": {
-   "count": 65897,
+   "count": 65902,
    "errors": 1134,
    "name": "Canarie",
-   "osm_base": "2026-12-05T14:37:51Z",
-   "sha1": "6fab74a8bd2b815f8305bba7dc524be9a1afdac3",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:39:30Z"
+   "osm_base": "2026-12-10T14:31:21Z",
+   "sha1": "d436fe570c87558cb432e632d9dcbe7aa89978ac",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:32:51Z"
   },
   "cantabria": {
    "count": 51352,
    "errors": 38,
    "name": "Cantabria",
-   "osm_base": "2026-12-07T02:59:49Z",
+   "osm_base": "2026-12-10T14:31:21Z",
    "sha1": "12a1a53baea24b1cb6e1b3c2e52985cdddb09e2d",
-   "tried": "2026-12-07",
+   "tried": "2026-12-10",
    "updated": "2026-12-07T03:01:12Z"
   },
   "carinzia": {
-   "count": 11643,
-   "errors": 8,
+   "count": 11660,
+   "errors": 16,
    "name": "Carinzia",
-   "osm_base": "2026-12-05T00:06:21Z",
-   "sha1": "ce3d82678c3b44f8986e4ad5bb37661df180963b",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:08:01Z"
+   "osm_base": "2026-12-10T12:28:04Z",
+   "sha1": "57c68a3e50e46f79be0007127fe3688dfc65f7a2",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:29:15Z"
   },
   "castiglia-e-leon": {
-   "count": 139754,
-   "errors": 531,
+   "count": 139756,
+   "errors": 532,
    "name": "Castiglia e León",
-   "osm_base": "2026-12-08T19:17:50Z",
-   "sha1": "03deb34083591838e8f8ec63f66093db0d64224a",
-   "tried": "2026-12-08",
-   "updated": "2026-12-08T19:20:01Z"
+   "osm_base": "2026-12-10T14:31:21Z",
+   "sha1": "d74473c62f932737576a6a183443152dd6005a2c",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:33:53Z"
   },
   "castiglia-la-mancia": {
-   "count": 58251,
-   "errors": 53,
+   "count": 58380,
+   "errors": 34,
    "name": "Castiglia-La Mancia",
-   "osm_base": "2026-12-05T15:39:51Z",
-   "sha1": "6b44a04b5a6b7021025c2c237e425eebe753d727",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T15:41:32Z"
+   "osm_base": "2026-12-10T14:32:20Z",
+   "sha1": "7745b75749c3e9a5aa6727e5d4b3450fd91aeac1",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:34:38Z"
   },
   "catalogna": {
-   "count": 371607,
-   "errors": 4095,
+   "count": 372514,
+   "errors": 3992,
    "name": "Catalogna",
-   "osm_base": "2026-12-05T14:38:48Z",
-   "sha1": "19bc69a1187227065ebaa8b3e71cb978bb4d19e6",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:40:36Z"
+   "osm_base": "2026-12-10T14:33:20Z",
+   "sha1": "43ceb0e0209d7ab0fe8166da40a3bdd9bc7ad25a",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:36:18Z"
+  },
+  "caucaso-settentrionale": {
+   "count": 8941,
+   "errors": 24,
+   "name": "Caucaso settentrionale",
+   "osm_base": "2026-12-10T14:59:06Z",
+   "sha1": "31c629bb74a01ce4c1ffb7d495082aa1bdbd2a3a",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T15:00:17Z"
   },
   "cechia": {
-   "count": 143850,
+   "count": 143926,
    "errors": 968,
    "name": "Cechia",
-   "osm_base": "2026-12-09T22:17:45Z",
-   "sha1": "2f374ea40cffaf2404370f858273572928b9e576",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:21:53Z"
+   "osm_base": "2026-12-10T12:19:58Z",
+   "sha1": "ef0ac193f7bbc1d6772f915d2f79b19a3b892caf",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:23:11Z"
   },
   "centro-valle-della-loira": {
-   "count": 190877,
-   "errors": 488,
+   "count": 190899,
+   "errors": 498,
    "name": "Centro-Valle della Loira",
-   "osm_base": "2026-12-06T05:52:43Z",
-   "sha1": "225f3fd1ed417daf4913aa3d6f507c251382e25e",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T05:55:19Z"
+   "osm_base": "2026-12-10T13:27:18Z",
+   "sha1": "59f62cb18088fb6aa0cd7d776ed7fae94e44b31b",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:30:59Z"
   },
   "ceuta": {
    "count": 107,
    "errors": 0,
    "name": "Ceuta",
-   "osm_base": "2026-12-08T19:18:51Z",
+   "osm_base": "2026-12-10T14:35:26Z",
    "sha1": "08e13927f94aaf9e103543a7565b84af7f48dcd0",
-   "tried": "2026-12-08",
+   "tried": "2026-12-10",
    "updated": "2026-12-08T19:20:09Z"
   },
   "cile": {
-   "count": 232919,
-   "errors": 3874,
+   "count": 232977,
+   "errors": 3870,
    "name": "Cile",
-   "osm_base": "2026-12-08T21:18:32Z",
-   "sha1": "790418d856620e20f40ba0e05fb6b5ca60bf6181",
-   "tried": "2026-12-08",
-   "updated": "2026-12-08T21:21:25Z"
+   "osm_base": "2026-12-10T12:54:36Z",
+   "sha1": "07cbcaf80ac2c2f778ad2ba3c4d857ee012085c5",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:57:11Z"
   },
   "comunita-di-madrid": {
-   "count": 150284,
+   "count": 150443,
    "errors": 1073,
    "name": "Comunità di Madrid",
-   "osm_base": "2026-12-08T19:19:52Z",
-   "sha1": "799a0b253cf423136cf90b3b35a3a78e885f6601",
-   "tried": "2026-12-08",
-   "updated": "2026-12-08T19:21:43Z"
+   "osm_base": "2026-12-10T14:37:28Z",
+   "sha1": "c343691fa341806d16b60a930c43e8d86c372a2d",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:39:19Z"
   },
   "comunita-valenciana": {
-   "count": 168043,
-   "errors": 2054,
+   "count": 168077,
+   "errors": 2065,
    "name": "Comunità Valenciana",
-   "osm_base": "2026-12-05T14:40:49Z",
-   "sha1": "2d82081243188e181cf04d734a4961932cc0af09",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:42:20Z"
+   "osm_base": "2026-12-10T14:35:26Z",
+   "sha1": "62c3eb3e1f0ab4119da3ebc12285c93cf16c4840",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:37:22Z"
   },
   "connacht": {
-   "count": 45866,
+   "count": 45869,
    "errors": 27,
    "name": "Connacht",
-   "osm_base": "2026-12-05T00:11:21Z",
-   "sha1": "93fbe6f9517d0248bc1ca6b0ca0a647bd8b47a58",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:13:08Z"
+   "osm_base": "2026-12-10T13:11:00Z",
+   "sha1": "9856f5a26ce1fea14d6c029e1e6918a0ef60927a",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:12:09Z"
   },
   "corsica": {
    "count": 3560,
    "errors": 33,
    "name": "Corsica",
-   "osm_base": "2026-12-06T15:21:06Z",
-   "sha1": "a3989e1020a21236ecb67dae70a397a798c0073f",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:22:25Z"
+   "osm_base": "2026-12-10T13:38:30Z",
+   "sha1": "d61de55bba5a83758631fc4b1fec2ada9888594a",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:41:59Z"
   },
   "croazia": {
-   "count": 89046,
+   "count": 89079,
    "errors": 340,
    "name": "Croazia",
-   "osm_base": "2026-12-09T22:16:42Z",
-   "sha1": "7fe983417df0db1005be973010b2e0c30af3167c",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:18:31Z"
+   "osm_base": "2026-12-10T12:18:57Z",
+   "sha1": "d199692a9438d90f831b4dea4bbc2585e24516f2",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:21:05Z"
   },
   "dolnoslaskie": {
-   "count": 128328,
-   "errors": 318,
+   "count": 128371,
+   "errors": 319,
    "name": "Bassa Slesia",
-   "osm_base": "2026-12-05T00:23:36Z",
-   "sha1": "d2fbfcf772e3c3a2e2d5e4d8b5b60c49edf3a335",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:26:04Z"
+   "osm_base": "2026-12-10T13:38:30Z",
+   "sha1": "1d8a5cf98aafd2a72b65368ee20962212c9fdc07",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:45:29Z"
   },
   "emilia-romagna": {
-   "count": 241056,
-   "errors": 3464,
+   "count": 241058,
+   "errors": 3257,
    "name": "Emilia-Romagna",
-   "osm_base": "2026-12-10T10:44:36Z",
-   "sha1": "52cb6851da166fa239d491e844d0c87592fd6d94",
+   "osm_base": "2026-12-10T14:43:41Z",
+   "sha1": "39135e2094e2271ebe7a1d46f03fe72a1ac85795",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T10:47:19Z"
+   "updated": "2026-12-10T14:46:14Z"
   },
   "espace-mittelland": {
-   "count": 210875,
-   "errors": 463,
+   "count": 211046,
+   "errors": 467,
    "name": "Espace Mittelland",
-   "osm_base": "2026-12-05T18:39:36Z",
-   "sha1": "5ebc697cd58f9c63935e95b34b1453b4b5e513cf",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T18:42:00Z"
+   "osm_base": "2026-12-10T12:49:33Z",
+   "sha1": "7af39aa7726cd1d2afe03c7cf97ed8529e049d3a",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:51:47Z"
   },
   "est-inghilterra": {
-   "count": 104752,
+   "count": 104800,
    "errors": 311,
    "name": "Est dell'Inghilterra",
-   "osm_base": "2026-12-05T00:19:35Z",
-   "sha1": "0ce7a04d755ad1153946adc9b6a057847612418f",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:21:21Z"
+   "osm_base": "2026-12-10T13:19:06Z",
+   "sha1": "5e743b81592c2a1937c637eafc414ce94b5f26ff",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:20:50Z"
   },
   "estonia": {
-   "count": 81377,
+   "count": 81382,
    "errors": 773,
    "name": "Estonia",
-   "osm_base": "2026-12-09T22:12:38Z",
-   "sha1": "ed6d08323f7161d9231aaf9d509124736d1cbd10",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:15:16Z"
+   "osm_base": "2026-12-10T12:17:55Z",
+   "sha1": "60fb2aa19f67ff7c9a0b9f0c8a1113a097a8cb05",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:19:38Z"
   },
   "estremadura": {
-   "count": 72307,
-   "errors": 437,
+   "count": 72379,
+   "errors": 450,
    "name": "Estremadura",
-   "osm_base": "2026-12-05T14:40:49Z",
-   "sha1": "00bf538fffad19a5c6d535ab377a1418b5bda3c4",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:42:55Z"
+   "osm_base": "2026-12-10T14:36:28Z",
+   "sha1": "4161cbbef49c228cd0ae7ad48c9342281cdf6e10",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:37:59Z"
+  },
+  "estremo-oriente-russo": {
+   "count": 6334,
+   "errors": 39,
+   "name": "Estremo Oriente russo",
+   "osm_base": "2026-12-10T15:02:13Z",
+   "sha1": "afe35acec7dab241fc0a661e1e92db9e25ab791a",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T15:03:51Z"
   },
   "friuli-venezia-giulia": {
-   "count": 30833,
+   "count": 30870,
    "errors": 351,
    "name": "Friuli-Venezia Giulia",
-   "osm_base": "2026-12-09T17:09:58Z",
-   "sha1": "afcc526d207ffe6767bcde2d0b793f219ca61b34",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T17:12:05Z"
+   "osm_base": "2026-12-10T14:42:40Z",
+   "sha1": "aaabaca275103f1ca9008b29e76b93d0cbda598f",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:44:45Z"
   },
   "galizia": {
-   "count": 55091,
+   "count": 55092,
    "errors": 1297,
    "name": "Galizia",
-   "osm_base": "2026-12-08T19:18:51Z",
-   "sha1": "f5f73d348542e47adb0e4afb7e7a3a443ee22773",
-   "tried": "2026-12-08",
-   "updated": "2026-12-08T19:20:54Z"
+   "osm_base": "2026-12-10T14:36:28Z",
+   "sha1": "f2fb2f4122ecc39f45c3511779bcad021ee29440",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:38:42Z"
   },
   "galles": {
-   "count": 59740,
+   "count": 59898,
    "errors": 60,
    "name": "Galles",
-   "osm_base": "2026-12-05T00:12:21Z",
-   "sha1": "0281db0c21eedc28d0e89d0cf163a1ac0f7abe32",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:14:23Z"
+   "osm_base": "2026-12-10T13:12:02Z",
+   "sha1": "e55ff11722793a933ba3ca647710a3c9ab8ecffa",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:13:28Z"
   },
   "giappone": {
-   "count": 307857,
-   "errors": 9243,
+   "count": 307855,
+   "errors": 9165,
    "name": "Giappone",
-   "osm_base": "2026-12-09T16:56:50Z",
-   "sha1": "c2a69a3a99bc9906e98ddac5f567046d78c09f7c",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T17:00:13Z"
+   "osm_base": "2026-12-10T12:52:35Z",
+   "sha1": "b49cd37a80d5c3100f8c22f94071e669d61ed9b7",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:55:21Z"
   },
   "grand-est": {
-   "count": 257392,
-   "errors": 12470,
+   "count": 257645,
+   "errors": 12523,
    "name": "Grand Est",
-   "osm_base": "2026-12-06T05:53:45Z",
-   "sha1": "36bc2c25a731520bfb6fadc62b9a81c109548a7f",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T05:56:37Z"
+   "osm_base": "2026-12-10T13:29:17Z",
+   "sha1": "08b8a63c34639e40eaf6044508e7b70796f9b4fc",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:32:36Z"
   },
   "grecia": {
-   "count": 62906,
-   "errors": 484,
+   "count": 62907,
+   "errors": 480,
    "name": "Grecia",
-   "osm_base": "2026-12-05T14:41:50Z",
-   "sha1": "e078335a027afd59edec88cf1fefcad7a5bc9e20",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:43:41Z"
+   "osm_base": "2026-12-10T13:02:54Z",
+   "sha1": "cc5315939977dfce16c300ee39f80676eccabc64",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:05:37Z"
   },
   "ile-de-france": {
-   "count": 406775,
-   "errors": 12247,
+   "count": 406810,
+   "errors": 11884,
    "name": "Île-de-France",
-   "osm_base": "2026-12-06T06:24:12Z",
-   "sha1": "3660a33a11fdcdc393543e87880e74bbed40e1f4",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T06:29:09Z"
+   "osm_base": "2026-12-10T13:32:21Z",
+   "sha1": "4fc7a174d3b2b6fd05893c6d6bfc9c32866b2046",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:35:16Z"
   },
   "irlanda-del-nord": {
-   "count": 45624,
-   "errors": 31,
+   "count": 45667,
+   "errors": 129,
    "name": "Irlanda del Nord",
-   "osm_base": "2026-12-05T00:13:21Z",
-   "sha1": "fb393efbf6a3e601f0fdf456ceae9f16e5c431c5",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:15:01Z"
+   "osm_base": "2026-12-10T13:12:02Z",
+   "sha1": "32a640e7775eaa0bef43e7ff5c7b3c9124c70046",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:14:09Z"
   },
   "islanda": {
    "count": 4822,
    "errors": 6,
    "name": "Islanda",
-   "osm_base": "2026-12-05T19:03:03Z",
-   "sha1": "13148204390b2cf938b9c0a5a8abb6025952c16f",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:05:01Z"
+   "osm_base": "2026-12-10T12:57:42Z",
+   "sha1": "69861be5c18f87d07cf6805e2c70d2bb404b8e4e",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:58:52Z"
   },
   "isole-baleari": {
-   "count": 9363,
+   "count": 9361,
    "errors": 405,
    "name": "Isole Baleari",
-   "osm_base": "2026-12-07T02:58:44Z",
-   "sha1": "5fe3fcf1d1395a7d2031c280795be068397f238f",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T03:01:00Z"
+   "osm_base": "2026-12-10T14:30:18Z",
+   "sha1": "e5b51f7458bfbe804b698e2d0ef0ac33fa431697",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:32:05Z"
   },
   "isole-falkland": {
    "count": 167,
    "errors": 2,
    "name": "Isole Falkland",
-   "osm_base": "2026-12-05T19:12:03Z",
+   "osm_base": "2026-12-10T12:57:42Z",
    "sha1": "edadafcdb3a8070288df5221f3dbf5565ab71d94",
-   "tried": "2026-12-05",
+   "tried": "2026-12-10",
    "updated": "2026-12-01T19:21:20Z"
   },
   "isole-faroe": {
    "count": 194,
    "errors": 0,
    "name": "Isole Fær Øer",
-   "osm_base": "2026-12-05T19:12:03Z",
+   "osm_base": "2026-12-10T12:57:42Z",
    "sha1": "2cf9727e640fc9a754a94dc88a83c253f0eb4c5e",
-   "tried": "2026-12-05",
+   "tried": "2026-12-10",
    "updated": "2026-11-26T19:03:08Z"
   },
   "kosovo": {
    "count": 5568,
    "errors": 87,
    "name": "Kosovo",
-   "osm_base": "2026-12-05T19:17:10Z",
-   "sha1": "f553ed87ec7b234cdb690fe27d69cab80147f87b",
-   "tried": "2026-12-05",
-   "updated": "2026-12-03T09:32:29Z"
+   "osm_base": "2026-12-10T13:02:54Z",
+   "sha1": "ee7050441ed266e10a75418d10b3b95f0fc466a7",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:04:44Z"
   },
   "kujawsko-pomorskie": {
-   "count": 53765,
-   "errors": 212,
+   "count": 53998,
+   "errors": 213,
    "name": "Cuiavia-Pomerania",
-   "osm_base": "2026-12-06T15:21:06Z",
-   "sha1": "2ac0cd5d7deb8f285e419b93e28fad39d382d16d",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:23:11Z"
+   "osm_base": "2026-12-10T13:44:35Z",
+   "sha1": "ceb166109c68ebbc323daf258f10765ebeab23e0",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:48:51Z"
   },
   "la-rioja": {
    "count": 5776,
    "errors": 32,
    "name": "La Rioja",
-   "osm_base": "2026-12-08T19:19:52Z",
-   "sha1": "42f52b5a56d70d03f2cf82c419e55b841fdb5c16",
-   "tried": "2026-12-08",
-   "updated": "2026-12-08T19:21:06Z"
+   "osm_base": "2026-12-10T14:37:28Z",
+   "sha1": "0296ef68846fb46dad9ba3620b99a99042d0af02",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:38:51Z"
   },
   "lazio": {
    "count": 71483,
-   "errors": 457,
+   "errors": 462,
    "name": "Lazio",
-   "osm_base": "2026-12-09T07:41:38Z",
-   "sha1": "596d391964d8f3475cfc6ee0069f9931f5cf4086",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T07:43:52Z"
+   "osm_base": "2026-12-10T14:46:48Z",
+   "sha1": "16660cd447f24294db367a56912ad1f9f5f79ff0",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:48:28Z"
   },
   "leinster": {
-   "count": 604761,
-   "errors": 6667,
+   "count": 605009,
+   "errors": 6672,
    "name": "Leinster",
-   "osm_base": "2026-12-05T00:08:21Z",
-   "sha1": "99637c5636a1f9b295942d82619109ebba1c1ea2",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:11:43Z"
+   "osm_base": "2026-12-10T13:07:01Z",
+   "sha1": "f8d6d41e77b85ad72658cbd544351b702ae3c43a",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:10:30Z"
   },
   "lettonia": {
-   "count": 105814,
+   "count": 106023,
    "errors": 95,
    "name": "Lettonia",
-   "osm_base": "2026-12-09T22:05:38Z",
-   "sha1": "c4ade4c6234dc2c9846fb3b8b56bc8a527b70d1e",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:08:19Z"
+   "osm_base": "2026-12-10T12:15:50Z",
+   "sha1": "a402a24111222a993c1b8b22868ec3bfd6e59ee2",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:18:03Z"
   },
   "liechtenstein": {
-   "count": 11887,
+   "count": 11886,
    "errors": 15,
    "name": "Liechtenstein",
-   "osm_base": "2026-12-05T19:38:36Z",
-   "sha1": "2af57498ebe33f1b8736ddc70310d135f38a0086",
-   "tried": "2026-12-05",
-   "updated": "2026-12-03T09:34:04Z"
+   "osm_base": "2026-12-10T13:07:01Z",
+   "sha1": "7fcd66b6fb8070ec81a267c6b0accb1eabcd4aaa",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:08:27Z"
   },
   "liguria": {
-   "count": 8928,
-   "errors": 221,
+   "count": 8932,
+   "errors": 230,
    "name": "Liguria",
-   "osm_base": "2026-12-05T14:42:51Z",
-   "sha1": "ac4ad8b1e3282e7be888cb35cdee37d0ed4e30f1",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:43:54Z"
+   "osm_base": "2026-12-10T14:43:41Z",
+   "sha1": "fdd9f3a463100e6722971b53908d94685df6d95e",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:45:07Z"
   },
   "lituania": {
    "count": 89502,
    "errors": 133,
    "name": "Lituania",
-   "osm_base": "2026-12-09T22:07:40Z",
-   "sha1": "29cb12ab0a074f295006831a42fdcd3d634aa730",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:14:09Z"
+   "osm_base": "2026-12-10T12:16:47Z",
+   "sha1": "328759cd85dd53ac9548f50c68c75573e513a895",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:18:48Z"
   },
   "lodzkie": {
-   "count": 106643,
+   "count": 106902,
    "errors": 194,
    "name": "Łódź",
-   "osm_base": "2026-12-06T15:24:13Z",
-   "sha1": "c122cc5819687e7cfdf92976298f28f1b3c1a32f",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:28:20Z"
+   "osm_base": "2026-12-10T13:53:50Z",
+   "sha1": "9355625293581fdb0d6e96c4d056f2f158904dc1",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:55:56Z"
   },
   "lombardia": {
-   "count": 388781,
-   "errors": 1421,
+   "count": 389462,
+   "errors": 1452,
    "name": "Lombardia",
-   "osm_base": "2026-12-05T19:05:04Z",
-   "sha1": "fce8989845afbbcbf69bd9d9d8b0bf8a68532cf7",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:07:27Z"
+   "osm_base": "2026-12-10T14:40:35Z",
+   "sha1": "8e224235a3e7b8c1092883ecad471f91fb76fdf6",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:42:51Z"
   },
   "londra": {
-   "count": 213675,
-   "errors": 13503,
+   "count": 213855,
+   "errors": 13515,
    "name": "Londra",
-   "osm_base": "2026-12-05T00:20:36Z",
-   "sha1": "0d09aa41446ccd9531446aa30dc6177f2a56d6e1",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:21:53Z"
+   "osm_base": "2026-12-10T13:20:06Z",
+   "sha1": "b6426da28f5f9cb2349cf1d6f79de6672a8d7d98",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:22:01Z"
   },
   "lubelskie": {
-   "count": 82068,
-   "errors": 213,
+   "count": 82265,
+   "errors": 215,
    "name": "Lublino",
-   "osm_base": "2026-12-06T15:22:07Z",
-   "sha1": "83010054d85b5a62e492c407e6a147a14c8a8b7a",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:24:09Z"
+   "osm_base": "2026-12-10T13:47:41Z",
+   "sha1": "4ccbbc2b340ace8ff3e3808f77c0f74992dd322c",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:52:12Z"
   },
   "lubuskie": {
-   "count": 56305,
-   "errors": 349,
+   "count": 56334,
+   "errors": 350,
    "name": "Lubusz",
-   "osm_base": "2026-12-06T15:23:07Z",
-   "sha1": "d6c88be39e12a7d826a1100aee3783dc17bbf3b3",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:25:26Z"
+   "osm_base": "2026-12-10T13:50:48Z",
+   "sha1": "80d635354157f2b23abe2c828d27a480a85d2db4",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:54:56Z"
   },
   "lussemburgo": {
-   "count": 78494,
+   "count": 78707,
    "errors": 156,
    "name": "Lussemburgo",
-   "osm_base": "2026-12-05T19:38:36Z",
-   "sha1": "ee03c53b6d49c76a6d6da4efaebe53ff385a81a4",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:39:44Z"
+   "osm_base": "2026-12-10T13:05:59Z",
+   "sha1": "91ed21a5ad08b803d311f138fd8877f3537527d4",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:08:13Z"
   },
   "macedonia-del-nord": {
    "count": 2204,
    "errors": 0,
    "name": "Macedonia del Nord",
-   "osm_base": "2026-12-05T19:16:08Z",
-   "sha1": "fb51c697aa5fd4b3ea2d37af32e5fcf46a1d0a1f",
-   "tried": "2026-12-05",
-   "updated": "2026-12-03T09:31:44Z"
+   "osm_base": "2026-12-10T13:01:51Z",
+   "sha1": "1ec08074cd150261fac9e2546be21b753d7808ff",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:04:01Z"
   },
   "malopolskie": {
-   "count": 257844,
-   "errors": 2474,
+   "count": 258004,
+   "errors": 2480,
    "name": "Piccola Polonia",
-   "osm_base": "2026-12-06T15:27:21Z",
-   "sha1": "20ec3d66075ab6d366829d014accf279d41bef9f",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:29:31Z"
+   "osm_base": "2026-12-10T13:54:51Z",
+   "sha1": "05bd4068c1fb27f2d42f75a2e7502b79835bd6b1",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:59:30Z"
   },
   "malta": {
    "count": 2740,
    "errors": 22,
    "name": "Malta",
-   "osm_base": "2026-12-05T19:39:36Z",
-   "sha1": "b04b7ebacdce3402043073cf72a30e731626c197",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:40:44Z"
+   "osm_base": "2026-12-10T13:07:01Z",
+   "sha1": "719cd31e7f3e29666351901738153f58b54d2912",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:08:51Z"
   },
   "marche": {
-   "count": 32555,
-   "errors": 197,
+   "count": 32563,
+   "errors": 210,
    "name": "Marche",
-   "osm_base": "2026-12-09T07:41:38Z",
-   "sha1": "160cc8fa8adac5578815fbdd39cda5ad72b78c0b",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T07:42:46Z"
+   "osm_base": "2026-12-10T14:45:46Z",
+   "sha1": "33bef3b1069e89b5ffa0d493f9be621611594b36",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:47:44Z"
   },
   "mazowieckie": {
-   "count": 350148,
-   "errors": 1744,
+   "count": 350312,
+   "errors": 1745,
    "name": "Masovia",
-   "osm_base": "2026-12-06T15:28:20Z",
-   "sha1": "9452c570ce3879a1a7bbed76e6829d876377de70",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:31:38Z"
+   "osm_base": "2026-12-10T13:58:53Z",
+   "sha1": "7e861696ccdc42c745c0d25f8e66cd1d1975a298",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:03:17Z"
   },
   "meclemburgo-pomerania-anteriore": {
    "count": 101658,
    "errors": 348,
    "name": "Meclemburgo-Pomerania Anteriore",
-   "osm_base": "2026-12-10T10:04:05Z",
-   "sha1": "0ab85abbd048ae55dc826bc0be6fee8070a4abab",
+   "osm_base": "2026-12-10T12:39:21Z",
+   "sha1": "9e0dc684c170f5e5694a5a1411b00a41d7a6518e",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T10:07:25Z"
+   "updated": "2026-12-10T12:41:19Z"
   },
   "melilla": {
    "count": 92,
    "errors": 12,
    "name": "Melilla",
-   "osm_base": "2026-12-08T19:20:52Z",
+   "osm_base": "2026-12-10T14:37:28Z",
    "sha1": "66ebcde0c791ad14bfa408a609fb4c7b26df4b77",
-   "tried": "2026-12-08",
+   "tried": "2026-12-10",
    "updated": "2026-12-04T10:02:38Z"
   },
   "midlands-occidentali": {
-   "count": 210120,
-   "errors": 906,
+   "count": 210121,
+   "errors": 907,
    "name": "Midlands Occidentali",
-   "osm_base": "2026-12-09T16:58:51Z",
-   "sha1": "245155838835a7f9f199fb092f7f092e775c4619",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T17:03:59Z"
+   "osm_base": "2026-12-10T13:18:04Z",
+   "sha1": "1802bc98f3a29c24e1425b02ea6611ef9f410aba",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:19:54Z"
   },
   "midlands-orientali": {
-   "count": 201918,
-   "errors": 403,
+   "count": 201962,
+   "errors": 407,
    "name": "Midlands Orientali",
-   "osm_base": "2026-12-05T00:17:36Z",
-   "sha1": "06a27b515585ccd5a77edca282e9bb5f82264b8a",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:19:27Z"
+   "osm_base": "2026-12-10T13:17:06Z",
+   "sha1": "f00cb5dee789860f4a5a90bd1a4ff0a77abe1dd8",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:18:43Z"
   },
   "moldavia": {
-   "count": 130150,
+   "count": 130226,
    "errors": 546,
    "name": "Moldavia",
-   "osm_base": "2026-12-05T19:12:03Z",
-   "sha1": "831ee8573d15ed5abce348380c50453fb989c5f5",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:14:09Z"
+   "osm_base": "2026-12-10T12:57:42Z",
+   "sha1": "233a2acf186706c29e586d52bc86dfb0fa6bda6f",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:59:29Z"
   },
   "molise": {
    "count": 57855,
-   "errors": 65,
+   "errors": 66,
    "name": "Molise",
-   "osm_base": "2026-12-09T07:42:40Z",
-   "sha1": "9555314bf40844e5149c14e75d3fdf16c65bf361",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T07:44:09Z"
+   "osm_base": "2026-12-10T14:48:49Z",
+   "sha1": "314283b7aad9de361096dde377f755d6cbf6f7b3",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:50:18Z"
   },
   "monaco": {
    "count": 658,
    "errors": 8,
    "name": "Monaco",
-   "osm_base": "2026-12-05T19:39:36Z",
-   "sha1": "30e27c3136cf3f41048c905980d81b68048405bd",
-   "tried": "2026-12-05",
-   "updated": "2026-12-03T09:34:09Z"
+   "osm_base": "2026-12-10T13:07:01Z",
+   "sha1": "702f0ce705b1b363212afeaaa28d594d99ac6e59",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:08:33Z"
   },
   "mongolia": {
    "count": 10951,
    "errors": 34,
    "name": "Mongolia",
-   "osm_base": "2026-12-05T19:14:04Z",
+   "osm_base": "2026-12-10T12:59:45Z",
    "sha1": "d6056b32d06cab5102963512d2182564bfbda7df",
-   "tried": "2026-12-05",
+   "tried": "2026-12-10",
    "updated": "2026-12-02T11:59:16Z"
   },
   "montenegro": {
    "count": 5797,
    "errors": 96,
    "name": "Montenegro",
-   "osm_base": "2026-12-05T14:42:51Z",
-   "sha1": "a7980bf54d4b36b837a251abe0356a5ce57ed217",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:44:27Z"
+   "osm_base": "2026-12-10T13:01:51Z",
+   "sha1": "a6bcc5d41782b3124661714a1de2a9b6f366f9a0",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:03:32Z"
   },
   "munster": {
-   "count": 254705,
-   "errors": 221,
+   "count": 255404,
+   "errors": 224,
    "name": "Munster",
-   "osm_base": "2026-12-05T00:10:21Z",
-   "sha1": "f4691c781473dfc9bf9b846244b0487991e7177c",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:12:34Z"
+   "osm_base": "2026-12-10T13:09:01Z",
+   "sha1": "23c537310522e8c0ac9fa23a1ac0bb82aec04fb1",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:11:34Z"
   },
   "murcia": {
-   "count": 49245,
-   "errors": 465,
+   "count": 49408,
+   "errors": 473,
    "name": "Regione di Murcia",
-   "osm_base": "2026-12-05T14:42:51Z",
-   "sha1": "a6302f95a96a05c5eff7a907db3b1746016107ae",
-   "tried": "2026-12-05",
-   "updated": "2026-12-04T10:02:50Z"
+   "osm_base": "2026-12-10T14:38:31Z",
+   "sha1": "8bcd31c345c44e0603c9346c9af8efb1877188da",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:39:39Z"
   },
   "navarra": {
-   "count": 13482,
+   "count": 13485,
    "errors": 57,
    "name": "Navarra",
-   "osm_base": "2026-12-08T19:20:52Z",
-   "sha1": "d82a66a7cf1d7f5c4405659ecb06d2151cdb464b",
-   "tried": "2026-12-08",
-   "updated": "2026-12-08T19:22:10Z"
+   "osm_base": "2026-12-10T14:38:31Z",
+   "sha1": "4d11246a39a7da2f1b63b8c57e224c05bceed5ce",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:39:54Z"
   },
   "nord-est-inghilterra": {
-   "count": 12286,
+   "count": 12289,
    "errors": 1,
    "name": "Nord Est dell'Inghilterra",
-   "osm_base": "2026-12-05T00:14:24Z",
-   "sha1": "7851e650bc9e344580d330da882ccca882e6964e",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:16:46Z"
+   "osm_base": "2026-12-10T13:14:01Z",
+   "sha1": "f2bc843cb3b6f3c7bd567e71b5e76794fac8e238",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:15:58Z"
   },
   "nord-ovest-inghilterra": {
-   "count": 113467,
-   "errors": 223,
+   "count": 113816,
+   "errors": 231,
    "name": "Nord Ovest dell'Inghilterra",
-   "osm_base": "2026-12-05T00:15:28Z",
-   "sha1": "2715a79c248ee9644d82dc3d733c0b8c85ce90f0",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:17:34Z"
+   "osm_base": "2026-12-10T13:15:04Z",
+   "sha1": "6df1fd6aea39fc574568bae5cecb26de1abf8e65",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:16:51Z"
   },
   "normandia": {
-   "count": 119126,
-   "errors": 157,
+   "count": 119199,
+   "errors": 154,
    "name": "Normandia",
-   "osm_base": "2026-12-05T19:39:36Z",
-   "sha1": "a2695d2a4b239945e64c8a5d4831d0fe188a5ef1",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:41:36Z"
+   "osm_base": "2026-12-10T13:35:22Z",
+   "sha1": "7905b790946bae15c6dafa6733487112287a8b46",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:37:39Z"
   },
   "nuova-aquitania": {
-   "count": 377063,
-   "errors": 2087,
+   "count": 377197,
+   "errors": 2119,
    "name": "Nuova Aquitania",
-   "osm_base": "2026-12-06T15:19:02Z",
-   "sha1": "aaf72fb928c9daadfd5b99cb79e8c861899984e2",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:22:08Z"
+   "osm_base": "2026-12-10T13:33:19Z",
+   "sha1": "1f5dc14b8ca21b1189a58e7a246b96a48bfbdf61",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:36:45Z"
   },
   "occitania": {
-   "count": 331549,
-   "errors": 2940,
+   "count": 332649,
+   "errors": 2960,
    "name": "Occitania",
-   "osm_base": "2026-12-05T19:40:36Z",
-   "sha1": "6fcf1b7da46995cca1e7ad3cb7a5be8b67295735",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:43:43Z"
+   "osm_base": "2026-12-10T13:36:27Z",
+   "sha1": "4a6c1d4f4956ac5fdbe813821907801be17a101f",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:39:31Z"
   },
   "opolskie": {
    "count": 26306,
    "errors": 182,
    "name": "Opole",
-   "osm_base": "2026-12-05T00:24:36Z",
-   "sha1": "bdee096030e8a00765469898e57f2b94908a6879",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:26:27Z"
+   "osm_base": "2026-12-10T14:02:03Z",
+   "sha1": "14016091e6f89651620c7c29d1f9cb391b326510",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:03:59Z"
   },
   "paesi-baschi": {
-   "count": 103420,
+   "count": 103479,
    "errors": 845,
    "name": "Paesi Baschi",
-   "osm_base": "2026-12-05T14:43:54Z",
-   "sha1": "2f6ba1d301af0447cb4323e1c71cb26cf2a0789a",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:45:00Z"
+   "osm_base": "2026-12-10T14:38:31Z",
+   "sha1": "c7ad37cb8fc28ab0e10244411a799acfb52218c2",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:40:22Z"
   },
   "paesi-della-loira": {
-   "count": 124690,
-   "errors": 406,
+   "count": 124762,
+   "errors": 434,
    "name": "Paesi della Loira",
-   "osm_base": "2026-12-05T19:42:35Z",
-   "sha1": "eaf100764da6f63068630b91d38c45c89a7e755f",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:44:46Z"
+   "osm_base": "2026-12-10T13:37:27Z",
+   "sha1": "9267c23c79f30421405d29a858be31d313ed2f31",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:41:48Z"
   },
   "pennsylvania": {
-   "count": 97914,
-   "errors": 107,
+   "count": 98004,
+   "errors": 99,
    "name": "Pennsylvania",
-   "osm_base": "2026-12-05T00:29:36Z",
-   "sha1": "1dc1618686e79e6fa88f5697c8fc2d64c6a7e7fb",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:31:26Z"
+   "osm_base": "2026-12-10T14:53:58Z",
+   "sha1": "236e69b9b3885289de5ac56377ecabadcc6603fb",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:55:16Z"
   },
   "piemonte": {
-   "count": 73782,
-   "errors": 230,
+   "count": 73783,
+   "errors": 229,
    "name": "Piemonte",
-   "osm_base": "2026-12-09T17:13:00Z",
-   "sha1": "02f6d09159a76708b93d16fb4d180c49c1cef38c",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T17:15:28Z"
+   "osm_base": "2026-12-10T14:38:31Z",
+   "sha1": "80528923b80c812263cdc8233670517c14ebe347",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:41:15Z"
   },
   "podkarpackie": {
-   "count": 92192,
-   "errors": 269,
+   "count": 92439,
+   "errors": 270,
    "name": "Precarpazia",
-   "osm_base": "2026-12-06T15:30:21Z",
-   "sha1": "1b14a05a7b923fcdde2fd37689e4f44b5ad6afcc",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T15:32:42Z"
+   "osm_base": "2026-12-10T14:03:03Z",
+   "sha1": "0d014c4f6546401ea9654b60e93c325b665699d9",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:07:18Z"
   },
   "podlaskie": {
    "count": 22887,
    "errors": 281,
    "name": "Podlachia",
-   "osm_base": "2026-12-07T02:52:36Z",
-   "sha1": "dbe90b85dadf60e73700c297225792ed3adf7806",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T02:55:26Z"
+   "osm_base": "2026-12-10T14:06:06Z",
+   "sha1": "c1d2bd51f788919dd2c7b39de559baad936694bb",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:10:33Z"
   },
   "pomorskie": {
-   "count": 92509,
-   "errors": 147,
+   "count": 92600,
+   "errors": 148,
    "name": "Pomerania",
-   "osm_base": "2026-12-07T02:53:34Z",
-   "sha1": "2c2abedf3deba1774583af5c53c2809ef79f77b2",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T02:56:14Z"
+   "osm_base": "2026-12-10T14:09:06Z",
+   "sha1": "46ef1e28a56f8a16ff0ea8dacab92439b95ce1d7",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:13:54Z"
   },
   "portogallo": {
-   "count": 261263,
-   "errors": 1144,
+   "count": 262476,
+   "errors": 1185,
    "name": "Portogallo",
-   "osm_base": "2026-12-05T19:04:05Z",
-   "sha1": "aae67865c00bbdcb403bdbbaa13a07b59c7664b2",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:06:05Z"
+   "osm_base": "2026-12-10T13:04:59Z",
+   "sha1": "9f07af52c6a473b0a30cfc7f1d9b8f048bd57f76",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:07:45Z"
   },
   "provenza-alpi-costa-azzurra": {
-   "count": 186034,
-   "errors": 1258,
+   "count": 186068,
+   "errors": 1261,
    "name": "Provenza-Alpi-Costa Azzurra",
-   "osm_base": "2026-12-05T14:43:54Z",
-   "sha1": "57f2867c21741b35a6a27a377d50147a113a9774",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:46:07Z"
+   "osm_base": "2026-12-10T13:37:27Z",
+   "sha1": "c7206e0210d13487f33bc50a5c7fff656a1f298f",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:40:50Z"
   },
   "puglia": {
-   "count": 52972,
-   "errors": 492,
+   "count": 53952,
+   "errors": 497,
    "name": "Puglia",
-   "osm_base": "2026-12-05T14:44:54Z",
-   "sha1": "7df51cd19834647a88377056148e21064b7a935f",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T14:46:45Z"
+   "osm_base": "2026-12-10T14:49:51Z",
+   "sha1": "6388ea2378a6c5382d9b6f736f6bb885de7738cc",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:51:39Z"
   },
   "regione-del-lemano": {
-   "count": 238853,
-   "errors": 2749,
+   "count": 238871,
+   "errors": 2713,
    "name": "Regione del Lemano",
-   "osm_base": "2026-12-05T18:37:36Z",
-   "sha1": "18a87936da8429c2fe78e8117ca0b3094973ab6e",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T18:41:16Z"
+   "osm_base": "2026-12-10T12:49:33Z",
+   "sha1": "73652527f4e10d69db541239de2c9d1e62f8a6f3",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:51:11Z"
   },
   "renania-palatinato": {
    "count": 233375,
    "errors": 1512,
    "name": "Renania-Palatinato",
-   "osm_base": "2026-12-10T09:59:01Z",
-   "sha1": "cb8911cce7dd494908ec491be2d3fbd80741aa26",
+   "osm_base": "2026-12-10T12:39:21Z",
+   "sha1": "de232c8dd058df873d2abf6a2c168d2882861121",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T10:03:52Z"
+   "updated": "2026-12-10T12:42:23Z"
   },
   "renania-settentrionale-vestfalia": {
-   "count": 647286,
-   "errors": 4169,
+   "count": 647289,
+   "errors": 4170,
    "name": "Renania Settentrionale-Vestfalia",
-   "osm_base": "2026-12-10T09:50:49Z",
-   "sha1": "2189c3b701be13137f5529e6ef28cf8c1bdb5537",
+   "osm_base": "2026-12-10T12:40:24Z",
+   "sha1": "98cbc365e466becd989f66764721ac5f70e80763",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T09:56:54Z"
+   "updated": "2026-12-10T12:46:05Z"
   },
   "romania": {
-   "count": 77941,
-   "errors": 4794,
+   "count": 78024,
+   "errors": 4758,
    "name": "Romania",
-   "osm_base": "2026-12-05T18:33:32Z",
-   "sha1": "87278292a89c6c9778a0dbaa5ad05bf8cb4a9d4d",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T18:35:27Z"
+   "osm_base": "2026-12-10T13:03:58Z",
+   "sha1": "05257ca380e96caf33dcc0919b8e6b89c8d859b4",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:06:30Z"
+  },
+  "russia-centrale": {
+   "count": 117197,
+   "errors": 1194,
+   "name": "Russia centrale",
+   "osm_base": "2026-12-10T14:55:02Z",
+   "sha1": "c5322020a898d30ea61c0f65f0f2bceec3c9cffc",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:57:39Z"
+  },
+  "russia-meridionale": {
+   "count": 49473,
+   "errors": 352,
+   "name": "Russia meridionale",
+   "osm_base": "2026-12-10T14:57:06Z",
+   "sha1": "2744c978bf1a22a49cd0a89b53e063f1764a0885",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:59:38Z"
   },
   "russia-nordoccidentale": {
-   "count": 63846,
-   "errors": 1083,
+   "count": 63877,
+   "errors": 1080,
    "name": "Russia nordoccidentale",
-   "osm_base": "2026-12-06T05:43:34Z",
-   "sha1": "bee79231df3c13c0befb04ff8e8d24cc1fc59ac4",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T05:45:57Z"
+   "osm_base": "2026-12-10T14:56:06Z",
+   "sha1": "414ebe8882dcf6af1bbce73a7bfdcdc36b7e5266",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:58:25Z"
   },
   "saarland": {
-   "count": 27727,
-   "errors": 156,
+   "count": 27745,
+   "errors": 176,
    "name": "Saarland",
-   "osm_base": "2026-12-09T08:21:37Z",
-   "sha1": "529958b6cd2a8ef20d80a7b9ee0f3026350f838c",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T08:22:46Z"
+   "osm_base": "2026-12-10T12:45:29Z",
+   "sha1": "2c7d09edb512d88adcd28f06cc5cfc6d953347c1",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:46:23Z"
   },
   "salisburgo": {
-   "count": 22421,
-   "errors": 54,
+   "count": 22433,
+   "errors": 58,
    "name": "Salisburgo",
-   "osm_base": "2026-12-05T00:06:21Z",
-   "sha1": "e3fc7c1a34db355152ac8300d3d9e36730753b15",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:08:15Z"
+   "osm_base": "2026-12-10T12:28:04Z",
+   "sha1": "16457d3494a0f040ad76f1d54cb9c777a5941743",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:29:36Z"
   },
   "san-marino": {
    "count": 1286,
    "errors": 0,
    "name": "San Marino",
-   "osm_base": "2026-12-05T19:39:36Z",
+   "osm_base": "2026-12-10T13:07:01Z",
    "sha1": "381a61524fe78638f1064bc71a957367a51f3ac7",
-   "tried": "2026-12-05",
+   "tried": "2026-12-10",
    "updated": "2026-11-26T23:50:58Z"
   },
   "sardegna": {
    "count": 5459,
-   "errors": 45,
+   "errors": 51,
    "name": "Sardegna",
-   "osm_base": "2026-12-09T07:43:46Z",
-   "sha1": "e3684ea981444b864ef434122a5c6aece14ad193",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T07:46:12Z"
+   "osm_base": "2026-12-10T14:51:54Z",
+   "sha1": "79f2007c7a06f6c7f87c380bbf487aba4a6c3839",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:53:40Z"
   },
   "sassonia": {
-   "count": 240966,
+   "count": 241018,
    "errors": 1347,
    "name": "Sassonia",
-   "osm_base": "2026-12-10T09:49:50Z",
-   "sha1": "f24efef507ca23181c634228d7bff7851bd875d4",
+   "osm_base": "2026-12-10T12:45:29Z",
+   "sha1": "98822c0097f45aee75bbc5ab570e50517a719149",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T09:52:04Z"
+   "updated": "2026-12-10T12:47:36Z"
   },
   "sassonia-anhalt": {
-   "count": 309901,
+   "count": 309905,
    "errors": 484,
    "name": "Sassonia-Anhalt",
-   "osm_base": "2026-12-10T09:50:49Z",
-   "sha1": "bda2e2d35d1546eb156d2a4adb53255046e1b631",
+   "osm_base": "2026-12-10T12:46:30Z",
+   "sha1": "99c753369a4e13744110f748d46bbb6ea2aa8664",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T09:53:08Z"
+   "updated": "2026-12-10T12:48:40Z"
   },
   "schleswig-holstein": {
-   "count": 47544,
-   "errors": 748,
+   "count": 47546,
+   "errors": 755,
    "name": "Schleswig-Holstein",
-   "osm_base": "2026-12-09T08:25:47Z",
-   "sha1": "ea25e47b5fcb824b802c8ae1b99ea91b9b4e2515",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T08:27:35Z"
+   "osm_base": "2026-12-10T12:47:29Z",
+   "sha1": "12ec5f53189422b5f8dc242e1aa49455ecb399e1",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:49:24Z"
   },
   "scozia": {
-   "count": 237464,
-   "errors": 431,
+   "count": 237750,
+   "errors": 434,
    "name": "Scozia",
-   "osm_base": "2026-12-05T00:13:21Z",
-   "sha1": "20edc1e07cb5bae15c3f29108d847d057a358a1c",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:15:54Z"
+   "osm_base": "2026-12-10T13:13:03Z",
+   "sha1": "2996ce45842c8d39e34f17b4957a605e0291955f",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:15:16Z"
   },
   "senegal": {
    "count": 44235,
-   "errors": 449,
+   "errors": 467,
    "name": "Senegal",
-   "osm_base": "2026-12-06T05:44:34Z",
-   "sha1": "83f133bb4299c64baef137989e9a0c03407aea7c",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T05:46:39Z"
+   "osm_base": "2026-12-10T12:55:39Z",
+   "sha1": "731b649e2ccd05c394503f6061aae4f926965630",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:57:49Z"
   },
   "serbia": {
-   "count": 40332,
-   "errors": 615,
+   "count": 40302,
+   "errors": 614,
    "name": "Serbia",
-   "osm_base": "2026-12-05T19:14:04Z",
-   "sha1": "447230652ec4c455f75ddf6ff42dabdd82245e7e",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:16:57Z"
+   "osm_base": "2026-12-10T12:59:45Z",
+   "sha1": "cb2e4be1252435dbae5f1171daba0a061e019707",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:02:24Z"
+  },
+  "siberia": {
+   "count": 34142,
+   "errors": 456,
+   "name": "Siberia",
+   "osm_base": "2026-12-10T15:01:08Z",
+   "sha1": "7ba12538a9088c346475797aefc694919578e7cb",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T15:03:19Z"
   },
   "sicilia": {
    "count": 49658,
    "errors": 566,
    "name": "Sicilia",
-   "osm_base": "2026-12-09T17:11:00Z",
-   "sha1": "7d77db51eaef6d2de8a2836a056dc1d80f0a7ca3",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T17:13:10Z"
+   "osm_base": "2026-12-10T14:51:54Z",
+   "sha1": "9619816d4dc9bb296e88cddc57fb388f42559a14",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:53:05Z"
   },
   "slaskie": {
-   "count": 120862,
-   "errors": 343,
+   "count": 120962,
+   "errors": 345,
    "name": "Slesia",
-   "osm_base": "2026-12-07T02:54:38Z",
-   "sha1": "d901cdb28b13f9e28990846564de3b852ffc0ed5",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T02:57:19Z"
+   "osm_base": "2026-12-10T14:13:04Z",
+   "sha1": "30288189ac12efc8d82fcb250dd8b5595c19ba36",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:16:26Z"
   },
   "slovenia": {
-   "count": 51414,
+   "count": 51426,
    "errors": 138,
    "name": "Slovenia",
-   "osm_base": "2026-12-09T22:13:38Z",
-   "sha1": "c257bdcec4af12f32332d10e8bc21830fd5fa052",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:17:45Z"
+   "osm_base": "2026-12-10T12:17:55Z",
+   "sha1": "2faf1f7ca0c784a9bfa9481c79c96eead220a86d",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:20:22Z"
   },
   "stiria": {
-   "count": 42157,
-   "errors": 690,
+   "count": 42177,
+   "errors": 696,
    "name": "Stiria",
-   "osm_base": "2026-12-05T00:05:21Z",
-   "sha1": "fb5e469580381db92cbeb4eee33c4ca64a64bef4",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:07:18Z"
+   "osm_base": "2026-12-10T12:26:04Z",
+   "sha1": "79b543669926e5234ca34b3ba504489a917bb463",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:28:19Z"
   },
   "sud-est-inghilterra": {
-   "count": 458424,
-   "errors": 628,
+   "count": 459820,
+   "errors": 646,
    "name": "Sud Est dell'Inghilterra",
-   "osm_base": "2026-12-05T00:20:36Z",
-   "sha1": "af1132e556d73ffbbe46392ce8a8ebcd892d6183",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:22:56Z"
+   "osm_base": "2026-12-10T13:21:07Z",
+   "sha1": "d0105608243751020458979cb729c3e23b04ee5d",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:23:32Z"
   },
   "sud-ovest-inghilterra": {
-   "count": 125706,
-   "errors": 859,
+   "count": 126044,
+   "errors": 866,
    "name": "Sud Ovest dell'Inghilterra",
-   "osm_base": "2026-12-05T00:21:36Z",
-   "sha1": "f0e020a36f5c3ef5fdd80d23deaa736453141c4b",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:23:44Z"
+   "osm_base": "2026-12-10T13:22:09Z",
+   "sha1": "1d0c5571fc0b40cb1fd0ad515d115b806806763e",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:24:43Z"
   },
   "svizzera-centrale": {
-   "count": 57111,
-   "errors": 139,
+   "count": 57121,
+   "errors": 140,
    "name": "Svizzera centrale",
-   "osm_base": "2026-12-05T19:03:03Z",
-   "sha1": "b929b3aca73a42a78b5c2077715dc077a3ff87f6",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:04:16Z"
+   "osm_base": "2026-12-10T12:52:35Z",
+   "sha1": "3756775ea6066bd0e69f38c27f7bdfd1443f40e3",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:53:54Z"
   },
   "svizzera-nordoccidentale": {
-   "count": 65915,
-   "errors": 99,
+   "count": 65914,
+   "errors": 105,
    "name": "Svizzera nordoccidentale",
-   "osm_base": "2026-12-05T19:00:54Z",
-   "sha1": "2b5aaf403aa88ef45d86d9a9f622f363a94003ea",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:02:02Z"
+   "osm_base": "2026-12-10T12:50:34Z",
+   "sha1": "ae9f352a05b03e6ba3408b89b641b13516715ec1",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:52:08Z"
   },
   "svizzera-orientale": {
-   "count": 124054,
-   "errors": 741,
+   "count": 124227,
+   "errors": 1126,
    "name": "Svizzera orientale",
-   "osm_base": "2026-12-05T19:01:56Z",
-   "sha1": "0ce371e7480711865148cfda3f1d0ed881c4d89d",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:03:44Z"
+   "osm_base": "2026-12-10T12:51:36Z",
+   "sha1": "4aa4056af27b335a70d0a2751e628b1e29417d89",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:53:43Z"
   },
   "swietokrzyskie": {
-   "count": 40403,
+   "count": 40413,
    "errors": 94,
    "name": "Santacroce",
-   "osm_base": "2026-12-07T02:55:44Z",
-   "sha1": "a5d71e3b63806beb1be15569e704cfc50606615a",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T02:57:38Z"
+   "osm_base": "2026-12-10T14:15:07Z",
+   "sha1": "d7442919ce9bdcfa39384f84a5b65ee9cc501361",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:19:18Z"
   },
   "tanzania": {
-   "count": 153955,
-   "errors": 5369,
+   "count": 153897,
+   "errors": 5368,
    "name": "Tanzania",
-   "osm_base": "2026-12-06T05:45:36Z",
-   "sha1": "46e0122e2d9d0178a0b8528a5218487ed7df5b16",
-   "tried": "2026-12-06",
-   "updated": "2026-12-06T05:47:38Z"
+   "osm_base": "2026-12-10T12:56:39Z",
+   "sha1": "05cd6a493205b735e3007004a5309ea41b7d3065",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:58:38Z"
   },
   "terre-australi-francesi": {
    "count": 203,
    "errors": 1,
    "name": "Terre australi e antartiche francesi",
-   "osm_base": "2026-12-05T19:03:03Z",
+   "osm_base": "2026-12-10T12:57:42Z",
    "sha1": "28bbe416f344c6df3d97d9f1db984a120712e7a8",
-   "tried": "2026-12-05",
+   "tried": "2026-12-10",
    "updated": "2026-11-23T20:15:56Z"
   },
   "ticino": {
    "count": 10955,
-   "errors": 10,
+   "errors": 9,
    "name": "Ticino",
-   "osm_base": "2026-12-05T19:03:03Z",
-   "sha1": "384375d68b06d18f1d38d6aaa226db09c99974e2",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:04:42Z"
+   "osm_base": "2026-12-10T12:52:35Z",
+   "sha1": "530bfd3e1069be246abae3365e33ba9e9f2fd7d0",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:54:01Z"
   },
   "tirolo": {
    "count": 48465,
    "errors": 138,
    "name": "Tirolo",
-   "osm_base": "2026-12-05T00:06:21Z",
-   "sha1": "7dff73b0ee66af6d75a83a0b19db09468f8ba217",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:07:53Z"
+   "osm_base": "2026-12-10T12:27:05Z",
+   "sha1": "d07d25f8df8c9a5094cf813ceaf22e6a528a9948",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:29:05Z"
   },
   "toscana": {
-   "count": 117743,
-   "errors": 1447,
+   "count": 117752,
+   "errors": 1472,
    "name": "Toscana",
-   "osm_base": "2026-12-07T04:04:29Z",
-   "sha1": "b772dd9981f928ea7af02b2f28201cac66999cc1",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T04:06:26Z"
+   "osm_base": "2026-12-10T14:44:42Z",
+   "sha1": "ab15aebb5b639110b7e0b16fa4ee5f7c757df5e1",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:47:17Z"
   },
   "trentino-alto-adige": {
-   "count": 68171,
-   "errors": 501,
+   "count": 68175,
+   "errors": 495,
    "name": "Trentino-Alto Adige",
-   "osm_base": "2026-12-09T17:08:58Z",
-   "sha1": "68c11974c9489dc6aebbc093219499927c529bd0",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T17:11:23Z"
+   "osm_base": "2026-12-10T14:41:39Z",
+   "sha1": "d3fd9272d778cf2da0f2e932fd6ca6bc268e9f28",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:43:37Z"
   },
   "turingia": {
-   "count": 101517,
+   "count": 101518,
    "errors": 619,
    "name": "Turingia",
-   "osm_base": "2026-12-10T10:03:03Z",
-   "sha1": "cbf1c6b9b10f4621574b36462357c37000692914",
+   "osm_base": "2026-12-10T12:48:32Z",
+   "sha1": "a3e08405e5e1465ab16767da5b60cc1371d1766f",
    "tried": "2026-12-10",
-   "updated": "2026-12-10T10:06:36Z"
+   "updated": "2026-12-10T12:50:14Z"
   },
   "ulster-irlanda": {
    "count": 47000,
    "errors": 4,
    "name": "Ulster",
-   "osm_base": "2026-12-05T00:11:21Z",
-   "sha1": "4a691e5d2062179180c9c56b3af7938e0937c0e7",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:13:41Z"
+   "osm_base": "2026-12-10T13:11:00Z",
+   "sha1": "0e1e29202af57d8ecb7a59d0396f6b5e24051b17",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:12:45Z"
   },
   "umbria": {
    "count": 17860,
    "errors": 110,
    "name": "Umbria",
-   "osm_base": "2026-12-09T07:40:28Z",
-   "sha1": "54e06805fbe2ab040f3e4c25b85ee699e7bf606c",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T07:42:25Z"
+   "osm_base": "2026-12-10T14:45:46Z",
+   "sha1": "d4afd593cbb3700383695e7f1a38c7d261fa5588",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:47:27Z"
+  },
+  "urali": {
+   "count": 21998,
+   "errors": 143,
+   "name": "Urali",
+   "osm_base": "2026-12-10T15:00:06Z",
+   "sha1": "65c62f54a153dc92408d5271987496bdb3208122",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T15:02:29Z"
   },
   "valle-d-aosta": {
-   "count": 18245,
-   "errors": 14,
+   "count": 18246,
+   "errors": 15,
    "name": "Valle d'Aosta",
-   "osm_base": "2026-12-08T19:20:52Z",
-   "sha1": "fbdc0b54fd56e2fd798f78f5c4b9a8ee37d54f1f",
-   "tried": "2026-12-08",
-   "updated": "2026-12-08T19:22:24Z"
+   "osm_base": "2026-12-10T14:39:36Z",
+   "sha1": "bc14051e6e4b1b4bb036eb79faa299d3880be363",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:41:28Z"
   },
   "vaticano": {
    "count": 795,
    "errors": 11,
    "name": "Città del Vaticano",
-   "osm_base": "2026-12-05T19:39:36Z",
-   "sha1": "72dfac0b9e8ed93218f55fa8dae637278513744d",
-   "tried": "2026-12-05",
-   "updated": "2026-12-03T09:34:21Z"
+   "osm_base": "2026-12-10T13:07:01Z",
+   "sha1": "9b63dab0594689b161104a37d8c3e352c91c700c",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:08:45Z"
   },
   "veneto": {
-   "count": 149938,
+   "count": 149959,
    "errors": 807,
    "name": "Veneto",
-   "osm_base": "2026-12-09T17:12:00Z",
-   "sha1": "4fe13a549585a8b5271e61612de340d24a8d3c7f",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T17:14:06Z"
+   "osm_base": "2026-12-10T14:42:40Z",
+   "sha1": "4c26d52057a3473a078341740adb82fd9d5ffc61",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:44:29Z"
   },
   "venezuela": {
-   "count": 62906,
+   "count": 63000,
    "errors": 1678,
    "name": "Venezuela",
-   "osm_base": "2026-12-05T00:07:21Z",
-   "sha1": "8aa22d0261c0e374c46331d8f834ee40b082fecd",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:09:45Z"
+   "osm_base": "2026-12-10T12:53:36Z",
+   "sha1": "7c38ef9d899030c586662c73ef3f557c2d85cf9e",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:56:05Z"
   },
   "vienna": {
-   "count": 173336,
+   "count": 173405,
    "errors": 7381,
    "name": "Vienna",
-   "osm_base": "2026-12-09T22:20:47Z",
-   "sha1": "fc4f3e8ae3f7b61c33ddee0b3fd7f5120a46e5e3",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:22:58Z"
+   "osm_base": "2026-12-10T12:22:00Z",
+   "sha1": "b0acf92bd32bc0e1800837dad6e9696d794097dc",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:23:59Z"
+  },
+  "volga": {
+   "count": 107007,
+   "errors": 240,
+   "name": "Volga",
+   "osm_base": "2026-12-10T14:59:06Z",
+   "sha1": "2e88357518955efd5c9cad3818344c0caecc3edc",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T15:01:47Z"
   },
   "vorarlberg": {
    "count": 12309,
-   "errors": 56,
+   "errors": 61,
    "name": "Vorarlberg",
-   "osm_base": "2026-12-05T00:07:21Z",
-   "sha1": "0f2be8ccce7100804c35937252b0a226f06c4fb2",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:08:28Z"
+   "osm_base": "2026-12-10T12:28:04Z",
+   "sha1": "ed2ffb43c667b73be30ea3e0dd36bcfb23614515",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:29:50Z"
   },
   "warminsko-mazurskie": {
-   "count": 38314,
+   "count": 38410,
    "errors": 128,
    "name": "Varmia-Masuria",
-   "osm_base": "2026-12-07T02:56:47Z",
-   "sha1": "1b15819ae46bc4c55b6b2676a597598f6e74b6be",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T02:58:20Z"
+   "osm_base": "2026-12-10T14:18:08Z",
+   "sha1": "aee52fabc76419b327c45c7774280dbdc14450ad",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:22:33Z"
   },
   "washington": {
    "count": 130854,
    "errors": 711,
    "name": "Stato di Washington",
-   "osm_base": "2026-12-09T22:04:38Z",
-   "sha1": "afe2b5c232868894a6a8f269c8e7881a97f3a1be",
-   "tried": "2026-12-09",
-   "updated": "2026-12-09T22:06:46Z"
+   "osm_base": "2026-12-10T14:53:58Z",
+   "sha1": "a78bdc7021f39d03f7bb72703ad0134740a897c6",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:56:08Z"
   },
   "wielkopolskie": {
-   "count": 109681,
-   "errors": 5275,
+   "count": 109693,
+   "errors": 5279,
    "name": "Grande Polonia",
-   "osm_base": "2026-12-07T02:56:47Z",
-   "sha1": "aead9d52b82c424b1f91e985a48b5486aa69ff6f",
-   "tried": "2026-12-07",
-   "updated": "2026-12-07T02:59:23Z"
+   "osm_base": "2026-12-10T14:21:14Z",
+   "sha1": "4154db664907740e9aa6acc39c8e74a6b3eceaae",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:26:06Z"
   },
   "yorkshire-e-humber": {
-   "count": 76538,
-   "errors": 161,
+   "count": 76622,
+   "errors": 163,
    "name": "Yorkshire e Humber",
-   "osm_base": "2026-12-05T00:16:33Z",
-   "sha1": "95232c39646d3d64aafbaba56764a4719733e7c9",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:18:18Z"
+   "osm_base": "2026-12-10T13:16:04Z",
+   "sha1": "5f80d457fbf89a932a11a91fd77aa00d21d3919e",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T13:17:40Z"
   },
   "zachodniopomorskie": {
-   "count": 224367,
+   "count": 224401,
    "errors": 283,
    "name": "Pomerania Occidentale",
-   "osm_base": "2026-12-05T00:25:36Z",
-   "sha1": "23747861418a2c30047720a3aea750bec0311536",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T00:27:44Z"
+   "osm_base": "2026-12-10T14:24:19Z",
+   "sha1": "44d4ffbb32f8e373b2d984b29919e7ac9f83e453",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T14:29:30Z"
   },
   "zurigo": {
-   "count": 329499,
-   "errors": 504,
+   "count": 329437,
+   "errors": 482,
    "name": "Zurigo",
-   "osm_base": "2026-12-05T19:00:54Z",
-   "sha1": "bfa2b0b1e6539eb556e0fa3bb3a5003ed0c61c89",
-   "tried": "2026-12-05",
-   "updated": "2026-12-05T19:02:51Z"
+   "osm_base": "2026-12-10T12:50:34Z",
+   "sha1": "1145f41f964faaa736e790b5acc5756f38e7cb6c",
+   "tried": "2026-12-10",
+   "updated": "2026-12-10T12:52:57Z"
   }
  }
 }

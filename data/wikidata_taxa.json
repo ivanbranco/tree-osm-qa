@@ -249,9 +249,29 @@
 },
 "Q102240169": {
 "en": "Salvia rosmarinus",
+"fr": "Romarin",
 "it": "Salvia rosmarinus",
+"ja": "ローズマリー",
 "names": [
 "Salvia rosmarinus"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q1023505": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [],
+"ja": []
+},
+"en": "Crataegus maximowiczii",
+"fr": "Crataegus maximowiczii",
+"it": "Crataegus maximowiczii",
+"names": [
+"Crataegus maximowiczii"
 ],
 "ranks": [
 "Q7432"
@@ -928,7 +948,9 @@
 "Q105021294": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Olea europaea",
 "names": [],
@@ -1260,9 +1282,12 @@
 "Q10683963": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Suntan",
+"fr": "Suntan",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -1309,13 +1334,17 @@
 "umbrella tree",
 "octopus tree"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Brassaia actinophylla"
 ],
 "en": "Heptapleurum actinophyllum",
+"fr": "Heptapleurum actinophyllum",
 "it": "Heptapleurum actinophyllum",
+"ja": "ブラッサイア",
 "names": [
 "Heptapleurum actinophyllum"
 ],
@@ -1541,12 +1570,18 @@
 "Q1073911": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Tsuga chinensis",
+"Pruche de chine"
+],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Abies chinensis"
 ],
 "en": "Tsuga chinensis",
+"fr": "Pruche de Chine",
 "it": "Tsuga chinensis",
 "names": [
 "Tsuga chinensis"
@@ -1795,13 +1830,20 @@
 "en": [
 "Musa paradisiaca"
 ],
+"fr": [
+"Musa paradisiaca",
+"banane plantain"
+],
 "it": [
 "Musa paradisiaca",
 "Musa × paradisiaca"
-]
+],
+"ja": []
 },
 "en": "Musa × paradisiaca",
+"fr": "Musa × paradisiaca",
 "it": "Musa ×paradisiaca",
+"ja": "バナナ",
 "names": [
 "Musa × paradisiaca"
 ],
@@ -2109,9 +2151,16 @@
 "en": [
 "Cerasus serrulata 'Mikurumakaisi'"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"御車返し",
+"キリガヤ",
+"桐ヶ谷"
+]
 },
 "en": "Prunus 'Mikuruma-gaeshi'",
+"ja": "ミクルマガエシ",
 "names": [
 "Prunus 'Mikuruma-gaeshi'"
 ],
@@ -2580,6 +2629,7 @@
 },
 "Q1090986": {
 "en": "Chêne d'Allouville",
+"fr": "chêne d'Allouville",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -2689,9 +2739,12 @@
 "Q10940530": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Stewartia gemmata",
+"fr": "Stewartia gemmata",
 "it": "Stewartia gemmata",
 "names": [
 "Stewartia gemmata"
@@ -3283,9 +3336,12 @@
 "Q110875652": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Aesculus × woerlitzensis",
+"fr": "Aesculus × woerlitzensis",
 "it": "Aesculus woerlitzensis",
 "names": [
 "Aesculus × woerlitzensis"
@@ -3504,7 +3560,6 @@
 "it": [],
 "ja": []
 },
-"en": "Fagus sylvatica",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -3518,9 +3573,12 @@
 "Q111539323": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Fraxinus verrucosa",
+"fr": "Fraxinus verrucosa",
 "it": "Fraxinus verrucosa",
 "names": [
 "Fraxinus verrucosa"
@@ -3732,12 +3790,15 @@
 "Q11225022": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Chorisia insignis"
 ],
 "en": "Ceiba insignis",
+"fr": "Ceiba insignis",
 "it": "Ceiba insignis",
 "names": [
 "Ceiba insignis"
@@ -4090,9 +4151,14 @@
 "ornamental pear",
 "Bradford Callery pear"
 ],
-"it": []
+"fr": [
+"Poirier de Bradford"
+],
+"it": [],
+"ja": []
 },
 "en": "Pyrus calleryana 'Bradford'",
+"fr": "Pyrus calleryana 'Bradford'",
 "it": "Pyrus calleryana 'Bradford'",
 "names": [
 "Pyrus calleryana 'Bradford'"
@@ -4694,10 +4760,14 @@
 "Q1156537": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Zanthoxylum ailanthoides",
+"fr": "Zanthoxylum ailanthoides",
 "it": "Zanthoxylum ailanthoides",
+"ja": "カラスザンショウ",
 "names": [
 "Zanthoxylum ailanthoides"
 ],
@@ -4780,9 +4850,12 @@
 "Q115916780": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Carpinus betulus 'Columnaris'",
+"fr": "Carpinus betulus 'Columnaris'",
 "it": "Carpinus betulus 'Columnaris'",
 "names": [
 "Carpinus betulus 'Columnaris'"
@@ -4988,7 +5061,13 @@
 "hollies",
 "holly genus"
 ],
-"it": []
+"fr": [
+"houx"
+],
+"it": [],
+"ja": [
+"ホリー"
+]
 },
 "en": "Ilex",
 "fr": "Ilex",
@@ -5201,9 +5280,12 @@
 "white birch",
 "white birch wood"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "silver birch",
+"fr": "bouleau blanc",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -5410,9 +5492,12 @@
 "en": [
 "Andre Blattmann"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "André Blattmann",
+"fr": "André Blattmann",
 "it": "André Blattmann",
 "names": [],
 "ranks": [],
@@ -5917,15 +6002,22 @@
 "Q1207043": {
 "alias": {
 "en": [],
+"fr": [
+"Trachelospermum jasminoides",
+"Rhyncospermum",
+"Jasmin étoilé"
+],
 "it": [
 "Ringosperma",
 "Rincospermo",
 "Rhyncospermum",
 "Rincosperma",
 "Rhynchospermum"
-]
+],
+"ja": []
 },
 "en": "Trachelospermum jasminoides",
+"fr": "Faux jasmin",
 "it": "Trachelospermum jasminoides",
 "names": [
 "Trachelospermum jasminoides"
@@ -6086,9 +6178,12 @@
 "Q121710951": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Juniperus canariensis",
+"fr": "Juniperus canariensis",
 "it": "Juniperus canariensis",
 "names": [
 "Juniperus canariensis"
@@ -6319,7 +6414,9 @@
 "en": [
 "Sugi"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Cryptomeria",
 "fr": "Cryptomeria",
@@ -6579,10 +6676,14 @@
 "Q1247964": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Erythrina fusca",
+"fr": "Erythrina fusca",
 "it": "Erythrina fusca",
+"ja": "ナガハデイゴ",
 "names": [
 "Erythrina fusca"
 ],
@@ -7819,10 +7920,6 @@
 "天の川"
 ]
 },
-"en": "Prunus serrulata 'Amanogawa'",
-"fr": "Prunus serrulata ʽAmanogawa’",
-"it": "Prunus serrulata ʽAmanogawa’",
-"ja": "アマノガワ",
 "names": [
 "Prunus serrulata 'Amanogawa'"
 ],
@@ -8013,7 +8110,6 @@
 "it": [],
 "ja": []
 },
-"ja": "アーコレード",
 "names": [
 "Prunus 'Accolade'"
 ],
@@ -8198,7 +8294,9 @@
 "Q130505343": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "names": [
 "Liquidambar styraciflua 'Worplesdon'"
@@ -8770,6 +8868,7 @@
 },
 "Q13103462": {
 "en": "Église Sainte-Anne",
+"fr": "église Sainte-Anne de Warken",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -8918,10 +9017,6 @@
 "関山"
 ]
 },
-"en": "Prunus 'Kanzan'",
-"fr": "Prunus ‘Kanzan’",
-"it": "Prunus ‘Kanzan’",
-"ja": "カンザン",
 "names": [
 "Prunus ‘Kanzan’"
 ],
@@ -8979,7 +9074,9 @@
 "Q131419900": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Acer rubrum 'Bowhall'",
 "names": [
@@ -9178,7 +9275,9 @@
 "Q131608108": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Styphnolobium japonicum 'Regent'",
 "names": [
@@ -9727,10 +9826,14 @@
 "Q132970": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Musa acuminata",
+"fr": "Musa acuminata",
 "it": "Musa acuminata",
+"ja": "ミバショウ",
 "names": [
 "Musa acuminata"
 ],
@@ -9818,9 +9921,15 @@
 "Kempster’s Pippin",
 "Northwick Pippin"
 ],
-"it": []
+"fr": [
+"Reinette Dorée de Blenheim",
+"Pomme de Blenheim"
+],
+"it": [],
+"ja": []
 },
 "en": "Blenheim Orange",
+"fr": "Blenheim Orange",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -9885,9 +9994,14 @@
 "Q133228": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Diselma Archeri"
+],
+"it": [],
+"ja": []
 },
 "en": "Diselma archeri",
+"fr": "Diselma archeri",
 "it": "Diselma archeri",
 "names": [
 "Diselma archeri"
@@ -9919,7 +10033,9 @@
 },
 "Q133351": {
 "en": "Schefflera",
+"fr": "Schefflera",
 "it": "Schefflera",
+"ja": "スケッフレラ",
 "names": [
 "Schefflera"
 ],
@@ -9935,13 +10051,24 @@
 "Chaenomeles sinensis",
 "Suanmugua"
 ],
-"it": []
+"fr": [
+"Pseudocydonia sinensis"
+],
+"it": [],
+"ja": [
+"ワモッカ",
+"和木瓜",
+"花梨",
+"榠樝"
+]
 },
 "basionyms": [
 "Cydonia sinensis"
 ],
 "en": "Pseudocydonia sinensis",
+"fr": "Cognassier de Chine",
 "it": "Pseudocydonia sinensis",
+"ja": "カリン",
 "names": [
 "Pseudocydonia sinensis"
 ],
@@ -10575,7 +10702,6 @@
 "マンシュウトネリコ"
 ]
 },
-"en": "Fraxinus mandschurica",
 "fr": "Fraxinus mandshurica",
 "it": "Fraxinus mandshurica",
 "ja": "ヤチダモ",
@@ -10590,12 +10716,15 @@
 "Q1357433": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Quercus hancei"
 ],
 "en": "Lithocarpus hancei",
+"fr": "Lithocarpus hancei",
 "it": "Lithocarpus hancei",
 "names": [
 "Lithocarpus hancei"
@@ -10874,13 +11003,21 @@
 "Q137004": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"アブラスギ",
+"ユサン",
+"鉄堅杉"
+]
 },
 "basionyms": [
 "Pseudotsuga davidiana"
 ],
 "en": "Keteleeria davidiana",
+"fr": "Keteleeria davidiana",
 "it": "Keteleeria davidiana",
+"ja": "テッケンユサン",
 "names": [
 "Keteleeria davidiana"
 ],
@@ -11160,6 +11297,7 @@
 },
 "Q138307": {
 "en": "Juniperus macrocarpa",
+"fr": "Juniperus macrocarpa",
 "it": "Juniperus macrocarpa",
 "names": [
 "Juniperus macrocarpa"
@@ -11176,10 +11314,19 @@
 "golden oak",
 "goldcup oak"
 ],
-"it": []
+"fr": [
+"Chêne à cupule dorée",
+"Chêne des canyons",
+"Quercus Chrysolepis",
+"Chêne masse"
+],
+"it": [],
+"ja": []
 },
 "en": "Quercus chrysolepis",
+"fr": "Quercus chrysolepis",
 "it": "Quercus chrysolepis",
+"ja": "キャニオンライブオーク",
 "names": [
 "Quercus chrysolepis"
 ],
@@ -11248,7 +11395,9 @@
 "Q138714007": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "names": [
 "Magnolia 'Spectrum'"
@@ -11261,7 +11410,9 @@
 "Q138758055": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "names": [
 "Prunus 'Ichiyo'"
@@ -11274,7 +11425,9 @@
 "Q138758081": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "names": [
 "Prunus 'Asano'"
@@ -11635,7 +11788,9 @@
 "Q141463826": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "names": [
 "Magnolia × thomsoniana"
@@ -11648,7 +11803,9 @@
 "Q14169641": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "cypress",
 "names": [],
@@ -11923,12 +12080,15 @@
 "en": [
 "Queensland kauri"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Dammara robusta"
 ],
 "en": "Agathis robusta",
+"fr": "Agathis robusta",
 "it": "Agathis robusta",
 "names": [
 "Agathis robusta"
@@ -11943,12 +12103,24 @@
 "en": [
 "Mistletoe"
 ],
+"fr": [
+"Viscum album",
+"gui",
+"Gui des feuillus"
+],
 "it": [
 "Vischio"
+],
+"ja": [
+"やどりぎ",
+"寄生木",
+"宿り木"
 ]
 },
 "en": "Viscum album",
+"fr": "gui des feuillus",
 "it": "Viscum album",
+"ja": "ヤドリギ",
 "names": [
 "Viscum album"
 ],
@@ -12338,12 +12510,19 @@
 "Q146037": {
 "alias": {
 "en": [],
+"fr": [
+"Cupressacée",
+"Cupressacées"
+],
 "it": [
 "Cupressacee"
-]
+],
+"ja": []
 },
 "en": "Cupressaceae",
+"fr": "Cupressaceae",
 "it": "Cupressaceae",
+"ja": "ヒノキ科",
 "names": [
 "Cupressaceae"
 ],
@@ -12387,13 +12566,24 @@
 "dog-rose",
 "dog rose"
 ],
+"fr": [
+"Rosier des chiens",
+"Rosier des haies",
+"Églantier des chiens"
+],
 "it": [
 "Rosa selvatica comune",
 "Rosa selvatica"
+],
+"ja": [
+"ドッグ・ローズ",
+"ロサ・カニーナ"
 ]
 },
 "en": "Rosa canina",
+"fr": "Rosa canina",
 "it": "Rosa canina",
+"ja": "イヌバラ",
 "names": [
 "Rosa canina"
 ],
@@ -13035,10 +13225,12 @@
 "Q147392": {
 "alias": {
 "en": [],
+"fr": [],
 "it": [
 "Cipresso delle paludi",
 "Cipresso calvo"
-]
+],
+"ja": []
 },
 "en": "Taxodium",
 "fr": "Taxodium",
@@ -14456,9 +14648,12 @@
 "en": [
 "Japanese winterhazel"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Corylopsis glabrescens",
+"fr": "Corylopsis glabrescens",
 "it": "Corylopsis glabrescens",
 "names": [
 "Corylopsis glabrescens"
@@ -14953,9 +15148,12 @@
 "Q15235730": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Juglans cathayensis",
+"fr": "Juglans cathayensis",
 "it": "Juglans cathayensis",
 "names": [
 "Juglans cathayensis"
@@ -14968,10 +15166,16 @@
 "Q15236078": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"赤芽槲、赤芽柏"
+]
 },
 "en": "Mallotus japonicus",
+"fr": "Mallotus japonicus",
 "it": "Mallotus japonicus",
+"ja": "アカメガシワ",
 "names": [
 "Mallotus japonicus"
 ],
@@ -15102,9 +15306,12 @@
 "Q15246819": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Maackia hupehensis",
+"fr": "Maackia hupehensis",
 "it": "Maackia hupehensis",
 "names": [
 "Maackia hupehensis"
@@ -15162,9 +15369,12 @@
 "Q15279488": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Grewia hexamita",
+"fr": "Grewia hexamita",
 "it": "Grewia hexamita",
 "names": [
 "Grewia hexamita"
@@ -15354,7 +15564,9 @@
 "Q15336985": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "it": "Quercus benderi",
 "names": [
@@ -15439,9 +15651,12 @@
 "Q15339462": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus parvula",
+"fr": "Quercus parvula",
 "it": "Quercus parvula",
 "names": [
 "Quercus parvula"
@@ -15684,9 +15899,12 @@
 "Q15393712": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Stewartia rostrata",
+"fr": "Stewartia rostrata",
 "it": "Stewartia rostrata",
 "names": [
 "Stewartia rostrata"
@@ -15699,13 +15917,17 @@
 "Q15394126": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Boymia glabrifolia"
 ],
 "en": "Tetradium glabrifolium",
+"fr": "Tetradium glabrifolium",
 "it": "Tetradium glabrifolium",
+"ja": "ハマセンダン",
 "names": [
 "Tetradium glabrifolium"
 ],
@@ -15938,11 +16160,14 @@
 "en": [
 "Mexican White Pine"
 ],
+"fr": [],
 "it": [
 "pino bianco messicano"
-]
+],
+"ja": []
 },
 "en": "Pinus ayacahuite",
+"fr": "Pinus ayacahuite",
 "it": "Pinus ayacahuite",
 "names": [
 "Pinus ayacahuite"
@@ -16126,12 +16351,15 @@
 "Q15494678": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Michelia sphaerantha"
 ],
 "en": "Magnolia sphaerantha",
+"fr": "Magnolia sphaerantha",
 "it": "Magnolia sphaerantha",
 "names": [
 "Magnolia sphaerantha"
@@ -16313,12 +16541,15 @@
 "Q15536927": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Mespilus prunifolia"
 ],
 "en": "Crataegus prunifolia",
+"fr": "Crataegus prunifolia",
 "it": "Crataegus prunifolia",
 "names": [
 "Crataegus prunifolia"
@@ -16509,9 +16740,12 @@
 "Kazak Pear",
 "Bukharan Pear"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Pyrus korshinskyi",
+"fr": "Pyrus korshinskyi",
 "it": "Pyrus korshinskyi",
 "names": [
 "Pyrus korshinskyi"
@@ -16563,9 +16797,12 @@
 "Q15546527": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Melia azederach",
+"fr": "Melia azederach",
 "it": "Melia azederach",
 "names": [
 "Melia azederach"
@@ -16709,9 +16946,12 @@
 "Q15581863": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Acer pseudoplatanus f. variegatum",
+"fr": "Acer pseudoplatanus f. variegatum",
 "it": "Acer pseudoplatanus f. variegatum",
 "names": [
 "Acer pseudoplatanus f. variegatum"
@@ -16814,9 +17054,12 @@
 "Q15590509": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Pittosporum ralphii",
+"fr": "Pittosporum ralphii",
 "it": "Pittosporum ralphii",
 "names": [
 "Pittosporum ralphii"
@@ -16910,8 +17153,16 @@
 "Betulaceas",
 "Betuláceas"
 ],
+"fr": [
+"Bétulacées",
+"Bétulacée",
+"Betulacées"
+],
 "it": [
 "Betulacee"
+],
+"ja": [
+"ハシバミ科"
 ]
 },
 "en": "Betulaceae",
@@ -16929,9 +17180,12 @@
 "Q15607965": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Cinnamomum wilsonii",
+"fr": "Cinnamomum wilsonii",
 "it": "Cinnamomum wilsonii",
 "names": [
 "Cinnamomum wilsonii"
@@ -17521,12 +17775,27 @@
 "betel nut palm",
 "betel palm"
 ],
+"fr": [
+"Aréquier",
+"Areca catechu",
+"Palmier a betel"
+],
 "it": [
 "Noce di betel"
+],
+"ja": [
+"檳椰",
+"ビンロウジ",
+"ビンロウジュ",
+"檳榔子",
+"ビートルナッツ",
+"檳榔"
 ]
 },
 "en": "Areca catechu",
+"fr": "Palmier à bétel",
 "it": "Areca catechu",
+"ja": "ビンロウ",
 "names": [
 "Areca catechu"
 ],
@@ -17578,10 +17847,17 @@
 "en": [
 "Hall crabapple"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"海棠",
+"カイドウ"
+]
 },
 "en": "Malus halliana",
+"fr": "Malus halliana",
 "it": "Malus halliana",
+"ja": "ハナカイドウ",
 "names": [
 "Malus halliana"
 ],
@@ -18472,17 +18748,26 @@
 "en": [
 "Virginia creeper"
 ],
+"fr": [
+"Vigne vierge vraie",
+"Vigne vierge de virginie",
+"Vigne-vierge à cinq folioles",
+"vigne vierge à cinq folioles"
+],
 "it": [
 "Vite del Canada",
 "Vite del Canadà",
 "vite americana"
-]
+],
+"ja": []
 },
 "basionyms": [
 "Hedera quinquefolia"
 ],
 "en": "Parthenocissus quinquefolia",
+"fr": "Parthenocissus quinquefolia",
 "it": "Parthenocissus quinquefolia",
+"ja": "アメリカづた",
 "names": [
 "Parthenocissus quinquefolia"
 ],
@@ -18524,13 +18809,25 @@
 "Japanese Creeper",
 "Boston ivy"
 ],
-"it": []
+"fr": [
+"Lierre de Boston",
+"Vigne vierge à trois pointes",
+"Vigne vierge japonaise",
+"Lierre Japonais",
+"Vigne-vierge japonaise"
+],
+"it": [],
+"ja": [
+"蔦"
+]
 },
 "basionyms": [
 "Ampelopsis tricuspidata"
 ],
 "en": "Parthenocissus tricuspidata",
+"fr": "Parthenocissus tricuspidata",
 "it": "Parthenocissus tricuspidata",
+"ja": "ツタ",
 "names": [
 "Parthenocissus tricuspidata"
 ],
@@ -19256,6 +19553,63 @@
 ],
 "taxon": true
 },
+"Q158546": {
+"alias": {
+"en": [],
+"fr": [
+"Chèvrefeuille de Tartarie",
+"Lonicera Tatarica",
+"Clématite de Tartarie"
+],
+"it": [],
+"ja": []
+},
+"en": "Lonicera tatarica",
+"fr": "Lonicera tatarica",
+"it": "Lonicera tatarica",
+"names": [
+"Lonicera tatarica"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q158563": {
+"alias": {
+"en": [
+"common barberry",
+"European barberry",
+"barberry"
+],
+"fr": [
+"Épine vinette",
+"Epine-Vinette",
+"Berberis vulgaris",
+"Épine-vinette vulgaire"
+],
+"it": [
+"crespino",
+"Crespino comune"
+],
+"ja": [
+"ベルベリス・ブルガリス",
+"西洋目木",
+"バーベリー"
+]
+},
+"en": "Berberis vulgaris",
+"fr": "Épine-vinette",
+"it": "Berberis vulgaris",
+"ja": "セイヨウメギ",
+"names": [
+"Berberis vulgaris"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q158590": {
 "alias": {
 "en": [
@@ -19583,9 +19937,11 @@
 "Q158771": {
 "alias": {
 "en": [],
+"fr": [],
 "it": [
 "Douglasi"
-]
+],
+"ja": []
 },
 "en": "Pseudotsuga",
 "fr": "Pseudotsuga",
@@ -19766,14 +20122,20 @@
 "Q158896": {
 "alias": {
 "en": [],
+"fr": [],
 "it": [
 "Pittosporo",
 "Pitosforo",
 "Pittosporum tobira"
+],
+"ja": [
+"ピットスポルム"
 ]
 },
 "en": "Pittosporum",
+"fr": "Pittosporum",
 "it": "Pittosporum",
+"ja": "トベラ属",
 "names": [
 "Pittosporum"
 ],
@@ -20050,6 +20412,26 @@
 ],
 "taxon": true
 },
+"Q159188": {
+"alias": {
+"en": [],
+"fr": [
+"Chalef argenté"
+],
+"it": [],
+"ja": []
+},
+"en": "Elaeagnus commutata",
+"fr": "chalef argenté",
+"it": "Elaeagnus commutata",
+"names": [
+"Elaeagnus commutata"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q159204": {
 "alias": {
 "en": [],
@@ -20144,6 +20526,30 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q159324": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [],
+"ja": [
+"クサボケ"
+]
+},
+"basionyms": [
+"Cydonia speciosa"
+],
+"en": "Chaenomeles speciosa",
+"fr": "Chaenomeles speciosa",
+"it": "Chaenomeles speciosa",
+"ja": "ボケ",
+"names": [
+"Chaenomeles speciosa"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
 },
 "Q159376": {
 "en": "Ceratonia",
@@ -20474,9 +20880,12 @@
 "Q159782": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Eucalyptus coccifera",
+"fr": "Eucalyptus coccifera",
 "it": "Eucalyptus coccifera",
 "names": [
 "Eucalyptus coccifera"
@@ -20877,10 +21286,18 @@
 "Q161113": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Fusains Véritables"
+],
+"it": [],
+"ja": [
+"錦木属"
+]
 },
 "en": "Euonymus",
+"fr": "Euonymus",
 "it": "Euonymus",
+"ja": "ニシキギ属",
 "names": [
 "Euonymus"
 ],
@@ -22383,9 +22800,12 @@
 "en": [
 "mountain plum-pine"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Podocarpus lawrencei",
+"fr": "Podocarpus lawrencei",
 "it": "Podocarpus lawrencei",
 "names": [
 "Podocarpus lawrencei"
@@ -22565,6 +22985,30 @@
 "it": "Eucalyptus gunnii",
 "names": [
 "Eucalyptus gunnii"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q163791": {
+"alias": {
+"en": [
+"sweet mock orange",
+"English dogwood"
+],
+"fr": [],
+"it": [],
+"ja": [
+"サツマウツギ"
+]
+},
+"en": "Philadelphus coronarius",
+"fr": "Philadelphus coronarius",
+"it": "Philadelphus coronarius",
+"ja": "バイカウツギ",
+"names": [
+"Philadelphus coronarius"
 ],
 "ranks": [
 "Q7432"
@@ -23051,9 +23495,12 @@
 "Gleditsia caspia (emendation)",
 "Gleditsia horrida subsp. caspica"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Gleditsia caspica",
+"fr": "Gleditsia caspica",
 "it": "Gleditsia caspica",
 "names": [
 "Gleditsia caspica"
@@ -23135,7 +23582,9 @@
 "Q164545": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "10th Mechanized Infantry Division",
 "names": [],
@@ -23740,6 +24189,12 @@
 "ranks": [],
 "taxon": false
 },
+"Q16646589": {
+"en": "Ancient Chuvash Oak",
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q16684700": {
 "en": "Pan Oak",
 "names": [],
@@ -23776,6 +24231,12 @@
 },
 "Q16697033": {
 "en": "Adamivka Pear",
+"names": [],
+"ranks": [],
+"taxon": false
+},
+"Q16698394": {
+"en": "Tavryda Oak",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -24091,8 +24552,11 @@
 "en": [
 "fern-leaved beech"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
+"fr": "hêtre à feuilles de fougère",
 "names": [
 "Fagus sylvatica 'Asplenifolia'"
 ],
@@ -24501,7 +24965,9 @@
 "en": [
 "Japanese Mountain Cherry"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Prunus pseudocerasus var. jamasakura"
@@ -24758,9 +25224,12 @@
 "Q17251993": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Ilex myrtifolia",
+"fr": "Ilex myrtifolia",
 "it": "Ilex myrtifolia",
 "names": [
 "Ilex myrtifolia"
@@ -25274,7 +25743,9 @@
 "en": [
 "London Pippin"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "London Pepping",
 "names": [],
@@ -25609,9 +26080,12 @@
 "en": [
 "Pistacia × saportae"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Pistacia saportae",
+"fr": "Pistacia saportae",
 "it": "Pistacia saportae",
 "names": [
 "Pistacia saportae"
@@ -25780,7 +26254,11 @@
 "Q1825748": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"アケボノスギ属"
+]
 },
 "ja": "メタセコイア属",
 "names": [
@@ -25930,9 +26408,12 @@
 "Q18470445": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Acer campestre ‘Queen Elizabeth’",
+"fr": "Acer campestre ‘Queen Elizabeth’",
 "it": "Acer campestre ‘Queen Elizabeth’",
 "names": [
 "Acer campestre ‘Queen Elizabeth’"
@@ -25960,9 +26441,12 @@
 "Q18470945": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Acer saccharinum ‘Pyramidale’",
+"fr": "Acer saccharinum ‘Pyramidale’",
 "it": "Acer saccharinum ‘Pyramidale’",
 "names": [
 "Acer saccharinum ‘Pyramidale’"
@@ -25975,7 +26459,9 @@
 "Q18471098": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Acer × freemanii ‘DTR 102’",
 "names": [
@@ -26020,6 +26506,12 @@
 "Q7432"
 ],
 "taxon": true
+},
+"Q18524261": {
+"en": "Pushkin's Oak on Tverskoy Boulevard",
+"names": [],
+"ranks": [],
+"taxon": false
 },
 "Q1859063": {
 "alias": {
@@ -26488,6 +26980,30 @@
 "ranks": [],
 "taxon": false
 },
+"Q1914703": {
+"alias": {
+"en": [
+"Macedonian Oak"
+],
+"fr": [],
+"it": [
+"Fragno",
+"Quercus Trojana",
+"Quercus Troiana"
+],
+"ja": []
+},
+"en": "Quercus trojana",
+"fr": "Quercus trojana",
+"it": "Quercus trojana",
+"names": [
+"Quercus trojana"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q1915137": {
 "alias": {
 "en": [
@@ -26871,7 +27387,9 @@
 "Q19597352": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Golden Russet",
 "names": [],
@@ -27133,6 +27651,26 @@
 "ranks": [],
 "taxon": false
 },
+"Q1988885": {
+"alias": {
+"en": [
+"Malus niedzwetzkyana"
+],
+"fr": [],
+"it": [
+"Malus niedzwetskyana"
+],
+"ja": []
+},
+"en": "Niedzwetzky's apple",
+"names": [
+"Malus niedzwetzkyana"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q1989614": {
 "alias": {
 "en": [
@@ -27310,10 +27848,16 @@
 "en": [
 "sandbox tree"
 ],
-"it": []
+"fr": [
+"Hura brasiliensis"
+],
+"it": [],
+"ja": []
 },
 "en": "Hura crepitans",
+"fr": "Hura crepitans",
 "it": "Hura crepitans",
+"ja": "スナバコノキ",
 "names": [
 "Hura crepitans"
 ],
@@ -27458,7 +28002,9 @@
 },
 "Q201959": {
 "en": "Capsicum",
+"fr": "Capsicum",
 "it": "Capsicum",
+"ja": "トウガラシ属",
 "names": [
 "Capsicum"
 ],
@@ -27605,10 +28151,16 @@
 "Q2048179": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"ヤシの木"
+]
 },
 "en": "palm tree",
+"fr": "palmier",
 "it": "palma",
+"ja": "椰子の木",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -27847,9 +28399,12 @@
 "Q2064902": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Limoeiro",
+"fr": "Limoeiro",
 "it": "Limoeiro",
 "names": [],
 "ranks": [],
@@ -27935,6 +28490,7 @@
 },
 "Q20669751": {
 "en": "Napoleon Oak",
+"fr": "Chêne de Napoléon",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -27942,9 +28498,12 @@
 "Q2070117": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Eucalyptus perriniana",
+"fr": "Eucalyptus perriniana",
 "it": "Eucalyptus perriniana",
 "names": [
 "Eucalyptus perriniana"
@@ -28072,9 +28631,12 @@
 "Q2074775": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Acacia pravissima",
+"fr": "Acacia pravissima",
 "it": "Acacia pravissima",
 "names": [
 "Acacia pravissima"
@@ -28184,9 +28746,12 @@
 "en": [
 "Small-flowered Black Hawthorn"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Crataegus pentagyna",
+"fr": "Crataegus pentagyna",
 "it": "Crataegus pentagyna",
 "names": [
 "Crataegus pentagyna"
@@ -28279,12 +28844,15 @@
 "Q20884077": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Tecoma impetiginosa"
 ],
 "en": "Tabebuia impetiginosa",
+"fr": "Tabebuia impetiginosa",
 "it": "Tabebuia impetiginosa",
 "names": [
 "Tabebuia impetiginosa"
@@ -28661,10 +29229,16 @@
 "Q2117265": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Rouge délicieuse"
+],
+"it": [],
+"ja": []
 },
 "en": "Red Delicious",
+"fr": "Red Delicious",
 "it": "Red Delicious",
+"ja": "レッド・デリシャス",
 "names": [
 "Malus domestica 'Red Delicious'"
 ],
@@ -28885,9 +29459,12 @@
 "en": [
 "Garrya ×thuretii"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Garrya × thuretii",
+"fr": "Garrya ×thuretii",
 "it": "Garrya ×thuretii",
 "names": [
 "Garrya ×thuretii"
@@ -28979,12 +29556,17 @@
 "Q21370429": {
 "alias": {
 "en": [
-"Prunus incam"
+"Prunus incam",
+"Prunus ×incam"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Prunus × incam",
+"fr": "Prunus × incam",
 "it": "Prunus × incam",
+"ja": "オカメザクラ",
 "names": [
 "Prunus × incam"
 ],
@@ -29017,6 +29599,25 @@
 ],
 "taxon": true
 },
+"Q21370450": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [],
+"ja": []
+},
+"en": "Quercus × libanerris",
+"fr": "Quercus ×libanerris",
+"it": "Quercus ×libanerris",
+"names": [
+"Quercus × libanerris"
+],
+"ranks": [
+"Q1306176",
+"Q7432"
+],
+"taxon": true
+},
 "Q21370551": {
 "alias": {
 "en": [
@@ -29042,9 +29643,12 @@
 "en": [
 "Syringa ×hyacinthiflora"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Syringa × hyacinthiflora",
+"fr": "Syringa ×hyacinthiflora",
 "it": "Syringa ×hyacinthiflora",
 "names": [
 "Syringa ×hyacinthiflora"
@@ -29057,10 +29661,16 @@
 "Q21378994": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"十月桜"
+]
 },
 "en": "Prunus × subhirtella var. autumnalis",
+"fr": "Prunus subhirtella var. autumnalis",
 "it": "Prunus subhirtella var. autumnalis",
+"ja": "ジュウガツザクラ",
 "names": [
 "Prunus subhirtella var. autumnalis"
 ],
@@ -29074,9 +29684,12 @@
 "en": [
 "Aesculus glabra subsp. glabra"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Aesculus glabra glabra",
+"fr": "Aesculus glabra glabra",
 "it": "Aesculus glabra glabra",
 "names": [
 "Aesculus glabra subsp. glabra"
@@ -29109,9 +29722,12 @@
 "en": [
 "Spathodea campanulata subsp. campanulata"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Spathodea campanulata campanulata",
+"fr": "Spathodea campanulata campanulata",
 "it": "Spathodea campanulata campanulata",
 "names": [
 "Spathodea campanulata subsp. campanulata"
@@ -29217,9 +29833,12 @@
 "Q21399347": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Lagerstroemia fauriei",
+"fr": "Lagerstroemia fauriei",
 "it": "Lagerstroemia fauriei",
 "names": [
 "Lagerstroemia fauriei"
@@ -29349,10 +29968,16 @@
 "Q21491926": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"Mandelbaum"
+]
 },
 "en": "Mandelbaum",
+"fr": "Mandelbaum",
 "it": "Mandelbaum",
+"ja": "マンデルバウム",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -29874,9 +30499,12 @@
 "Q2249201": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Sorbus bristoliensis",
+"fr": "Sorbus bristoliensis",
 "it": "Sorbus bristoliensis",
 "names": [
 "Sorbus bristoliensis"
@@ -29951,7 +30579,9 @@
 },
 "Q22694": {
 "en": "marjoram",
+"fr": "Origanum majorana",
 "it": "Origanum majorana",
+"ja": "マジョラム",
 "names": [
 "Origanum majorana"
 ],
@@ -30244,10 +30874,17 @@
 "Moringa tree",
 "drumstick tree"
 ],
-"it": []
+"fr": [
+"Morongo",
+"Anamambo"
+],
+"it": [],
+"ja": []
 },
 "en": "moringa",
+"fr": "Moringa oleifera",
 "it": "Moringa oleifera",
+"ja": "モリンガ　オレィフェラ",
 "names": [
 "Moringa oleifera"
 ],
@@ -30524,9 +31161,12 @@
 "Q2391288": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Tamarix smyrnensis",
+"fr": "Tamarix smyrnensis",
 "it": "Tamarix smyrnensis",
 "names": [
 "Tamarix smyrnensis"
@@ -30605,12 +31245,18 @@
 "Q2411222": {
 "alias": {
 "en": [],
+"fr": [],
 "it": [
 "Peccio di Maximowicz"
+],
+"ja": [
+"アズサバラモミ"
 ]
 },
 "en": "Picea maximowiczii",
+"fr": "Picea maximowiczii",
 "it": "Picea maximowiczii",
+"ja": "ヒメバラモミ",
 "names": [
 "Picea maximowiczii"
 ],
@@ -30625,9 +31271,12 @@
 "northern pin oak",
 "Hill's oak"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus ellipsoidalis",
+"fr": "Quercus ellipsoidalis",
 "it": "Quercus ellipsoidalis",
 "names": [
 "Quercus ellipsoidalis"
@@ -31098,9 +31747,14 @@
 "Q2484889": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Bangalay"
+],
+"it": [],
+"ja": []
 },
 "en": "Eucalyptus botryoides",
+"fr": "Eucalyptus botryoides",
 "it": "Eucalyptus botryoides",
 "names": [
 "Eucalyptus botryoides"
@@ -31306,14 +31960,17 @@
 "creek bottlebrush",
 "weeping bottlebrush"
 ],
+"fr": [],
 "it": [
 "Calistemo"
-]
+],
+"ja": []
 },
 "basionyms": [
 "Metrosideros viminalis"
 ],
 "en": "Callistemon viminalis",
+"fr": "Callistemon viminalis",
 "it": "Melaleuca viminalis",
 "names": [
 "Callistemon viminalis"
@@ -31347,7 +32004,9 @@
 "Jeffrey pine",
 "yellow pine"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Pinus jeffreyi",
 "fr": "Pin de Jeffrey",
@@ -32055,9 +32714,12 @@
 "Q2589444": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Magnolia delavayi",
+"fr": "Magnolia delavayi",
 "it": "Magnolia delavayi",
 "names": [
 "Magnolia delavayi"
@@ -32170,9 +32832,14 @@
 "post oak",
 "iron oak"
 ],
-"it": []
+"fr": [
+"Chêne étoilé"
+],
+"it": [],
+"ja": []
 },
 "en": "Quercus stellata",
+"fr": "Quercus stellata",
 "it": "Quercus stellata",
 "names": [
 "Quercus stellata"
@@ -32370,10 +33037,18 @@
 "en": [
 "cape leadwort"
 ],
-"it": []
+"fr": [
+"Plumbago auriculata",
+"Dentelaire du Cap",
+"Plumbago du Cap"
+],
+"it": [],
+"ja": []
 },
 "en": "Plumbago auriculata",
+"fr": "Dentellaire du Cap",
 "it": "Plumbago auriculata",
+"ja": "ルリマツリ",
 "names": [
 "Plumbago auriculata"
 ],
@@ -32498,6 +33173,31 @@
 ],
 "taxon": true
 },
+"Q2658110": {
+"alias": {
+"en": [
+"silver buffaloberry"
+],
+"fr": [
+"Shépherdie argentée"
+],
+"it": [],
+"ja": []
+},
+"basionyms": [
+"Hippophae argentea"
+],
+"en": "Shepherdia argentea",
+"fr": "Shepherdia argentea",
+"it": "Shepherdia argentea",
+"names": [
+"Shepherdia argentea"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q2661699": {
 "alias": {
 "en": [],
@@ -32523,9 +33223,12 @@
 "en": [
 "Caucasian alder"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Alnus subcordata",
+"fr": "Alnus subcordata",
 "it": "Alnus subcordata",
 "names": [
 "Alnus subcordata"
@@ -32609,9 +33312,12 @@
 "mugga ironbark",
 "red ironbark"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Eucalyptus sideroxylon",
+"fr": "Eucalyptus sideroxylon",
 "it": "Eucalyptus sideroxylon",
 "names": [
 "Eucalyptus sideroxylon"
@@ -32624,12 +33330,15 @@
 "Q2671022": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Crataegus coccinea var. mollis"
 ],
 "en": "Crataegus mollis",
+"fr": "Crataegus mollis",
 "it": "Crataegus mollis",
 "names": [
 "Crataegus mollis"
@@ -32969,7 +33678,9 @@
 "Q26790934": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Gleditsia triacanthos",
 "names": [],
@@ -33102,9 +33813,12 @@
 "Q2700622": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Parajubaea",
+"fr": "Parajubaea",
 "it": "Parajubaea",
 "names": [
 "Parajubaea"
@@ -33141,13 +33855,17 @@
 "Q2702535": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Sida megapotamica"
 ],
 "en": "Abutilon megapotamicum",
+"fr": "Abutilon megapotamicum",
 "it": "Callianthe megapotamica",
+"ja": "ウキツリボク",
 "names": [
 "Abutilon megapotamicum"
 ],
@@ -33165,14 +33883,23 @@
 "Prunus persica var. platycarpa",
 "Prunus persica 'Saturn'"
 ],
+"fr": [],
 "it": [
 "pesca platicarpa",
 "pesca piatta",
 "pesca saturnina"
+],
+"ja": [
+"蟠桃",
+"サターン・ピーチ",
+"ドーナッツ・ピーチ",
+"フラット・ピーチ"
 ]
 },
 "en": "flat peach",
+"fr": "Prunus persica var. platycarpa",
 "it": "pesca tabacchiera",
+"ja": "バントウ",
 "names": [
 "Prunus persica var. platycarpa"
 ],
@@ -33207,11 +33934,14 @@
 "en": [
 "Arizona pine"
 ],
+"fr": [],
 "it": [
 "pino dell'Arizona"
-]
+],
+"ja": []
 },
 "en": "Pinus arizonica",
+"fr": "Pinus arizonica",
 "it": "Pinus arizonica",
 "names": [
 "Pinus arizonica"
@@ -33224,7 +33954,11 @@
 "Q2703639": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Mélia"
+],
+"it": [],
+"ja": []
 },
 "en": "Melia",
 "fr": "Melia",
@@ -33615,13 +34349,21 @@
 "Q2717620": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"小椎",
+"つぶらじい",
+"コジイ"
+]
 },
 "basionyms": [
 "Quercus cuspidata"
 ],
 "en": "Castanopsis cuspidata",
+"fr": "Castanopsis cuspidata",
 "it": "Castanopsis cuspidata",
+"ja": "ツブラジイ",
 "names": [
 "Castanopsis cuspidata"
 ],
@@ -33737,12 +34479,15 @@
 "Q2719049": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Caesalpinia dubia"
 ],
 "en": "Peltophorum dubium",
+"fr": "Peltophorum dubium",
 "it": "Peltophorum dubium",
 "names": [
 "Peltophorum dubium"
@@ -34079,9 +34824,11 @@
 "en": [
 "date palm"
 ],
+"fr": [],
 "it": [
 "Palma da dattero"
-]
+],
+"ja": []
 },
 "en": "Phoenix",
 "fr": "Phoenix",
@@ -34265,12 +35012,15 @@
 "Q28112233": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Cupressus glabra"
 ],
 "en": "Cupressus arizonica var. glabra",
+"fr": "Cupressus arizonica var. glabra",
 "it": "Cupressus arizonica var. glabra",
 "names": [
 "Cupressus arizonica var. glabra"
@@ -34283,14 +35033,17 @@
 "Q28112572": {
 "alias": {
 "en": [],
+"fr": [],
 "it": [
 "Betula utilis Doorenbos"
-]
+],
+"ja": []
 },
 "basionyms": [
 "Betula jacquemontii"
 ],
 "en": "Betula utilis subsp. jacquemontii",
+"fr": "Betula utilis subsp. jacquemontii",
 "it": "Betula utilis subsp. jacquemontii",
 "names": [
 "Betula utilis subsp. jacquemontii"
@@ -34562,9 +35315,12 @@
 "white poplar",
 "pink flame tree"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Brachychiton discolor",
+"fr": "Brachychiton discolor",
 "it": "Brachychiton discolor",
 "names": [
 "Brachychiton discolor"
@@ -34607,10 +35363,16 @@
 "Q287313": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"バウヒニア"
+]
 },
 "en": "Bauhinia",
+"fr": "Bauhinia",
 "it": "Bauhinia",
+"ja": "ハカマカズラ属",
 "names": [
 "Bauhinia"
 ],
@@ -34822,10 +35584,14 @@
 "en": [
 "Caribbean pine"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Pinus caribaea",
+"fr": "Pinus caribaea",
 "it": "Pinus caribaea",
+"ja": "カリピアマツ",
 "names": [
 "Pinus caribaea"
 ],
@@ -35054,9 +35820,14 @@
 "Q2934284": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Callitris Rhomboidea"
+],
+"it": [],
+"ja": []
 },
 "en": "Callitris rhomboidea",
+"fr": "Callitris rhomboidea",
 "it": "Callitris rhomboidea",
 "names": [
 "Callitris rhomboidea"
@@ -35257,9 +36028,14 @@
 "Mexican orange",
 "Mexican mock orange"
 ],
-"it": []
+"fr": [
+"Oranger du Mexique"
+],
+"it": [],
+"ja": []
 },
 "en": "Choisya ternata",
+"fr": "Choisya ternata",
 "it": "Choisya ternata",
 "names": [
 "Choisya ternata"
@@ -35373,11 +36149,16 @@
 "Anchor Tree",
 "Crucifixion towh"
 ],
-"it": []
+"fr": [
+"Colletia Paradoxa"
+],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Condalia paradoxa"
 ],
+"fr": "Colletia paradoxa",
 "it": "Colletia paradoxa",
 "names": [
 "Colletia paradoxa"
@@ -35399,12 +36180,36 @@
 "ranks": [],
 "taxon": false
 },
+"Q2995056": {
+"alias": {
+"en": [
+"Siberian Hawthorn",
+"Redhaw Hawthorn"
+],
+"fr": [],
+"it": [],
+"ja": []
+},
+"en": "Crataegus sanguinea",
+"fr": "Crataegus sanguinea",
+"it": "Crataegus sanguinea",
+"names": [
+"Crataegus sanguinea"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q2998191": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Corylopsis veitchiana",
+"fr": "Corylopsis veitchiana",
 "it": "Corylopsis veitchiana",
 "names": [
 "Corylopsis veitchiana"
@@ -35463,12 +36268,15 @@
 "en": [
 "Washington Hawthorn"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Mespilus phaenopyrum"
 ],
 "en": "Crataegus phaenopyrum",
+"fr": "Crataegus phaenopyrum",
 "it": "Crataegus phaenopyrum",
 "names": [
 "Crataegus phaenopyrum"
@@ -35771,7 +36579,9 @@
 "Texas red oak",
 "Buckley's oak"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "names": [
 "Quercus buckleyi"
@@ -36002,7 +36812,9 @@
 "en": [
 "Maple-leaved oak"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Quercus shumardii var. acerifolia"
@@ -36117,9 +36929,12 @@
 "en": [
 "Lebombo cycad"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Encephalartos lebomboensis",
+"fr": "Encephalartos lebomboensis",
 "it": "Encephalartos lebomboensis",
 "names": [
 "Encephalartos lebomboensis"
@@ -36168,9 +36983,12 @@
 "Aesculus wangii",
 "Assam buckeye"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Aesculus assamica",
+"fr": "Aesculus assamica",
 "it": "Aesculus assamica",
 "names": [
 "Aesculus assamica"
@@ -36232,10 +37050,18 @@
 "Q311105": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"キリモドキ属",
+"タルコ",
+"ジャカランダ"
+]
 },
 "en": "Jacaranda",
+"fr": "Jacaranda",
 "it": "Jacaranda",
+"ja": "ジャカランダ属",
 "names": [
 "Jacaranda"
 ],
@@ -37053,6 +37879,7 @@
 },
 "Q3148078": {
 "en": "Florencecourt Yew",
+"fr": "If de Florencecourt",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -37328,10 +38155,14 @@
 "Camel's foot",
 "Butterfly tree"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Bauhinia purpurea",
+"fr": "Bauhinia purpurea",
 "it": "Bauhinia purpurea",
+"ja": "ムラサキソシンカ",
 "names": [
 "Bauhinia purpurea"
 ],
@@ -37655,6 +38486,7 @@
 },
 "Q3294866": {
 "en": "Geneva official chestnut tree",
+"fr": "marronnier officiel de Genève",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -37741,9 +38573,12 @@
 "Q3306499": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Prunus avium fruit",
+"fr": "merise",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -37751,9 +38586,12 @@
 "Q3314271": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus × cerrioides",
+"fr": "Quercus cerrioides",
 "it": "Quercus cerrioides",
 "names": [
 "Quercus × cerrioides"
@@ -37849,10 +38687,16 @@
 "Q33331": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"芭蕉"
+]
 },
 "en": "Musa basjoo",
+"fr": "Musa basjoo",
 "it": "Musa basjoo",
+"ja": "バショウ",
 "names": [
 "Musa basjoo"
 ],
@@ -37864,9 +38708,15 @@
 "Q3333998": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Morus bombycis",
+"Morus australis"
+],
+"it": [],
+"ja": []
 },
 "en": "Morus bombycis",
+"fr": "Mûrier à feuilles de platane",
 "it": "Morus bombycis",
 "names": [
 "Morus bombycis"
@@ -38277,8 +39127,14 @@
 "Q3408620": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Prune d'ente",
+"Prunes d'Ente"
+],
+"it": [],
+"ja": []
 },
+"fr": "Prunier d'ente",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -38848,6 +39704,9 @@
 "Q35922": {
 "alias": {
 "en": [],
+"fr": [
+"Bambuseae"
+],
 "it": [
 "bamboo",
 "bambu",
@@ -38855,10 +39714,20 @@
 "bambusee",
 "canne di bambù",
 "bambù"
+],
+"ja": [
+"竹茹",
+"チクレキ",
+"チクジョ",
+"タケ",
+"竹癧",
+"チクヨウ"
 ]
 },
 "en": "Bambuseae",
+"fr": "bambou",
 "it": "Bambuseae",
+"ja": "竹",
 "names": [
 "Bambuseae"
 ],
@@ -39044,12 +39913,15 @@
 "Q3642237": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Chrysophyllum magalismontanum"
 ],
 "en": "Englerophytum magalismontanum",
+"fr": "Englerophytum magalismontanum",
 "it": "Englerophytum magalismontanum",
 "names": [
 "Englerophytum magalismontanum"
@@ -39114,11 +39986,14 @@
 "dwarf chestnut",
 "chinquapin"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Fagus pumila"
 ],
+"ja": "チンカピン",
 "names": [
 "Castanea pumila"
 ],
@@ -39145,10 +40020,14 @@
 "Q366548": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Oak",
+"fr": "OAK",
 "it": "OAK",
+"ja": "OAK",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -39212,13 +40091,17 @@
 "en": [
 "matilizhuate"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Tecoma rosea"
 ],
 "en": "Tabebuia rosea",
+"fr": "Tabebuia rosea",
 "it": "Tabebuia rosea",
+"ja": "モモイロノウゼン",
 "names": [
 "Tabebuia rosea"
 ],
@@ -39366,9 +40249,12 @@
 "en": [
 "Crataegus oxyacantha"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Crataegus oxyacantha L. (1753)",
+"fr": "Crataegus oxyacantha",
 "it": "Crataegus oxyacantha",
 "names": [
 "Crataegus oxyacantha"
@@ -39642,9 +40528,12 @@
 "Q39027258": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Parrotia jacquemontiana",
+"fr": "Parrotia jacquemontiana",
 "it": "Parrotia jacquemontiana",
 "names": [
 "Parrotia jacquemontiana"
@@ -39938,10 +40827,14 @@
 "Q3927703": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus lusitanica",
+"fr": "Quercus lusitanica",
 "it": "Quercus lusitanica",
+"ja": "クエルクス・ルシタニカ",
 "names": [
 "Quercus lusitanica"
 ],
@@ -39965,12 +40858,15 @@
 "Q39529": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Abies brachytyla"
 ],
 "en": "Picea brachytyla",
+"fr": "Picea brachytyla",
 "it": "Picea brachytyla",
 "names": [
 "Picea brachytyla"
@@ -40000,9 +40896,12 @@
 "Q3968272": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Staphylea holocarpa",
+"fr": "Staphylea holocarpa",
 "it": "Staphylea holocarpa",
 "names": [
 "Staphylea holocarpa"
@@ -40173,10 +41072,16 @@
 "Q40854": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Crenna"
+],
+"it": [],
+"ja": []
 },
 "en": "Gallarate",
+"fr": "Gallarate",
 "it": "Gallarate",
+"ja": "ガッララーテ",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -40260,9 +41165,12 @@
 "en": [
 "silverleaf oak"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus hypoleucoides",
+"fr": "Quercus hypoleucoides",
 "it": "Quercus hypoleucoides",
 "names": [
 "Quercus hypoleucoides"
@@ -40388,9 +41296,12 @@
 "Q4112849": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus prinoides",
+"fr": "Quercus prinoides",
 "it": "Quercus prinoides",
 "names": [
 "Quercus prinoides"
@@ -40468,9 +41379,14 @@
 "Q4117354": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"chêne de Kabylie"
+],
+"it": [],
+"ja": []
 },
 "en": "Quercus afares",
+"fr": "Quercus afares",
 "it": "Quercus afares",
 "names": [
 "Quercus afares"
@@ -40710,9 +41626,12 @@
 "Q41775182": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Annie Elizabeth",
+"fr": "Annie Elizabeth",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -40720,7 +41639,9 @@
 "Q41775383": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Beauty of Hants",
 "names": [],
@@ -40730,7 +41651,9 @@
 "Q41775880": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Catshead",
 "names": [],
@@ -40740,7 +41663,9 @@
 "Q41776957": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Feltham Beauty",
 "names": [],
@@ -40753,7 +41678,9 @@
 "Laxton's Fortune",
 "Fortune (L64A)"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Fortune",
 "names": [],
@@ -40803,7 +41730,9 @@
 "Q41777996": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Herefordshire Russet",
 "names": [],
@@ -40813,7 +41742,9 @@
 "Q41778109": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Horsford Prolific",
 "names": [],
@@ -40823,7 +41754,9 @@
 "Q41778122": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Hounslow Wonder",
 "names": [],
@@ -40867,7 +41800,9 @@
 "Q41778484": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Joybells",
 "names": [],
@@ -40886,7 +41821,9 @@
 "en": [
 "Husmoder"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Mere de Menage",
 "names": [],
@@ -40896,9 +41833,12 @@
 "Q41779398": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Merton Pippin",
+"fr": "Malus domestica var. Merton Pippin",
 "it": "Malus domestica var. Merton Pippin",
 "names": [
 "Malus domestica var. Merton Pippin"
@@ -40911,7 +41851,9 @@
 "Q41779409": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Merton Russet",
 "names": [],
@@ -40921,7 +41863,9 @@
 "Q41780225": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Pinner Seedling",
 "names": [],
@@ -40944,7 +41888,9 @@
 "Q41781090": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Rosemary Russet",
 "names": [],
@@ -40954,7 +41900,9 @@
 "Q41781354": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Saturn",
 "names": [],
@@ -40964,7 +41912,9 @@
 "Q41781374": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Scarlet Pearmain",
 "names": [],
@@ -41067,14 +42017,26 @@
 "en": [
 "bush"
 ],
+"fr": [
+"sous-arbrisseau",
+"buisson"
+],
 "it": [
 "arbusteto",
 "arbusti",
 "cespuglio"
+],
+"ja": [
+"潅木",
+"かん木",
+"小低木",
+"灌木"
 ]
 },
 "en": "shrub",
+"fr": "arbrisseau",
 "it": "arbusto",
+"ja": "低木",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -41105,8 +42067,11 @@
 "Q42431564": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
+"fr": "Platane commun (Platanus x hispanica)",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -41470,9 +42435,12 @@
 "Q4334198": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Alnus hirsuta",
+"fr": "Alnus hirsuta",
 "it": "Alnus hirsuta",
 "names": [
 "Alnus hirsuta"
@@ -41908,12 +42876,15 @@
 "Q459986": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Podocarpus andinus"
 ],
 "en": "Prumnopitys andina",
+"fr": "Prumnopitys andina",
 "it": "Prumnopitys andina",
 "names": [
 "Prumnopitys andina"
@@ -42677,12 +43648,15 @@
 "Q4754500": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Geoffroea inermis"
 ],
 "en": "Andira inermis",
+"fr": "Andira inermis",
 "it": "Andira inermis",
 "names": [
 "Andira inermis"
@@ -42734,10 +43708,17 @@
 "en": [
 "Arabic coffe"
 ],
-"it": []
+"fr": [
+"Caféier d'Arabie",
+"Coffea Arabica"
+],
+"it": [],
+"ja": []
 },
 "en": "Coffea arabica",
+"fr": "Coffea arabica",
 "it": "Coffea arabica",
+"ja": "アラビカコーヒーノキ",
 "names": [
 "Coffea arabica"
 ],
@@ -42774,9 +43755,12 @@
 "Q4781289": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Apple tree",
+"fr": "Apple tree",
 "it": "Apple tree",
 "names": [],
 "ranks": [],
@@ -42785,8 +43769,11 @@
 "Q47971628": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
+"en": "Sequoias' dependence on fire",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -42796,7 +43783,9 @@
 "en": [
 "Ashmead's Kernel (EMLH6501/6B)"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Ashmead's Kernel",
 "names": [],
@@ -42913,9 +43902,12 @@
 "Q484711": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Ribston Pippin",
+"fr": "Ribston",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -42986,13 +43978,17 @@
 "Q48677": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Andromeda arborea"
 ],
 "en": "Oxydendrum arboreum",
+"fr": "Oxydendrum arboreum",
 "it": "Oxydendrum arboreum",
+"ja": "スイバノキ",
 "names": [
 "Oxydendrum arboreum"
 ],
@@ -43236,9 +44232,13 @@
 "Q494432": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Idared",
+"fr": "Idared",
+"ja": "アイダレッド",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -43270,9 +44270,15 @@
 "Q4959355": {
 "alias": {
 "en": [],
+"fr": [],
 "it": [
 "Melograna",
 "Melograni"
+],
+"ja": [
+"石榴属",
+"柘榴属",
+"若榴属"
 ]
 },
 "en": "Punica",
@@ -43294,9 +44300,6 @@
 "it": [],
 "ja": []
 },
-"en": "Juniperus oblonga",
-"fr": "Juniperus oblonga",
-"it": "Juniperus oblonga",
 "names": [
 "Juniperus oblonga"
 ],
@@ -43308,10 +44311,19 @@
 "Q496460": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"カリステモン",
+"金宝樹",
+"ハナマキ",
+"キンポウジュ"
+]
 },
 "en": "Callistemon",
+"fr": "Callistemon",
 "it": "Callistemon",
+"ja": "ブラシノキ属",
 "names": [
 "Callistemon"
 ],
@@ -43712,12 +44724,18 @@
 "Granny Smith",
 "Granny Smith apple"
 ],
+"fr": [
+"Pomme Granny smith"
+],
 "it": [
 "Mela verde Granny Ramsey Smith"
-]
+],
+"ja": []
 },
 "en": "Malus domestica 'Granny Smith'",
+"fr": "Granny Smith",
 "it": "Granny Smith",
+"ja": "グラニー・スミス",
 "names": [
 "Malus domestica 'Granny Smith'"
 ],
@@ -44552,9 +45570,12 @@
 "Q50844810": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Magnolia yulan",
+"fr": "Magnolia yulan",
 "it": "Magnolia yulan",
 "names": [
 "Magnolia yulan"
@@ -45352,9 +46373,12 @@
 "Q5245913": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Pyrus pashia",
+"fr": "Pyrus pashia",
 "it": "Pyrus pashia",
 "names": [
 "Pyrus pashia"
@@ -45570,6 +46594,12 @@
 "ranks": [],
 "taxon": false
 },
+"Q53753383": {
+"en": "Sobornaya Square (Ulyanovsk)",
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q53865030": {
 "alias": {
 "en": [],
@@ -45607,9 +46637,12 @@
 "Q5405597": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Eucalyptus glaucescens",
+"fr": "Eucalyptus glaucescens",
 "it": "Eucalyptus glaucescens",
 "names": [
 "Eucalyptus glaucescens"
@@ -45663,8 +46696,13 @@
 "Q540650": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"acer glabrum"
+],
+"it": [],
+"ja": []
 },
+"fr": "érable nain",
 "it": "Acer glabrum",
 "names": [
 "Acer glabrum"
@@ -46112,7 +47150,9 @@
 "Q55741788": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "it": "magnolia sempreverde",
 "names": [],
@@ -46122,7 +47162,9 @@
 "Q55741837": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "it": "ciliegio selvatico",
 "names": [],
@@ -46186,7 +47228,9 @@
 "Q55743376": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "it": "quercia rossa",
 "names": [],
@@ -46237,8 +47281,11 @@
 "Q55776786": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
+"en": "Bignoniaceae",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -46297,7 +47344,9 @@
 },
 "Q55885851": {
 "en": "Sycamore Gap Tree",
+"fr": "Sycamore Gap Tree",
 "it": "Albero di Robin Hood",
+"ja": "シカモア・ギャップの木",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -46340,9 +47389,12 @@
 "Q5641509": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Halesia monticola",
+"fr": "Halesia monticola",
 "it": "Halesia monticola",
 "names": [
 "Halesia monticola"
@@ -46393,8 +47445,15 @@
 ],
 "taxon": true
 },
+"Q56808958": {
+"en": "Old Larch in Yekaterinburg",
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q56867887": {
 "en": "Hungry Tree",
+"fr": "Hungry Tree",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -46471,8 +47530,13 @@
 "Cerasus serrulata 'Sirotae'",
 "Cerasus lannesiana 'Sirotae'"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"白妙"
+]
 },
+"ja": "シロタエ",
 "names": [
 "Prunus 'Shirotae'"
 ],
@@ -46633,9 +47697,14 @@
 "en": [
 "Cerasus serrulata 'Amayadori'"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"雨宿"
+]
 },
 "en": "Prunus 'Amayadori'",
+"ja": "アマヤドリ",
 "names": [
 "Prunus 'Amayadori'"
 ],
@@ -46768,9 +47837,12 @@
 "Q5837303": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Erythrina americana",
+"fr": "Erythrina americana",
 "it": "Erythrina americana",
 "names": [
 "Erythrina americana"
@@ -47079,7 +48151,9 @@
 "Q59779164": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "elm tree",
 "names": [],
@@ -47133,9 +48207,12 @@
 "Q5989920": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Magnolia × wieseneri",
+"fr": "Magnolia × wiesneri",
 "it": "Magnolia ×wiesneri",
 "names": [
 "Magnolia ×wieseneri"
@@ -47363,9 +48440,12 @@
 "Q6051158": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Alnus glutinosa subsp. glutinosa",
+"fr": "Alnus glutinosa glutinosa",
 "it": "Alnus glutinosa glutinosa",
 "names": [
 "Alnus glutinosa subsp. glutinosa"
@@ -47387,6 +48467,12 @@
 "Q34740"
 ],
 "taxon": true
+},
+"Q60539774": {
+"en": "Giant Oak",
+"names": [],
+"ranks": [],
+"taxon": false
 },
 "Q606617": {
 "en": "Melaleuca",
@@ -47603,9 +48689,12 @@
 "Q6134685": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Styrax americanus",
+"fr": "Styrax americanus",
 "it": "Styrax americanum",
 "names": [
 "Styrax americanus"
@@ -47761,9 +48850,12 @@
 "en": [
 "Sapphire dragon tree"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Paulownia kawakamii",
+"fr": "Paulownia kawakamii",
 "it": "Paulownia kawakamii",
 "names": [
 "Paulownia kawakamii"
@@ -47822,7 +48914,9 @@
 "en": [
 "larch tree"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "larch",
 "names": [],
@@ -48099,9 +49193,14 @@
 "en": [
 "Doyenné du Comice"
 ],
-"it": []
+"fr": [
+"Comice"
+],
+"it": [],
+"ja": []
 },
 "en": "Comice",
+"fr": "doyenné du Comice",
 "it": "Pyrus communis ‘Comice’",
 "names": [
 "Pyrus communis ‘Comice’"
@@ -48168,9 +49267,12 @@
 "Q6372203": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus stenophylloides",
+"fr": "Quercus stenophylloides",
 "it": "Quercus stenophylloides",
 "names": [
 "Quercus stenophylloides"
@@ -48696,9 +49798,12 @@
 "Q6744981": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Malus × brevipes",
+"fr": "Malus brevipes",
 "it": "Malus brevipes",
 "names": [
 "Malus × brevipes"
@@ -48711,12 +49816,15 @@
 "Q6744990": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Pyrus pashia var. sikkimensis"
 ],
 "en": "Malus sikkimensis",
+"fr": "Malus sikkimensis",
 "it": "Malus sikkimensis",
 "names": [
 "Malus sikkimensis"
@@ -48849,9 +49957,12 @@
 "en": [
 "Betula aetnensis"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Betula aetniensis",
+"fr": "Betula aetnensis",
 "it": "Betula aetnensis",
 "names": [
 "Betula aetnensis"
@@ -48952,10 +50063,14 @@
 "California black oak",
 "black oak"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus kelloggii",
+"fr": "Quercus kelloggii",
 "it": "Quercus kelloggii",
+"ja": "カリフォルニアブラックオーク",
 "names": [
 "Quercus kelloggii"
 ],
@@ -49310,12 +50425,17 @@
 "en": [
 "Taiwan fir"
 ],
-"it": []
+"fr": [
+"Sapin de Taiwan"
+],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Abies mariesii var. kawakamii"
 ],
 "en": "Abies kawakamii",
+"fr": "Abies kawakamii",
 "it": "Abies kawakamii",
 "names": [
 "Abies kawakamii"
@@ -50082,6 +51202,32 @@
 ],
 "taxon": true
 },
+"Q754765": {
+"alias": {
+"en": [
+"Larix siberica",
+"Siberian Larch"
+],
+"fr": [
+"Larix sibirica"
+],
+"it": [],
+"ja": [
+"西伯利亜落葉松"
+]
+},
+"en": "Larix sibirica",
+"fr": "Mélèze de Sibérie",
+"it": "Larix sibirica",
+"ja": "シベリアカラマツ",
+"names": [
+"Larix sibirica"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q756": {
 "en": "plant",
 "it": "piante",
@@ -50195,9 +51341,14 @@
 "Q759873": {
 "alias": {
 "en": [],
-"it": []
+"fr": [
+"Cyprès des étangs"
+],
+"it": [],
+"ja": []
 },
 "en": "Taxodium ascendens",
+"fr": "Taxodium ascendens",
 "it": "Taxodium distichum var. imbricarium",
 "names": [
 "Taxodium ascendens"
@@ -50293,9 +51444,12 @@
 "Q766457": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Eucalyptus cypellocarpa",
+"fr": "Eucalyptus cypellocarpa",
 "it": "Eucalyptus cypellocarpa",
 "names": [
 "Eucalyptus cypellocarpa"
@@ -50315,10 +51469,14 @@
 "Fishtail Palm",
 "wine palm"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Caryota urens",
+"fr": "Caryota urens",
 "it": "Caryota urens",
+"ja": "クジャクヤシ",
 "names": [
 "Caryota urens"
 ],
@@ -50414,10 +51572,14 @@
 "Q773892": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Juniperus excelsa",
+"fr": "Genévrier grec",
 "it": "Juniperus excelsa",
+"ja": "ギリシャビャクシン",
 "names": [
 "Juniperus excelsa"
 ],
@@ -50727,6 +51889,7 @@
 },
 "Q7879358": {
 "en": "Ulmus × hollandica ʽWentworthii Pendula’",
+"fr": "Ulmus ×hollandica ‘Wentworthii Pendula’",
 "it": "Ulmus ×hollandica ‘Wentworthii Pendula’",
 "names": [
 "Ulmus ×hollandica ‘Wentworthii Pendula’"
@@ -50898,8 +52061,14 @@
 "en": [
 "tamarind"
 ],
+"fr": [
+"Tamarindus indica"
+],
 "it": [
 "Tamarindo"
+],
+"ja": [
+"チョウセンモダマ"
 ]
 },
 "en": "Tamarindus indica",
@@ -50945,10 +52114,16 @@
 "hardy geranium",
 "cranesbill"
 ],
-"it": []
+"fr": [
+"Géranium à grosses racines"
+],
+"it": [],
+"ja": []
 },
 "en": "Geranium macrorrhizum",
+"fr": "Geranium macrorrhizum",
 "it": "Geranium macrorrhizum",
+"ja": "アケボノフウロ",
 "names": [
 "Geranium macrorrhizum"
 ],
@@ -51057,12 +52232,16 @@
 "en": [
 "Papeda (citrus)"
 ],
+"fr": [],
 "it": [
 "agrume"
-]
+],
+"ja": []
 },
 "en": "Citrus",
+"fr": "Citrus",
 "it": "Citrus",
+"ja": "ミカン属",
 "names": [
 "Citrus"
 ],
@@ -51107,6 +52286,7 @@
 },
 "Q81732206": {
 "en": "Quercus ilex subsp. ballota",
+"fr": "Quercus ilex subsp. ballota",
 "it": "Quercus ilex subsp. ballota",
 "names": [
 "Quercus ilex subsp. ballota"
@@ -52203,10 +53383,6 @@
 "天の川"
 ]
 },
-"en": "Prunus serrulata 'Amanogawa'",
-"fr": "Prunus serrulata ʽAmanogawa’",
-"it": "Prunus serrulata ʽAmanogawa’",
-"ja": "アマノガワ",
 "names": [
 "Prunus serrulata 'Amanogawa'"
 ],
@@ -52250,6 +53426,18 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q861520": {
+"en": "Halimodendron",
+"fr": "Halimodendron",
+"it": "Halimodendron",
+"names": [
+"Halimodendron"
+],
+"ranks": [
+"Q34740"
+],
+"taxon": true
 },
 "Q865771": {
 "en": "Pear tree at the Walserfeld",
@@ -52822,12 +54010,15 @@
 "Q90570380": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "basionyms": [
 "Laurus barbujana"
 ],
 "en": "Persea barbujana",
+"fr": "Persea barbujana",
 "it": "Persea barbujana",
 "names": [
 "Persea barbujana"
@@ -53394,14 +54585,37 @@
 "Q9281564": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Pyrus betulifolia",
+"fr": "Pyrus betulifolia",
 "it": "Pyrus betulifolia",
+"ja": "杜梨",
 "names": [
 "Pyrus betulifolia"
 ],
 "ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q92956361": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [],
+"ja": []
+},
+"en": "Populus × sibirica",
+"fr": "Populus ×sibirica",
+"it": "Populus ×sibirica",
+"names": [
+"Populus ×sibirica"
+],
+"ranks": [
+"Q1306176",
 "Q7432"
 ],
 "taxon": true
@@ -53415,10 +54629,14 @@
 "Q9301049": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Camptotheca acuminata",
+"fr": "Camptotheca acuminata",
 "it": "Camptotheca acuminata",
+"ja": "カンレンボク",
 "names": [
 "Camptotheca acuminata"
 ],
@@ -53478,9 +54696,12 @@
 "Chene",
 "Le Chene"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Chêne",
+"fr": "Chêne",
 "it": "Chêne",
 "names": [],
 "ranks": [],
@@ -53543,7 +54764,9 @@
 },
 "Q935": {
 "en": "Isaac Newton",
+"fr": "Isaac Newton",
 "it": "Isaac Newton",
+"ja": "アイザック・ニュートン",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -53670,6 +54893,26 @@
 "ranks": [],
 "taxon": false
 },
+"Q938579": {
+"alias": {
+"en": [],
+"fr": [
+"Arbousier de Chypre"
+],
+"it": [],
+"ja": []
+},
+"en": "Arbutus andrachne",
+"fr": "Arbutus andrachne",
+"it": "Arbutus andrachne",
+"names": [
+"Arbutus andrachne"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q939238": {
 "en": "Glencoe Baobab",
 "names": [],
@@ -53772,9 +55015,12 @@
 "en": [
 "King Billy pine"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Athrotaxis selaginoides",
+"fr": "Athrotaxis selaginoides",
 "it": "Athrotaxis selaginoides",
 "names": [
 "Athrotaxis selaginoides"
@@ -53935,10 +55181,16 @@
 "en": [
 "cootamundra wattle"
 ],
-"it": []
+"fr": [
+"Acacia Baileyana"
+],
+"it": [],
+"ja": []
 },
 "en": "Acacia baileyana",
+"fr": "Acacia baileyana",
 "it": "Acacia baileyana",
+"ja": "ギンヨウアカシア",
 "names": [
 "Acacia baileyana"
 ],
@@ -54085,9 +55337,12 @@
 "Q9578817": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Acer platanoides var. schwedleri",
+"fr": "Acer platanoides var. schwedleri",
 "it": "Acer platanoides var. schwedleri",
 "names": [
 "Acer platanoides var. schwedleri"
@@ -54120,9 +55375,12 @@
 "Q9578994": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Acer rubrum 'Red Rocket'",
+"fr": "Acer rubrum ‘Red Rocket’",
 "it": "Acer rubrum ‘Red Rocket’",
 "names": [
 "Acer rubrum ‘Red Rocket’"
@@ -54137,9 +55395,12 @@
 "en": [
 "Iron Walnut"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Juglans sigillata",
+"fr": "Juglans sigillata",
 "it": "Juglans sigillata",
 "names": [
 "Juglans sigillata"
@@ -54541,9 +55802,12 @@
 "Evergreen oak",
 "Net-veined oak"
 ],
-"it": []
+"fr": [],
+"it": [],
+"ja": []
 },
 "en": "Quercus rugosa",
+"fr": "Quercus rugosa",
 "it": "Quercus rugosa",
 "names": [
 "Quercus rugosa"
@@ -54556,9 +55820,14 @@
 "Q98219117": {
 "alias": {
 "en": [],
-"it": []
+"fr": [],
+"it": [],
+"ja": [
+"Baladre"
+]
 },
 "en": "Baladre",
+"fr": "Baladre",
 "it": "Baladre",
 "names": [],
 "ranks": [],
