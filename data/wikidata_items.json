@@ -437,8 +437,10 @@
 "coords": [],
 "heritage": [],
 "image": "",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q10414980": {
@@ -602,8 +604,12 @@
 "heritage": [],
 "image": "Duncan Memorial Big Cedar Tree, 002.jpg",
 "mon": true,
+"osm": [
+"6447834259"
+],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Duncan_Cedar"
 }
@@ -638,8 +644,12 @@
 ],
 "heritage": [],
 "image": "Lípa republiky v Mladé Boleslavi (Q104978176).jpg",
+"osm": [
+"12118961198"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q104978260": {
@@ -652,8 +662,12 @@
 "heritage": [],
 "image": "Lípa republiky - památník 100. výročí založení Československa v Mladé Boleslavi (Q104978260) 01.jpg",
 "mon": true,
+"osm": [
+"13918359688"
+],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q10498456": {
@@ -2126,8 +2140,10 @@
 ]
 ],
 "image": "Madonna and Child with two Angels (by Filippo Lippi) – Galleria degli Uffizi, Florence.jpg",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Madonna_and_Child_(Lippi)",
 "it": "https://it.wikipedia.org/wiki/Lippina"
@@ -4030,10 +4046,12 @@
 "heritage": [],
 "image": "St. Vrach park, Sandanski, Bulgaria 2015 11.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q161105"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q106523317": {
@@ -4046,10 +4064,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q161105"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q106523318": {
@@ -4062,10 +4082,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q161105"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q106523374": {
@@ -4078,10 +4100,12 @@
 "heritage": [],
 "image": "Карцов бук Беклемето.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q146149"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q106523596": {
@@ -4114,10 +4138,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q163025"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q106524710": {
@@ -4130,10 +4156,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q106555579": {
@@ -4436,10 +4464,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q161105"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q106641373": {
@@ -5043,8 +5073,12 @@
 ],
 "heritage": [],
 "image": "Overview of picture of Virgin Mary at Strádov castle near Libáň, Nasavrky, Chrudim District.jpg",
+"osm": [
+"6683183272"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q10729003": {
@@ -6949,10 +6983,12 @@
 "heritage": [],
 "image": "Amer. zahrada, douglaska 1.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156687"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q11175387": {
@@ -6965,8 +7001,10 @@
 "heritage": [],
 "image": "Čertův dub (Choceňsko, 2012) pohled do koruny.jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q111796798": {
@@ -7269,8 +7307,10 @@
 ],
 "heritage": [],
 "image": "",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q112217614": {
@@ -7282,8 +7322,12 @@
 ],
 "heritage": [],
 "image": "",
+"osm": [
+"10292755412"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q112245689": {
@@ -7351,10 +7395,12 @@
 "heritage": [],
 "image": "Borovice pod Kunětickou Horou.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q11232409": {
@@ -7385,10 +7431,12 @@
 "heritage": [],
 "image": "Borovice lesní zvaná U Obrázku u Nechanic.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q11232475": {
@@ -12359,10 +12407,12 @@
 "heritage": [],
 "image": "Duby-u-Kunčic.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q11834637": {
@@ -14798,7 +14848,7 @@
 "Q117466468"
 ]
 ],
-"image": "Eichen am Kriegerdenkmal Obernessa - östliche Eiche mit Kriegerdenkmal.jpg",
+"image": "Eichen am Kriegerdenkmal Obernessa - Stamm der südlichen Eiche.jpg",
 "mon": true,
 "osm": [
 "11980159003"
@@ -15933,8 +15983,10 @@
 "heritage": [],
 "image": "Ginkgo biloba in botanical garden Na slupi (1).jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12024759": {
@@ -16415,10 +16467,12 @@
 "heritage": [],
 "image": "Kyjov, torzo Kyjovské lípy od jihu, 2.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12032174": {
@@ -17861,10 +17915,12 @@
 "heritage": [],
 "image": "Lipy u Mze 1.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156831"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12034725": {
@@ -17914,10 +17970,12 @@
 "heritage": [],
 "image": "Mirošov - lípy U křížku.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12034735": {
@@ -17930,10 +17988,12 @@
 "heritage": [],
 "image": "Lipy u sochy sv Prokopa v Libosovicich-08-2018-Libosovice.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12034931": {
@@ -18144,10 +18204,12 @@
 "heritage": [],
 "image": "Mlynářova lípa.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156831"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12038462": {
@@ -18304,10 +18366,12 @@
 "heritage": [],
 "image": "Opatovická borovice.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q145954"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12042764": {
@@ -18392,6 +18456,7 @@
 "heritage": [],
 "image": "Lípa v Zámrsku.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145",
 "Q158776",
@@ -18401,6 +18466,7 @@
 "Q146149"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12043633": {
@@ -19074,10 +19140,12 @@
 "heritage": [],
 "image": "Horní Kozolupy, Slavice, protected lime tree.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12054820": {
@@ -19235,10 +19303,12 @@
 "heritage": [],
 "image": "Střezetický-dub.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12057096": {
@@ -19629,8 +19699,10 @@
 "heritage": [],
 "image": "Famous tree Topol bílý v Pozorce in 2013 (1).JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12059406": {
@@ -20095,10 +20167,12 @@
 "heritage": [],
 "image": "Troskovicke lipy U svateho Jana Nepomuckeho.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156831"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q122086754": {
@@ -21033,10 +21107,12 @@
 ],
 "image": "Arbimäe mänd.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12366782": {
@@ -21073,8 +21149,10 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q123695484": {
@@ -21146,8 +21224,12 @@
 ],
 "heritage": [],
 "image": "",
+"osm": [
+"7729729097"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q123719788": {
@@ -21159,8 +21241,10 @@
 ],
 "heritage": [],
 "image": "Svatý obrázek, Gabrielov, Čechy pod Kosířem, okres Prostějov.jpg",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q123719820": {
@@ -21172,8 +21256,12 @@
 ],
 "heritage": [],
 "image": "",
+"osm": [
+"11845223758"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q123719918": {
@@ -21185,8 +21273,12 @@
 ],
 "heritage": [],
 "image": "",
+"osm": [
+"12847699902"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q123720053": {
@@ -21198,8 +21290,13 @@
 ],
 "heritage": [],
 "image": "Strom republiky - památník 100. výtočí založení Československa v Kolovratech.jpg",
+"osm": [
+"12472092972",
+"13470922038"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q12372259": {
@@ -21218,10 +21315,12 @@
 ],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12372680": {
@@ -21240,10 +21339,12 @@
 ],
 "image": "Porkuni mänd.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12373235": {
@@ -21262,10 +21363,12 @@
 ],
 "image": "Pühajärve sõjatamm udus.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12375722": {
@@ -21284,10 +21387,12 @@
 ],
 "image": "Hõlmikpuu 1.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q43284"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12377616": {
@@ -21311,10 +21416,12 @@
 ],
 "image": "Tüliveretamm.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12382443": {
@@ -24376,8 +24483,10 @@
 "heritage": [],
 "image": "Vaineikių gumbuotasis ąžuolas, kamienas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q126594913": {
@@ -24509,8 +24618,10 @@
 "heritage": [],
 "image": "Nykio vinkšna.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q126684052": {
@@ -24614,8 +24725,10 @@
 "heritage": [],
 "image": "Rykantu azuolas.jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12675681": {
@@ -24627,8 +24740,10 @@
 ],
 "heritage": [],
 "image": "Upninkų liepos.JPG",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q12679491": {
@@ -24641,8 +24756,10 @@
 "heritage": [],
 "image": "Saravu azuolas.jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q126870966": {
@@ -24840,10 +24957,12 @@
 "heritage": [],
 "image": "Humpolec, švestička z Hujerovy zahrádky 2022 (03).jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q44120"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12773911": {
@@ -24915,10 +25034,12 @@
 "heritage": [],
 "image": "Maroltova jelka.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q146992"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q12797267": {
@@ -24967,10 +25088,14 @@
 "heritage": [],
 "image": "Kraljica Roga 2023.jpg",
 "mon": true,
+"osm": [
+"8483682588"
+],
 "taxa": [
 "Q146992"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q1281102": {
@@ -25981,8 +26106,10 @@
 ],
 "heritage": [],
 "image": "",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q133128": {
@@ -27267,8 +27394,10 @@
 ],
 "heritage": [],
 "image": "",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q139201793": {
@@ -27816,10 +27945,14 @@
 "image": "",
 "mon": true,
 "mt": "svn/podravska/maribor/19820_familiedolar",
+"osm": [
+"14011498953"
+],
 "taxa": [
 "Q22699"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q140543162": {
@@ -27998,10 +28131,14 @@
 "image": "",
 "mon": true,
 "mt": "svn/koroska/ribnicanapohorju/4254_sgermovakmetija/8569",
+"osm": [
+"14064154890"
+],
 "taxa": [
 "Q17358067"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q141581138": {
@@ -28659,10 +28796,12 @@
 ],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q149553": {
@@ -29412,8 +29551,10 @@
 ],
 "image": "Kogelbaum.png",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q1548169": {
@@ -29765,10 +29906,12 @@
 "heritage": [],
 "image": "Jindřichovice Martinské lípy.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156831"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q15627007": {
@@ -30190,8 +30333,10 @@
 "coords": [],
 "heritage": [],
 "image": "",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q15829222": {
@@ -31010,10 +31155,12 @@
 ]
 ],
 "image": "Ohekatku tamm1.JPG",
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16409267": {
@@ -31025,10 +31172,12 @@
 ],
 "heritage": [],
 "image": "",
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16410069": {
@@ -31046,10 +31195,12 @@
 ]
 ],
 "image": "Härmä mänd ja tsässon 2013 sügis.JPG",
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q164163": {
@@ -31073,8 +31224,10 @@
 "heritage": [],
 "image": "Alkūnų ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16443646": {
@@ -31103,8 +31256,10 @@
 "heritage": [],
 "image": "Dešimtkamienė liepa.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16443750": {
@@ -31117,8 +31272,10 @@
 "heritage": [],
 "image": "Antakalnio pušis.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16445790": {
@@ -31147,8 +31304,10 @@
 "heritage": [],
 "image": "Bradesių ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16446417": {
@@ -31176,8 +31335,10 @@
 ],
 "heritage": [],
 "image": "Jiřetín pod Jedlovou kostel a fara.jpg",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Ji%C5%99et%C3%ADn_pod_Jedlovou",
 "it": "https://it.wikipedia.org/wiki/Ji%C5%99et%C3%ADn_pod_Jedlovou"
@@ -31192,8 +31353,10 @@
 ],
 "heritage": [],
 "image": "Dubravos miško dvyniai.JPG",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q16451897": {
@@ -31234,8 +31397,10 @@
 "heritage": [],
 "image": "Karčiupio ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16456348": {
@@ -31265,8 +31430,10 @@
 "image": "Braziūkai, liepa.JPG",
 "mon": true,
 "mt": "ltu/kaunas/kaunas/8003_alongthemainstreetinvillage/15999",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16459": {
@@ -31301,8 +31468,10 @@
 "heritage": [],
 "image": "2022, Molavėnai. Ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16465298": {
@@ -31347,10 +31516,12 @@
 "heritage": [],
 "image": "Paupio ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16470434": {
@@ -31382,8 +31553,10 @@
 "image": "Prie Rumšiškių pušies.JPG",
 "mon": true,
 "mt": "ltu/kaunas/kaisiadorys/8212_museumintheforest/16358",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16472247": {
@@ -31396,8 +31569,10 @@
 "heritage": [],
 "image": "Senoji obelis kieme.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16472248": {
@@ -31410,8 +31585,10 @@
 "heritage": [],
 "image": "Geisciunu guoba.jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16472249": {
@@ -31424,8 +31601,10 @@
 "heritage": [],
 "image": "Senoji kriause.jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16473442": {
@@ -31438,10 +31617,12 @@
 "heritage": [],
 "image": "Klaipėda, Paupių storasis uosis.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156907"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16473445": {
@@ -31454,8 +31635,10 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16473814": {
@@ -31468,8 +31651,10 @@
 "heritage": [],
 "image": "Taikos kalno ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16474561": {
@@ -31482,8 +31667,10 @@
 "heritage": [],
 "image": "Uogintų ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16474999": {
@@ -31496,8 +31683,10 @@
 "heritage": [],
 "image": "Vaigeliškių ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q16476744": {
@@ -31591,8 +31780,10 @@
 "heritage": [],
 "image": "Žažumbrio ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q164792": {
@@ -31828,7 +32019,7 @@
 ]
 ],
 "heritage": [],
-"image": "Hrušeň v Drahovicích (1).JPG",
+"image": "Hrušeň v Drahovicích (2).JPG",
 "mon": true,
 "osm": [],
 "taxa": [
@@ -32883,10 +33074,12 @@
 "heritage": [],
 "image": "2019 Gubec linden HR.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q127849"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q17539338": {
@@ -33180,8 +33373,10 @@
 "coords": [],
 "heritage": [],
 "image": "Salix fragilis 'Bullata'.jpg",
+"osm": [],
 "taxa": [],
 "taxon": true,
+"tree": false,
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Salix_euxina"
 }
@@ -33214,10 +33409,12 @@
 "heritage": [],
 "image": "Císařské duby v Kraslicích prosinec 2025.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q18249451": {
@@ -33506,10 +33703,12 @@
 "heritage": [],
 "image": "PS Tuhnické lípy (1).jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q18511460": {
@@ -33712,10 +33911,12 @@
 ]
 ],
 "image": "Ohvripärn13046.jpg",
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q18623643": {
@@ -33734,10 +33935,12 @@
 ],
 "image": "Laudsi pettäi.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q18624272": {
@@ -33911,8 +34114,10 @@
 ],
 "heritage": [],
 "image": "Aštuonių klevų ratas.JPG",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q18737432": {
@@ -33925,10 +34130,12 @@
 "heritage": [],
 "image": "Buivydų uosis, kamienas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156907"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q18737477": {
@@ -34023,10 +34230,12 @@
 "heritage": [],
 "image": "Gegutės uosis. stendas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156907"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q18737678": {
@@ -34071,8 +34280,10 @@
 "heritage": [],
 "image": "Gojaus miško ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q18737823": {
@@ -34084,8 +34295,10 @@
 ],
 "heritage": [],
 "image": "Kaukinė, II liepa.JPG",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q18746150": {
@@ -34152,8 +34365,10 @@
 "heritage": [],
 "image": "Vrba zapomenuta Suchdol 1.jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q18759691": {
@@ -34171,10 +34386,12 @@
 ]
 ],
 "image": "Hiiekünnapuu, Lääne-Nigula vald Palivere.JPG",
+"osm": [],
 "taxa": [
 "Q147492"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q1877866": {
@@ -34983,10 +35200,12 @@
 "heritage": [],
 "image": "Dub U oříšku 2012 a.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20081219": {
@@ -35323,10 +35542,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20428009": {
@@ -35472,8 +35693,10 @@
 "heritage": [],
 "image": "Obelų Rago kadagys.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20503780": {
@@ -35486,10 +35709,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20503797": {
@@ -35518,8 +35743,10 @@
 "heritage": [],
 "image": "Svirplionių ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20503885": {
@@ -35566,10 +35793,12 @@
 "heritage": [],
 "image": "Pavarių liepa.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q127849"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20503916": {
@@ -35616,8 +35845,10 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20504155": {
@@ -35646,8 +35877,10 @@
 "heritage": [],
 "image": "Balkasodis, eglė, kamienas.jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20504402": {
@@ -35660,8 +35893,10 @@
 "heritage": [],
 "image": "Varkališkių miško pušis.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20504427": {
@@ -35723,8 +35958,10 @@
 ],
 "heritage": [],
 "image": "Šventieji ąžuolai.JPG",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q20504514": {
@@ -35759,10 +35996,12 @@
 ],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q20550435": {
@@ -39026,10 +39265,12 @@
 "image": "2019 Raudonė Castle Lime LT.jpg",
 "mon": true,
 "mt": "ltu/taurage/jurbarkas/21155_castle/42492",
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25494684": {
@@ -39042,10 +39283,12 @@
 "heritage": [],
 "image": "Liaudiškių pušis.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q12024"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25494788": {
@@ -39074,8 +39317,10 @@
 "heritage": [],
 "image": "Papilė. 15 kamienų liepa.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25495143": {
@@ -39088,10 +39333,12 @@
 "heritage": [],
 "image": "Lietuvio liepa Margionyse.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q127849"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25495149": {
@@ -39104,10 +39351,12 @@
 "heritage": [],
 "image": "2024 Kurpiko kadagys.JPEG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q26325"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25495162": {
@@ -39120,8 +39369,10 @@
 "heritage": [],
 "image": "Stakų ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25495353": {
@@ -39134,8 +39385,10 @@
 "heritage": [],
 "image": "Rumšiškių miško ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25496079": {
@@ -39148,8 +39401,10 @@
 "heritage": [],
 "image": "Mickevičiaus ąžuolas, Aukštadvaris.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25498082": {
@@ -39194,10 +39449,14 @@
 "heritage": [],
 "image": "Jela car.JPG",
 "mon": true,
+"osm": [
+"9600023081"
+],
 "taxa": [
 "Q146992"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25498885": {
@@ -39210,8 +39469,10 @@
 "heritage": [],
 "image": "Grybiškių ąžuolas.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25498929": {
@@ -39224,8 +39485,10 @@
 "heritage": [],
 "image": "Grybiškių pušis.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q25499369": {
@@ -39238,8 +39501,10 @@
 "heritage": [],
 "image": "Perkūno ąžuolas (3).jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Perk%C5%ABnas_Oak"
 }
@@ -39620,10 +39885,12 @@
 "heritage": [],
 "image": "Zeravy komařice.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q147468"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26778933": {
@@ -39919,10 +40186,12 @@
 "heritage": [],
 "image": "Verušice - kostel svatého Mikuláše (12).JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26779261": {
@@ -39971,10 +40240,12 @@
 "heritage": [],
 "image": "Lípy v Josefově.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26779290": {
@@ -40130,10 +40401,12 @@
 "heritage": [],
 "image": "Liberec - Císařské duby (1).JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26779661": {
@@ -40256,10 +40529,12 @@
 "heritage": [],
 "image": "Chráněná alej, Pohora, Horní Štěpánov, okres Prostějov.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26779760": {
@@ -40309,10 +40584,12 @@
 "heritage": [],
 "image": "Dubany u čp. 2.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156831"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26779805": {
@@ -40362,12 +40639,14 @@
 "heritage": [],
 "image": "Dlouhá Ves (KT) památné stromy.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
+"Q158746",
 "Q156944",
-"Q156907",
-"Q158746"
+"Q156907"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26779898": {
@@ -40724,10 +41003,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26780410": {
@@ -41059,10 +41340,12 @@
 "heritage": [],
 "image": "Obyčtov - lípy velkolisté u kostela obr1.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156831"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26783327": {
@@ -44427,10 +44710,12 @@
 "heritage": [],
 "image": "Podchmelnický buk, Klimkovice, okres Ostrava-město, Moravskoslezský kraj, Česko 01.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q146149"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26784185": {
@@ -46657,10 +46942,12 @@
 "heritage": [],
 "image": "Frýdek - čp. 488 v Jiráskově ulici (stav srpen 2025) (1).jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q146149"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26784616": {
@@ -70313,10 +70600,12 @@
 "heritage": [],
 "image": "Dub Třebín u Městského ryb.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26788091": {
@@ -70977,10 +71266,12 @@
 "heritage": [],
 "image": "Dub v Kamenném Újezdě.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26788131": {
@@ -71317,10 +71608,12 @@
 "heritage": [],
 "image": "Roudenská vrba (01).jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156918"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26788153": {
@@ -72269,10 +72562,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26788407": {
@@ -72375,10 +72670,12 @@
 "heritage": [],
 "image": "Nedabyle - lípa.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q156831"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26788414": {
@@ -88955,10 +89252,12 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26789749": {
@@ -90963,7 +91262,7 @@
 ]
 ],
 "heritage": [],
-"image": "Lípa u hasičské zbrojnice v Újezdu nad Lesy.JPG",
+"image": "Lípa u hasičské zbrojnice v Újezdu nad Lesy - pohled z boku.JPG",
 "mon": true,
 "osm": [],
 "taxa": [
@@ -99124,6 +99423,7 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145",
 "Q158746",
@@ -99132,6 +99432,7 @@
 "Q26899"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26790986": {
@@ -99144,10 +99445,12 @@
 "heritage": [],
 "image": "Duby u Panské louky (1).jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158608"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26791013": {
@@ -99160,6 +99463,7 @@
 "heritage": [],
 "image": "Stromoradi kosov5.JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746",
 "Q156944",
@@ -99168,6 +99472,7 @@
 "Q26745"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26791014": {
@@ -99180,11 +99485,13 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746",
 "Q156907"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26791053": {
@@ -99197,8 +99504,10 @@
 "heritage": [],
 "image": "Český Krumlov, Krumlovská alej, na podzím (002).JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26791082": {
@@ -99211,6 +99520,7 @@
 "heritage": [],
 "image": "Stromořadí v Bedřichově - soubor památných stromů (duby, javory, jasany, jeřáby a lípy) v Bedřichově u Jihlavy (říjen 2024) (1).jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746",
 "Q156944",
@@ -99221,6 +99531,7 @@
 "Q26745"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q26899": {
@@ -99416,10 +99727,12 @@
 "heritage": [],
 "image": "Brno-Medlánky, sázení reálné lípy (5386).jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q158746"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q27868535": {
@@ -101550,8 +101863,10 @@
 "image": "Švenčionių sen., Lithuania - panoramio (29).jpg",
 "mon": true,
 "mt": "ltu/vilnius/svencionys/8100_sirvetasregionalpark/16184",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q31198851": {
@@ -101599,8 +101914,10 @@
 "heritage": [],
 "image": "Abejučių ąžuolas 2.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q31272104": {
@@ -101619,10 +101936,12 @@
 ],
 "image": "Upsi tamm, 2020 03.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q3148078": {
@@ -102291,10 +102610,14 @@
 ],
 "image": "Silberne Eiche beide Bäume Schönberg-Fernitz.jpg",
 "mon": true,
+"osm": [
+"2432321157"
+],
 "taxa": [
 "Q12004"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q39734000": {
@@ -102941,8 +103264,10 @@
 "coords": [],
 "heritage": [],
 "image": "Fruits Prunus domestica.jpg",
+"osm": [],
 "taxa": [],
 "taxon": true,
+"tree": false,
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Prunus_domestica",
 "it": "https://it.wikipedia.org/wiki/Prunus_domestica"
@@ -105826,10 +106151,12 @@
 ],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q51755473": {
@@ -105848,10 +106175,12 @@
 ],
 "image": "Ruuga tamm.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q51756167": {
@@ -105870,10 +106199,12 @@
 ],
 "image": "Kadeni mänd 2014.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q51760012": {
@@ -105892,8 +106223,10 @@
 ],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q51772354": {
@@ -106141,8 +106474,10 @@
 "coords": [],
 "heritage": [],
 "image": "",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q526549": {
@@ -106250,8 +106585,10 @@
 ]
 ],
 "image": "",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q52992449": {
@@ -106264,10 +106601,12 @@
 "heritage": [],
 "image": "Katalpa,Brno (Antonínská-Botanická).JPG",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q159204"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q5353635": {
@@ -110722,10 +111061,12 @@
 "heritage": [],
 "image": "Praha, park Dlážděnka, strom.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q157277"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q56244957": {
@@ -111517,10 +111858,12 @@
 "heritage": [],
 "image": "Вековното дърво до Белинташ.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q25403"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q57834607": {
@@ -115550,10 +115893,14 @@
 ]
 ],
 "image": "Vrba lipa.JPG",
+"osm": [
+"13833848994"
+],
 "taxa": [
 "Q156831"
 ],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q60403026": {
@@ -116216,8 +116563,10 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q6140324": {
@@ -116451,8 +116800,10 @@
 ],
 "heritage": [],
 "image": "Řikonín-turistické-směrovky2019.jpg",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q63324759": {
@@ -116521,10 +116872,12 @@
 "heritage": [],
 "image": "Chudobínská borovice, pohled z východní strany.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q133128"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q64220923": {
@@ -117042,8 +117395,10 @@
 ],
 "heritage": [],
 "image": "",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q67371157": {
@@ -117215,11 +117570,15 @@
 "image": "Big Thuja plicata - Olympic National Park.jpg",
 "mon": true,
 "mt": "usa/washington/jeffersoncounty/2420_olympicnationalpark/3808",
+"osm": [
+"1976511163"
+],
 "taxa": [
 "Q147417",
 "Q128550"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q699330": {
@@ -120200,8 +120559,10 @@
 ],
 "heritage": [],
 "image": "Nedvězí, Pánkova, památné duby.jpg",
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q7879358": {
@@ -120508,8 +120869,12 @@
 ],
 "heritage": [],
 "image": "Tree shrine in Perchtoldsdorf, Lower Austria, Austria PNr°0470.jpg",
+"osm": [
+"6318139400"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q8262943": {
@@ -120822,10 +121187,12 @@
 "heritage": [],
 "image": "Žižkův dub u Hrutova.jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q165145"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q8555009": {
@@ -120988,8 +121355,10 @@
 "coords": [],
 "heritage": [],
 "image": "FagusPurpurea052005.jpg",
+"osm": [],
 "taxa": [],
 "taxon": true,
+"tree": false,
 "wp": {}
 },
 "Q887166": {
@@ -121252,8 +121621,12 @@
 ],
 "heritage": [],
 "image": "Tree shrine near Markt Piesting, Lower Austria, Austria PNr°0479.jpg",
+"osm": [
+"6475466709"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q91783711": {
@@ -121265,8 +121638,12 @@
 ],
 "heritage": [],
 "image": "Tree shrine near Markt Piesting, Lower Austria, Austria PNr°0477.jpg",
+"osm": [
+"6475466707"
+],
 "taxa": [],
 "taxon": false,
+"tree": false,
 "wp": {}
 },
 "Q919957": {
@@ -121462,8 +121839,10 @@
 "heritage": [],
 "image": "16 Kolej Klementinum (Staré Město) 09.JPG",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q9339709": {
@@ -121624,8 +122003,10 @@
 "heritage": [],
 "image": "",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q942031": {
@@ -121650,8 +122031,10 @@
 "heritage": [],
 "image": "Lípa svobody Dubeč (03).jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q953816": {
@@ -121802,8 +122185,10 @@
 "heritage": [],
 "image": "Lípa republiky Zahradní Město (01).jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q96397277": {
@@ -122130,8 +122515,10 @@
 "heritage": [],
 "image": "Lípa republiky Kampus Dejvice (01).jpg",
 "mon": true,
+"osm": [],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q96793330": {
@@ -122162,10 +122549,12 @@
 "heritage": [],
 "image": "Lípa republiky Staroklánovická (06).jpg",
 "mon": true,
+"osm": [],
 "taxa": [
 "Q127849"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q967994": {
@@ -122288,10 +122677,14 @@
 "heritage": [],
 "image": "Jiříkovice, Strom přátelství (0180ca).jpg",
 "mon": true,
+"osm": [
+"8042142600"
+],
 "taxa": [
 "Q146149"
 ],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q97483594": {
@@ -124284,8 +124677,12 @@
 "heritage": [],
 "image": "Opalice 01.jpg",
 "mon": true,
+"osm": [
+"717697815"
+],
 "taxa": [],
 "taxon": false,
+"tree": true,
 "wp": {}
 },
 "Q99541305": {
