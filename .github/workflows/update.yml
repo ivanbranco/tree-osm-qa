@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       region:
-        description: "Region to update (all = every region; oldest = the country or region downloaded least recently; three-oldest = the three regions downloaded least recently; ten-oldest = the ten regions downloaded least recently; all-but-recent = every region except those downloaded in the last 7 days; oldest, three-oldest, ten-oldest and all-but-recent skip the regions never downloaded, which start only by name or country; italia, polonia, regno-unito, francia, spagna, irlanda, austria, germania, svizzera, stati-uniti, russia, australia = all the regions of that country)"
+        description: "Region to update (all = every region; oldest = the country or region downloaded least recently; three-oldest = the three regions downloaded least recently; ten-oldest = the ten regions downloaded least recently; all-but-recent = every region except those downloaded in the last 7 days; italia, polonia, regno-unito, francia, spagna, irlanda, austria, germania, svizzera, stati-uniti, russia, australia = all the regions of that country; all these skip the regions never downloaded, which are downloaded only by choosing their own slug)"
         type: choice
         default: all
         options:

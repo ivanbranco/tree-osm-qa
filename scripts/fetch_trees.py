@@ -6891,14 +6891,16 @@ def last_run(slug, regions_index, hist):
 OLDEST = {"oldest": 1, "three-oldest": 3, "ten-oldest": 10}
 
 
-def downloaded(regions_index):
-    """Le regioni di regions.json già in data/index.json. Quelle mai scaricate (es. le regioni russe aggiunte senza
-    dati) non entrano in "oldest", "three-oldest", "ten-oldest" e "all-but-recent": si scaricano solo chiamandole per nome o con il
-    loro gruppo, come gli stati USA che si aggiungono quando qualcuno li chiede."""
-    out = [r for r in REGIONS if r["slug"] in regions_index]
-    if len(out) < len(REGIONS):
-        print(f"saltate {len(REGIONS) - len(out)} regioni mai scaricate: "
-              + ", ".join(r["slug"] for r in REGIONS if r["slug"] not in regions_index), flush=True)
+def downloaded(regions_index, regions=None):
+    """Le regioni (di regions.json, o quelle date) già in data/index.json. Quelle mai scaricate (es. le regioni russe
+    aggiunte senza dati) non entrano in "all", nei gruppi (es. "russia"), in "oldest", "three-oldest", "ten-oldest" e
+    "all-but-recent": si scaricano solo scrivendo il loro slug, come gli stati USA che si aggiungono quando qualcuno
+    li chiede."""
+    regions = REGIONS if regions is None else regions
+    out = [r for r in regions if r["slug"] in regions_index]
+    if len(out) < len(regions):
+        print(f"saltate {len(regions) - len(out)} regioni mai scaricate (si scaricano solo con il loro slug): "
+              + ", ".join(r["slug"] for r in regions if r["slug"] not in regions_index), flush=True)
     return out
 
 
@@ -6942,7 +6944,8 @@ def all_but_recent(regions_index):
 def main(argv):
     # regioni separate da spazi o virgole; "all" = tutte; il nome di un gruppo (es. "italia") = tutte le sue regioni;
     # "oldest" = il paese o la regione senza gruppo scaricati meno di recente; "three-oldest" / "ten-oldest" = le tre / dieci regioni scaricate meno di recente;
-    # "all-but-recent" = tutte tranne quelle scaricate negli ultimi 7 giorni
+    # "all-but-recent" = tutte tranne quelle scaricate negli ultimi 7 giorni. Tutti questi saltano le regioni mai
+    # scaricate: una regione nuova si scarica solo scrivendo il suo slug
     names = [x.lower() for a in argv for x in re.split(r"[\s,]+", a) if x] or ["all"]
     by_slug = {r["slug"]: r for r in REGIONS}
     groups = {}
@@ -6951,7 +6954,7 @@ def main(argv):
             groups.setdefault(r["group"].lower().replace(" ", "-"), []).append(r)   # "Regno Unito" -> regno-unito
     regions_index = json.loads(INDEX.read_text(encoding="utf-8")).get("regions", {}) if INDEX.exists() else {}
     if "all" in names:
-        todo = REGIONS
+        todo = downloaded(regions_index)
     else:
         unknown = [x for x in names if x not in by_slug and x not in groups and x not in OLDEST
                    and x != "all-but-recent"]
@@ -6961,7 +6964,8 @@ def main(argv):
         todo = list({r["slug"]: r for x in names                                         # senza doppioni
                      for r in (oldest(groups, regions_index, OLDEST[x]) if x in OLDEST
                                else all_but_recent(regions_index) if x == "all-but-recent"
-                               else groups.get(x) or [by_slug[x]])}.values())
+                               else downloaded(regions_index, groups[x]) if x in groups
+                               else [by_slug[x]])}.values())
     ok = True
     # query fisse di Wikidata in parallelo al download della prima regione (MASAF solo se c'è una regione italiana;
     # negli altri casi update_wikidata_cache la fa se trova ref:masaf)

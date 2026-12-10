@@ -1539,7 +1539,7 @@ const I18N = {
       species_genus_abbr: "In species=* il genere va scritto per esteso (Prunus avium, non P. avium). Il genere proposto è quello di genus=*, se comincia con quella lettera, oppure l'unico genere della lista della wiki con quell'iniziale e una specie con quell'epiteto.",
       species_author: "species=* contiene solo il nome, senza l'autore che ha descritto la specie (L., Mill., …).",
       species_lang_only: "species:xx affianca species=*, non lo sostituisce: il nome scientifico è lo stesso in tutte le lingue.",
-      taxon_lang_only: "taxon:xx è il nome di taxon=* in una lingua: lo affianca, non lo sostituisce.",
+      taxon_lang_only: "taxon:xx è il nome di taxon=* in una lingua: lo affianca, non lo sostituisce. Per una specie o un genere ci sono chiavi più precise: species=* con species:xx, genus=* con genus:xx.",
       genus_common_name: "genus=* contiene il nome scientifico del genere (es. Salix), lo stesso in tutte le lingue. Il nome comune va in genus:xx (es. genus:pl).",
       genus_typo: "Il genere non è nelle liste della wiki OSM, ma differisce di una lettera da un genere che c'è (di due per i nomi di almeno 9 lettere). Non segnalati i nomi sotto le 4 lettere e i nomi con più di un genere ugualmente vicino.",
       genus_family: "genus=* contiene il nome di un genere. I nomi delle famiglie finiscono in -aceae (Cupressaceae) e vanno in taxon:family=*; quelli degli ordini finiscono in -ales. Conta anche una famiglia scritta male o in un'altra lingua (Pinacae, Pinacee: Pinaceae). Se species indica già il genere, la famiglia o l'ordine si possono togliere.",
@@ -1643,7 +1643,7 @@ const I18N = {
       lang_name_caps: kv => `${kv} è tutto in maiuscolo`,
       not_latin: kv => `${kv} non è in alfabeto latino, come i nomi scientifici: il nome nella lingua locale va in species:xx (es. species:bg)`,
       species_lang_only: kv => `c'è ${kv} ma manca species=* (il nome scientifico)`,
-      taxon_lang_only: kv => `c'è ${kv} ma manca taxon=*`,
+      taxon_lang_only: kv => `c'è ${kv} senza taxon=*: il nome comune va in species:xx o genus:xx, con species=* o genus=*`,
       // kind: g = nome di un genere, s = nome di una specie (tx_lang_mv, fetch_trees.py)
       // il nome n è già in nkv: non si ripete
       taxon_lang_mv: (kv, kind, n, nkv, add) => `${kv} senza taxon=*: usare ${nkv}` + (add ? ` e ${add}` : ""),
@@ -2441,7 +2441,7 @@ const I18N = {
       species_genus_abbr: "In species=* the genus is written in full (Prunus avium, not P. avium). The proposed genus is the one in genus=*, if it starts with that letter, or else the only genus of the wiki list with that initial and a species with that epithet.",
       species_author: "species=* holds only the name, without the author who described the species (L., Mill., …).",
       species_lang_only: "species:xx goes alongside species=*, not instead of it: the scientific name is the same in every language.",
-      taxon_lang_only: "taxon:xx is the name of taxon=* in a language: it goes alongside it, not instead of it.",
+      taxon_lang_only: "taxon:xx is the name of taxon=* in a language: it goes alongside it, not instead of it. For a species or a genus there are more precise keys: species=* with species:xx, genus=* with genus:xx.",
       genus_common_name: "genus=* holds the scientific name of the genus (e.g. Salix), the same in every language. The common name goes in genus:xx (e.g. genus:pl).",
       genus_typo: "The genus is not in the OSM wiki lists, but differs by one letter from a genus that is (by two for names of at least 9 letters). Names shorter than 4 letters and names with more than one equally close genus are not reported.",
       genus_family: "genus=* holds the name of a genus. Family names end in -aceae (Cupressaceae) and go in taxon:family=*; order names end in -ales. A family name misspelled or in another language also counts (Pinacae, Pinacee: Pinaceae). If species already gives the genus, the family or order can be removed.",
@@ -2542,7 +2542,7 @@ const I18N = {
       lang_name_caps: kv => `${kv} is all in capital letters`,
       not_latin: kv => `${kv} is not in the Latin script, unlike scientific names: the name in the local language goes in species:xx (e.g. species:bg)`,
       species_lang_only: kv => `${kv} is present but species=* (the scientific name) is missing`,
-      taxon_lang_only: kv => `${kv} is present but taxon=* is missing`,
+      taxon_lang_only: kv => `${kv} is present without taxon=*: the common name goes in species:xx or genus:xx, together with species=* or genus=*`,
       taxon_lang_mv: (kv, kind, n, nkv, add) => `${kv} without taxon=*: use ${nkv}` + (add ? ` and ${add}` : ""),
       genus_common_name: (g, n, lang, kv, s) => `genus=${g} is a common name${lang ? ` in ${langName(lang)}` : ""}: use genus=${n}` + (kv ? ` and ${kv}` : "")
         + (s ? `; ${n} has a single species: add species=${s}` : ""),
