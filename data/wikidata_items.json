@@ -9749,6 +9749,24 @@
 "tree": true,
 "wp": {}
 },
+"Q1173194": {
+"coords": [
+[
+115.97504,
+-34.49528
+]
+],
+"heritage": [],
+"image": "Looking up the Bicentennial Tree.jpg",
+"mon": true,
+"osm": [],
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {
+"en": "https://en.wikipedia.org/wiki/Dave_Evans_Bicentennial_Tree"
+}
+},
 "Q117354049": {
 "coords": [
 [
@@ -15011,6 +15029,26 @@
 "taxon": false,
 "tree": true,
 "wp": {}
+},
+"Q119983": {
+"coords": [
+[
+116.120699953,
+-34.320190446
+]
+],
+"heritage": [],
+"image": "Diamond Tree from the ground SMC 2006.jpg",
+"mon": true,
+"osm": [],
+"taxa": [
+"Q159127"
+],
+"taxon": false,
+"tree": true,
+"wp": {
+"en": "https://en.wikipedia.org/wiki/Diamond_Tree"
+}
 },
 "Q119983080": {
 "coords": [
@@ -40012,6 +40050,26 @@
 "taxon": false,
 "tree": true,
 "wp": {}
+},
+"Q257151": {
+"coords": [
+[
+116.05861111,
+-34.44444444
+]
+],
+"heritage": [],
+"image": "Pemberton Gloucester Tree Base.jpg",
+"mon": true,
+"osm": [],
+"taxa": [
+"Q159127"
+],
+"taxon": false,
+"tree": true,
+"wp": {
+"en": "https://en.wikipedia.org/wiki/Gloucester_Tree"
+}
 },
 "Q25824102": {
 "coords": [
@@ -104539,6 +104597,32 @@
 "en": "https://en.wikipedia.org/wiki/Cox%27s_Orange_Pippin"
 }
 },
+"Q4931215": {
+"coords": [
+[
+123.6699571,
+-17.35072813
+]
+],
+"heritage": [
+[
+"State Registered Place",
+"State Registered Place",
+"Q56052054"
+]
+],
+"image": "00 1996 Boab Prison Tree - Derby, Westaustralien.jpg",
+"mon": true,
+"osm": [
+"88894686"
+],
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {
+"en": "https://en.wikipedia.org/wiki/Boab_Prison_Tree,_Derby"
+}
+},
 "Q49344325": {
 "coords": [
 [
@@ -112062,6 +112146,51 @@
 "en": "https://en.wikipedia.org/wiki/Great_sugi_of_Kayano"
 }
 },
+"Q56052450": {
+"coords": [
+[
+116.1351246,
+-33.96740386
+]
+],
+"heritage": [
+[
+"State Registered Place",
+"State Registered Place",
+"Q56052054"
+]
+],
+"image": "Blue Atlas Cedar Tree, Bridgetown, January 2022 06.jpg",
+"mon": true,
+"osm": [
+"13989948416"
+],
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q56053333": {
+"coords": [
+[
+115.7429273,
+-32.05469899
+]
+],
+"heritage": [
+[
+"State Registered Place",
+"State Registered Place",
+"Q56052054"
+]
+],
+"image": "Phillimore Street Plane Tree.jpg",
+"osm": [],
+"taxa": [],
+"taxon": false,
+"tree": false,
+"wp": {}
+},
 "Q5609795": {
 "coords": [
 [
@@ -118471,6 +118600,54 @@
 "mon": true,
 "osm": [
 "13153795431"
+],
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q66975672": {
+"coords": [
+[
+115.864659,
+-31.954802
+]
+],
+"heritage": [
+[
+"State Registered Place",
+"State Registered Place",
+"Q56052054"
+]
+],
+"image": "Moreton Bay Fig Tree, Royal Perth Hospital, January 2021 02.jpg",
+"mon": true,
+"osm": [
+"4701561739"
+],
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q66975958": {
+"coords": [
+[
+115.853348,
+-31.953447
+]
+],
+"heritage": [
+[
+"State Registered Place",
+"State Registered Place",
+"Q56052054"
+]
+],
+"image": "Port Jackson Fig, Mt Newman House, March 2022 04.jpg",
+"mon": true,
+"osm": [
+"11752136185"
 ],
 "taxa": [],
 "taxon": false,

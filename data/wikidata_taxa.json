@@ -5102,6 +5102,13 @@
 "ranks": [],
 "taxon": false
 },
+"Q1173194": {
+"en": "Dave Evans Bicentennial Tree",
+"ja": "デイヴ・エヴァンス200周年樹木",
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q11775258": {
 "en": "Lípa u Hlásné Třebaně",
 "names": [],
@@ -5486,6 +5493,12 @@
 "Q7432"
 ],
 "taxon": true
+},
+"Q119983": {
+"en": "Diamond Tree",
+"names": [],
+"ranks": [],
+"taxon": false
 },
 "Q120004": {
 "alias": {
@@ -11666,6 +11679,31 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q140557": {
+"alias": {
+"en": [
+"jarrah",
+"Swan River mahogany",
+"djarraly"
+],
+"fr": [
+"Jarrah"
+],
+"it": [],
+"ja": []
+},
+"en": "Eucalyptus marginata",
+"fr": "Eucalyptus marginata",
+"it": "Eucalyptus marginata",
+"ja": "ジャラ",
+"names": [
+"Eucalyptus marginata"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
 },
 "Q1405636": {
 "alias": {
@@ -30153,6 +30191,31 @@
 ],
 "taxon": true
 },
+"Q218123": {
+"alias": {
+"en": [
+"frangipani"
+],
+"fr": [
+"Frangipanier",
+"Cambogie",
+"Kemboja"
+],
+"it": [],
+"ja": []
+},
+"en": "Plumeria",
+"fr": "Plumeria",
+"it": "Plumeria",
+"ja": "プルメリア",
+"names": [
+"Plumeria"
+],
+"ranks": [
+"Q34740"
+],
+"taxon": true
+},
 "Q218155": {
 "alias": {
 "en": [
@@ -31409,6 +31472,44 @@
 ],
 "taxon": true
 },
+"Q244731": {
+"alias": {
+"en": [
+"curry leaves",
+"Murraya koenigii"
+],
+"fr": [
+"Karipoulé",
+"Kaloupile",
+"Murraya koenigii",
+"Feuille de curry",
+"Caloupilé"
+],
+"it": [],
+"ja": [
+"大葉月橘",
+"カレーノキ",
+"カレーリーフ",
+"ナンヨウザンショウ",
+"南洋山椒",
+"ナンヨウサンショウ"
+]
+},
+"basionyms": [
+"Bergera koenigii"
+],
+"en": "curry tree",
+"fr": "Kaloupilé",
+"it": "Murraya koenigii",
+"ja": "オオバゲッキツ",
+"names": [
+"Murraya koenigii"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q2450230": {
 "alias": {
 "en": [],
@@ -32643,6 +32744,12 @@
 },
 "Q25713026": {
 "en": "Jakoubkova lípa",
+"names": [],
+"ranks": [],
+"taxon": false
+},
+"Q257151": {
+"en": "Gloucester Tree",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -43272,6 +43379,27 @@
 ],
 "taxon": true
 },
+"Q4693406": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [],
+"ja": []
+},
+"basionyms": [
+"Metrosideros flexuosa"
+],
+"en": "Agonis flexuosa",
+"fr": "Agonis flexuosa",
+"it": "Agonis flexuosa",
+"names": [
+"Agonis flexuosa"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q469382": {
 "alias": {
 "en": [
@@ -44181,6 +44309,12 @@
 },
 "en": "James Grieve",
 "fr": "James Grieve",
+"names": [],
+"ranks": [],
+"taxon": false
+},
+"Q4931215": {
+"en": "Boab Prison Tree, Derby",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -48122,6 +48256,29 @@
 "names": [],
 "ranks": [],
 "taxon": false
+},
+"Q597616": {
+"alias": {
+"en": [
+"red flowering gum"
+],
+"fr": [],
+"it": [],
+"ja": []
+},
+"basionyms": [
+"Eucalyptus ficifolia"
+],
+"en": "Corymbia ficifolia",
+"fr": "Corymbia ficifolia",
+"it": "Corymbia ficifolia",
+"names": [
+"Corymbia ficifolia"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
 },
 "Q59772474": {
 "alias": {
