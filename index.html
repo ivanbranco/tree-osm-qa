@@ -9271,12 +9271,12 @@ const osmAt = ([lon, lat]) => { const a = Number(lat).toFixed(6), o = Number(lon
 const LIDAR_KEYS = ["height", "diameter_crown"];
 const lidarNeed = p => WORLD || p.stump || currentIso.slice(0, 2).toUpperCase() !== "FR" ? []
   : LIDAR_KEYS.filter(k => !p[k] || before(measDate(p, k), AGE_CUT[1]));
-// indirizzo di Scopus: linea A–B di 40 m centrata sull'albero (nord-sud, o est-ovest con ew), banda di 5 m, mappa a
+// indirizzo di Scopus: linea A–B di 40 m centrata sull'albero (nord-sud, o est-ovest con ew), banda di 30 m, mappa a
 // zoom 19 e punto selezionato sull'albero (sel: così Scopus mostra subito la data del volo, «Acquisition»)
 const scopusUrl = (pos, ew) => {
   const [lon, lat] = pos, dy = 20 / 111320, dx = dy / Math.cos(lat * Math.PI / 180), f = x => x.toFixed(6);
   const ab = ew ? `${f(lat)}/${f(lon - dx)}/${f(lat)}/${f(lon + dx)}` : `${f(lat + dy)}/${f(lon)}/${f(lat - dy)}/${f(lon)}`;
-  return `https://julesrumeau.github.io/Scopus/#map=19/${f(lat)}/${f(lon)}&profil=${ab}/5&sel=${f(lat)}/${f(lon)}`;
+  return `https://julesrumeau.github.io/Scopus/#map=19/${f(lat)}/${f(lon)}&profil=${ab}/30&sel=${f(lat)}/${f(lon)}`;
 };
 // 📏 (con txt: «📏 misura sul LiDAR») e il riquadro della misura k, aperto e chiuso da togglePop come quelli dei consigli
 function lidarPick(k, pos, txt) {
@@ -9390,6 +9390,9 @@ const popPhoto = (file, alt) => `<span class="photo later" data-commons="${esc(f
   + `<a class="credit" target="_blank" rel="noopener"></a></span>`;
 function togglePop(el, e) {
   if (e.target.closest("a")) return;   // il link dei crediti apre la pagina del file, senza chiudere
+  // un clic dentro il riquadro delle misure dal LiDAR non lo chiude (si chiude dal 📏, con Esc o con un clic fuori), e
+  // nemmeno la fine di una selezione di testo in un riquadro, per poter copiare i tag
+  if (e.type === "click" && (e.target.closest(".lidar-pick .tip") || (e.target.closest(".tip") && String(getSelection()).trim()))) return;
   if (e.type === "keydown") {
     if (e.key === "Escape") { el.classList.remove("open"); el.setAttribute("aria-expanded", "false"); return; }
     if (e.key !== "Enter" && e.key !== " ") return;
