@@ -9275,11 +9275,12 @@ const LIDAR_CHECKS = { height: ["height", "height_species", "too_slender", "too_
 const lidarNeed = p => WORLD || p.stump || currentIso.slice(0, 2).toUpperCase() !== "FR" ? []
   : LIDAR_KEYS.filter(k => !p[k] || before(measDate(p, k), AGE_CUT[1]) || LIDAR_CHECKS[k].some(i => String(p.issues || "").includes(`|${i}|`)));
 // indirizzo di Scopus: linea A–B di 40 m centrata sull'albero (nord-sud, o est-ovest con ew), banda di 30 m, mappa a
-// zoom 19 e punto selezionato sull'albero (sel: così Scopus mostra subito la data del volo, «Acquisition»)
+// zoom 19, punto selezionato sull'albero (sel: così Scopus mostra subito la data del volo, «Acquisition») e rideau=75:
+// la tendina tra la foto aerea (a sinistra) e il rilievo LiDAR (a destra) al 75% della larghezza, invece che a metà
 const scopusUrl = (pos, ew) => {
   const [lon, lat] = pos, dy = 20 / 111320, dx = dy / Math.cos(lat * Math.PI / 180), f = x => x.toFixed(6);
   const ab = ew ? `${f(lat)}/${f(lon - dx)}/${f(lat)}/${f(lon + dx)}` : `${f(lat + dy)}/${f(lon)}/${f(lat - dy)}/${f(lon)}`;
-  return `https://julesrumeau.github.io/Scopus/#map=19/${f(lat)}/${f(lon)}&profil=${ab}/30&sel=${f(lat)}/${f(lon)}`;
+  return `https://julesrumeau.github.io/Scopus/#map=19/${f(lat)}/${f(lon)}&profil=${ab}/30&sel=${f(lat)}/${f(lon)}&rideau=75`;
 };
 // 📏 (con txt: «📏 misura sul LiDAR») e il riquadro della misura k, aperto e chiuso da togglePop come quelli dei consigli
 function lidarPick(k, pos, txt) {
