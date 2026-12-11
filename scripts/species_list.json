@@ -1,5 +1,5 @@
 {
-"count": 938,
+"count": 953,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -2738,6 +2738,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q89177881"
 },
+"Morus acidosa": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q50844139"
+},
 "Morus alba": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -2993,6 +2998,11 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q806838"
 },
+"Pinus brutia": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q628329"
+},
 "Pinus bungeana": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -3138,6 +3148,16 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q368248"
 },
+"Pinus thunbergii": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q854884"
+},
+"Pinus uncinata": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q149548"
+},
 "Pinus wallichiana": {
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
@@ -3233,6 +3253,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q149319"
 },
+"Populus lasiocarpa": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1306148"
+},
 "Populus laurifolia": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3262,6 +3287,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q469576"
+},
+"Populus tristis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q10351624"
 },
 "Populus × berolinensis": {
 "leaf_cycle": "deciduous",
@@ -3357,6 +3387,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q161920"
+},
+"Prunus mume": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q157763"
 },
 "Prunus padus": {
 "leaf_cycle": "deciduous",
@@ -3983,6 +4018,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q899686"
 },
+"Quercus rhysophylla": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q6372036"
+},
 "Quercus robur": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -4088,6 +4128,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q3009812"
 },
+"Quercus × bimundorum": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15337489"
+},
 "Quercus × heterophylla": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -4117,6 +4162,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q15339942"
+},
+"Quercus × warei": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q7271352"
 },
 "Rhamnus cathartica": {
 "leaf_cycle": "deciduous",
@@ -4327,6 +4377,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q146198"
+},
+"Sorbus commixta": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1210209"
 },
 "Sorbus forrestii": {
 "leaf_cycle": "deciduous",
@@ -4663,6 +4718,21 @@
 "leaf_type": "needleleaved",
 "wikidata": "Q190510"
 },
+"Zanthoxylum americanum": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q3079244"
+},
+"Zanthoxylum caribaeum": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q3574776"
+},
+"Zanthoxylum piperitum": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q167881"
+},
 "Zelkova carpinifolia": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -4692,6 +4762,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q42688380"
+},
+"× Pyraria irregularis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q41550462"
 }
 }
 }
