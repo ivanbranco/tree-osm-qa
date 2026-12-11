@@ -20586,7 +20586,9 @@
 "heritage": [],
 "image": "",
 "mon": true,
-"osm": [],
+"osm": [
+"11272996291"
+],
 "taxa": [
 "Q146149"
 ],
@@ -104616,7 +104618,9 @@
 "osm": [
 "88894686"
 ],
-"taxa": [],
+"taxa": [
+"Q159165"
+],
 "taxon": false,
 "tree": true,
 "wp": {
@@ -110422,6 +110426,24 @@
 "wp": {
 "it": "https://it.wikipedia.org/wiki/Cedro_di_Montalenghe"
 }
+},
+"Q55742379": {
+"coords": [
+[
+7.626286,
+45.332283
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"taxa": [
+"Q2386378"
+],
+"taxon": false,
+"tree": true,
+"wp": {}
 },
 "Q55742382": {
 "coords": [
