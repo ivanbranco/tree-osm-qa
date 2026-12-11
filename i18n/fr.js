@@ -857,7 +857,11 @@ window.DENDROSM_I18N = {
     // TODO translate
     "why/inat_sex": "sex=* gives one sex and an iNaturalist observation of the tree, of the same species, has the annotation “Sex” with the other.",
     // TODO translate
-    "issue/inat_species": (os, k, name, ag, osm) => `iNaturalist ${k > 1 ? "observations" : "observation"} ${os}: ${name}${ag ? ` (agreeing identifications: ${k > 1 ? "up to " : ""}${ag})` : ""}; on OSM ${osm}`,
+    "issue/inat_species": (os, k, name, ag, osm, tot, on, sp) => { const w = n => n <= 10 ? NUM_EN[n] : String(n);
+        const who = k === 1 ? (tot > 1 ? `One observation out of ${w(tot)} (${os}) indicates` : `Observation ${os} indicates`)
+          : tot === k ? `${k === 2 ? "Both observations" : `All ${w(k)} observations`} (${os}) indicate`
+          : `${cap(w(k))}${tot ? ` out of ${w(tot)}` : ""} observations (${os}) indicate`;
+        return `${who} ${name}, but ${sp ? "OSM has" : "the genus on OSM is"} ${on}`; },
     // TODO translate
     "issue/inat_far": (obs, m) => `iNaturalist observation ${obs}: the coordinates are ${m} m from this tree`,
     // TODO translate
@@ -1305,4 +1309,12 @@ window.DENDROSM_I18N = {
     "gal/hd": size => `Load the 360° photo in high definition${size ? ` (${size})` : ""}`,
     // TODO translate
     "gal/hdOn": "High-definition photo",
+
+    // ---- Added in English on 2026-12-11 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "issueOpts/wikidata_ended": "wikidata item with an end date",
+    // TODO translate
+    "why/wikidata_ended": "The item of wikidata=* is a tree and on Wikidata it has a dissolution (P576), end (P582) or death (P570) date, even if “unknown value”. Not for stumps (natural=tree_stump).",
+    // TODO translate
+    "issue/wikidata_ended": (q, y) => `wikidata=${q}: on Wikidata the item has an end date (${y || "unknown"})`,
 };

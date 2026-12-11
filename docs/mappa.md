@@ -167,6 +167,8 @@ The address contains the region and the map position (`#region=lombardia&map=17.
 
 `#node=<id>` alone (e.g. `#node=13798129808`) also works: the page asks the OpenStreetMap API for the node's current position, opens the region that contains it and adds `region` to the address. Near a border the neighbouring regions are tried too. If the position is not available, or it is outside the regions on the map, a note under the count says so; if the node is not in the region's data, the map is centred on its position.
 
+`#map=…` without `region` and `node`, at zoom 10 or closer (where the regions are no longer drawn as clickable areas), opens the region with data at the centre of the map, keeping the position: this is what happens when going from the monumental trees map to the QA tool. At lower zoom levels the overview is shown and nothing is opened.
+
 `colors=1`, `xmas=1` and `martenitsa=1` are read when the page opens: they disappear from the address as soon as the map moves, but their effect stays until the page is reloaded. Changing `region`, `node` or `map` by hand in the address bar takes effect without reloading; changing `lang` reloads the page. On the monumental trees map `region` is not used.
 
 ### Wrong addresses

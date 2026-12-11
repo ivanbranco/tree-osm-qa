@@ -216,6 +216,11 @@ FIXTURES = {
         "Q910044": {"taxon": False, "tree": True, "image": ""},
         "Q910045": {"taxon": False, "tree": True, "image": "Oak_winter.jpg", "sphere": "", "cats": []},
         "Q910046": {"taxon": False, "tree": False, "image": "", "sphere": "", "cats": ["Category:Big oak"]},
+        # data di fine (wikidata_ended): albero morto nel 1923; albero con la data «sconosciuta»; elemento che non è un
+        # albero (una persona) con la data di morte
+        "Q910051": {"taxon": False, "tree": True, "end": "1923"},
+        "Q910052": {"taxon": False, "tree": True, "end": ""},
+        "Q910053": {"taxon": False, "tree": False, "end": "1890"},
     },
     # foto sferiche di Commons, categorie di Commons, Panoramax (360°, licenza) e Fotoshi (licenza), per hint_wd_*
     "COMMONS360": {"File:Oak 360.jpg": 1, "File:Oak winter.jpg": 0},
@@ -811,6 +816,11 @@ CASES = [
     ("wikidata_links_node: wikidata ha un altro valore", {**OAK, "wikidata": "Q910031"}, ["wikidata_links_node"], 9054),
     ("wikidata_links_node: non se wikidata è già l'elemento", {**OAK, "wikidata": "Q910032"}, [], 9054),
     ("wikidata_links_node: non per un nodo che nessun elemento indica", OAK, [], 9055),
+    # data di fine su Wikidata (FIXTURES["WD_ITEMS"] Q910051-Q910053)
+    ("wikidata_ended", {**OAK, "wikidata": "Q910051"}, ["wikidata_ended"]),
+    ("wikidata_ended: data sconosciuta", {**OAK, "wikidata": "Q910052"}, ["wikidata_ended"]),
+    ("wikidata_ended: non se l'elemento non è un albero", {**OAK, "wikidata": "Q910053"}, []),
+    ("wikidata_ended: non sui ceppi", {"natural": "tree_stump", "wikidata": "Q910051"}, []),
 
     # --- collegamenti ---
     ("link_format: wikidata", {"natural": "tree", "wikidata": "Quercus"}, ["link_format"]),
@@ -869,18 +879,16 @@ CASES = [
      None, "PL"),
     ("monument_denotation: ref:usop", {"natural": "tree", "ref:usop": "103456"}, ["monument_denotation"], None, "CZ"),
     ("ref:usop con natural_monument", {**MON, "ref:usop": "103456"}, [], None, "CZ"),
-    ("monument_denotation: ref:masaf su un ceppo", {"natural": "tree_stump", "ref:masaf": LISTED},
-     ["monument_denotation"]),
+    # mai sui ceppi, qualunque sia la fonte
+    ("monument_denotation: non per ref:masaf su un ceppo", {"natural": "tree_stump", "ref:masaf": LISTED}, []),
     ("monument_denotation: non per un ceppo con ref:masaf rimosso", {"natural": "tree_stump", "ref:masaf": REMOVED},
      []),
-    ("monument_denotation: ceppo con ref:masaf rimosso, nemmeno per Wikidata",
-     {"natural": "tree_stump", "ref:masaf": REMOVED, "wikidata": "Q910004"}, []),
-    ("monument_denotation: ceppo con un codice MASAF rimosso e uno iscritto",
-     {"natural": "tree_stump", "ref:masaf": f"{REMOVED};{LISTED}"}, ["monument_denotation"]),
+    ("monument_denotation: non per la tutela su Wikidata di un ceppo", {"natural": "tree_stump", "wikidata": "Q910004"},
+     []),
+    ("monument_denotation: non per ref:monumentaltrees su un ceppo",
+     {"natural": "tree_stump", "ref:monumentaltrees": "12345"}, []),
     ("monument_denotation: albero con ref:masaf rimosso", {"natural": "tree", "ref:masaf": REMOVED},
      ["monument_denotation", "masaf_removed"]),
-    ("monument_denotation: monument=tree su un ceppo con ref:masaf rimosso",
-     {"natural": "tree_stump", "ref:masaf": REMOVED, "monument": "tree"}, ["monument_denotation"]),
     ("monument_denotation: monumentaltrees.com",
      {"natural": "tree", "website": "https://www.monumentaltrees.com/en/ita/lazio/1/"}, ["monument_denotation"]),
     ("monument_denotation: tutela su Wikidata", {"natural": "tree", "wikidata": "Q910004"}, ["monument_denotation"]),
@@ -889,8 +897,7 @@ CASES = [
     ("monument_denotation: monument=tree", {"natural": "tree", "monument": "tree"}, ["monument_denotation"]),
     ("monument_denotation: monument=tree tra più valori", {"natural": "tree", "monument": "memorial;tree"},
      ["monument_denotation"]),
-    ("monument_denotation: monument=tree su un ceppo", {"natural": "tree_stump", "monument": "tree"},
-     ["monument_denotation"]),
+    ("monument_denotation: non per monument=tree su un ceppo", {"natural": "tree_stump", "monument": "tree"}, []),
     ("monument=tree con natural_monument", {**MON, "monument": "tree"}, []),
     ("monument_denotation: non per monument=memorial", {"natural": "tree", "monument": "memorial"}, []),
     ("monument_denotation: anche con monument=tree", {"natural": "tree", "monument": "tree", "ref:masaf": LISTED},
@@ -1561,6 +1568,18 @@ SP_CLEAN_CASES = [
     ("Insieme omogeneo di Fagus sylvatica L.", None),                            # resta altro oltre al nome
 ]
 
+# inat_species: quante osservazioni concordano con i tag (inat_ok, anche 0; FIXTURES["INAT"]["obs"]): (nome, tag,
+# atteso; None = la proprietà non c'è)
+INAT_OK_CASES = [
+    ("inat_ok: due concordi, una diversa", {**OAK, "ref:inaturalist.org": "22;21;31"}, 2),
+    ("inat_ok: nessuna concorde", {**OAK, "ref:inaturalist.org": "22"}, 0),
+    ("inat_ok: il solo genere non conferma species", {**OAK, "ref:inaturalist.org": "22;24"}, 0),
+    ("inat_ok: non senza inat_species", {**OAK, "ref:inaturalist.org": "21"}, None),
+    ("inat_ok: un sinonimo concorda", {**OAK, "ref:inaturalist.org": "22;23"}, 1),
+    ("inat_ok: con il solo genus contano genere e specie", {"natural": "tree", "genus": "Quercus",
+                                                            "ref:inaturalist.org": "25;24;21"}, 2),
+]
+
 # Correzione con JOSM di species_typo e species_author (sp_fix e i tag che mancano per la specie corretta, sp_fix_*):
 # (nome, tag, proprietà attese; None = la proprietà non c'è)
 SP_FIX_CASES = [
@@ -1758,6 +1777,8 @@ SP_FIX_CASES = [
      {"wd_redir_fix": "taxon:cultivar:wikidata|Q930001; Q920002|Q930002;Q920002"}),
     ("wikidata_deleted: la chiave e il QID", {"natural": "tree", "wikidata": "Q910012", "genus:wikidata": "Q920016"},
      {"wd_del": "wikidata=Q910012;genus:wikidata=Q920016"}),
+    ("wikidata_ended: il QID e l'anno", {**OAK, "wikidata": "Q910051"}, {"wd_end": "Q910051:1923"}),
+    ("wikidata_ended: anno vuoto se sconosciuto", {**OAK, "wikidata": "Q910052"}, {"wd_end": "Q910052:"}),
     ("species:wikidata di rango genere con genus:wikidata: nessuna proposta",
      {"natural": "tree", "species:wikidata": "Q920003", "genus:wikidata": "Q920005"}, {"wd_rank_g": None}),
     ("wikidata_tree_species: la specie dei tag per il messaggio", {"natural": "tree", "taxon": "Quercus robur",
@@ -1932,6 +1953,9 @@ def feature_failures():
         if bad := {k: props.get(k) for k, v in want.items() if props.get(k) != v}:
             out.append(f"FALLITO: {name}\n  tag:     {tags}\n  atteso:  {want}\n  uscito:  {bad}")
     ft.REGION_ISO, ft.COUNTRY = "IT", "IT"
+    for name, tags, want in INAT_OK_CASES:
+        if (got := ft.checks(dict(tags), POS)[1].get("inat_ok")) != want:
+            out.append(f"FALLITO: {name}\n  tag:     {tags}\n  atteso:  inat_ok={want}\n  uscito:  inat_ok={got}")
     for name, tags, want in SP_FIX_CASES:
         props = ft.checks(dict(tags), POS)[1]
         if bad := {k: props.get(k) for k, v in want.items() if props.get(k) != v}:
@@ -2106,6 +2130,8 @@ def feature_failures():
                ("palma con leaf_type=palm: niente lt né lts", not {"lt", "lts"} & set(palm_tagged)),
                ("palma fuori lista: lt=palm, niente lts né lgk=t", palm_nolist.get("lt") == "palm" and "lts" not in palm_nolist
                 and "t" not in palm_nolist.get("lgk", "")),
+               ("palma: genere da species (Cryosophila)", ft.to_feature(node(9032, {"natural": "tree",
+                "species": "Cryosophila kalbreyeri"}))["properties"].get("lt") == "palm"),
                # foglie stimate da taxon senza species né genus (leaf_tags); non con un genus diverso
                ("taxon specie: lt e lc dalla specie", (lambda q: q.get("lt") == "broadleaved" and q.get("lc") == "deciduous"
                 and "lg" not in q)(ft.to_feature(node(9013, {"natural": "tree", "taxon": "Quercus robur"}))["properties"])),

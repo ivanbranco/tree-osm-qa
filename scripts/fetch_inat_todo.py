@@ -30,12 +30,15 @@ regioni (slug o gruppi di scripts/regions.json, es. "italia"; default tutte): le
     python.exe -I scripts\\fetch_inat_todo.py
     python.exe -I scripts\\fetch_inat_todo.py --species magnolia-grandiflora piemonte
     python.exe -I scripts\\fetch_inat_todo.py --species ginkgo-biloba,magnolia-grandiflora --regions italia austria
-    python.exe -I scripts\\fetch_inat_todo.py --classes      (le classi, senza rete, poi le stelle)
+    python.exe -I scripts\\fetch_inat_todo.py --classes      (le classi, senza rete, poi le stelle; --no-stars: senza)
     python.exe -I scripts\\fetch_inat_todo.py --stars        (solo le stelle)
     python.exe -I scripts\\fetch_inat_todo.py --all          (solo i file di ?inat=all, senza rete)
+    python.exe -I scripts\\fetch_inat_todo.py --no-stars magnolia-grandiflora danimarca   (senza le stelle alla fine)
 
 Alla fine di ogni lancio riscrive anche i file di index.html?inat=all, data/inat/all/ (write_all(): le specie sommate
-senza punti, e i punti di ogni regione a parte), e data/inat/stars.json, le stelle blu della mappa (stars()).
+senza punti, e i punti di ogni regione a parte), e data/inat/stars.json, le stelle blu della mappa (stars()). Le stelle
+non dipendono dalle specie e dalle regioni scelte: si rifanno per tutte, leggendo tutte le regioni (un paio di minuti).
+Per una serie di lanci, uno per specie, conviene --no-stars a ogni lancio e un --stars alla fine.
 
 Ogni richiesta aspetta PAUSE s dopo la precedente: per una specie comune su tutte le regioni sono centinaia di richieste,
 quindi conviene lanciarlo per poche specie alla volta.
@@ -478,13 +481,16 @@ def main(argv):
     if argv == ["--all"]:       # solo i file di ?inat=all (data/inat/all/), senza rete
         write_all()
         return
-    if argv == ["--classes"]:   # le classi, senza rete, e le stelle: dopo l'aggiornamento di regioni già contate
-        recolor({p: json.loads((OUT / f"{p}.json").read_text(encoding="utf-8"))
-                 for p in INAT_SPECIES if (OUT / f"{p}.json").exists()})
+    if sorted(argv) in (["--classes"], ["--classes", "--no-stars"]):   # le classi, senza rete, e le stelle (non con
+        recolor({p: json.loads((OUT / f"{p}.json").read_text(encoding="utf-8"))   # --no-stars): dopo l'aggiornamento
+                 for p in INAT_SPECIES if (OUT / f"{p}.json").exists()})          # di regioni già contate
         write_all()
-        stars()
+        if "--no-stars" not in argv:
+            stars()
         return
-    species, names = args(argv)
+    # --no-stars: senza le stelle alla fine, per i lanci in serie (una specie per volta): poi una volta --stars
+    no_stars = "--no-stars" in argv
+    species, names = args([a for a in argv if a != "--no-stars"])
     regs = pick_regions(regions(), names)
     today = datetime.date.today().isoformat()
     done = {}   # specie contate: {scheda: (dati, regioni contate)}
@@ -539,7 +545,10 @@ def main(argv):
     # classi alla fine, per tutte le specie contate insieme: ogni regione si legge una volta sola
     recolor({p: d for p, (d, _) in done.items()}, {p: r for p, (_, r) in done.items()})
     write_all()   # i file di ?inat=all, dai file delle specie
-    stars()   # le stelle di tutte le specie, rifatte a ogni lancio (poche richieste)
+    if no_stars:
+        print("stelle non rifatte (--no-stars): alla fine della serie lanciare --stars")
+    else:
+        stars()   # le stelle di tutte le specie, rifatte a ogni lancio (poche richieste, ma si leggono tutte le regioni)
 
 
 if __name__ == "__main__":

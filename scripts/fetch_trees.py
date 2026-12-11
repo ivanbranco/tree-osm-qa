@@ -749,6 +749,11 @@ def store_items(batch, rows):
             e["tree"] = True
         if "osmn" in b and (n := b["osmn"]["value"].strip()).isdigit():   # P11693
             add(e["osm"], n)
+        if "end" in b:   # wikidata_ended: anno della data di fine, "" se il valore è «sconosciuto» (un nodo vuoto)
+            m = re.match(r"^(-?\d{4})-", b["end"]["value"])
+            y = m.group(1) if m else ""
+            if "end" not in e or (y and (not e["end"] or y < e["end"])):   # con più date, la più vecchia
+                e["end"] = y
     WD_ITEMS.update(found)
 
 
@@ -1041,9 +1046,12 @@ def update_wikidata_cache(elements):
     update_wd_nodes()    # se non sono partite prima: qui (una volta per esecuzione)
     if any("ref:masaf" in t for t in tags):   # check wikidata_masaf
         update_wd_masaf()
-    ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?sph ?ccat ?ccw ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon ?tr ?tcl ?osmn WHERE { "
+    ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?sph ?ccat ?ccw ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon ?tr ?tcl ?osmn ?end WHERE { "
                  "VALUES ?item { " + v + " } "
                  "OPTIONAL { ?item wdt:P11693 ?osmn } "   # OpenStreetMap node ID (hint_wd_nb, wikidata_other_node)
+                 # data di fine (wikidata_ended): scioglimento (P576), fine (P582) o morte (P570), solo dichiarazioni
+                 # dirette (non i qualificatori, per esempio la fine di una tutela); anche «valore sconosciuto»
+                 "OPTIONAL { ?item wdt:P576|wdt:P582|wdt:P570 ?end } "
                  # immagine sferica (P4640) e categoria di Commons (P373 o il collegamento a Commons): consigli
                  # hint_wd_img, hint_wd_win, hint_wd_sph (wikidata_photo_hints)
                  f"OPTIONAL {{ ?item {wd_prop('P4640')} ?sph }} OPTIONAL {{ ?item wdt:P373 ?ccat }} "
@@ -1478,6 +1486,16 @@ def hint_props(t, osm_id=None, pos=None):
         if str(out.get("hint_nm", "")).startswith("species|"):
             out.pop("hint_nm")
     return out
+
+
+def wikidata_ended(t):
+    """[(QID, anno)] degli elementi di wikidata=* che sono alberi (TREE_CLASSES o istanza di un taxon) e su Wikidata
+    hanno una data di fine: scioglimento (P576), fine (P582) o morte (P570). Anno "" se la data è «valore
+    sconosciuto». Mai sui ceppi (natural=tree_stump). Le voci della cache scritte prima, senza "end", non contano."""
+    if t.get("natural") == "tree_stump":
+        return []
+    return [(q, e["end"]) for q in qids(t, "wikidata")
+            if "end" in (e := WD_ITEMS.get(q, {})) and e.get("tree") and taxon_status(q) is not True]
 
 
 def wikidata_heritage(t):
@@ -2407,7 +2425,7 @@ def inat_by_name(rows):
 def inat_checks(t, pos, osm_id):
     """[(codice, proprietà)] dei check sulle osservazioni di iNaturalist dell'albero:
     inat_species: il taxon di un'osservazione non è la specie (o il genere) dei tag -> inat_sp: righe "nome|id;…|ag"
-    (inat_by_name; ag: identificazioni concordi);
+    (inat_by_name; ag: identificazioni concordi), inat_ok: quante osservazioni concordano con i tag (anche 0);
     inat_far: osservazione a più di INAT_MAX_DIST m dall'albero e oltre la sua accuratezza (non con la posizione
     oscurata) -> inat_far: righe "id|metri";
     inat_missing: osservazione di ref:inaturalist.org che l'API non restituisce -> inat_miss: "id;…";
@@ -2420,7 +2438,11 @@ def inat_checks(t, pos, osm_id):
         return []
     out = []
     if sp := inat_by_name([(i, rec) for i, rec, _, _, same in cmp if same is False]):
-        out.append(("inat_species", {"inat_sp": "\n".join(sp)}))
+        # inat_ok: quante osservazioni concordano con i tag, allo stesso livello (con species, solo quelle identificate
+        # alla specie: una identificata al solo genere non conferma la specie)
+        b = osm_taxon(t)[0]
+        ok = sum(1 for *_, tx, same in cmp if same and (tx[0] == "species" or not b))
+        out.append(("inat_species", {"inat_sp": "\n".join(sp), "inat_ok": ok}))   # anche 0: la pagina dà il totale
     far = []
     for i, rec, _, _, _ in cmp:
         if pos and rec.get("c") and not rec.get("x"):
@@ -2695,7 +2717,7 @@ serenoa adonidia veitchia ptychosperma raphia attalea bactris mauritia ceroxylon
 coccothrinax arenga licuala rhapidophyllum dictyosperma cyrtostachys hedyscepe phytelephas oenocarpus astrocaryum
 aiphanes calamus metroxylon nypa pseudophoenix carpentaria normanbya saribus kentia neodypsis chambeyronia geonoma
 socratea iriartea lodoicea medemia acoelorrhaphe acoelorraphe allagoptera lytocaryum beccariophoenix pinanga wallichia
-salacca erythea""".split())
+salacca erythea chelyocarpus cryosophila orania synechanthus""".split())
 # Piante che non sono palme ma ne hanno l'aspetto (cicadee, yucche, dracene, banani, felci arboree…): con
 # leaf_type=palm non sono segnalate da leaf_type_mismatch, ma non sono disegnate come palme
 PALM_LIKE_GENERA = frozenset("""yucca cordyline dracaena cycas zamia encephalartos dioon macrozamia musa ensete
@@ -3487,12 +3509,6 @@ def masaf_removed(t):
         if raw and (rm := MASAF_LIST.get(masaf_code(raw))):
             out.append((raw, rm[0], rm[1]))
     return out
-
-
-def masaf_all_removed(t):
-    """Vero se ref:masaf ha almeno un codice e l'elenco MASAF li dà tutti come rimossi (monument_denotation)."""
-    codes = [masaf_code(x) for x in str(t.get("ref:masaf", "")).split(";") if x.strip()]
-    return bool(codes) and all(MASAF_LIST.get(c) for c in codes)
 
 
 def wikidata_masaf(t):
@@ -5131,6 +5147,8 @@ def checks(t, pos, osm_id=None):
              wd_redir_fix="\n".join("|".join(x) for x in redirect_fixes(t)))
     if wdel:
         flag("wikidata_deleted", wd_del=";".join(f"{k}={q}" for k, q in wdel))
+    if we := wikidata_ended(t):   # wd_end: "QID:anno;…" (anno vuoto se sconosciuto)
+        flag("wikidata_ended", wd_end=";".join(f"{q}:{y}" for q, y in we))
     # dati di Wikidata (cache di update_wikidata_cache): valori "chiave=QID:valore" separati da ";"
     if rk := wikidata_rank_problems(t):
         # wd_rank_g: con un solo species:wikidata di rango genere, genus:wikidata assente e genus assente o lo stesso,
@@ -5186,18 +5204,14 @@ def checks(t, pos, osm_id=None):
     if cf := commons_far(t, pos):       # righe "metri|tipo|File:…" separate da "\n" (i nomi possono contenere ";")
         flag("commons_far", cm_far="\n".join(f"{m}|{k}|{f}" for f, m, k in cf))
     # un solo check per tutte le fonti monumentali, anche la tutela su Wikidata (P1435, wd_her_*): chiedono tutte
-    # la stessa correzione
-    # Su un ceppo i codici CRFOP non chiedono natural_monument (CRFOP_KEYS). Nemmeno le altre fonti (né la tutela su
-    # Wikidata) su un ceppo i cui codici ref:masaf l'elenco MASAF dà tutti come rimossi: l'albero non c'è più e non è
-    # più nell'elenco. Con un codice ancora iscritto l'errore resta
-    hr = wikidata_heritage(t)
+    # la stessa correzione. Mai sui ceppi (natural=tree_stump), qualunque sia la fonte
+    is_stump = t.get("natural") == "tree_stump"
+    hr = [] if is_stump else wikidata_heritage(t)
     src = monument_sources(t)
-    den_src = [s for s in src if s not in CRFOP_KEYS] if t.get("natural") == "tree_stump" else src
-    if t.get("natural") == "tree_stump" and masaf_all_removed(t):
-        den_src, hr = [], []
-    # monument=tree (anche tra più valori) è una fonte anche da solo, ceppi compresi: per il resto del tool vale come
+    den_src = [] if is_stump else src
+    # monument=tree (anche tra più valori) è una fonte anche da solo: per il resto del tool vale come
     # denotation=natural_monument (is_natural_monument, issue #95), ma l'errore resta finché manca il tag
-    if "tree" in [x.strip() for x in str(t.get("monument", "")).split(";")]:
+    if not is_stump and "tree" in [x.strip() for x in str(t.get("monument", "")).split(";")]:
         den_src = [*den_src, "monument=tree"]
     if (den_src or hr) and "natural_monument" not in [x.strip() for x in t.get("denotation", "").split(";")]:
         flag("monument_denotation", mon_src=";".join(den_src))

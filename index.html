@@ -827,7 +827,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 75 };
+const LANG_DONE = { fr: 74 };
 const LANG_MIN = 70, LANGS_HIDDEN = [];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -1336,6 +1336,7 @@ const I18N = {
       inat_sex: "sex diverso dall'annotazione su iNaturalist", inat_access: "access in contrasto con il luogo indicato su iNaturalist", wikidata_mismatch: "species:wikidata incoerente con la species",
       wikidata_not_taxon: "species/genus:wikidata non è un taxon", wikidata_is_taxon: "wikidata è un taxon",
       wikidata_redirect: "Elemento Wikidata reindirizzato", wikidata_deleted: "Elemento Wikidata cancellato",
+      wikidata_ended: "Elemento wikidata con una data di fine",
       wikidata_far: "Elemento wikidata a più di 1 km", wikidata_photo_far: "Foto dell'elemento wikidata a più di 500 m",
       wikidata_other_node: "Elemento wikidata collegato a un altro nodo", wikidata_links_node: "Elemento Wikidata che indica il nodo non in wikidata",
       wikidata_masaf: "Elemento Wikidata del codice MASAF non in wikidata",
@@ -1653,6 +1654,7 @@ const I18N = {
       wikidata_not_taxon: "Un taxon su Wikidata ha un nome scientifico (P225): questo elemento non ce l'ha.",
       wikidata_redirect: "Su Wikidata l'elemento è stato unito a un altro e il suo QID rimanda a quello (redirect). Vale per wikidata=* e per tutte le chiavi *:wikidata (species:wikidata, genus:wikidata, taxon:cultivar:wikidata…). «Sistema con JOSM» scrive il QID di destinazione.",
       wikidata_deleted: "L'elemento con questo QID è stato cancellato da Wikidata. Vale per wikidata=* e per tutte le chiavi *:wikidata.",
+      wikidata_ended: "L'elemento di wikidata=* è un albero e su Wikidata ha una data di scioglimento (P576), di fine (P582) o di morte (P570), anche se «valore sconosciuto». Non vale per i ceppi (natural=tree_stump).",
       wikidata_is_taxon: "wikidata=* collega l'elemento del singolo albero; la specie si collega con species:wikidata=*.",
       wikidata_far: "Le coordinate dell'elemento su Wikidata (P625) distano più di 1 km dall'albero.",
       wikidata_photo_far: "L'elemento su Wikidata non ha coordinate, ma la sua immagine (P18) ha coordinate su Commons, e distano più di 500 m dall'albero. Si usa la posizione del soggetto se il file la indica, altrimenti la posizione di scatto.",
@@ -1733,6 +1735,7 @@ const I18N = {
       wikidata_not_taxon: kv => `${kv} non è un taxon su Wikidata`,
       wikidata_redirect: (kv, to) => `${kv} su Wikidata rimanda a ${to}`,
       wikidata_deleted: kv => `${kv}: l'elemento è stato cancellato da Wikidata`,
+      wikidata_ended: (q, y) => `wikidata=${q}: su Wikidata l'elemento ha una data di fine (${y || "sconosciuta"})`,
       wikidata_is_taxon: q => `wikidata=${q} è un taxon: wikidata indica il singolo albero, la specie va in species:wikidata`,
       wikidata_far: (q, km) => `wikidata=${q}: le coordinate dell'elemento su Wikidata sono a ${km} km da questo albero`,
       wikidata_photo_far: (q, f, m, obj) => `wikidata=${q}: l'immagine dell'elemento (${f}) ha la ${obj ? "posizione del soggetto" : "posizione di scatto"} a ${m} m da questo albero`,
@@ -1756,7 +1759,12 @@ const I18N = {
       inat_field_number: (obs, id) => `Osservazione ${obs} di iNaturalist: nel campo «OpenStreetMap (OSM)» va il link https://www.openstreetmap.org/node/${id}, non solo ${id}`,
       // inat_sp, inat_far, inat_miss, inat_on, inat_sx (fetch_trees.py); osm: "species=…" o "genus=…"
       // os: i numeri, k: quante sono (con «e altre N» oltre INAT_SHOW)
-      inat_species: (os, k, name, ag, osm) => `${k > 1 ? "Osservazioni" : "Osservazione"} ${os} di iNaturalist: ${name}${ag ? ` (identificazioni concordi: ${k > 1 ? "fino a " : ""}${ag})` : ""}; su OSM ${osm}`,
+      // inat_species: tot = osservazioni confrontate (queste e quelle che concordano con i tag; null nei dati di prima
+      // di inat_ok), on: il valore su OSM, sp: species (altrimenti genus). ag e osm ("species=…") non più nel testo
+      inat_species: (os, k, name, ag, osm, tot, on, sp) => { const w = n => n <= 10 ? NUM_IT[n] : String(n);
+        const who = k === 1 ? (tot > 1 ? `Un'osservazione su ${w(tot)} (${os})` : `L'osservazione ${os}`)
+          : tot === k ? `Le ${w(k)} osservazioni (${os})` : `${cap(w(k))} osservazioni${tot ? ` su ${w(tot)}` : ""} (${os})`;
+        return `${who} ${k > 1 ? "indicano" : "indica"} ${name}, ma su OSM ${sp ? "è" : "il genere è"} ${on}`; },
       inat_far: (obs, m) => `Osservazione ${obs} di iNaturalist: le coordinate sono a ${m} m da questo albero`,
       inatFarMore: n => `Altre ${n} osservazioni di iNaturalist a più di 500 m`,
       inat_missing: obs => `ref:inaturalist.org=${obs}: osservazione non trovata su iNaturalist`,
@@ -2272,6 +2280,7 @@ const I18N = {
       inat_sex: "sex different from the annotation on iNaturalist", inat_access: "access inconsistent with the place on iNaturalist", wikidata_mismatch: "species:wikidata inconsistent with species",
       wikidata_not_taxon: "species/genus:wikidata is not a taxon", wikidata_is_taxon: "wikidata is a taxon",
       wikidata_redirect: "Wikidata item is a redirect", wikidata_deleted: "Wikidata item deleted",
+      wikidata_ended: "wikidata item with an end date",
       wikidata_far: "wikidata item more than 1 km away", wikidata_photo_far: "wikidata item photo more than 500 m away",
       wikidata_other_node: "wikidata item linked to another node", wikidata_links_node: "Wikidata item giving the node not in wikidata",
       wikidata_masaf: "Wikidata item of the MASAF code not in wikidata",
@@ -2573,6 +2582,7 @@ const I18N = {
       wikidata_not_taxon: "A taxon on Wikidata has a scientific name (P225): this item does not.",
       wikidata_redirect: "On Wikidata the item was merged into another one and its QID now points to it (redirect). Applies to wikidata=* and to every *:wikidata key (species:wikidata, genus:wikidata, taxon:cultivar:wikidata…). \"Fix with JOSM\" writes the target QID.",
       wikidata_deleted: "The item with this QID was deleted from Wikidata. Applies to wikidata=* and to every *:wikidata key.",
+      wikidata_ended: "The item of wikidata=* is a tree and on Wikidata it has a dissolution (P576), end (P582) or death (P570) date, even if “unknown value”. Not for stumps (natural=tree_stump).",
       wikidata_is_taxon: "wikidata=* links the item of the individual tree; the species is linked with species:wikidata=*.",
       wikidata_other_node: "The item of wikidata=* is a tree, no other node of the region has the same wikidata, and on Wikidata its “OpenStreetMap node ID” (P11693) gives another node, not this one.",
       wikidata_links_node: "A Wikidata item that is a tree gives this node in “OpenStreetMap node ID” (P11693), and on OSM wikidata is missing or has another value. No “Fix with JOSM”: Wikidata data is not copied to OSM without checking its legal status.",
@@ -2644,6 +2654,7 @@ const I18N = {
       wikidata_not_taxon: kv => `${kv} is not a taxon on Wikidata`,
       wikidata_redirect: (kv, to) => `${kv} redirects to ${to} on Wikidata`,
       wikidata_deleted: kv => `${kv}: the item was deleted from Wikidata`,
+      wikidata_ended: (q, y) => `wikidata=${q}: on Wikidata the item has an end date (${y || "unknown"})`,
       wikidata_is_taxon: q => `wikidata=${q} is a taxon: wikidata is for the individual tree, the species goes in species:wikidata`,
       wikidata_far: (q, km) => `wikidata=${q}: the coordinates of the Wikidata item are ${km} km from this tree`,
       wikidata_other_node: (q, ns) => `wikidata=${q}: on Wikidata the item has ${ns.length > 1 ? "nodes" : "node"} ${ns.join(", ")} as “OpenStreetMap node ID”, not this one`,
@@ -2660,7 +2671,11 @@ const I18N = {
       photo_shared: (tag, nodes, more) => `${tag}: the same photo is also on ${nodes.length + more > 1 ? "nodes" : "node"} ${nodes.join(", ")}${more ? ` and ${more} more` : ""}`,
       ref_shared: (tag, nodes, more) => `${tag} is also on ${nodes.length + more > 1 ? "nodes" : "node"} ${nodes.join(", ")}${more ? ` and ${more} more` : ""}`,
       inat_field_number: (obs, id) => `iNaturalist observation ${obs}: the field “OpenStreetMap (OSM)” needs the link https://www.openstreetmap.org/node/${id}, not just ${id}`,
-      inat_species: (os, k, name, ag, osm) => `iNaturalist ${k > 1 ? "observations" : "observation"} ${os}: ${name}${ag ? ` (agreeing identifications: ${k > 1 ? "up to " : ""}${ag})` : ""}; on OSM ${osm}`,
+      inat_species: (os, k, name, ag, osm, tot, on, sp) => { const w = n => n <= 10 ? NUM_EN[n] : String(n);
+        const who = k === 1 ? (tot > 1 ? `One observation out of ${w(tot)} (${os}) indicates` : `Observation ${os} indicates`)
+          : tot === k ? `${k === 2 ? "Both observations" : `All ${w(k)} observations`} (${os}) indicate`
+          : `${cap(w(k))}${tot ? ` out of ${w(tot)}` : ""} observations (${os}) indicate`;
+        return `${who} ${name}, but ${sp ? "OSM has" : "the genus on OSM is"} ${on}`; },
       inat_far: (obs, m) => `iNaturalist observation ${obs}: the coordinates are ${m} m from this tree`,
       inatFarMore: n => `${n} more iNaturalist observations more than 500 m away`,
       inat_missing: obs => `ref:inaturalist.org=${obs}: observation not found on iNaturalist`,
@@ -4721,7 +4736,7 @@ map.on("load", async () => {
       "species_unidentified", "species_truncated", "species_author", "species_parentheses", "species_genus_abbr", "species_lang_only", "taxon_lang_only", "lang_name_caps", "not_a_tree", "underscore", "multiple_values", "tag_in_value",
       "not_latin", "placeholder_value", "stump_taxon", "genus", "genus_lowercase", "genus_typo", "genus_family", "genus_common_name", "genus_mismatch", "name_taxon_missing", "name_taxon_mismatch", "species_lang_mismatch", "taxon_mismatch", "name_botanical"]],
     ["wikidata", ["wikidata_mismatch", "wikidata_name_mismatch", "wikidata_rank", "wikidata_not_taxon",
-      "wikidata_redirect", "wikidata_deleted", "wikidata_is_taxon", "wikipedia_is_taxon", "wikidata_tree_species", "wikidata_far", "wikidata_photo_far", "wikidata_other_node", "wikidata_links_node", "wikidata_masaf"]],
+      "wikidata_redirect", "wikidata_deleted", "wikidata_ended", "wikidata_is_taxon", "wikipedia_is_taxon", "wikidata_tree_species", "wikidata_far", "wikidata_photo_far", "wikidata_other_node", "wikidata_links_node", "wikidata_masaf"]],
     ["links", ["link_format", "broken_link", "website_wikipedia", "commons_far", "photo_shared", "ref_shared", "inat_field_number", "inat_species", "inat_far", "inat_missing", "inat_other_node", "inat_sex", "inat_access", "monument_denotation", "masaf_criteria", "masaf_removed", "masaf_unknown",
       "masaf_shared", "masaf_group_single", "register_country"]],
   ];
@@ -7411,6 +7426,17 @@ map.on("load", async () => {
   // openNodeAlone: il punto, poi spostato di 0,01° nelle 8 direzioni (confini semplificati; sulla costa il punto può
   // cadere appena fuori). Nessuna regione con dati: l'invito a chiedere la zona, se il punto è in una regione senza
   // dati o in una zona non coperta; in mare aperto niente.
+  // regioni con dati che contengono il punto pt ([lon, lat]), in ordine: quelle che contengono il punto, poi quelle che
+  // lo contengono spostato di 0,01° in una delle 8 direzioni (i confini sono semplificati di 0,005°, vedi
+  // update_boundaries.py: sulla costa il punto può cadere appena fuori). Senza le nazioni (g:…) e le zone senza dati.
+  const regionsAt = pt => {
+    const feats = boundaries ? boundaries.features.filter(f => idx[f.properties.key]) : [];
+    const D = 0.01, cands = [];
+    for (const [dx, dy] of [[0, 0], [D, 0], [-D, 0], [0, D], [0, -D], [D, D], [D, -D], [-D, D], [-D, -D]])
+      for (const f of feats)
+        if (!cands.includes(f.properties.key) && inGeometry([pt[0] + dx, pt[1] + dy], f.geometry)) cands.push(f.properties.key);
+    return cands;
+  };
   let geoSeq = 0;
   geoCtl.on("geolocate", async pos => {
     if (WORLD || !boundaries) return;
@@ -7418,13 +7444,7 @@ map.on("load", async () => {
     const inside = f => inGeometry(pt, f.geometry);
     const open = current && boundaries.features.find(f => f.properties.key === current);
     if (open && inside(open)) return;
-    const feats = boundaries.features.filter(f => idx[f.properties.key]);   // senza le nazioni (g:…) e le zone senza dati
-    const D = 0.01;
-    let slug = null;
-    for (const [dx, dy] of [[0, 0], [D, 0], [-D, 0], [0, D], [0, -D], [D, D], [D, -D], [-D, D], [-D, -D]]) {
-      const f = feats.find(x => inGeometry([pt[0] + dx, pt[1] + dy], x.geometry));
-      if (f) { slug = f.properties.key; break; }
-    }
+    const slug = regionsAt(pt)[0] || null;
     if (slug) {
       if (slug === current) return;
       closeCard(); hashSlug = slug;
@@ -7464,11 +7484,7 @@ map.on("load", async () => {
     if (seq !== nodeSeq || ls !== loadSeq) return;   // nel frattempo un altro nodo o un'altra regione scelta a mano
     if (!pt) { addNote(L.nodeNoPos(nodeLink(id))); return; }
     if (!view) map.jumpTo({ center: pt, zoom: 19 });
-    const feats = boundaries ? boundaries.features.filter(f => idx[f.properties.key]) : [];   // senza le nazioni (g:…)
-    const D = 0.01, cands = [];
-    for (const [dx, dy] of [[0, 0], [D, 0], [-D, 0], [0, D], [0, -D], [D, D], [D, -D], [-D, D], [-D, -D]])
-      for (const f of feats)
-        if (!cands.includes(f.properties.key) && inGeometry([pt[0] + dx, pt[1] + dy], f.geometry)) cands.push(f.properties.key);
+    const cands = regionsAt(pt);
     if (!cands.length) { addNote(L.nodeNoRegion(nodeLink(id))); return; }
     const load = async slug => {
       if (slug === current) return true;
@@ -7491,10 +7507,15 @@ map.on("load", async () => {
 
   // avvio dall'indirizzo: regione e, se c'è, posizione della mappa (altrimenti la vista della regione o d'insieme).
   // Mappa mondiale: si carica subito il suo unico file (la "regione" monumental di data/world/index.json).
-  const fromHash = WORLD ? MODE : hashParams().get("region"), startView = parseMapHash(hashParams().get("map"));
+  const startView = parseMapHash(hashParams().get("map"));
   if (startView) map.jumpTo(startView);
   // #node=<id>: la scheda dell'albero si apre appena la regione è caricata (senza "map", la vista lo centra)
   const nodeFromHash = Number(hashParams().get("node")) || null;
+  // solo #map (es. dalla mappa dei monumentali), senza regione né nodo, da ALL_Z in su (lì le zone cliccabili delle
+  // regioni non si vedono più): si carica la regione al centro della vista, se ce n'è una con dati
+  const regionArg = WORLD ? MODE : hashParams().get("region");
+  const fromHash = idx[regionArg] || WORLD || nodeFromHash || !startView || startView.zoom < ALL_Z ? regionArg
+    : regionsAt(startView.center)[0] || regionArg;
   if (idx[fromHash]) {
     if (!WORLD) hashSlug = fromHash;   // nelle mappe mondiali l'indirizzo non ha la regione
     // mappa mondiale: non si inquadrano tutti gli alberi (servirebbe uno zoom sotto il minimo), si parte dall'Europa
@@ -8054,6 +8075,8 @@ const issueBase = (i, p) => {
     // wd_redir: "chiave=QID:destinazione;…"; wd_del: "chiave=QID;…" (fetch_trees.py)
     case "wikidata_redirect": return wdParts(p.wd_redir).map(([k, q, to]) => T[i](`${k}=${q}`, to)).join("\n");
     case "wikidata_deleted": return String(p.wd_del || "").split(";").filter(Boolean).map(kv => T[i](kv)).join("\n");
+    // wd_end: "QID:anno;…", anno vuoto se su Wikidata è «valore sconosciuto» (fetch_trees.py)
+    case "wikidata_ended": return String(p.wd_end || "").split(";").filter(Boolean).map(x => T[i](...x.split(":"))).join("\n");
     // wd_rank, wd_name: "chiave=QID:valore;…" (la chiave contiene già ":"); wd_tree_sp: "QID:nome;…" (fetch_trees.py)
     // wd_rank_g: genere di species:wikidata di rango genere, da spostare in genus:wikidata (fetch_trees.py); genus si
     // aggiunge solo se mancano genus e species (con species il genere è già implicito)
@@ -8087,8 +8110,13 @@ const issueBase = (i, p) => {
     // "id|nodo;…", "id|sesso"; inat_miss: "id;…". Al massimo INAT_SHOW osservazioni per riga, e INAT_SHOW righe di inat_far
     case "inat_species": {
       const osm = p.species ? `species=${p.species}` : `genus=${p.genus}`;
-      return String(p.inat_sp || "").split("\n").filter(Boolean).map(r => { const [n, ids, ag] = r.split("|"), xs = ids.split(";");
-        return T[i](xs.slice(0, INAT_SHOW).join(", ") + (xs.length > INAT_SHOW ? L.hint.inatMore(xs.length - INAT_SHOW) : ""), xs.length, n, ag, osm); }).join("\n"); }
+      // tot: le osservazioni diverse di tutte le righe più inat_ok (quelle che concordano con i tag); senza inat_ok (dati
+      // di prima) non si sa e il messaggio non dà il totale
+      const rows = String(p.inat_sp || "").split("\n").filter(Boolean).map(r => r.split("|"));
+      const tot = p.inat_ok == null ? null : rows.reduce((s, [, ids]) => s + ids.split(";").length, Number(p.inat_ok));
+      return rows.map(([n, ids, ag]) => { const xs = ids.split(";");
+        return T[i](xs.slice(0, INAT_SHOW).join(", ") + (xs.length > INAT_SHOW ? L.hint.inatMore(xs.length - INAT_SHOW) : ""), xs.length, n, ag, osm,
+          tot, p.species || p.genus, !!p.species); }).join("\n"); }
     case "inat_far": { const rs = String(p.inat_far || "").split("\n").filter(Boolean);
       return [...rs.slice(0, INAT_SHOW).map(r => { const [o, m] = r.split("|"); return T[i](o, Number(m).toLocaleString(LOC)); }),
         ...(rs.length > INAT_SHOW ? [T.inatFarMore(rs.length - INAT_SHOW)] : [])].join("\n"); }
@@ -10362,6 +10390,10 @@ function inatHints(p) {
   ];
 }
 const INAT_SHOW = 5;   // osservazioni elencate nei messaggi e nei consigli su iNaturalist; le altre solo contate
+// numeri in lettere fino a dieci (messaggio inat_species) e iniziale maiuscola
+const NUM_IT = ["zero", "una", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"];
+const NUM_EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const ELEV_HINT = 1800;   // m: da qui in su, consiglio sugli alberi senza species=* (highNoSpecies)
 const SEQUOIA_NOTE = new Set(["IT", "FR", "BE", "LU", "CH", "MC", "GB", "IE", "US", "CA", "AU", "NZ"]);
 function hints(p, pos) {
