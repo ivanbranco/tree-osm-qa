@@ -31,6 +31,10 @@ import update_fotoshi_candidates as ufc   # noqa: E402
 
 POS = [12.0, 42.0]          # posizione degli alberi finti ([lon, lat])
 FAR = [13.0, 43.0]          # un punto a più di 100 km
+# foto di Panoramax finte (hint_wd_*): a 360°, scattata d'inverno con Licence Ouverte, non commerciale
+PANO_360 = "00000000-0000-4000-8000-000000000360"
+PANO_WIN = "00000000-0000-4000-8000-000000000001"
+PANO_NC = "00000000-0000-4000-8000-000000000002"
 COUNTRY = "IT"              # nazione della regione degli alberi finti, se il caso non ne indica un'altra
 REMOVED = "001/A001/RM/01"  # codice MASAF finto, rimosso dall'elenco
 LISTED = "002/A002/RM/02"   # codice MASAF finto, iscritto (albero singolo)
@@ -204,7 +208,23 @@ FIXTURES = {
         "Q910034": {"taxon": False, "tree": True},
         "Q910035": {"taxon": False, "tree": True, "osm": []},
         "Q910036": {"taxon": False, "tree": True, "osm": ["9052"]},   # anche questo usato da due nodi
+        # foto mancanti su Wikidata (hint_wd_img, hint_wd_win, hint_wd_sph): senza niente; con P18 e la categoria
+        # «Big oak»; senza P18 con la categoria; voce scritta prima di "sphere"; con P18 = la foto invernale; non albero
+        "Q910041": {"taxon": False, "tree": True, "image": "", "sphere": "", "cats": []},
+        "Q910042": {"taxon": False, "tree": True, "image": "Oak_summer.jpg", "sphere": "", "cats": ["Category:Big oak"]},
+        "Q910043": {"taxon": False, "tree": True, "image": "", "sphere": "", "cats": ["Category:Big oak"]},
+        "Q910044": {"taxon": False, "tree": True, "image": ""},
+        "Q910045": {"taxon": False, "tree": True, "image": "Oak_winter.jpg", "sphere": "", "cats": []},
+        "Q910046": {"taxon": False, "tree": False, "image": "", "sphere": "", "cats": ["Category:Big oak"]},
     },
+    # foto sferiche di Commons, categorie di Commons, Panoramax (360°, licenza) e Fotoshi (licenza), per hint_wd_*
+    "COMMONS360": {"File:Oak 360.jpg": 1, "File:Oak winter.jpg": 0},
+    "COMMONS_CATS": {"Category:Big oak": {"n": 5, "wn": [["File:Big oak snow.jpg", "2021-02-01"]], "ws": [],
+                                          "s": ["File:Big oak 360.jpg"], "d": "2026-12-11"}},
+    "PANORAMAX": {PANO_360: {"d": "2022-12-10", "l": "CC-BY-SA-4.0", "s": 1},
+                  PANO_WIN: {"d": "2023-01-05", "l": "etalab-2.0"}, PANO_NC: {"d": "2023-01-05", "l": "CC-BY-NC-4.0"}},
+    "FOTOSHI": {"fotoshiOpen01": {"author": "A", "license": "CC BY 4.0", "c": "2020-06-01"},
+                "fotoshiNC0001": {"author": "B", "license": "CC BY-NC 4.0", "c": "2020-01-10"}},
     # elementi-albero con P11693 per nodo (wikidata_links_node) e QID di wikidata=* usati da più nodi della regione
     "WD_NODES": {"9052": ["Q910032"], "9054": ["Q910032"]},
     "WD_USES": {"Q910035": 2, "Q910036": 2},
@@ -232,6 +252,8 @@ FIXTURES = {
         "commons:File:Missing tree.jpg": {"s": "missing", "d": "2026-01-01"},
         "geo:File:Far tree.jpg": {"c": [FAR[1], FAR[0], "camera"]},   # [lat, lon, tipo]
         "geo:File:Near tree.jpg": {"c": [POS[1], POS[0], "object"]},
+        "geo:File:Oak winter.jpg": {"c": [], "t": "2020-01-15"},     # scattata d'inverno (hint_wd_win)
+        "geo:File:Oak 360.jpg": {"c": [], "t": "2020-01-20"},        # sferica: non vale per P18 né P5252
     },
 }
 
@@ -1246,6 +1268,49 @@ HINT_CASES = [
     ("hint_wd_nb: non con la cache scritta prima di P11693", {**OAK, "wikidata": "Q910034"}, 9051, "hint_wd_nb", False),
     ("hint_wd_nb: non se più nodi della regione hanno il QID", {**OAK, "wikidata": "Q910035"}, 9051, "hint_wd_nb", False),
     ("hint_wd_nb: non senza id del nodo", {**OAK, "wikidata": "Q910031"}, None, "hint_wd_nb", False),
+    # foto che mancano all'elemento di Wikidata (wikidata_photo_hints)
+    ("hint_wd_img: file di Commons", {**OAK, "wikidata": "Q910041", "wikimedia_commons": "File:Oak winter.jpg"}, 9051,
+     "hint_wd_img", "Q910041|c|Oak winter.jpg"),
+    ("hint_wd_win: file di Commons scattato a gennaio", {**OAK, "wikidata": "Q910041", "wikimedia_commons": "File:Oak winter.jpg"},
+     9051, "hint_wd_win", "Q910041|c|Oak winter.jpg|2020-01-15"),
+    ("hint_wd_sph: non senza foto sferiche", {**OAK, "wikidata": "Q910041", "wikimedia_commons": "File:Oak winter.jpg"}, 9051,
+     "hint_wd_sph", False),
+    ("hint_wd_img: non con la sola foto sferica", {**OAK, "wikidata": "Q910041", "wikimedia_commons": "File:Oak 360.jpg"}, 9051,
+     "hint_wd_img", False),
+    ("hint_wd_win: non con la sola foto sferica", {**OAK, "wikidata": "Q910041", "wikimedia_commons": "File:Oak 360.jpg"}, 9051,
+     "hint_wd_win", False),
+    ("hint_wd_sph: file sferico di Commons", {**OAK, "wikidata": "Q910041", "wikimedia_commons": "File:Oak 360.jpg"}, 9051,
+     "hint_wd_sph", "Q910041|c|Oak 360.jpg"),
+    ("hint_wd_img: non se l'elemento ha P18", {**OAK, "wikidata": "Q910042"}, 9051, "hint_wd_img", False),
+    ("hint_wd_win: dalla categoria di Commons", {**OAK, "wikidata": "Q910042"}, 9051, "hint_wd_win",
+     "Q910042|c|Big oak snow.jpg|2021-02-01"),
+    ("hint_wd_sph: dalla categoria di Commons", {**OAK, "wikidata": "Q910042"}, 9051, "hint_wd_sph", "Q910042|c|Big oak 360.jpg"),
+    ("hint_wd_img: la categoria di Commons", {**OAK, "wikidata": "Q910043"}, 9051, "hint_wd_img", "Q910043|k|Category:Big oak|5"),
+    ("hint_wd_sph: non con la cache scritta prima di P4640", {**OAK, "wikidata": "Q910044", "panoramax": PANO_360}, 9051,
+     "hint_wd_sph", False),
+    ("hint_wd_win: non se la foto invernale è già P18", {**OAK, "wikidata": "Q910045", "wikimedia_commons": "File:Oak winter.jpg"},
+     9051, "hint_wd_win", False),
+    ("hint_wd_img: non se l'elemento non è un albero", {**OAK, "wikidata": "Q910046", "wikimedia_commons": "File:Oak winter.jpg"},
+     9051, "hint_wd_img", False),
+    ("hint_wd_img: Panoramax con Licence Ouverte", {**OAK, "wikidata": "Q910041", "panoramax": PANO_WIN}, 9051, "hint_wd_img",
+     f"Q910041|p|{PANO_WIN}"),
+    ("hint_wd_win: Panoramax scattata a gennaio", {**OAK, "wikidata": "Q910041", "panoramax": PANO_WIN}, 9051, "hint_wd_win",
+     f"Q910041|p|{PANO_WIN}|2023-01-05"),
+    ("hint_wd_img: prima il file di Commons", {**OAK, "wikidata": "Q910041", "panoramax": PANO_WIN,
+                                               "wikimedia_commons": "File:Oak winter.jpg"}, 9051, "hint_wd_img", "Q910041|c|Oak winter.jpg"),
+    ("hint_wd_img: non con Panoramax non commerciale", {**OAK, "wikidata": "Q910041", "panoramax": PANO_NC}, 9051, "hint_wd_img", False),
+    ("hint_wd_sph: Panoramax a 360°", {**OAK, "wikidata": "Q910041", "panoramax": PANO_360}, 9051, "hint_wd_sph",
+     f"Q910041|p|{PANO_360}"),
+    ("hint_wd_img: Fotoshi CC BY", {**OAK, "wikidata": "Q910041", "fotoshi:photo": "fotoshiOpen01"}, 9051, "hint_wd_img",
+     "Q910041|f|fotoshiOpen01"),
+    ("hint_wd_win: non con una foto di giugno", {**OAK, "wikidata": "Q910041", "fotoshi:photo": "fotoshiOpen01"}, 9051,
+     "hint_wd_win", False),
+    ("hint_wd_img: non con Fotoshi non commerciale", {**OAK, "wikidata": "Q910041", "fotoshi:photo": "fotoshiNC0001"}, 9051,
+     "hint_wd_img", False),
+    ("hint_wd_img: iNaturalist CC BY", {**OAK, "wikidata": "Q910041", "ref:inaturalist.org": "12"}, 9051, "hint_wd_img",
+     "Q910041|i|12:102.jpg"),
+    ("hint_wd_img: non con iNaturalist non commerciale", {**OAK, "wikidata": "Q910041", "ref:inaturalist.org": "11"}, 9051,
+     "hint_wd_img", False),
     # hint_sp: specie dall'elemento Wikidata dell'albero, solo se nessun altro tag propone una species
     ("hint_sp: Wikidata indica la specie", {"natural": "tree", "wikidata": "Q910003"}, None, "hint_sp", "Pinus pinea"),
     ("hint_sp: non con species:wikidata", {"natural": "tree", "wikidata": "Q910003", "species:wikidata": "Q920001"},

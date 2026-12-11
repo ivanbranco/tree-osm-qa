@@ -1217,6 +1217,14 @@ const I18N = {
       wdGenusOnly: g => `Su Wikidata questo albero ha solo il genere ${g}: lì si potrebbe precisare la specie, citando una fonte compatibile con la licenza di Wikidata.`,
       // hint_wd_nb (fetch_trees.py): qs = link agli elementi, già pronti
       wdNoNode: (qs, k) => `Su Wikidata ${k > 1 ? `gli elementi ${qs} non hanno` : `l'elemento ${qs} non ha`} «OpenStreetMap node ID» (P11693): lì si potrebbe aggiungere il numero di questo nodo.`,
+      // hint_wd_img, hint_wd_win, hint_wd_sph (fetch_trees.py): q = link all'elemento, f = link alla foto, c = link
+      // alla categoria (già pronti), src = sito della foto, d = giorno di scatto già scritto
+      wdPhotoWhat: { img: "un'immagine (P18)", win: "una veduta invernale (P5252)", sph: "un'immagine sferica (P4640)" },
+      wdNoPhoto: (q, what, rest) => `Su Wikidata l'elemento ${q} non ha ${what}: ${rest}`,
+      wdPhotoFile: f => `lì si potrebbe aggiungere la foto ${f} di Commons.`,
+      wdPhotoCat: (c, n) => n > 1 ? `lì si potrebbe aggiungere una delle ${n} foto della categoria ${c} di Commons.` : `lì si potrebbe aggiungere la foto della categoria ${c} di Commons.`,
+      wdPhotoUpload: (f, src) => `la foto ${f} di ${src} ha una licenza che Commons accetta: si potrebbe caricare su Commons e poi aggiungere lì.`,
+      wdPhotoTaken: d => ` (scattata il ${d})`,
       // osservazioni di iNaturalist (hint_inat_*, fetch_trees.py): HTML, o = link all'osservazione, n = nome già escapato
       // os: i numeri delle osservazioni (link), k: quante sono (inatObs)
       inatAg: (ag, k) => k > 1 ? ` (identificazioni concordi: fino a ${ag})` : ` (identificazioni concordi: ${ag})`,
@@ -2166,6 +2174,12 @@ const I18N = {
       wdSpecies: n => `On Wikidata this tree is a ${n}: species=${n} could be added after a survey`,
       wdGenusOnly: g => `On Wikidata this tree only has the genus ${g}: the species could be added there, citing a source compatible with the Wikidata licence.`,
       wdNoNode: (qs, k) => `On Wikidata ${k > 1 ? `the items ${qs} have` : `the item ${qs} has`} no “OpenStreetMap node ID” (P11693): the number of this node could be added there.`,
+      wdPhotoWhat: { img: "image (P18)", win: "winter view (P5252)", sph: "photosphere image (P4640)" },
+      wdNoPhoto: (q, what, rest) => `On Wikidata the item ${q} has no ${what}: ${rest}`,
+      wdPhotoFile: f => `the Commons photo ${f} could be added there.`,
+      wdPhotoCat: (c, n) => n > 1 ? `one of the ${n} photos in the Commons category ${c} could be added there.` : `the photo in the Commons category ${c} could be added there.`,
+      wdPhotoUpload: (f, src) => `the ${src} photo ${f} has a licence that Commons accepts: it could be uploaded to Commons and then added there.`,
+      wdPhotoTaken: d => ` (taken on ${d})`,
       inatAg: (ag, k) => k > 1 ? ` (agreeing identifications: up to ${ag})` : ` (agreeing identifications: ${ag})`,
       inatMore: n => ` and ${n} more`,
       inatCheck: "To be checked on the spot: the licence of iNaturalist data does not allow copying them to OSM.",
@@ -5498,7 +5512,8 @@ map.on("load", async () => {
     } catch (err) { alert(L.josmMulti.fail); }
     finally { josmBusy = false; }
   });
-  // tasto E («Expert», non scritto nella pagina): attorno agli alberi in vista con almeno un consiglio (ⓘ della scheda, hints) e
+  // tasto E («Expert», non scritto nella pagina): attorno agli alberi in vista con almeno un consiglio (ⓘ della scheda, hints;
+  // non quelli degli import) e
   // nessun errore, un anello rosso tratteggiato, per distinguerli dagli errori (cerchio rosso pieno). Da zoom ALL_Z,
   // dove ci sono tutti gli alberi; gli anelli si rifanno a ogni spostamento, grandi quanto la chioma (almeno 4 px) più
   // 3 px, al più HINT_CAP (i più vicini al centro). Segue il filtro di genus/specie; con un errore scelto nel menu
@@ -5510,9 +5525,12 @@ map.on("load", async () => {
     paint: { "line-color": "#fff", "line-width": 4, "line-opacity": 0.8 } });
   map.addLayer({ id: "hint-ring", type: "line", source: "hint-marks", minzoom: ALL_Z,
     paint: { "line-color": "#d00020", "line-width": 2, "line-dasharray": [2, 1.5] } });
-  // ha almeno un consiglio: calcolato una volta per albero (le proprietà sono nuove a ogni caricamento della regione)
+  // ha almeno un consiglio: calcolato una volta per albero (le proprietà sono nuove a ogni caricamento della regione).
+  // I consigli degli import (hint_imp_u, hint_imp_d) non contano: solo informativi, in una città importata
+  // accenderebbero l'anello su tutti gli alberi
   const hasHint = ft => { const p = ft.properties;
-    if (p._hn === undefined) p._hn = hints(p, ft.geometry.coordinates).length > 0;
+    if (p._hn === undefined)
+      p._hn = hints({ ...p, hint_imp_u: undefined, hint_imp_d: undefined }, ft.geometry.coordinates).length > 0;
     return p._hn; };
   const updateHintMarks = () => {
     const src = map.getSource("hint-marks");
@@ -8381,28 +8399,40 @@ const isWinter = lat => SEASON_FORCE ? SEASON_FORCE === "b" : inMonths(SEASONS_D
 // foto di Panoramax per la scheda (autore e licenza: fillPhoto)
 const panoInfo = pid => ({ src: `https://api.panoramax.xyz/api/pictures/${pid}/sd.jpg`, pano: pid,
   href: `https://api.panoramax.xyz/#focus=pic&pic=${pid}` });
-// foto di Panoramax a 360° (pano360, da fetch_trees.py): nella scheda si vedono come un rettangolo deformato, quindi
-// vengono dopo tutte le altre foto, anche il primo file di una categoria di Commons (issue #138)
+// foto a 360° di Panoramax (pano360) e di Commons (c360, nomi dei file), da fetch_trees.py: nella scheda si vedono
+// come un rettangolo deformato, quindi vengono dopo tutte le altre foto, anche il primo file di una categoria di
+// Commons (issue #138)
 const pano360Ids = p => String(p.pano360 || "").split(";").filter(Boolean);
-function imageInfo(p, pos) {
-  const c = p.wikimedia_commons;
-  if (c && /^File:/.test(c)) return { src: commonsFile(c.slice(5)), commons: c.slice(5) };
-  const s360 = pano360Ids(p), pid = panoramaxIds(p).find(x => !s360.includes(x));
+// imageInfo con all = true: anche con wikimedia_commons=Category:… dà la foto a 360°, se c'è (per pano360Fallback)
+function imageInfo(p, pos, all) {
+  const c = p.wikimedia_commons, s360 = pano360Ids(p), c360 = String(p.c360 || "").split(";").map(commonsName).filter(Boolean);
+  const later = [];   // foto a 360°, nell'ordine delle fonti
+  const commons = name => {
+    const i = { src: commonsFile(name), commons: name };
+    if (!c360.includes(commonsName(name))) return i;
+    later.push(i);
+    return null;
+  };
+  let r;
+  if (c && /^File:/.test(c) && (r = commons(c.slice(5)))) return r;
+  const pid = panoramaxIds(p).find(x => !s360.includes(x));
   if (pid) return panoInfo(pid);
+  later.push(...panoramaxIds(p).map(panoInfo));
   const fid = fotoshiId(p);
   if (fid) return { src: `https://cdn.fotoshi.com/thumbnails/${fid}.jpeg`, href: `https://www.fotoshi.com/photo/${fid}`, fs: true,
     author: p.fs_author || "", lic: p.fs_author ? p.fs_license || "" : "" };
   // image=File:… (il nome di un file di Commons, un solo valore): come wikimedia_commons
   const fm = /^\s*File:([^;]+?)\s*$/.exec(p.image || "");
-  if (fm) return { src: commonsFile(fm[1]), commons: fm[1] };
+  if (fm && (r = commons(fm[1]))) return r;
   // link di Google Foto: la foto (gp_img, lh3.googleusercontent.com senza dimensione) la legge fetch_trees.py dalla
   // pagina condivisa; al posto dei crediti il nome del servizio, con il link alla pagina. noref: Google la rifiuta
   // se la richiesta indica il sito di provenienza (referrer)
   // image con un link a Commons (pagina del file o file caricato): come wikimedia_commons
   const web = p.image && /^https?:\/\//.test(p.image) ? p.image : "";
   const m = /commons\.(?:m\.)?wikimedia\.org\/wiki\/(File:[^?#]+)/.exec(web) || /^https?:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^\/?#]+)/i.exec(web);
-  if (m) { let name = m[1]; try { name = decodeURIComponent(name); } catch (e) {} name = name.replace(/^File:/, ""); return { src: commonsFile(name), commons: name }; }
-  if (p.wd_img) { const w = p.wd_img_w && pos && isWinter(+pos[1]) ? p.wd_img_w : p.wd_img; return { src: commonsFile(w), commons: w }; }
+  if (m) { let name = m[1]; try { name = decodeURIComponent(name); } catch (e) {} name = name.replace(/^File:/, ""); if ((r = commons(name))) return r; }
+  // d'inverno prima la veduta invernale; se è a 360°, l'immagine
+  if (p.wd_img) for (const w of p.wd_img_w && pos && isWinter(+pos[1]) ? [p.wd_img_w, p.wd_img] : [p.wd_img]) if ((r = commons(w))) return r;
   // foto di un'osservazione di iNaturalist (inat_img = "<id della foto>.<estensione>", scelta da fetch_trees.py tra
   // ref:inaturalist.org e le osservazioni collegate al nodo, prima quelle con licenza aperta), solo con una licenza di
   // INAT_SHOWN, con autore e licenza; il credito porta all'osservazione
@@ -8413,12 +8443,11 @@ function imageInfo(p, pos) {
   // quando si apre (cat in card; se la categoria è vuota, la foto a 360°: pano360Fallback). Poi le foto a 360°.
   // image con l'indirizzo di un altro sito (anche Google Foto) non si mostra: la licenza non si conosce (photoLic); la
   // scheda ha solo il link (photoElsewhere)
-  if (/^Category:/.test(c || "")) return null;
-  const p360 = panoramaxIds(p)[0];
-  return p360 ? panoInfo(p360) : null;
+  if (/^Category:/.test(c || "") && !all) return null;
+  return later[0] || null;
 }
-// foto a 360° da mostrare se la categoria di Commons della scheda non ha file (vedi imageInfo)
-const pano360Fallback = p => /^Category:/.test(p.wikimedia_commons || "") ? panoramaxIds(p)[0] || "" : "";
+// foto a 360° da mostrare se la categoria di Commons della scheda non ha file (vedi imageInfo): { pano } o { commons }
+const pano360Fallback = (p, pos) => /^Category:/.test(p.wikimedia_commons || "") ? imageInfo(p, pos, true) : null;
 // Licenza delle foto di un albero (barra «Foto» di Completezza, issue #131): 2 = almeno una foto con licenza aperta
 // (Commons, anche con un link in image, Panoramax, Fotoshi, immagine di Wikidata, iNaturalist con inat_lic in
 // INAT_OPEN); 1 = solo image con l'indirizzo di un altro sito (licenza sconosciuta, anche Google Foto); 0 = solo una
@@ -8474,8 +8503,8 @@ async function fillPhoto(root) {
     if (box.dataset.cat) {
       const r = await fetch(`${COMMONS_API}&list=categorymembers&cmtype=file&cmlimit=1&cmtitle=${encodeURIComponent(box.dataset.cat)}`).then(r => r.json());
       const file = r.query.categorymembers[0], img = box.querySelector("img");
-      if (file) {
-        box.dataset.commons = file.title.replace(/^File:/, "");
+      if (file || box.dataset.c360) {   // categoria vuota: la foto di Commons a 360° (imageInfo), se c'è
+        box.dataset.commons = file ? file.title.replace(/^File:/, "") : box.dataset.c360;
         img.src = commonsFile(box.dataset.commons);
       } else if (box.dataset.p360) {   // categoria vuota: la foto di Panoramax a 360° (imageInfo)
         const i = panoInfo(box.dataset.p360);
@@ -8584,8 +8613,9 @@ function galStatic(p, img) {
   files.filter(Boolean).forEach(f => out.push(galCommonsItem(f)));
   panoramaxIds(p).forEach(id => out.push(galPanoItem(id)));
   if (fotoshiId(p)) out.push(galFotoshiItem(fotoshiId(p), p));
-  const list = galMerge([], out), s360 = pano360Ids(p);
-  list.forEach(x => { if (x.kind === "pano" && s360.includes(x.id)) x.s360 = 1; });   // foto a 360°: nel visore (galPano)
+  const list = galMerge([], out), s360 = pano360Ids(p), c360 = String(p.c360 || "").split(";").map(commonsName);
+  // foto a 360°: nel visore (galPano), quando galDetails ha letto la vista
+  list.forEach(x => { if (x.kind === "pano" ? s360.includes(x.id) : x.kind === "commons" && c360.includes(x.file)) x.s360 = 1; });
   return list;
 }
 // icona della galleria sulla foto della scheda (nascosta finché le foto sono meno di due)
@@ -8689,21 +8719,22 @@ const galSeason = (date, lat) => {
   if (lat < 0) m = (m + 5) % 12 + 1;
   return m === 12 || m <= 2 ? "winter" : m <= 5 ? "spring" : m <= 8 ? "summer" : "autumn";
 };
-// autori, licenze e date dei file di Commons (GAL_MAX per richiesta) e delle foto di Panoramax
+// autori, licenze e date dei file di Commons (GAL_MAX per richiesta) e delle foto di Panoramax; foto a 360° (s360, view)
 async function galDetails(t) {
   const jobs = [], cm = t.list.filter(x => x.kind === "commons" && !x.done), pm = t.list.filter(x => x.kind === "pano" && !x.done);
   for (let i = 0; i < cm.length; i += GAL_MAX) {
     const part = cm.slice(i, i + GAL_MAX);
-    jobs.push(fetch(`${COMMONS_API}&prop=imageinfo&iiprop=extmetadata&iiextmetadatalanguage=en`
+    jobs.push(fetch(`${COMMONS_API}&prop=imageinfo&iiprop=extmetadata|size&iiextmetadatalanguage=en`
       + `&iiextmetadatafilter=Artist|Attribution|LicenseShortName|DateTimeOriginal&titles=${encodeURIComponent(part.map(x => "File:" + x.file).join("|"))}`)
       .then(r => r.json()).then(r => {
         // titoli come li scrive Commons (prima lettera maiuscola…) -> come li abbiamo chiesti
         const asked = new Map((r.query?.normalized || []).map(n => [n.to, n.from]));
         for (const pg of r.query?.pages || []) {
           const x = part.find(x => "File:" + x.file === (asked.get(pg.title) || pg.title)) || part.find(x => "File:" + x.file === pg.title);
-          const md = pg.imageinfo?.[0]?.extmetadata;
+          const ii = pg.imageinfo?.[0], md = ii?.extmetadata;
           if (!x || !md) continue;
-          Object.assign(x, { author: creditName(md), lic: plain(md.LicenseShortName?.value), date: galDate(md.DateTimeOriginal?.value), done: 1 });
+          Object.assign(x, { author: creditName(md), lic: plain(md.LicenseShortName?.value), date: galDate(md.DateTimeOriginal?.value), done: 1,
+            w: ii.width, h: ii.height, bytes: ii.size });
         }
       }).catch(() => {}));
   }
@@ -8714,15 +8745,59 @@ async function galDetails(t) {
         if (!x) continue;
         const [author, lic] = panoCredit(f);
         Object.assign(x, { author, lic, date: galDate(f.properties?.datetime), done: 1 });
-        if (String(f.properties?.["pers:interior_orientation"]?.field_of_view) === "360") Object.assign(x, { s360: 1, view: panoView(f, t) });
+        if (String(f.properties?.["pers:interior_orientation"]?.field_of_view) === "360")
+          Object.assign(x, { s360: 1, view: { ...panoView(f, t), sd: x.src, hd: x.big } });
       }
     }).catch(() => {}));
   await Promise.all(jobs);
+  await gal360Commons(t, cm);
+}
+// Foto sferiche di Commons: i file larghi almeno il doppio dell'altezza (una foto sferica è 2:1, o più larga se è
+// tagliata in alto o in basso) con i metadati delle foto sferiche (XMP GPano, ProjectionType=equirectangular, che Commons
+// dà in commonmetadata) o con il template {{Pano360}}. Dai metadati: la parte della sfera coperta (CroppedArea…,
+// FullPano…), l'orientamento (PoseHeadingDegrees: la direzione del centro della foto) e il punto dello scatto (GPS)
+async function gal360Commons(t, cm) {
+  const cand = cm.filter(x => x.w && x.h && x.w >= 1.99 * x.h);
+  for (let i = 0; i < cand.length; i += GAL_MAX) {
+    const part = cand.slice(i, i + GAL_MAX);
+    try {
+      const r = await fetch(`${COMMONS_API}&prop=imageinfo|templates&iiprop=commonmetadata|url&iiurlwidth=2048&tltemplates=Template:Pano360&tllimit=max`
+        + `&titles=${encodeURIComponent(part.map(x => "File:" + x.file).join("|"))}`).then(r => r.json());
+      const asked = new Map((r.query?.normalized || []).map(n => [n.to, n.from]));
+      for (const pg of r.query?.pages || []) {
+        const x = part.find(x => "File:" + x.file === (asked.get(pg.title) || pg.title)), ii = pg.imageinfo?.[0];
+        if (!x || !ii) continue;
+        const m = Object.fromEntries((ii.commonmetadata || []).map(e => [e.name, e.value]));
+        if (m.ProjectionType !== "equirectangular" && !pg.templates?.length) continue;
+        x.s360 = 1;
+        x.view = commonsPanoView(m, x, ii, t);
+      }
+    } catch (e) {}
+  }
+}
+// vista iniziale di una foto sferica di Commons (m: i suoi metadati) verso l'albero t, come panoView; con le parti
+// della sfera per Pannellum: haov e vaov (gradi coperti in orizzontale e in verticale) e vOffset (altezza del centro
+// della foto sull'orizzonte). SD: la miniatura di Commons più vicina a 2048 px (Commons usa larghezze fisse: es. 3840);
+// HD: il file originale
+const noUtm = u => String(u || "").replace(/\?utm_.*$/, "");
+function commonsPanoView(m, x, ii, t) {
+  const n = k => Number(m[k]), fw = n("FullPanoWidthPixels") || x.w, fh = n("FullPanoHeightPixels") || fw / 2;
+  const cw = n("CroppedAreaImageWidthPixels") || x.w, ch = n("CroppedAreaImageHeightPixels") || x.h, top = n("CroppedAreaTopPixels") || 0;
+  const az = isFinite(n("PoseHeadingDegrees")) ? n("PoseHeadingDegrees") : 0;
+  const v = { yaw: 0, pitch: 10, hfov: 90, az, haov: Math.min(360, cw / fw * 360), vaov: Math.min(180, ch / fh * 180),
+    vOffset: 90 - (top + ch / 2) / fh * 180, sd: noUtm(ii.thumburl) || x.big, hd: noUtm(ii.url) || x.big, size: x.bytes || 0 };
+  const plat = n("GPSLatitude"), plon = n("GPSLongitude"), [lon, lat] = (t.pos || []).map(Number);
+  if (isFinite(plat) && isFinite(plon) && isFinite(lon) && "PoseHeadingDegrees" in m) {
+    const r = Math.PI / 180, dx = (lon - plon) * Math.cos(plat * r) * 111320, dy = (lat - plat) * 110540;
+    v.yaw = ((Math.atan2(dx, dy) / r - az) % 360 + 540) % 360 - 180;
+  }
+  return v;
 }
 // ---- Visore delle foto a 360° nella galleria (issue #138): Pannellum (MIT, ~20 kB compressi), caricato solo quando
 // si apre una foto a 360°. La vista iniziale guarda l'albero: dal riquadro disegnato su Panoramax attorno all'albero
 // (annotazione con osm=node/<id>), se c'è, altrimenti dalla direzione tra il punto della foto e l'albero, meno
-// l'orientamento della foto (view:azimuth)
+// l'orientamento della foto (view:azimuth; per Commons PoseHeadingDegrees, commonsPanoView). view: vista iniziale e
+// indirizzi della foto, sd e hd
 const PNLM = "https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.";
 const PNLM_SRI = { js: "sha384-ynERiwwVeRMDw4sOcewUSlt3GqiEr7HYphSk4Hh0iDivZBoXpRf7nC6ULoJ9mSxc",
   css: "sha384-r9OnhfpOsYbUcBsiA2HDe+U8gpr4hjc6k0a3ClCY7/U6QYh+MugK4+LiX0fHWFpH" };
@@ -8761,7 +8836,8 @@ async function galPano(it, at) {
   if (!box?.isConnected || galState?.key !== it.key) return;
   const v = it.view, w = at || v;
   galViewerStop();
-  galViewer = pannellum.viewer(box, { type: "equirectangular", panorama: it.hd ? it.big : it.src, autoLoad: true, crossOrigin: "anonymous",
+  galViewer = pannellum.viewer(box, { type: "equirectangular", panorama: it.hd ? v.hd : v.sd, autoLoad: true, crossOrigin: "anonymous",
+    haov: v.haov || 360, vaov: v.vaov || 180, vOffset: v.vOffset || 0,   // foto sferiche tagliate (Commons)
     yaw: w.yaw, pitch: w.pitch, hfov: w.hfov, minHfov: it.hd ? 15 : 30, maxHfov: 120, northOffset: v.az, compass: true,
     // ← → restano della galleria; schermo intero solo con la foto HD (la SD a tutto schermo è troppo sfocata)
     disableKeyboardCtrl: true, showFullscreenCtrl: !!it.hd,
@@ -8782,7 +8858,7 @@ function galPanoHd(b) {
     galPano(it, at);
   };
   img.onerror = () => { b.disabled = false; b.classList.remove("wait"); };
-  img.src = it.big;
+  img.src = it.view.hd;
 }
 const galMB = n => n ? (n / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 }) + " MB" : "";
 const galViewerStop = () => { try { galViewer?.destroy(); } catch (e) {} galViewer = null; };
@@ -9428,7 +9504,7 @@ function card(p, pos) {
   const img = imageInfo(p, pos);
   const cat = !img && /^Category:/.test(p.wikimedia_commons || "") ? commonsName(p.wikimedia_commons) : null;
   // foto con i crediti in sovrimpressione (riempiti subito, o da fillPhoto per Commons); se non si carica sparisce
-  const photo = img || cat ? `<div class="photo"${img?.commons ? ` data-commons="${esc(img.commons)}"` : ""}${img?.pano ? ` data-pano="${esc(img.pano)}"` : ""}${cat ? ` data-cat="${esc(cat)}"` : ""}${cat && pano360Fallback(p) ? ` data-p360="${esc(pano360Fallback(p))}"` : ""}>
+  const photo = img || cat ? `<div class="photo"${img?.commons ? ` data-commons="${esc(img.commons)}"` : ""}${img?.pano ? ` data-pano="${esc(img.pano)}"` : ""}${cat ? ` data-cat="${esc(cat)}"` : ""}${(f360 => f360?.pano ? ` data-p360="${esc(f360.pano)}"` : f360?.commons ? ` data-c360="${esc(f360.commons)}"` : "")(cat && pano360Fallback(p, pos))}>
       <img ${img ? `src="${esc(img.src)}"` : "hidden"}${img?.noref ? ' referrerpolicy="no-referrer"' : ""} alt="" loading="lazy" onerror="this.parentNode.remove()" onload="this.parentNode.classList.add('loaded')">
       <a class="credit" target="_blank" rel="noopener"${img?.href ? ` href="${esc(img.href)}"` : ""}${img?.author ? ` title="${esc(creditText(img.author, img.lic))}"` : ""}>${img?.fs && img.author ? FOTOSHI_ICON : img?.inat ? INAT_ICON : ""}${img?.author ? creditHtml(img.author, img.lic) : ""}</a>${galPick(p, pos, img)}</div>` : "";
   const genusIssue = !WORLD && ["genus", "genus_lowercase", "genus_common_name", "genus_typo", "genus_family", "genus_mismatch", "not_latin"].some(i => p.issues.includes(`|${i}|`))
@@ -10336,6 +10412,19 @@ function hints(p, pos) {
   // l'elemento di wikidata=* non ha P11693 «OpenStreetMap node ID» (hint_wd_nb = "QID;…", fetch_trees.py): la modifica è su Wikidata
   { const qs = String(p.hint_wd_nb || "").split(";").filter(Boolean);
     if (qs.length) out.push({ html: H.wdNoNode(qs.map(q => link(`https://www.wikidata.org/wiki/${q}`, q)).join(", "), qs.length) }); }
+  // l'elemento di wikidata=* non ha P18, P5252 o P4640 e l'albero ha una foto adatta (hint_wd_img, hint_wd_win,
+  // hint_wd_sph: righe "QID|tipo|foto[|giorno o numero]", fetch_trees.py, wikidata_photo_hints): la modifica è su Wikidata
+  for (const w of ["img", "win", "sph"])
+    for (const row of String(p["hint_wd_" + w] || "").split("\n").filter(Boolean)) {
+      const [q, kind, ref, extra] = row.split("|"), at = w === "win" && extra ? H.wdPhotoTaken(esc(galFmtDate(extra))) : "";
+      const src = { f: ["Fotoshi", `https://www.fotoshi.com/photo/${ref}`, ref],
+        i: ["iNaturalist", `https://www.inaturalist.org/observations/${String(ref).split(":")[0]}`, String(ref).split(":")[0]],
+        p: ["Panoramax", `https://api.panoramax.xyz/#focus=pic&pic=${ref}`, String(ref).slice(0, 8) + "…"] }[kind];
+      const rest = kind === "c" ? H.wdPhotoFile(link(`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(ref)}`, ref) + at)
+        : kind === "k" ? H.wdPhotoCat(link(`https://commons.wikimedia.org/wiki/Category:${encodeURIComponent(ref.replace(/^Category:/, ""))}`, ref.replace(/^Category:/, "")), +extra)
+        : src ? H.wdPhotoUpload(link(src[1], src[2]) + at, src[0]) : null;
+      if (q && rest) out.push({ html: H.wdNoPhoto(link(`https://www.wikidata.org/wiki/${q}`, q), esc(H.wdPhotoWhat[w]), rest) });
+    }
   // osservazioni di iNaturalist (hint_inat_sp, hint_inat_ifr, hint_inat_dead, hint_inat_sex: righe, fetch_trees.py).
   // Solo da leggere, senza correzione: la licenza di iNaturalist non permette di copiarne i dati su OSM
   for (const h of inatHints(p)) out.push({ html: `${h} ${esc(H.inatCheck)}` });

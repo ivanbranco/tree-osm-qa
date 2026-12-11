@@ -602,7 +602,8 @@ def access_class(v):
 #   etichetta en, QID] di P1435 "tutela"; le voci scritte prima hanno solo le etichette],"wp": {"it": url, "en": url} (voci di Wikipedia), "mt": id di monumentaltrees.com
 #   (P9704), "mon": true se è istanza diretta (P31) di "pianta monumentale" (Q811534), "tree": true se è un albero
 #   (TREE_CLASSES; le voci scritte prima non lo hanno), "osm": [id dei nodi di P11693 «OpenStreetMap node ID»; le voci
-#   scritte prima dell'8/12/2026 non lo hanno]}}
+#   scritte prima dell'8/12/2026 non lo hanno], "sphere": file dell'immagine sferica (P4640, "" se manca), "cats":
+#   ["Category:…" di P373 e del collegamento a Commons] (le voci scritte prima dell'11/12/2026 non hanno questi due)}}
 # data/wikidata_taxa.json, elementi di species:wikidata, genus:wikidata e delle specie di P10241: {"Q…": {"taxon": bool,
 #   "names": [P225 nome scientifico], "ranks": [QID di P105 rango], "it": etichetta, "en": etichetta (e le altre
 #   lingue di NAME_LANGS), "alias": {"it": [alias nell'ordine di Wikidata], "en": […], …}}}; ci sono anche le specie di species_list.json usate
@@ -716,7 +717,7 @@ def add(lst, v):
 
 def store_items(batch, rows):
     found = {q: {"taxon": False, "coords": [], "image": "", "taxa": [], "heritage": [], "wp": {}, "tree": False,
-                 "osm": []} for q in batch}
+                 "osm": [], "sphere": "", "cats": []} for q in batch}
     for b in rows:
         e = found[qid_of(b, "item")]
         e["taxon"] = e["taxon"] or "name" in b
@@ -726,6 +727,12 @@ def store_items(batch, rows):
             e["image"] = unquote(b["img"]["value"].rsplit("/", 1)[-1])
         if "wimg" in b and not e.get("winter"):   # veduta invernale (P5252)
             e["winter"] = unquote(b["wimg"]["value"].rsplit("/", 1)[-1])
+        if "sph" in b and not e["sphere"]:   # immagine sferica (P4640)
+            e["sphere"] = unquote(b["sph"]["value"].rsplit("/", 1)[-1])
+        if "ccat" in b and (c := b["ccat"]["value"].strip()):   # categoria di Commons (P373, senza «Category:»)
+            add(e["cats"], "Category:" + c.replace("_", " "))
+        if "ccw" in b and (c := unquote(b["ccw"]["value"].split("/wiki/", 1)[-1])).startswith("Category:"):
+            add(e["cats"], c.replace("_", " "))
         if "taxon" in b:
             add(e["taxa"], qid_of(b, "taxon"))
         if "her" in b:
@@ -1034,9 +1041,13 @@ def update_wikidata_cache(elements):
     update_wd_nodes()    # se non sono partite prima: qui (una volta per esecuzione)
     if any("ref:masaf" in t for t in tags):   # check wikidata_masaf
         update_wd_masaf()
-    ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon ?tr ?tcl ?osmn WHERE { "
+    ask_wikidata(todo_items, lambda v: "SELECT ?item ?name ?coord ?img ?wimg ?sph ?ccat ?ccw ?taxon ?her ?herIt ?herEn ?wpit ?wpen ?mt ?mon ?tr ?tcl ?osmn WHERE { "
                  "VALUES ?item { " + v + " } "
                  "OPTIONAL { ?item wdt:P11693 ?osmn } "   # OpenStreetMap node ID (hint_wd_nb, wikidata_other_node)
+                 # immagine sferica (P4640) e categoria di Commons (P373 o il collegamento a Commons): consigli
+                 # hint_wd_img, hint_wd_win, hint_wd_sph (wikidata_photo_hints)
+                 f"OPTIONAL {{ ?item {wd_prop('P4640')} ?sph }} OPTIONAL {{ ?item wdt:P373 ?ccat }} "
+                 "OPTIONAL { ?ccw schema:about ?item ; schema:isPartOf <https://commons.wikimedia.org/> } "
                  # monumentali: id di monumentaltrees.com (P9704) e "istanza di" (solo diretta) pianta monumentale
                  "OPTIONAL { ?item wdt:P9704 ?mt } OPTIONAL { ?item wdt:P31 ?mon FILTER(?mon = wd:Q811534) } "
                  # albero (TREE_CLASSES, o istanza di un taxon). Le sottoclassi si risalgono dall'elemento: scritto
@@ -1340,7 +1351,9 @@ def hint_props(t, osm_id=None, pos=None):
     (inat_hints);
     hint_wd_nb: l'elemento di wikidata=* è un albero, nella regione solo questo nodo lo ha, e su Wikidata non ha P11693
     («OpenStreetMap node ID», wikidata_node_links) -> "QID;…". Se P11693 indica altri nodi è il check
-    wikidata_other_node."""
+    wikidata_other_node;
+    hint_wd_img, hint_wd_win, hint_wd_sph: l'elemento di wikidata=* è un albero e non ha l'immagine (P18), la veduta
+    invernale (P5252) o l'immagine sferica (P4640), e l'albero ha una foto adatta (wikidata_photo_hints)."""
     out = {}
     if infra := species_infra(str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()):
         only_genus = len(name_words(infra[0])) == 1
@@ -1418,6 +1431,8 @@ def hint_props(t, osm_id=None, pos=None):
     # l'elemento di wikidata=* non ha P11693: la modifica è su Wikidata
     if nb := [q for q, ns in wikidata_node_links(t, osm_id)[0] if not ns]:
         out["hint_wd_nb"] = ";".join(nb)
+    # l'elemento di wikidata=* non ha P18, P5252 o P4640 e l'albero ha una foto adatta: la modifica è su Wikidata
+    out.update(wikidata_photo_hints(t, osm_id, pos))
     # elemento Wikidata della voce di species:wikipedia, se è una specie (un taxon non di rango genere o superiore)
     wq = wikipedia_qid(t) if t.get("species:wikipedia") else None
     if wq and (taxon_status(wq) is not True or rank_problem("species:wikidata", wq)):
@@ -1808,7 +1823,8 @@ def update_fotoshi_dates(elements):
 # scheda mostra solo se l'albero non ha altre foto (issue #138; pano360 in to_feature). Dalla ricerca dell'API
 # (properties.datetimetz, l'ora del luogo, o datetime; 360° = pers:interior_orientation.field_of_view 360), fino a
 # PANORAMAX_BATCH foto per richiesta. Resta in data/panoramax.json ({"<uuid>": {"d": "AAAA-MM-GG" o "" se l'API non la
-# dà o non trova la foto, "s": 1 se è a 360°}}), letto una volta sola. Le voci di prima (solo il giorno, una stringa) si
+# dà o non trova la foto, "s": 1 se è a 360°, "l": licenza (properties.license, es. "CC-BY-SA-4.0"; per i consigli
+# hint_wd_*)}}), letto una volta sola. Le voci di prima (solo il giorno, una stringa) si
 # rileggono, per sapere se sono a 360°
 PANORAMAX_FILE = DATA / "panoramax.json"
 PANORAMAX = load_json(PANORAMAX_FILE)
@@ -1828,10 +1844,70 @@ def panoramax_360(i):
     return isinstance(v, dict) and bool(v.get("s"))
 
 
+# Foto sferiche (360°) di Commons tra le foto che la scheda può mostrare (card_commons_files): come quelle di
+# Panoramax, la scheda le sceglie solo se l'albero non ha altre foto (c360 in to_feature, issue #138). Sferica = larga
+# almeno il doppio dell'altezza (2:1, o più larga se tagliata in alto o in basso) e con i metadati delle foto sferiche
+# (XMP GPano, ProjectionType=equirectangular, nel commonmetadata dell'API) o con il template {{Pano360}}, come
+# gal360Commons in index.html. Resta in data/commons360.json ({"File:…": 1 se sferica, 0 altrimenti o se il file
+# non c'è}), letto una volta sola
+COMMONS360_FILE = DATA / "commons360.json"
+COMMONS360 = load_json(COMMONS360_FILE)
+
+
+def card_commons_files(t):
+    """File di Commons che la scheda può mostrare come sua foto (imageInfo in index.html): wikimedia_commons=File:…,
+    image con un file di Commons, l'immagine (P18) e la veduta invernale (P5252) dell'elemento di wikidata=*;
+    titoli "File:…" con gli spazi."""
+    out = commons_photo_files(t)
+    out += ["File:" + f.replace("_", " ") for f in (wikidata_image(t), wikidata_image(t, "winter")) if f]
+    return list(dict.fromkeys(out))
+
+
+def update_commons360_cache(elements):
+    """Legge quali file di card_commons_files non ancora in cache sono foto sferiche; aggiorna e salva
+    data/commons360.json. Prima larghezza, altezza e {{Pano360}} di tutti, poi i metadati solo dei file larghi."""
+    files = sorted({f for el in elements for f in card_commons_files(el.get("tags", {}))} - COMMONS360.keys())
+    done = 0
+    for batch in title_batches(files):
+        try:
+            got = {}
+            for step in ("size", "meta"):
+                ask = [f for f in batch if step == "size" or got.get(f) == "wide"]
+                if not ask:
+                    break
+                params = {"action": "query", "titles": "|".join(ask), "format": "json", "formatversion": 2, "prop": "imageinfo"}
+                params.update({"iiprop": "size", "prop": "imageinfo|templates", "tltemplates": "Template:Pano360",
+                               "tllimit": "max"} if step == "size" else {"iiprop": "commonmetadata"})
+                r = requests.get(COMMONS_API, headers=HEADERS, timeout=60, params=params)
+                r.raise_for_status()
+                q = r.json()["query"]
+                back = {n["to"]: n["from"] for n in q.get("normalized", [])}
+                for pg in q.get("pages", []):
+                    f, ii = back.get(pg["title"], pg["title"]), (pg.get("imageinfo") or [{}])[0]
+                    if step == "size":
+                        wide = (ii.get("width") or 0) >= 1.99 * (ii.get("height") or 1e9)
+                        got[f] = 1 if wide and pg.get("templates") else "wide" if wide else 0
+                    elif any(m.get("name") == "ProjectionType" and m.get("value") == "equirectangular"
+                             for m in ii.get("commonmetadata") or []):
+                        got[f] = 1
+                time.sleep(URL_PAUSE)
+        except Exception as e:
+            warn(f"Commons non risponde ({str(e)[:150]}): {len(files) - done} file restano da controllare (360°)")
+            break
+        for f in batch:
+            COMMONS360[f] = 1 if got.get(f) == 1 else 0
+        done += len(batch)
+    if done:
+        print(f" Commons: controllati {done} file (foto a 360°: {sum(1 for f in files[:done] if COMMONS360[f])})")
+        COMMONS360_FILE.write_text("{\n" + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}: {v}" for k, v in sorted(COMMONS360.items()))
+                                   + "\n}\n", encoding="utf-8")
+
+
 def update_panoramax_cache(elements):
-    """Legge giorno di scatto e 360° delle foto di Panoramax non ancora in cache; aggiorna e salva data/panoramax.json."""
+    """Legge giorno di scatto, 360° e licenza delle foto di Panoramax non ancora in cache; aggiorna e salva
+    data/panoramax.json. Le voci scritte prima della licenza ("l") si rileggono."""
     ids = sorted(i for i in {i for el in elements for i in panoramax_ids(el.get("tags", {}))}
-                 if not isinstance(PANORAMAX.get(i), dict))
+                 if not isinstance(PANORAMAX.get(i), dict) or "l" not in PANORAMAX[i])
     done = 0
     for k in range(0, len(ids), PANORAMAX_BATCH):
         batch = ids[k:k + PANORAMAX_BATCH]
@@ -1841,7 +1917,7 @@ def update_panoramax_cache(elements):
             got = {}
             for f in r.json().get("features") or []:
                 p = f.get("properties") or {}
-                rec = {"d": photo_day(p.get("datetimetz") or p.get("datetime"))}
+                rec = {"d": photo_day(p.get("datetimetz") or p.get("datetime")), "l": str(p.get("license") or "")}
                 if str((p.get("pers:interior_orientation") or {}).get("field_of_view")) == "360":
                     rec["s"] = 1
                 got[str(f.get("id") or "").lower()] = rec
@@ -1849,13 +1925,112 @@ def update_panoramax_cache(elements):
             warn(f"Panoramax non risponde ({str(e)[:120]}): {len(ids) - k} foto restano da leggere")
             break
         for i in batch:
-            PANORAMAX[i] = got.get(i, {"d": ""})
+            PANORAMAX[i] = got.get(i, {"d": "", "l": ""})
         done += len(batch)
         time.sleep(URL_PAUSE)
     if done:
-        print(f" Panoramax: giorno di scatto e 360° letti per {done} foto")
+        print(f" Panoramax: giorno di scatto, 360° e licenza letti per {done} foto")
         PANORAMAX_FILE.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, sort_keys=True)}"
                                                     for k, v in sorted(PANORAMAX.items())) + "\n}\n", encoding="utf-8")
+
+
+# Categorie di Commons degli alberi (wikimedia_commons=Category:… e P373 o collegamento a Commons dell'elemento di
+# wikidata=*), per i consigli hint_wd_img, hint_wd_win e hint_wd_sph (wikidata_photo_hints): quante foto hanno, quali
+# sono state scattate d'inverno e quali sono sferiche (come in update_commons360_cache). Resta in
+# data/commons_cats.json ({"Category:…": {"n": foto contate (al massimo CAT_FILES_MAX), "wn": [[file, giorno]] scattate
+# da dicembre a febbraio, "ws": da giugno ad agosto (l'inverno a sud dell'equatore), "s": [file sferici] (al massimo
+# CAT_KEEP per lista, senza i file sferici in "wn" e "ws"), "d": giorno della lettura}}). Si rilegge dopo
+# CAT_RECHECK_DAYS giorni; al massimo CAT_RUN_MAX categorie per aggiornamento, prima quelle mai lette
+COMMONS_CATS_FILE = DATA / "commons_cats.json"
+COMMONS_CATS = load_json(COMMONS_CATS_FILE)
+CAT_RECHECK_DAYS = 90
+CAT_RUN_MAX = 200
+CAT_FILES_MAX = 500
+CAT_PAGE = 100
+CAT_KEEP = 3
+PHOTO_EXT = re.compile(r"\.(jpe?g|png|tiff?|webp)$", re.I)
+
+
+def equirect_files(files):
+    """File di Commons (titoli "File:…") con i metadati delle foto sferiche (ProjectionType=equirectangular)."""
+    out = set()
+    for batch in title_batches(files):
+        r = requests.get(COMMONS_API, headers=HEADERS, timeout=60, params={
+            "action": "query", "titles": "|".join(batch), "prop": "imageinfo", "iiprop": "commonmetadata",
+            "format": "json", "formatversion": 2})
+        r.raise_for_status()
+        q = r.json()["query"]
+        back = {n["to"]: n["from"] for n in q.get("normalized", [])}
+        for pg in q.get("pages", []):
+            if any(m.get("name") == "ProjectionType" and m.get("value") == "equirectangular"
+                   for m in ((pg.get("imageinfo") or [{}])[0].get("commonmetadata") or [])):
+                out.add(back.get(pg["title"], pg["title"]))
+        time.sleep(URL_PAUSE)
+    return out
+
+
+def tree_commons_cats(t):
+    """Categorie di Commons dell'albero: wikimedia_commons=Category:… e quelle degli elementi di wikidata=* che sono
+    un albero (non un taxon: la categoria sarebbe della specie)."""
+    out = [" ".join(unquote(x.strip()).replace("_", " ").split())
+           for x in str(t.get("wikimedia_commons") or "").split(";") if x.strip().startswith("Category:")]
+    for q in qids(t, "wikidata"):
+        if (e := WD_ITEMS.get(q, {})).get("tree") and taxon_status(q) is not True:
+            out += e.get("cats", [])
+    return list(dict.fromkeys(out))
+
+
+def read_commons_cat(cat):
+    """Voce di data/commons_cats.json per una categoria (vedi COMMONS_CATS_FILE), senza "d"."""
+    pages, cont, asks = {}, {}, 0
+    while asks < CAT_FILES_MAX // CAT_PAGE * 2:   # anche le pagine che continuano solo imageinfo o templates
+        r = requests.get(COMMONS_API, headers=HEADERS, timeout=60, params={
+            "action": "query", "generator": "categorymembers", "gcmtitle": cat, "gcmtype": "file",
+            "gcmlimit": CAT_PAGE, "prop": "imageinfo|templates", "iiprop": "size|extmetadata",
+            "iiextmetadatafilter": "DateTimeOriginal", "uselang": "en", "tltemplates": "Template:Pano360",
+            "tllimit": "max", "format": "json", "formatversion": 2, **cont})
+        r.raise_for_status()
+        js, asks = r.json(), asks + 1
+        for pg in (js.get("query") or {}).get("pages", []):
+            x = pages.setdefault(pg["title"], {})
+            if ii := (pg.get("imageinfo") or [None])[0]:
+                x["wide"] = (ii.get("width") or 0) >= 1.99 * (ii.get("height") or 1e9)
+                x["day"] = photo_day(((ii.get("extmetadata") or {}).get("DateTimeOriginal") or {}).get("value"))
+            if pg.get("templates"):
+                x["pano"] = True
+        time.sleep(URL_PAUSE)
+        if "continue" not in js or len(pages) >= CAT_FILES_MAX:
+            break
+        cont = js["continue"]
+    photos = {f: x for f, x in list(pages.items())[:CAT_FILES_MAX] if PHOTO_EXT.search(f)}
+    wide = [f for f, x in photos.items() if x.get("wide") and not x.get("pano")][:CAT_KEEP * 3]
+    sphere = {f for f, x in photos.items() if x.get("wide") and x.get("pano")} | (equirect_files(wide) if wide else set())
+    month = lambda x: int(x["day"][5:7]) if x.get("day") else 0
+    flat = sorted((x["day"], f) for f, x in photos.items() if f not in sphere and x.get("day"))
+    return {"n": len(photos), "wn": [[f, d] for d, f in flat if month(photos[f]) in (12, 1, 2)][-CAT_KEEP:],
+            "ws": [[f, d] for d, f in flat if month(photos[f]) in (6, 7, 8)][-CAT_KEEP:], "s": sorted(sphere)[:CAT_KEEP]}
+
+
+def update_commons_cats(elements):
+    """Legge le categorie di Commons degli alberi (tree_commons_cats) mai lette o lette da CAT_RECHECK_DAYS giorni, al
+    massimo CAT_RUN_MAX; aggiorna e salva data/commons_cats.json."""
+    today = datetime.date.today()
+    age = lambda c: (today - datetime.date.fromisoformat(COMMONS_CATS[c]["d"])).days if c in COMMONS_CATS else 10 ** 6
+    cats = sorted({c for el in elements for c in tree_commons_cats(el.get("tags", {}))}, key=lambda c: -age(c))
+    todo = [c for c in cats if age(c) >= CAT_RECHECK_DAYS]
+    done = 0
+    for cat in todo[:CAT_RUN_MAX]:
+        try:
+            COMMONS_CATS[cat] = {**read_commons_cat(cat), "d": today.isoformat()}
+        except Exception as e:
+            warn(f"Commons non risponde ({str(e)[:150]}): {len(todo) - done} categorie restano da leggere")
+            break
+        done += 1
+    if done:
+        left = len(todo) - done
+        print(f" Commons: lette {done} categorie degli alberi" + (f" ({left} rimandate al prossimo aggiornamento)" if left else ""))
+        COMMONS_CATS_FILE.write_text("{\n" + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False, sort_keys=True)}"
+                                                        for k, v in sorted(COMMONS_CATS.items())) + "\n}\n", encoding="utf-8")
 
 
 # Foto di Google Foto in image=* (photos.app.goo.gl, photos.google.com, un solo valore): il sito non può leggere la
@@ -2387,6 +2562,91 @@ def wikidata_node_links(t, osm_id):
     nb = [(q, e["osm"]) for q in mine if (e := WD_ITEMS.get(q, {})).get("tree") and "osm" in e
           and nid not in e["osm"] and WD_USES.get(q, 1) == 1]
     return nb, [q for q in WD_NODES.get(nid, []) if q not in mine]
+
+
+TROPIC_LAT = 23.44   # gradi: tra i tropici niente inverno (come GAL_TROPIC in index.html)
+
+
+def commons_license_ok(lic):
+    """Vero se la licenza (testo di Fotoshi o di Panoramax, codice di iNaturalist) è accettata su Wikimedia Commons:
+    CC0, CC BY, CC BY-SA, pubblico dominio, Licence Ouverte (etalab); non le non commerciali né le «senza opere derivate»."""
+    s = " ".join(re.sub(r"[-_]", " ", str(lic or "")).upper().split())
+    if re.search(r"\b(NC|ND)\b", s):
+        return False
+    return bool(re.match(r"(CC0|CC BY|PUBLIC DOMAIN|PDM|ETALAB|LICENCE OUVERTE|LO \d)", s))
+
+
+def winter_day(day, lat):
+    """Vero se il giorno di scatto (AAAA-MM-GG) è d'inverno alla latitudine dell'albero: stagioni meteorologiche,
+    da dicembre a febbraio, a sud dell'equatore da giugno ad agosto; tra i tropici mai (come galSeason in index.html)."""
+    if not day or abs(lat) < TROPIC_LAT:
+        return False
+    return int(day[5:7]) in ((6, 7, 8) if lat < 0 else (12, 1, 2))
+
+
+def wikidata_photo_hints(t, osm_id, pos):
+    """Consigli hint_wd_img, hint_wd_win e hint_wd_sph: l'elemento di wikidata=* è un albero (non un taxon) e non ha
+    l'immagine (P18), la veduta invernale (P5252) o l'immagine sferica (P4640), e l'albero ha una foto adatta. Righe
+    "QID|tipo|foto" (hint_wd_win: "|giorno di scatto"), una per elemento, separate da "\n"; la modifica è su Wikidata.
+    Tipi: c = file di Commons (wikimedia_commons, image, o di una categoria dell'albero); k = categoria di Commons con
+    foto (solo hint_wd_img: "QID|k|Category:…|numero di foto"); da caricare prima su Commons, solo con una licenza che
+    Commons accetta (commons_license_ok): f = Fotoshi (id), i = iNaturalist ("osservazione:foto", solo le foto aperte
+    di inat_props), p = Panoramax (uuid). Per P18 e P5252 niente foto sferiche; i file già usati dall'elemento (P18,
+    P5252, P4640) non si propongono per un'altra proprietà, tranne P18 sferica per P4640. Prima i file di Commons
+    dell'albero, poi le categorie (commons_cats.json), poi Fotoshi, iNaturalist e Panoramax. hint_wd_win solo fuori dai
+    tropici (winter_day); hint_wd_sph solo con le voci della cache che hanno "sphere" (scritte dopo l'11/12/2026)."""
+    items = [(q, e) for q in qids(t, "wikidata") if (e := WD_ITEMS.get(q, {})).get("tree") and taxon_status(q) is not True]
+    if not items:
+        return {}
+    lat = pos[1] if pos else 0
+    # foto dell'albero: (tipo, riferimento, giorno, sferica)
+    photos = [("c", f[5:], (URL_STATUS.get("geo:" + f) or {}).get("t") or "", bool(COMMONS360.get(f)))
+              for f in commons_photo_files(t)]
+    v = fotoshi_tag(t)[1]
+    if FOTOSHI_ID.match(v) and commons_license_ok((FOTOSHI.get(v) or {}).get("license")):
+        photos.append(("f", v, FOTOSHI[v].get("c") or "", False))
+    obs = INAT.get("obs", {})
+    linked = [str(i) for i in INAT.get("osm", {}).get(str(osm_id), [])] if osm_id is not None else []
+    for i in dict.fromkeys(inat_ids(t) + linked):
+        o = obs.get(i, {})
+        if o.get("o") and (i in inat_ids(t) or o.get("k") == "Plantae") and commons_license_ok(o["o"][1]):
+            photos.append(("i", f"{i}:{o['o'][0]}", o.get("od") or "", False))
+    for i in panoramax_ids(t):
+        if isinstance(x := PANORAMAX.get(i), dict) and commons_license_ok(x.get("l")):
+            photos.append(("p", i, x.get("d") or "", bool(x.get("s"))))
+    cats = [(c, COMMONS_CATS[c]) for c in tree_commons_cats(t) if c in COMMONS_CATS]
+    out = {"hint_wd_img": [], "hint_wd_win": [], "hint_wd_sph": []}
+    for q, e in items:
+        own = {"File:" + str(e.get(p) or "").replace("_", " ") for p in ("image", "winter", "sphere") if e.get(p)}
+        commons = lambda kind, ref: kind != "c" or "File:" + ref not in own
+        tag_c = [x for x in photos if x[0] == "c" and commons("c", x[1])]
+        other = [x for x in photos if x[0] != "c"]
+        if not e.get("image"):
+            best = next((x for x in tag_c if not x[3]), None)
+            cat = next(((c, x["n"]) for c, x in cats if x.get("n")), None)
+            if best:
+                out["hint_wd_img"].append(f"{q}|c|{best[1]}")
+            elif cat:
+                out["hint_wd_img"].append(f"{q}|k|{cat[0]}|{cat[1]}")
+            elif best := next((x for x in other if not x[3]), None):
+                out["hint_wd_img"].append(f"{q}|{best[0]}|{best[1]}")
+        if not e.get("winter") and abs(lat) >= TROPIC_LAT:
+            win = [x for x in tag_c if not x[3] and winter_day(x[2], lat)]
+            win += [("c", f[5:], d, False) for _, x in cats for f, d in x.get("ws" if lat < 0 else "wn", [])
+                    if commons("c", f[5:])]
+            win += [x for x in other if not x[3] and winter_day(x[2], lat)]
+            if win:
+                out["hint_wd_win"].append(f"{q}|{win[0][0]}|{win[0][1]}|{win[0][2]}")
+        if "sphere" in e and not e["sphere"]:
+            sph = [x[1] for x in photos if x[0] == "c" and x[3]]
+            if (p18 := str(e.get("image") or "").replace("_", " ")) and COMMONS360.get("File:" + p18):
+                sph.append(p18)
+            sph += [f[5:] for _, x in cats for f in x.get("s", [])]
+            if sph:
+                out["hint_wd_sph"].append(f"{q}|c|{sph[0]}")
+            elif best := next((x for x in other if x[0] == "p" and x[3]), None):
+                out["hint_wd_sph"].append(f"{q}|p|{best[1]}")
+    return {k: "\n".join(v) for k, v in out.items() if v}
 
 
 def wikidata_photo_far(t, pos):
@@ -5269,6 +5529,9 @@ def to_feature(el, fast=True):
                       and not leaf_species_ref(lt_t, key))
         if lgk and (g := genus_ref(lt_t)):
             p["lg"], p["lgk"] = g[0], lgk
+    # foto sferiche di Commons (nomi senza «File:»): la scheda le sceglie solo se non ci sono altre foto (issue #138)
+    if c360 := [f[5:] for f in card_commons_files(t) if COMMONS360.get(f)]:
+        p["c360"] = ";".join(c360)
     if wd_img := wikidata_image(t):   # per la scheda, se l'albero non ha altre immagini
         p["wd_img"] = wd_img
         if wd_img_w := wikidata_image(t, "winter"):   # veduta invernale: la scheda la mostra d'inverno al posto di wd_img
@@ -6828,6 +7091,8 @@ def update_region(region, regions_index):
     update_fotoshi_cache(els)    # autore e licenza delle foto di Fotoshi, per la scheda
     update_fotoshi_dates(els)    # giorno di scatto delle foto di Fotoshi e di Panoramax, per il feed
     update_panoramax_cache(els)  # e foto di Panoramax a 360°, per la scheda (issue #138)
+    update_commons360_cache(els)  # foto sferiche di Commons, per la scheda (issue #138; dopo Wikidata: P18 e P5252)
+    update_commons_cats(els)     # foto delle categorie di Commons, per i consigli hint_wd_* (dopo Wikidata: P373)
     update_gphotos_cache(els)    # indirizzo delle foto di Google Foto, per la scheda
     update_inat_cache(els)       # osservazioni e foto di iNaturalist, per la scheda e Completezza
     MASAF_GROUPS = load_masaf_groups(region, path) if IN_ITALY else {}   # insiemi omogenei MASAF, solo in Italia
