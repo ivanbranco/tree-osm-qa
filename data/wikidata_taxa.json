@@ -223,6 +223,21 @@
 ],
 "taxon": true
 },
+"Q1018979": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [],
+"ja": []
+},
+"names": [
+"Aesculus hippocastanum 'Monstrosa'"
+],
+"ranks": [
+"Q4886"
+],
+"taxon": true
+},
 "Q1021983": {
 "alias": {
 "en": [],
@@ -6341,6 +6356,11 @@
 ],
 "taxon": true
 },
+"Q12304067": {
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q12306719": {
 "alias": {
 "en": [
@@ -6422,6 +6442,18 @@
 ],
 "taxon": true
 },
+"Q12322720": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [],
+"ja": []
+},
+"en": "Ulmus minor var. suberosa",
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q12323064": {
 "alias": {
 "en": [
@@ -6461,6 +6493,12 @@
 ],
 "taxon": true
 },
+"Q12332978": {
+"en": "Raunkiærs eg",
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q12334111": {
 "basionyms": [
 "Stereoxylon rubrum"
@@ -6475,6 +6513,18 @@
 "Q7432"
 ],
 "taxon": true
+},
+"Q12336222": {
+"en": "Snoegen",
+"names": [],
+"ranks": [],
+"taxon": false
+},
+"Q12337382": {
+"en": "Storkeegen",
+"names": [],
+"ranks": [],
+"taxon": false
 },
 "Q123434781": {
 "ja": "安良川の爺スギ",
@@ -12843,6 +12893,44 @@
 ],
 "taxon": true
 },
+"Q146604": {
+"alias": {
+"en": [
+"blackcurrant",
+"black currant",
+"cassis"
+],
+"fr": [
+"Cassissier d'Europe",
+"Cassissier",
+"Groseiller noir",
+"groseillier noir"
+],
+"it": [
+"ribes nero",
+"cassis"
+],
+"ja": [
+"ブラッククラント",
+"黒すぐり",
+"クロフサスグリ",
+"ブラックカラント",
+"カシス",
+"黒スグリ"
+]
+},
+"en": "Ribes nigrum",
+"fr": "Ribes nigrum",
+"it": "Ribes nigrum",
+"ja": "クロスグリ",
+"names": [
+"Ribes nigrum"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q146661": {
 "alias": {
 "en": [
@@ -17805,6 +17893,20 @@
 ],
 "taxon": true
 },
+"Q156958": {
+"alias": {
+"en": [
+"Ossietzky"
+],
+"fr": [],
+"it": [],
+"ja": []
+},
+"fr": "(7584) Ossietzky",
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q156969": {
 "alias": {
 "en": [
@@ -18524,6 +18626,34 @@
 "ja": "イブキ",
 "names": [
 "Juniperus chinensis"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q157699": {
+"alias": {
+"en": [
+"deepblue honeysuckle"
+],
+"fr": [
+"Lonicera caerulea",
+"Camérisier bleu",
+"Chèvrefeuille Bleu"
+],
+"it": [],
+"ja": [
+"クロミノウグイスカズラ",
+"クロミノウグイスカグラ"
+]
+},
+"en": "Lonicera caerulea",
+"fr": "Chèvrefeuille bleu",
+"it": "Lonicera caerulea",
+"ja": "ハスカップ",
+"names": [
+"Lonicera caerulea"
 ],
 "ranks": [
 "Q7432"
@@ -20204,6 +20334,32 @@
 ],
 "taxon": true
 },
+"Q158983": {
+"alias": {
+"en": [
+"chokeberry",
+"chokeberries"
+],
+"fr": [],
+"it": [],
+"ja": [
+"アロニア",
+"アローニャ",
+"セイヨウカマツカ"
+]
+},
+"en": "Aronia",
+"fr": "Aronia",
+"it": "Aronia",
+"ja": "アロニア属",
+"names": [
+"Aronia"
+],
+"ranks": [
+"Q34740"
+],
+"taxon": true
+},
 "Q158987": {
 "alias": {
 "en": [
@@ -20986,6 +21142,27 @@
 },
 "Q15992061": {
 "en": "Heinrichslinde",
+"names": [],
+"ranks": [],
+"taxon": false
+},
+"Q159951": {
+"alias": {
+"en": [
+"Karlheinz Riedle"
+],
+"fr": [
+"Karlheinz Riedle"
+],
+"it": [
+"Karlheinz Riedle"
+],
+"ja": []
+},
+"en": "Karl-Heinz Riedle",
+"fr": "Karl-Heinz Riedle",
+"it": "Karl-Heinz Riedle",
+"ja": "カール＝ハインツ・リードレ",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -24562,6 +24739,11 @@
 "ranks": [],
 "taxon": false
 },
+"Q16856328": {
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q16856716": {
 "en": "castle lime Augustusburg",
 "names": [],
@@ -25898,6 +26080,12 @@
 ],
 "taxon": true
 },
+"Q1781518": {
+"en": "Kongeegen",
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q1783944": {
 "en": "Kopfbuche bei Gremsheim",
 "names": [],
@@ -26132,6 +26320,17 @@
 "Q7432"
 ],
 "taxon": true
+},
+"Q18088093": {
+"en": "H.C. Andersen's linden tree",
+"names": [],
+"ranks": [],
+"taxon": false
+},
+"Q18088101": {
+"names": [],
+"ranks": [],
+"taxon": false
 },
 "Q18119933": {
 "alias": {
@@ -30349,6 +30548,12 @@
 "Q7432"
 ],
 "taxon": true
+},
+"Q21885983": {
+"en": "Valdemarsegen",
+"names": [],
+"ranks": [],
+"taxon": false
 },
 "Q21977492": {
 "alias": {
@@ -36177,6 +36382,13 @@
 "ranks": [],
 "taxon": false
 },
+"Q2972100": {
+"en": "Ambrosius's Oak",
+"fr": "Chêne d'Ambrosius",
+"names": [],
+"ranks": [],
+"taxon": false
+},
 "Q2972101": {
 "en": "Oldřich Oak",
 "fr": "Chêne d'Oldřich",
@@ -41637,6 +41849,44 @@
 "it": "Karpatiosorbus latifolia",
 "names": [
 "Karpatiosorbus latifolia"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q41503": {
+"alias": {
+"en": [
+"Ribes grossularia",
+"gooseberry",
+"Ribes vulgare"
+],
+"fr": [
+"Groseiller à maquereau",
+"Ribes uva-crispa",
+"groseillier épineux"
+],
+"it": [
+"uva spina"
+],
+"ja": [
+"西洋すぐり",
+"西洋スグリ",
+"マルスグリ",
+"グースベリー",
+"グーズベリー",
+"丸スグリ",
+"グズベリー",
+"丸すぐり"
+]
+},
+"en": "Ribes uva-crispa",
+"fr": "groseillier à maquereau",
+"it": "Ribes uva-crispa",
+"ja": "セイヨウスグリ",
+"names": [
+"Ribes uva-crispa"
 ],
 "ranks": [
 "Q7432"
@@ -51175,6 +51425,32 @@
 ],
 "taxon": true
 },
+"Q745": {
+"alias": {
+"en": [
+"strawberry",
+"strawberries"
+],
+"fr": [
+"fraisier"
+],
+"it": [
+"fragola"
+],
+"ja": []
+},
+"en": "Fragaria",
+"fr": "Fragaria",
+"it": "Fragaria",
+"ja": "オランダイチゴ属",
+"names": [
+"Fragaria"
+],
+"ranks": [
+"Q34740"
+],
+"taxon": true
+},
 "Q7457431": {
 "en": "Seven Sisters Oak",
 "names": [],
@@ -53515,6 +53791,21 @@
 "taxon": true
 },
 "Q858028": {
+"alias": {
+"en": [],
+"fr": [
+"Cercidiphyllacée",
+"Cercidiphyllacées"
+],
+"it": [
+"Cercidiphyllaceae",
+"Katsura",
+"Cercidifillacee"
+],
+"ja": [
+"カツラ属"
+]
+},
 "en": "Cercidiphyllum",
 "fr": "Cercidiphyllum",
 "it": "Cercidiphyllum",
