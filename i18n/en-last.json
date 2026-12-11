@@ -422,6 +422,14 @@
  "hint/wdSpecies": "n => `On Wikidata this tree is a ${n}: species=${n} could be added after a survey`",
  "hint/wdGenusOnly": "g => `On Wikidata this tree only has the genus ${g}: the species could be added there, citing a source compatible with the Wikidata licence.`",
  "hint/wdNoNode": "(qs, k) => `On Wikidata ${k > 1 ? `the items ${qs} have` : `the item ${qs} has`} no “OpenStreetMap node ID” (P11693): the number of this node could be added there.`",
+ "hint/wdPhotoWhat/img": "\"image (P18)\"",
+ "hint/wdPhotoWhat/win": "\"winter view (P5252)\"",
+ "hint/wdPhotoWhat/sph": "\"photosphere image (P4640)\"",
+ "hint/wdNoPhoto": "(q, what, rest) => `On Wikidata the item ${q} has no ${what}: ${rest}`",
+ "hint/wdPhotoFile": "f => `the Commons photo ${f} could be added there.`",
+ "hint/wdPhotoCat": "(c, n) => n > 1 ? `one of the ${n} photos in the Commons category ${c} could be added there.` : `the photo in the Commons category ${c} could be added there.`",
+ "hint/wdPhotoUpload": "(f, src) => `the ${src} photo ${f} has a licence that Commons accepts: it could be uploaded to Commons and then added there.`",
+ "hint/wdPhotoTaken": "d => ` (taken on ${d})`",
  "hint/inatAg": "(ag, k) => k > 1 ? ` (agreeing identifications: up to ${ag})` : ` (agreeing identifications: ${ag})`",
  "hint/inatMore": "n => ` and ${n} more`",
  "hint/inatCheck": "\"To be checked on the spot: the licence of iNaturalist data does not allow copying them to OSM.\"",
@@ -1187,5 +1195,7 @@
  "gal/seasons/autumn": "\"Autumn\"",
  "gal/seasons/winter": "\"Winter\"",
  "gal/tropics": "\"In the tropics photos are not split by season.\"",
- "gal/seasonNote": "\"Meteorological seasons at the tree's latitude (shifted by six months in the southern hemisphere), from the date the photo was taken.\""
+ "gal/seasonNote": "\"Meteorological seasons at the tree's latitude (shifted by six months in the southern hemisphere), from the date the photo was taken.\"",
+ "gal/hd": "size => `Load the 360° photo in high definition${size ? ` (${size})` : \"\"}`",
+ "gal/hdOn": "\"High-definition photo\""
 }

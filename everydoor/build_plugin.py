@@ -39,7 +39,11 @@ for _alt, _name in json.loads((ROOT / "scripts/whitelist.json").read_text(encodi
     if isinstance(_name, str) and not _alt.startswith("_"):
         # il nome della lista può avere una sottospecie ("Betula pendula subsp. mandshurica"): conta la specie
         EXTRA_WORDS.setdefault(_name.split(" subsp. ")[0].strip(), []).append(_alt)
-FIRST_VERSION = 4     # le prove sul telefono sono arrivate alla 3
+# Versione «major.minor» come testo (in plugin.yaml tra virgolette): Every Door (lib/models/version.dart) la divide
+# al punto e confronta (major, minor) come interi, quindi "8.10" viene dopo "8.9"; un numero senza virgolette 8.10
+# sarebbe letto 8.1. Ogni versione major.minor viene dopo qualunque intero (le versioni fino alla 8 erano intere).
+# Il major si cambia a mano in everydoor/version.json, quando si aggiunge una funzione importante.
+FIRST_VERSION = "8.1"
 PUBLISHED_URL = "https://plugins.every-door.app/dendrosm.edp"   # il plugin nel repository di Every Door
 # Generi di palma: gli stessi del sito (scripts/fetch_trees.py). Nelle liste sono latifoglie sempreverdi.
 PALM_GENERA = set(re.search(r'PALM_GENERA = frozenset\("""(.*?)"""', (ROOT / "scripts/fetch_trees.py").read_text(encoding="utf-8"), re.S).group(1).split())
@@ -266,7 +270,7 @@ def build_data():
     data = {
         "id": "dendrosm",
         "name": "DendrOSM",
-        "version": 0,                     # lo mette write_plugin (everydoor/version.json)
+        "version": "0.0",                 # lo mette write_plugin (everydoor/version.json)
         "author": "DendrOSM",
         "icon": "plugin.svg",
         "experimental": True,             # conta solo nell'archivio pubblico dei plugin: lì resta fuori dagli elenchi
@@ -284,12 +288,12 @@ def build_data():
 
 
 def plugin_files():
-    """(data, file del plugin con version 0, impronta): senza scrivere niente; lo usa anche scripts/status.py."""
+    """(data, file del plugin con version "0.0", impronta): senza scrivere niente; lo usa anche scripts/status.py."""
     data, langs = build_data()
     icons = all_icons()
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=2) + "\n"
     head = "# Generato da everydoor/build_plugin.py (JSON, che è YAML valido): non modificare a mano\n"
-    files = {"plugin.yaml": head + dump(data)}             # con version 0: serve solo per l'impronta
+    files = {"plugin.yaml": head + dump(data)}             # con version "0.0": serve solo per l'impronta
     for lang, d in langs.items():
         files[f"langs/{lang}.yaml"] = dump(d)
     for name, prims in icons.items():
@@ -313,10 +317,16 @@ def published():
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             files = {n: z.read(n).decode("utf-8") for n in z.namelist() if not n.endswith("/")}
         # la riga «version» di primo livello (JSON nostro, o YAML se il repository lo riscrive)
-        return int(re.search(r'^\s{0,2}"?version"?\s*:\s*"?(\d+)', files["plugin.yaml"], re.M).group(1)), files
+        return re.search(r'^\s{0,2}"?version"?\s*:\s*"?(\d+(?:\.\d+)?)', files["plugin.yaml"], re.M).group(1), files
     except Exception as err:                                # rete, file assente o in un altro formato
         print("versione pubblicata non letta:", err)
         return None
+
+
+def next_version(v):
+    """La versione dopo v: minor + 1 ("8.1" -> "8.2"); da una versione intera (fino alla 8) si passa a "<v>.1"."""
+    major, _, minor = str(v).partition(".")
+    return f"{major}.{int(minor) + 1}" if minor else f"{major}.1"
 
 
 def write_plugin():
@@ -325,20 +335,25 @@ def write_plugin():
     (PLUGIN / "langs").mkdir(parents=True, exist_ok=True)
     (OUT / "icon.svg").write_text(files["icons/plugin.svg"], encoding="utf-8", newline="\n")
     # Versione: Every Door aggiorna un plugin già installato solo se il numero è più alto. Si parte dalla versione
-    # pubblicata nel repository dei plugin: uguale se il contenuto è lo stesso, +1 se è cambiato, così le build non
-    # caricate non fanno salire il numero. Senza rete: contatore di everydoor/version.json, che sale quando cambia
-    # il contenuto (impronta di tutti i file).
+    # pubblicata nel repository dei plugin: uguale se il contenuto è lo stesso, minor + 1 se è cambiato, così le build
+    # non caricate non fanno salire il numero. Se in everydoor/version.json il major è più alto di quello pubblicato
+    # (cambiato a mano), si passa a "<major>.0". Senza rete: contatore di version.json, che sale quando cambia il
+    # contenuto (impronta di tutti i file).
     vfile = OUT / "version.json"
-    ver = json.loads(vfile.read_text(encoding="utf-8")) if vfile.exists() else {"version": FIRST_VERSION - 1, "hash": ""}
+    ver = json.loads(vfile.read_text(encoding="utf-8")) if vfile.exists() else {"version": FIRST_VERSION, "hash": ""}
     pub = published()
     if pub:
         number, pub_files = pub
-        data["version"] = number
+        data["version"] = number if "." in number else int(number)     # le versioni fino alla 8 erano intere
         same = pub_files == {**files, "plugin.yaml": head + dump(data)}
         print("pubblicata:", number, "(stesso contenuto)" if same else "(contenuto cambiato)")
-        new = {"version": number if same else number + 1, "hash": digest}
+        number = number if same else next_version(number)
+        major = int(str(ver["version"]).split(".")[0])
+        if "." in str(ver["version"]) and major > int(number.split(".")[0]):
+            number = f"{major}.0"
+        new = {"version": number, "hash": digest}
     else:
-        new = ver if ver["hash"] == digest else {"version": ver["version"] + 1, "hash": digest}
+        new = ver if ver["hash"] == digest else {"version": next_version(ver["version"]), "hash": digest}
     if new != ver:
         ver = new
         vfile.write_text(json.dumps(ver, indent=1) + "\n", encoding="utf-8", newline="\n")

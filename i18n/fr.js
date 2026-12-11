@@ -1283,4 +1283,26 @@ window.DENDROSM_I18N = {
     "lidar/openTwo": (ns, ew) => `Ouvrir Scopus: ${ns} · ${ew}`,
     "lidar/ns": "nord-sud →",
     "lidar/ew": "est-ouest →",
+
+    // ---- Added in English on 2026-12-11 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "hint/wdPhotoWhat/img": "image (P18)",
+    // TODO translate
+    "hint/wdPhotoWhat/win": "winter view (P5252)",
+    // TODO translate
+    "hint/wdPhotoWhat/sph": "photosphere image (P4640)",
+    // TODO translate
+    "hint/wdNoPhoto": (q, what, rest) => `On Wikidata the item ${q} has no ${what}: ${rest}`,
+    // TODO translate
+    "hint/wdPhotoFile": f => `the Commons photo ${f} could be added there.`,
+    // TODO translate
+    "hint/wdPhotoCat": (c, n) => n > 1 ? `one of the ${n} photos in the Commons category ${c} could be added there.` : `the photo in the Commons category ${c} could be added there.`,
+    // TODO translate
+    "hint/wdPhotoUpload": (f, src) => `the ${src} photo ${f} has a licence that Commons accepts: it could be uploaded to Commons and then added there.`,
+    // TODO translate
+    "hint/wdPhotoTaken": d => ` (taken on ${d})`,
+    // TODO translate
+    "gal/hd": size => `Load the 360° photo in high definition${size ? ` (${size})` : ""}`,
+    // TODO translate
+    "gal/hdOn": "High-definition photo",
 };
