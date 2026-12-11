@@ -1272,4 +1272,44 @@ window.DENDROSM_I18N = {
     // ---- Added in English on 2026-12-10 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
     "fd/newPosts": "New posts",
+
+    // ---- Added in English on 2026-12-11 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "inat/thumb": "Show this photo",
+    // TODO translate
+    "inat/morePhotos": n => n === 1 ? "1 more photo on iNaturalist" : `${n} more photos on iNaturalist`,
+    // TODO translate
+    "lidar/link": "measure on LiDAR",
+    // TODO translate
+    "lidar/label": "Measure on IGN's LiDAR HD, in Scopus",
+    // TODO translate
+    "lidar/hTitle": "Height from IGN's LiDAR HD",
+    // TODO translate
+    "lidar/hIntro": "Scopus opens with a 40 m profile around the tree:",
+    // TODO translate
+    "lidar/cTitle": "Crown diameter from IGN's LiDAR HD",
+    // TODO translate
+    "lidar/cIntro": "Two 40 m profiles around the tree, one north–south and one east–west. For each one:",
+    // TODO translate
+    "lidar/steps": ["click «Valider»;", "if there are trees nearby, narrow the band with the blue handles;"],
+    // TODO translate
+    "lidar/hStep": "with the ruler, click the top, then the ground below it: the height is the «Dénivelé» (ignore the minus sign).",
+    // TODO translate
+    "lidar/cStep": "with the ruler, click the two edges of the crown and read the horizontal distance.",
+    // TODO translate
+    "lidar/cMean": "The diameter is the average of the two measurements.",
+    // TODO translate
+    "lidar/date": "The flight date is in «Point sélectionné» → Acquisition.",
+    // TODO translate
+    "lidar/tags": tags => `Tags: ${tags}.`,
+    // TODO translate
+    "lidar/flight": "flight date",
+    // TODO translate
+    "lidar/open": "Open Scopus →",
+    // TODO translate
+    "lidar/openTwo": (ns, ew) => `Open Scopus: ${ns} · ${ew}`,
+    // TODO translate
+    "lidar/ns": "north–south →",
+    // TODO translate
+    "lidar/ew": "east–west →",
 };

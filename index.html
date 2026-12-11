@@ -813,7 +813,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 74 };
+const LANG_DONE = { fr: 73 };
 const LANG_MIN = 70, LANGS_HIDDEN = [];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -9264,13 +9264,16 @@ const osmAt = ([lon, lat]) => { const a = Number(lat).toFixed(6), o = Number(lon
 
 // ---- Misure dal LiDAR HD dell'IGN (Francia), con Scopus (https://github.com/julesrumeau/Scopus): nelle regioni
 // francesi le righe «Altezza» e «Diametro chioma» ci sono anche senza il tag, con «📏 misura sul LiDAR»; con una misura
-// di più di 10 anni fa (measDate, AGE_CUT, come il consiglio sulle misure vecchie) c'è un 📏 dopo il valore. Il 📏 apre
+// di più di 10 anni fa (measDate, AGE_CUT, come il consiglio sulle misure vecchie) o segnalata da un check c'è un 📏 dopo il valore. Il 📏 apre
 // un riquadro con i passi da fare in Scopus, i tag da scrivere (la data è quella del volo del riquadro LiDAR, che Scopus
 // mostra) e il link. Il LiDAR HD è sotto Licence Ouverte Etalab; il valore lo misura chi mappa: niente Fix with JOSM.
 // Non sui ceppi né nella mappa dei monumentali
+// Il 📏 c'è anche quando un check segnala la misura (LIDAR_CHECKS: altezza oltre il limite assoluto o della specie,
+// albero troppo slanciato o tozzo; chioma oltre il limite), per verificarla
 const LIDAR_KEYS = ["height", "diameter_crown"];
+const LIDAR_CHECKS = { height: ["height", "height_species", "too_slender", "too_slender_species", "too_stocky"], diameter_crown: ["crown"] };
 const lidarNeed = p => WORLD || p.stump || currentIso.slice(0, 2).toUpperCase() !== "FR" ? []
-  : LIDAR_KEYS.filter(k => !p[k] || before(measDate(p, k), AGE_CUT[1]));
+  : LIDAR_KEYS.filter(k => !p[k] || before(measDate(p, k), AGE_CUT[1]) || LIDAR_CHECKS[k].some(i => String(p.issues || "").includes(`|${i}|`)));
 // indirizzo di Scopus: linea A–B di 40 m centrata sull'albero (nord-sud, o est-ovest con ew), banda di 30 m, mappa a
 // zoom 19 e punto selezionato sull'albero (sel: così Scopus mostra subito la data del volo, «Acquisition»)
 const scopusUrl = (pos, ew) => {
