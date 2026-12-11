@@ -655,9 +655,10 @@ def photo_counts(features):
 
     def has_thumb(p):
         """Vero se la foto della scheda viene prima della categoria (imageInfo in index.html): un file di Commons,
-        Panoramax, Fotoshi o iNaturalist con una licenza di INAT_SHOWN."""
+        Panoramax (non a 360°: vengono dopo la categoria, issue #138), Fotoshi o iNaturalist con una licenza di INAT_SHOWN."""
         files, other = static[p["id"]]
-        return bool(files or other or inat_shown(p))
+        s360 = {"p:" + x for x in str(p.get("pano360") or "").split(";") if x}
+        return bool(files or other - s360 or inat_shown(p))
     # Commons: numero di file delle categorie, categorie dei file già contati (per non contarli due volte), primo file
     # delle categorie degli alberi che hanno solo quelle
     try:
@@ -755,6 +756,7 @@ def update_map(key, index):
         return False
     ft.update_wikidata_cache(data["elements"])   # check su Wikidata, foto e voci di Wikipedia nella scheda
     ft.update_fotoshi_cache(data["elements"])
+    ft.update_panoramax_cache(data["elements"])   # foto di Panoramax a 360°, che la scheda mostra per ultime (issue #138)
     ft.update_gphotos_cache(data["elements"])   # foto di Google Foto in image=*, per la scheda
     ft.update_inat_cache(data["elements"])      # osservazioni e foto di iNaturalist, per la scheda
     # accesso dell'area (riga «Accesso» della scheda) dal calcolo locale con --access, di tutte le regioni insieme

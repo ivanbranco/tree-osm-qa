@@ -1804,36 +1804,58 @@ def update_fotoshi_dates(elements):
         FOTOSHI_FILE.write_text(json.dumps(FOTOSHI, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-# Giorno di scatto delle foto di Panoramax (panoramax=*), per le foto recenti del feed (save_feed): dalla ricerca
-# dell'API (properties.datetimetz, l'ora del luogo, o datetime), fino a PANORAMAX_BATCH foto per richiesta. Resta in
-# data/panoramax.json ({"<uuid>": "AAAA-MM-GG" o "" se l'API non la dà o non trova la foto}), letto una volta sola
+# Foto di Panoramax (panoramax=*): giorno di scatto, per le foto recenti del feed (save_feed), e foto a 360°, che la
+# scheda mostra solo se l'albero non ha altre foto (issue #138; pano360 in to_feature). Dalla ricerca dell'API
+# (properties.datetimetz, l'ora del luogo, o datetime; 360° = pers:interior_orientation.field_of_view 360), fino a
+# PANORAMAX_BATCH foto per richiesta. Resta in data/panoramax.json ({"<uuid>": {"d": "AAAA-MM-GG" o "" se l'API non la
+# dà o non trova la foto, "s": 1 se è a 360°}}), letto una volta sola. Le voci di prima (solo il giorno, una stringa) si
+# rileggono, per sapere se sono a 360°
 PANORAMAX_FILE = DATA / "panoramax.json"
 PANORAMAX = load_json(PANORAMAX_FILE)
 PANORAMAX_API = "https://api.panoramax.xyz/api/search"
 PANORAMAX_BATCH = 50
 
 
+def panoramax_day(i):
+    """Giorno di scatto della foto di Panoramax i dalla cache ("" se non si conosce)."""
+    v = PANORAMAX.get(i)
+    return (v.get("d") or "") if isinstance(v, dict) else (v or "")
+
+
+def panoramax_360(i):
+    """Vero se la foto di Panoramax i è a 360° (secondo la cache)."""
+    v = PANORAMAX.get(i)
+    return isinstance(v, dict) and bool(v.get("s"))
+
+
 def update_panoramax_cache(elements):
-    """Legge il giorno di scatto delle foto di Panoramax non ancora in cache; aggiorna e salva data/panoramax.json."""
-    ids = sorted({i for el in elements for i in panoramax_ids(el.get("tags", {}))} - PANORAMAX.keys())
+    """Legge giorno di scatto e 360° delle foto di Panoramax non ancora in cache; aggiorna e salva data/panoramax.json."""
+    ids = sorted(i for i in {i for el in elements for i in panoramax_ids(el.get("tags", {}))}
+                 if not isinstance(PANORAMAX.get(i), dict))
     done = 0
     for k in range(0, len(ids), PANORAMAX_BATCH):
         batch = ids[k:k + PANORAMAX_BATCH]
         try:
             r = requests.get(PANORAMAX_API, headers=HEADERS, timeout=60, params={"ids": ",".join(batch), "limit": len(batch)})
             r.raise_for_status()
-            got = {str(f.get("id") or "").lower(): photo_day((p := f.get("properties") or {}).get("datetimetz") or p.get("datetime"))
-                   for f in r.json().get("features") or []}
+            got = {}
+            for f in r.json().get("features") or []:
+                p = f.get("properties") or {}
+                rec = {"d": photo_day(p.get("datetimetz") or p.get("datetime"))}
+                if str((p.get("pers:interior_orientation") or {}).get("field_of_view")) == "360":
+                    rec["s"] = 1
+                got[str(f.get("id") or "").lower()] = rec
         except Exception as e:
             warn(f"Panoramax non risponde ({str(e)[:120]}): {len(ids) - k} foto restano da leggere")
             break
         for i in batch:
-            PANORAMAX[i] = got.get(i, "")
+            PANORAMAX[i] = got.get(i, {"d": ""})
         done += len(batch)
         time.sleep(URL_PAUSE)
     if done:
-        print(f" Panoramax: giorno di scatto letto per {done} foto")
-        PANORAMAX_FILE.write_text(json.dumps(PANORAMAX, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+        print(f" Panoramax: giorno di scatto e 360° letti per {done} foto")
+        PANORAMAX_FILE.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, sort_keys=True)}"
+                                                    for k, v in sorted(PANORAMAX.items())) + "\n}\n", encoding="utf-8")
 
 
 # Foto di Google Foto in image=* (photos.app.goo.gl, photos.google.com, un solo valore): il sito non può leggere la
@@ -5182,6 +5204,9 @@ def to_feature(el, fast=True):
     pano = panoramax_ids(t)
     if pano:
         p["panoramax"] = ";".join(pano)
+        # foto a 360° (issue #138): per la scheda vengono dopo tutte le altre foto (imageInfo in index.html)
+        if s := [i for i in pano if panoramax_360(i)]:
+            p["pano360"] = ";".join(s)
     if t.get("natural") == "tree_stump":
         # ceppo: una X grande quanto la circonferenza (se manca, raggio di default e X più chiara)
         c, from_d = circ_value(t)
@@ -6405,7 +6430,7 @@ def tree_photos(t, osm_id=None):
     for f in commons_photo_files(t):
         out.append(((URL_STATUS.get("geo:" + f) or {}).get("t") or "", "c", f[5:], []))
     for i in panoramax_ids(t):
-        out.append((PANORAMAX.get(i) or "", "x", i, []))
+        out.append((panoramax_day(i), "x", i, []))
     if (v := fotoshi_tag(t)[1]) and FOTOSHI_ID.match(v):
         out.append(((FOTOSHI.get(v) or {}).get("c") or "", "f", v, []))
     obs, tag = INAT.get("obs", {}), inat_ids(t)
@@ -6802,7 +6827,7 @@ def update_region(region, regions_index):
     update_url_cache(els)        # e al check sui link rotti
     update_fotoshi_cache(els)    # autore e licenza delle foto di Fotoshi, per la scheda
     update_fotoshi_dates(els)    # giorno di scatto delle foto di Fotoshi e di Panoramax, per il feed
-    update_panoramax_cache(els)
+    update_panoramax_cache(els)  # e foto di Panoramax a 360°, per la scheda (issue #138)
     update_gphotos_cache(els)    # indirizzo delle foto di Google Foto, per la scheda
     update_inat_cache(els)       # osservazioni e foto di iNaturalist, per la scheda e Completezza
     MASAF_GROUPS = load_masaf_groups(region, path) if IN_ITALY else {}   # insiemi omogenei MASAF, solo in Italia
