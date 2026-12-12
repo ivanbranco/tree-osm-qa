@@ -40,6 +40,8 @@ jobs:
           OVERPASS_CH_OVERPASS: ${{ inputs.overpass == 'overpass.ch' && '1' || '0' }}
           OVERPASS_CH_KEY: ${{ inputs.overpass == 'overpass.ch' && secrets.OVERPASS_CH_KEY || '' }}
           INAT_FORCE: ${{ inputs.inat && '1' || '0' }}
+          FOTOSHI_DENDROSM_URL: ${{ vars.FOTOSHI_DENDROSM_URL }}
+          FOTOSHI_DENDROSM_TOKEN: ${{ secrets.FOTOSHI_DENDROSM_TOKEN }}
         run: python scripts/fetch_world.py
       - name: Commit
         if: ${{ !cancelled() }}
