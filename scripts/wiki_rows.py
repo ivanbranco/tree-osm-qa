@@ -7,8 +7,13 @@ Dopo ogni TSV i record di monumentaltrees.com (facoltativi): h=<altezza>, c=<cir
 (c=~15.45) la nota dice «about». Il nome della specie è quello del file; i nomi dopo « + » («Styphnolobium japonicum +
 Sophora japonica.tsv») sono sinonimi raggruppati nel campione, citati in una nota della riga.
 
+Più specie in un solo TSV (query unica con la colonna ?group): ogni valore di ?group è una specie, con la stessa
+regola del « + » per i sinonimi; i record si scrivono dopo il nome della specie (quello prima di « + »):
+
+    python.exe -I scripts\\wiki_rows.py --planet 2026-12-08 "specie.tsv" "Ulmus minor" h=32 c=8.1 "Quercus petraea" h=45
+
 Il TSV è quello della query QLever di Ivan: colonne ?tree, ?circumference, ?height, ?crown, ?hasgeometry, con
-?diameter facoltativa (?sp e altre colonne sono ignorate). Le misure si leggono come sul sito (parse_length di
+?diameter e ?group facoltative (?sp e altre colonne sono ignorate). Le misure si leggono come sul sito (parse_length di
 fetch_trees.py): unità scritte (3 m, 40cm), virgola decimale, punto ripetuto (2..50 = 2.50); la circonferenza, se
 manca, viene da diameter (senza unità in mm, come circ_value). Restano fuori solo i valori che non si leggono
 (intervalli, più tronchi, zero, diameter sotto i 10 mm): il riepilogo li conta per specie.
@@ -52,14 +57,40 @@ def parse_args():
             if cur is None:
                 ap.error(f"{it}: prima del record ci vuole il file .tsv")
             cur[m.group(1)] = (float(m.group(3)), "about " if m.group(2) else "")
+        elif (p := Path(it)).is_file():
+            groups = tsv_groups(p)
+            if groups:          # TSV con più specie: una voce per ogni valore di ?group
+                for g in groups:
+                    names = [n.strip() for n in g.split("+")]
+                    species.append({"file": p, "group": g, "name": names[0], "syn": names[1:]})
+                cur = None
+            else:
+                names = [n.strip() for n in p.stem.split("+")]
+                cur = {"file": p, "name": names[0], "syn": names[1:]}
+                species.append(cur)
         else:
-            p = Path(it)
-            if not p.exists():
-                ap.error(f"{it}: file non trovato")
-            names = [n.strip() for n in p.stem.split("+")]
-            cur = {"file": p, "name": names[0], "syn": names[1:]}
-            species.append(cur)
+            cur = next((s for s in species if "group" in s and s["name"] == it.strip()), None)
+            if cur is None:
+                ap.error(f"{it}: file non trovato, né specie di un TSV con ?group già nominato")
     return a, species
+
+
+def tsv_head(fh):
+    return [h.strip().lstrip("?") for h in fh.readline().rstrip("\r\n").split("\t")]
+
+
+def tsv_groups(path):
+    """Valori di ?group del TSV, nell'ordine in cui compaiono ([] se la colonna non c'è)."""
+    with open(path, encoding="utf-8") as fh:
+        head = tsv_head(fh)
+        if "group" not in head:
+            return []
+        i, out = head.index("group"), {}
+        for line in fh:
+            parts = line.rstrip("\r\n").split("\t")
+            if i < len(parts) and (g := parts[i].strip().strip('"')):
+                out[g] = None
+    return list(out)
 
 
 class Reader:
@@ -82,13 +113,16 @@ class Reader:
         return x
 
 
-def read_tsv(path, read):
+def read_tsv(path, read, group=None):
+    """Righe del TSV; con group solo quelle di quel valore di ?group."""
     rows = []
     with open(path, encoding="utf-8") as fh:
-        head = [h.strip().lstrip("?") for h in fh.readline().rstrip("\r\n").split("\t")]
+        head = tsv_head(fh)
         for line in fh:
             parts = line.rstrip("\r\n").split("\t")
             d = {h: (parts[i].strip().strip('"') or None) if i < len(parts) else None for i, h in enumerate(head)}
+            if group is not None and d.get("group") != group:
+                continue
             m = re.search(r"/(node|way|relation)/(\d+)", d.get("tree") or "")
             if not m:
                 continue
@@ -206,7 +240,7 @@ def main():
     done, report = [], []
     for sp in sorted(species, key=lambda s: -tag.get(s["name"], 0)):
         read = Reader()
-        rows = read_tsv(sp["file"], read)
+        rows = read_tsv(sp["file"], read, sp.get("group"))
         text, limits, stats = build_row(sp, rows, a.planet)
         n = tag.get(sp["name"], 0)
         # dopo la riga con meno usi tra quelle che ne hanno almeno n (contando anche le nuove già messe)

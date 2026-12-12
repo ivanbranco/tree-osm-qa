@@ -318,6 +318,7 @@
                    "Prunus pensylvanica"],
   "heritage_not_natural": {},
   "synonyms": {
+    "Ailanthus glandulosa": "Ailanthus altissima",
     "Betula platyphylla": "Betula pendula subsp. mandshurica",
     "Camphora officinarum": "Cinnamomum camphora",
     "Cerasus avium": "Prunus avium",
@@ -355,7 +356,8 @@
     "Xanthocyparis nootkatensis": "Callitropsis nootkatensis",
     "Sorbus intermedia": "Hedlundia intermedia",
     "Tilia intermedia": "Tilia × europaea",
-    "Tilia × vulgaris": "Tilia × europaea"
+    "Tilia × vulgaris": "Tilia × europaea",
+    "Ulmus carpinifolia": "Ulmus minor"
   },
   "wikidata_mismatch": {
     "Acer cappadocicum": ["Q15287303"],
