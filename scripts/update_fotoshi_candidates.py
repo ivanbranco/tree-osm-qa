@@ -150,15 +150,19 @@ def encode(features):
                                      separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8"), mtime=0)
 
 
-def main():
+def fetch_snapshot(photo_ids=None):
+    """Lo stesso elenco autenticato; POST aggiunge i metadati delle foto già note su OSM."""
     endpoint = os.environ["FOTOSHI_DENDROSM_URL"]
     url = urlsplit(endpoint)
-    if url.scheme != "https" or url.netloc != "api.fotoshi.com" or url.query or url.fragment:
-        raise ValueError("Expected a Fotoshi HTTPS API endpoint")
-    # niente reindirizzamenti: il token va solo ad api.fotoshi.com
+    if (url.scheme != "https" or url.netloc != "api.fotoshi.com"
+            or url.path != "/v1/integrations/dendrosm/tree-candidates" or url.query or url.fragment):
+        raise ValueError("Expected the Fotoshi DendrOSM HTTPS endpoint")
     headers = {"Authorization": f"Bearer {os.environ['FOTOSHI_DENDROSM_TOKEN']}",
                "User-Agent": "DendrOSM refresh (github.com/ivanbranco/tree-osm-qa)"}
-    with requests.get(endpoint, headers=headers, timeout=(10, 60), stream=True, allow_redirects=False) as response:
+    kwargs = dict(headers=headers, timeout=(10, 60), stream=True, allow_redirects=False)
+    request = (requests.get(endpoint, **kwargs) if photo_ids is None
+               else requests.post(endpoint, json={"photo_ids": photo_ids}, **kwargs))
+    with request as response:
         if response.status_code != 200:
             raise RuntimeError(f"Fotoshi snapshot request failed ({response.status_code})")
         payload = bytearray()
@@ -166,14 +170,23 @@ def main():
             payload.extend(chunk)
             if len(payload) > MAX_BYTES:
                 raise ValueError("Fotoshi snapshot exceeds size limit")
+    snapshot = json.loads(payload)
+    if (not isinstance(snapshot, dict) or snapshot.get("version") != 1
+            or snapshot.get("license") != "ODbL-1.0"):
+        raise ValueError("Unsupported snapshot schema or licence")
+    return snapshot
+
+
+def main():
+    snapshot = fetch_snapshot()
     slugs = set(json.loads((ROOT / "data" / "index.json").read_text(encoding="utf-8"))["regions"])
     new = {s for s in slugs if not (CANDIDATE_DIR / f"{s}.geojson.gz").exists()}
-    outputs = prepare(json.loads(payload), slugs, new)
+    outputs = prepare(snapshot, slugs, new)
     # crediti delle foto: la stessa cache delle foto degli alberi OSM (data/fotoshi.json), letta da fetch_trees.py
     # (importato qui e non in cima: fetch_trees.py importa questo file)
     import fetch_trees as ft
     photos = {pid for features in outputs.values() for f in features if (pid := candidate_photo(f))}
-    ft.update_fotoshi_cache([{"tags": {"fotoshi:photo": pid}} for pid in sorted(photos)])
+    ft.merge_fotoshi_metadata(snapshot, photos)
     add_photos(outputs, ft.FOTOSHI)
     for slug, features in outputs.items():
         data, target = encode(features), CANDIDATE_DIR / f"{slug}.geojson.gz"
