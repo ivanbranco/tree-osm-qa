@@ -11,7 +11,7 @@ from urllib.parse import quote, unquote, urlparse
 
 import requests
 
-from update_fotoshi_candidates import save_osm_references
+from update_fotoshi_candidates import fetch_snapshot as fetch_fotoshi_snapshot, save_osm_references
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data"
@@ -1766,13 +1766,12 @@ MONTHS_EN = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun
                                          "dec"), 1)}
 
 
-# Autore e licenza delle foto di Fotoshi (image:fotoshi): dalla descrizione della pagina della foto
-# ("… · Photo by @utente · CC BY 4.0"). Il sito non può leggerla direttamente (Fotoshi non permette le richieste
-# da altri siti), quindi si legge qui e resta in data/fotoshi.json ({"<id>": {"author": …, "license": …}}).
+# Autore, licenza e giorno di scatto delle foto di Fotoshi: dal feed autenticato DendrOSM.
+# La cache mantiene il formato precedente (c = AAAA-MM-GG, o "" se sconosciuto).
 FOTOSHI_FILE = DATA / "fotoshi.json"
 FOTOSHI = load_json(FOTOSHI_FILE)
-FOTOSHI_ID = re.compile(r"^[A-Za-z0-9_-]{10,}$")
-FOTOSHI_CREDIT = re.compile(r"Photo by\s+([^·<\"]+?)\s*·\s*([^<\"]+?)\s*\"")
+FOTOSHI_ID = re.compile(r"^[A-Za-z0-9_-]{10,128}$")
+FOTOSHI_BATCH = 1000
 # Tag della foto di Fotoshi in ordine di precedenza (come fotoshiId in index.html).
 FOTOSHI_KEYS = ("fotoshi:photo", "image:fotoshi", "fotoshi")
 
@@ -1785,56 +1784,48 @@ def fotoshi_tag(t):
     return None, ""
 
 
+def merge_fotoshi_metadata(snapshot, ids):
+    """Aggiorna solo le foto richieste o usate dai candidati; non salva il resto dell'elenco."""
+    metadata = snapshot.get("photo_metadata")
+    if not isinstance(metadata, dict):
+        raise ValueError("Missing Fotoshi photo metadata")
+    changed = False
+    for pid in sorted(set(ids)):
+        value = metadata.get(pid)
+        if not isinstance(value, dict) or not {"author", "license", "capture_date"} <= value.keys():
+            continue  # una foto assente resta da leggere, non si cancella la cache
+        author, license_, capture = value["author"], value["license"], value["capture_date"]
+        if (author is not None and not isinstance(author, str)) or not isinstance(license_, str) or not license_.strip():
+            continue
+        if capture is not None and (not isinstance(capture, str)
+                                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", capture)
+                                    or not photo_day(capture)):
+            continue
+        row = {"author": author or "", "license": license_, "c": capture or ""}
+        if FOTOSHI.get(pid) != row:
+            FOTOSHI[pid] = row
+            changed = True
+    if changed:
+        FOTOSHI_FILE.write_text(json.dumps(FOTOSHI, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def update_fotoshi_cache(elements):
-    """Legge autore e licenza delle foto di Fotoshi non ancora in cache; aggiorna e salva data/fotoshi.json."""
+    """Legge insieme i crediti e le date mancanti, per le foto già collegate dagli alberi OSM."""
     ids = sorted({v for v in (fotoshi_tag(el.get("tags", {}))[1] for el in elements)
-                  if FOTOSHI_ID.match(v)} - FOTOSHI.keys())
-    for pid in ids:
+                  if FOTOSHI_ID.fullmatch(v) and (not FOTOSHI.get(v, {}).get("author")
+                     or not FOTOSHI.get(v, {}).get("license") or "c" not in FOTOSHI.get(v, {}))})
+    if not ids:
+        return
+    if not os.environ.get("FOTOSHI_DENDROSM_URL") or not os.environ.get("FOTOSHI_DENDROSM_TOKEN"):
+        warn("Fotoshi: feed non configurato, mantengo la cache")
+        return
+    for k in range(0, len(ids), FOTOSHI_BATCH):
+        batch = ids[k:k + FOTOSHI_BATCH]
         try:
-            r = requests.get(f"https://fotoshi.com/photo/{pid}", headers=HEADERS, timeout=30)
-            if r.status_code == 404:
-                FOTOSHI[pid] = {}
-                continue
-            r.raise_for_status()
-            m = FOTOSHI_CREDIT.search(r.text)
-            FOTOSHI[pid] = {"author": m.group(1), "license": m.group(2)} if m else {}
+            merge_fotoshi_metadata(fetch_fotoshi_snapshot(batch), batch)
         except Exception as e:
-            warn(f"Fotoshi non risponde ({str(e)[:120]}): {pid} resta da leggere")
-        time.sleep(URL_PAUSE)
-    if ids:
-        FOTOSHI_FILE.write_text(json.dumps(FOTOSHI, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
-
-
-# Giorno di scatto delle foto di Fotoshi degli alberi OSM, per le foto recenti del feed (save_feed): dalla ricerca STAC
-# ufficiale (properties.capture_date), che senza chiave dà 20 foto per richiesta, 30 richieste al minuto e 200 al giorno.
-# Resta in data/fotoshi.json come "c" (AAAA-MM-GG o "" se manca), letto una volta sola. Non per i candidati di
-# update_fotoshi_candidates.py (alberi non su OSM: il feed non li mostra)
-FOTOSHI_STAC = "https://api.fotoshi.com/v1/stac/search"
-FOTOSHI_STAC_BATCH = 20
-FOTOSHI_STAC_PAUSE = 2.1   # s: 30 richieste al minuto
-
-
-def update_fotoshi_dates(elements):
-    """Legge il giorno di scatto delle foto di Fotoshi già in cache (update_fotoshi_cache) che non lo hanno."""
-    ids = sorted(v for v in {fotoshi_tag(el.get("tags", {}))[1] for el in elements}
-                 if v in FOTOSHI and "c" not in FOTOSHI[v])
-    done = 0
-    for k in range(0, len(ids), FOTOSHI_STAC_BATCH):
-        batch = ids[k:k + FOTOSHI_STAC_BATCH]
-        try:
-            r = requests.get(FOTOSHI_STAC, headers=HEADERS, timeout=30, params={"ids": ",".join(batch), "limit": len(batch)})
-            r.raise_for_status()
-            got = {f.get("id"): photo_day((f.get("properties") or {}).get("capture_date")) for f in r.json().get("features") or []}
-        except Exception as e:
-            warn(f"Fotoshi (STAC) non risponde ({str(e)[:120]}): {len(ids) - k} giorni di scatto restano da leggere")
+            warn(f"Fotoshi non risponde ({type(e).__name__}): {len(ids) - k} foto restano da leggere")
             break
-        for i in batch:
-            FOTOSHI[i]["c"] = got.get(i, "")
-        done += len(batch)
-        time.sleep(FOTOSHI_STAC_PAUSE)
-    if done:
-        print(f" Fotoshi: giorno di scatto letto per {done} foto")
-        FOTOSHI_FILE.write_text(json.dumps(FOTOSHI, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 # Foto di Panoramax (panoramax=*): giorno di scatto, per le foto recenti del feed (save_feed), e foto a 360°, che la
@@ -7146,8 +7137,7 @@ def update_region(region, regions_index):
     els = [el for el in data["elements"] if el.get("type") == "node"]   # senza i filari: le cache servono agli alberi
     update_wikidata_cache(els)   # prima dei check: servono ai check su Wikidata (taxon e distanza)
     update_url_cache(els)        # e al check sui link rotti
-    update_fotoshi_cache(els)    # autore e licenza delle foto di Fotoshi, per la scheda
-    update_fotoshi_dates(els)    # giorno di scatto delle foto di Fotoshi e di Panoramax, per il feed
+    update_fotoshi_cache(els)    # autore, licenza e giorno di scatto delle foto di Fotoshi
     update_panoramax_cache(els)  # e foto di Panoramax a 360°, per la scheda (issue #138)
     update_commons360_cache(els)  # foto sferiche di Commons, per la scheda (issue #138; dopo Wikidata: P18 e P5252)
     update_commons_cats(els)     # foto delle categorie di Commons, per i consigli hint_wd_* (dopo Wikidata: P373)
