@@ -2344,6 +2344,42 @@ def fotoshi_failures():
     return failures
 
 
+
+def fotoshi_metadata_failures():
+    """Le date mancanti si recuperano con il token già usato dai candidati, senza cambiare i tag OSM."""
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+    import os
+    failures = []
+    old = {"author": "@autore", "license": "CC BY 4.0"}
+    metadata = {"photo_metadata": {
+        "PhotoAaaa111": {"author": "@autore", "license": "CC BY 4.0", "capture_date": "2020-11-25"},
+        "PhotoBbbb222": {"author": "Photographer", "license": "CC BY 4.0", "capture_date": None},
+        "PhotoExtra99": {"author": "Other", "license": "CC BY 4.0", "capture_date": "2020-01-01"},
+    }, "osm_tree_photos": {"1234": "PhotoExtra99"}}
+    nodes = [{"tags": {"natural": "tree", "fotoshi:photo": pid}}
+             for pid in ("PhotoAaaa111", "PhotoBbbb222", "PhotoCccc333")]
+    with TemporaryDirectory() as tmp:
+        cache = {"PhotoAaaa111": dict(old), "PhotoCccc333": dict(old)}
+        with patch.object(ft, "FOTOSHI", cache), patch.object(ft, "FOTOSHI_FILE", Path(tmp) / "fotoshi.json"), \
+                patch.dict(os.environ, {"FOTOSHI_DENDROSM_URL": "https://api.fotoshi.com/v1/integrations/dendrosm/tree-candidates",
+                                        "FOTOSHI_DENDROSM_TOKEN": "test-only"}), \
+                patch.object(ft, "fetch_fotoshi_snapshot", return_value=metadata) as fetch:
+            ft.update_fotoshi_cache(nodes)
+            if fetch.call_count != 1 or fetch.call_args.args != (["PhotoAaaa111", "PhotoBbbb222", "PhotoCccc333"],):
+                failures.append("FALLITO: Fotoshi, richiesta unica delle foto già note")
+            want = {"PhotoAaaa111": {**old, "c": "2020-11-25"},
+                    "PhotoBbbb222": {"author": "Photographer", "license": "CC BY 4.0", "c": ""},
+                    "PhotoCccc333": old}
+            if cache != want:
+                failures.append(f"FALLITO: Fotoshi, metadati in cache: {cache}")
+            fetch.side_effect = RuntimeError("Unavailable")
+            ft.update_fotoshi_cache(nodes)
+            if cache != want or fetch.call_args.args != (["PhotoCccc333"],):
+                failures.append("FALLITO: Fotoshi, una richiesta fallita deve conservare la cache")
+    return failures
+
+
 def known_codes():
     """Codici che checks() può segnalare, letti dal codice: flag("…") in checks(), issues.append("…") in
     species_list_mismatches() e out.append(("…", …)) in inat_checks()."""
@@ -2404,6 +2440,7 @@ def main():
             failures.append("\n".join(lines))
     failures += feature_failures()
     failures += fotoshi_failures()
+    failures += fotoshi_metadata_failures()
     # data dei dati di una risposta di Overpass (osm_base): solo nella forma attesa, altrimenti ""
     for data, want in (({"osm3s": {"timestamp_osm_base": "2026-11-15T10:00:00Z"}}, "2026-11-15T10:00:00Z"),
                        ({"osm3s": {"timestamp_osm_base": "15/11/2026"}}, ""), ({"elements": []}, "")):
