@@ -1770,7 +1770,7 @@ MONTHS_EN = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun
 # La cache mantiene il formato precedente (c = AAAA-MM-GG, o "" se sconosciuto).
 FOTOSHI_FILE = DATA / "fotoshi.json"
 FOTOSHI = load_json(FOTOSHI_FILE)
-FOTOSHI_ID = re.compile(r"^[A-Za-z0-9_-]{10,128}$")
+FOTOSHI_ID = re.compile(r"^[A-Za-z0-9_-]{10,}$")
 FOTOSHI_BATCH = 1000
 # Tag della foto di Fotoshi in ordine di precedenza (come fotoshiId in index.html).
 FOTOSHI_KEYS = ("fotoshi:photo", "image:fotoshi", "fotoshi")
@@ -1798,10 +1798,9 @@ def merge_fotoshi_metadata(snapshot, ids):
         if (author is not None and not isinstance(author, str)) or not isinstance(license_, str) or not license_.strip():
             continue
         if capture is not None and (not isinstance(capture, str)
-                                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", capture)
-                                    or not photo_day(capture)):
+                                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", capture)):
             continue
-        row = {"author": author or "", "license": license_, "c": capture or ""}
+        row = {"author": author or "", "license": license_, "c": photo_day(capture)}
         if FOTOSHI.get(pid) != row:
             FOTOSHI[pid] = row
             changed = True
@@ -1812,7 +1811,7 @@ def merge_fotoshi_metadata(snapshot, ids):
 def update_fotoshi_cache(elements):
     """Legge insieme i crediti e le date mancanti, per le foto già collegate dagli alberi OSM."""
     ids = sorted({v for v in (fotoshi_tag(el.get("tags", {}))[1] for el in elements)
-                  if FOTOSHI_ID.fullmatch(v) and (not FOTOSHI.get(v, {}).get("author")
+                  if FOTOSHI_ID.fullmatch(v) and len(v) <= 128 and (not FOTOSHI.get(v, {}).get("author")
                      or not FOTOSHI.get(v, {}).get("license") or "c" not in FOTOSHI.get(v, {}))})
     if not ids:
         return
