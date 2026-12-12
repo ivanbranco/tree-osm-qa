@@ -476,6 +476,24 @@
 "ranks": [],
 "taxon": false
 },
+"Q10351624": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [],
+"ja": []
+},
+"en": "Populus tristis",
+"fr": "Populus tristis",
+"it": "Populus tristis",
+"names": [
+"Populus tristis"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q1036491": {
 "alias": {
 "en": [],
@@ -6141,6 +6159,31 @@
 "ja": "モクセイ",
 "names": [
 "Osmanthus fragrans"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
+"Q1210209": {
+"alias": {
+"en": [
+"Japanese rowan"
+],
+"fr": [],
+"it": [],
+"ja": [
+"ななかまど",
+"七竈",
+"Sorbus commixta"
+]
+},
+"en": "Sorbus commixta",
+"fr": "Sorbus commixta",
+"it": "Sorbus commixta",
+"ja": "ナナカマド",
+"names": [
+"Sorbus commixta"
 ],
 "ranks": [
 "Q7432"
@@ -15719,6 +15762,28 @@
 ],
 "ranks": [
 "Q7432"
+],
+"taxon": true
+},
+"Q15337489": {
+"alias": {
+"en": [
+"Quercus ×bimundorum",
+"Quercus bimundorum",
+"two worlds oak"
+],
+"fr": [],
+"it": [],
+"ja": []
+},
+"en": "Quercus × bimundorum",
+"fr": "Quercus bimundorum",
+"it": "Quercus bimundorum",
+"names": [
+"Quercus bimundorum"
+],
+"ranks": [
+"Q1306176"
 ],
 "taxon": true
 },
@@ -44152,7 +44217,6 @@
 "it": [],
 "ja": []
 },
-"en": "Sequoias' dependence on fire",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -45952,6 +46016,24 @@
 ],
 "taxon": true
 },
+"Q50844139": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [],
+"ja": []
+},
+"en": "Morus acidosa",
+"fr": "Morus acidosa",
+"it": "Morus acidosa",
+"names": [
+"Morus acidosa"
+],
+"ranks": [
+"Q7432"
+],
+"taxon": true
+},
 "Q50844810": {
 "alias": {
 "en": [],
@@ -47670,7 +47752,6 @@
 "it": [],
 "ja": []
 },
-"en": "Bignoniaceae",
 "names": [],
 "ranks": [],
 "taxon": false
@@ -48191,6 +48272,11 @@
 },
 "Q58019125": {
 "en": "Königstanne Schmalegger Tobel",
+"names": [],
+"ranks": [],
+"taxon": false
+},
+"Q58020033": {
 "names": [],
 "ranks": [],
 "taxon": false
@@ -51097,6 +51183,24 @@
 ],
 "ranks": [
 "Q7432"
+],
+"taxon": true
+},
+"Q7271352": {
+"alias": {
+"en": [],
+"fr": [],
+"it": [
+"Quercus warei"
+],
+"ja": []
+},
+"it": "Quercus ×warei",
+"names": [
+"Quercus ×warei"
+],
+"ranks": [
+"Q1306176"
 ],
 "taxon": true
 },
