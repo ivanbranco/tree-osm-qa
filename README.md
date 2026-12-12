@@ -1,6 +1,6 @@
 # DendrOSM <img src="favicon.svg" alt="" width="32" height="32">
 
-Map of OpenStreetMap trees (`natural=tree`, and stumps `natural=tree_stump`), divided by region and designed for data quality control.
+Map of OpenStreetMap trees (`natural=tree`), divided by region and designed for data quality control.
 
 <img src="favicon.svg" alt="" width="20" height="20"> **Site**: https://ivanbranco.github.io/tree-osm-qa/
 
