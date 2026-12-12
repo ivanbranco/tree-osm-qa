@@ -252,6 +252,8 @@ jobs:
           OVERPASS_CH_KEY: ${{ (inputs.overpass == 'overpass.ch' || inputs.elevation) && secrets.OVERPASS_CH_KEY || '' }}
           ELEVATION: ${{ inputs.elevation && '1' || '0' }}
           INAT_FORCE: ${{ inputs.inat && '1' || '0' }}
+          FOTOSHI_DENDROSM_URL: ${{ vars.FOTOSHI_DENDROSM_URL }}
+          FOTOSHI_DENDROSM_TOKEN: ${{ secrets.FOTOSHI_DENDROSM_TOKEN }}
         run: python scripts/fetch_trees.py "${REGIONS:-$REGION}"
       - name: Refresh Fotoshi tree candidates
         id: fotoshi
