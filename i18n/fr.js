@@ -787,76 +787,43 @@ window.DENDROSM_I18N = {
     "inat/openAt": (osm, id) => `Open this spot in ${osm} or ${id}`,
 
     // ---- Added in English on 2026-11-30 by scripts/i18n_missing.py: replace the English text with the translation ----
-    // TODO translate
-    "keyEInat": "Expert mode: also shows in black the observations that usually do not appear",
-    // TODO translate
-    "inat/allName": "all species",
-    // TODO translate
-    "hint/inatAg": (ag, k) => k > 1 ? ` (agreeing identifications: up to ${ag})` : ` (agreeing identifications: ${ag})`,
-    // TODO translate
-    "hint/inatMore": n => ` and ${n} more`,
-    // TODO translate
-    "hint/inatCheck": "To be checked on the spot: the licence of iNaturalist data does not allow copying them to OSM.",
-    // TODO translate
-    "hint/inatSpecies": (os, k, n, ag) => `On iNaturalist ${k > 1 ? `observations ${os} are` : `observation ${os} is`} identified as <i>${n}</i>${ag}; on OSM species is missing.`,
-    // TODO translate
-    "hint/inatGenus": (os, k, n, ag) => `On iNaturalist ${k > 1 ? `observations ${os} are` : `observation ${os} is`} identified only as the genus <i>${n}</i>${ag}; on OSM species and genus are missing.`,
-    // TODO translate
-    "hint/inatInfra": (os, k, n, r) => `On iNaturalist ${k > 1 ? `observations ${os} are` : `observation ${os} is`} identified as <i>${n}</i> (${r}); on OSM taxon:subspecies, taxon:variety and taxon:cultivar are missing.`,
-    // TODO translate
-    "hint/inatRanks/subspecies": "subspecies",
-    // TODO translate
-    "hint/inatRanks/variety": "variety",
-    // TODO translate
-    "hint/inatRanks/form": "form",
-    // TODO translate
-    "hint/inatRanks/infrahybrid": "hybrid below the species",
-    // TODO translate
-    "hint/inatCultivar": (os, k, cv) => `On iNaturalist ${k > 1 ? `observations ${os} give` : `observation ${os} gives`} the cultivar “${cv}” in a field of the observation; on OSM taxon:cultivar is missing.`,
-    // TODO translate
-    "hint/inatDead": (o, d) => `On iNaturalist observation ${o}${d ? ` of ${d}` : ""} has the annotation “Alive or Dead: Dead”; on OSM it is a tree (natural=tree), not a stump.`,
-    // TODO translate
-    "hint/inatSex": (os, k, v) => `On iNaturalist ${k > 1 ? `observations ${os} have` : `observation ${os} has`} the annotation “Sex: ${v}”; on OSM sex is missing.`,
-    // TODO translate
-    "hint/inatSexes/female": "Female",
-    // TODO translate
-    "hint/inatSexes/male": "Male",
-    // TODO translate
-    "issueOpts/inat_species": "Species different from an iNaturalist observation",
-    // TODO translate
-    "issueOpts/inat_far": "iNaturalist observation more than 500 m away",
-    // TODO translate
-    "issueOpts/inat_missing": "Observation of ref:inaturalist.org not found",
-    // TODO translate
-    "issueOpts/inat_other_node": "Observation of ref:inaturalist.org linked to another node",
-    // TODO translate
-    "issueOpts/inat_sex": "sex different from the annotation on iNaturalist",
-    // TODO translate
-    "why/inat_species": "The taxon of an iNaturalist observation of the tree (in ref:inaturalist.org or linked with the field “OpenStreetMap (OSM)”) is not the species of species, or the genus if there is only genus; with an observation identified only to genus, the genus is compared. Only plants of the genera of the wiki lists are compared: the field also links insects, lichens or climbers seen on the tree. Synonyms of the lists count as the same species. The message says how many identifications agree on iNaturalist, including the one of the observer. The fix may be needed on OSM or on iNaturalist.",
-    // TODO translate
-    "why/inat_far": "An iNaturalist observation of the tree (in ref:inaturalist.org or linked with the field “OpenStreetMap (OSM)”) has its coordinates more than 500 m from the tree, beyond the accuracy given on the observation. Observations with an obscured location are not checked.",
-    // TODO translate
-    "why/inat_missing": "iNaturalist does not return the observation with this number of ref:inaturalist.org: it does not exist, or it is not visible.",
-    // TODO translate
-    "why/inat_other_node": "An observation of ref:inaturalist.org has in the iNaturalist field “OpenStreetMap (OSM)” the link of another node, not of this one.",
-    // TODO translate
-    "why/inat_sex": "sex=* gives one sex and an iNaturalist observation of the tree, of the same species, has the annotation “Sex” with the other.",
-    // TODO translate
+    "keyEInat": "Mode expert : affiche également en noir les observations qui n’apparaissent généralement pas.",
+    "inat/allName": "toutes les espèces",
+    "hint/inatAg": (ag, k) => k > 1 ? ` (identifications concordantes : jusqu’à ${ag})` : ` (identifications concordantes : ${ag})`,
+    "hint/inatMore": n => ` et ${n} de plus`,
+    "hint/inatCheck": "À vérifier sur place : la licence des données iNaturalist n’autorise pas leur copie sur OSM.",
+    "hint/inatSpecies": (os, k, n, ag) => `Sur iNaturalist ${k > 1 ? `observations ${os} sont` : `observation ${os} est`} identifiée(s) comme <i>${n}</i>${ag}; sur OSM, l'espèce est manquante.`,
+    "hint/inatGenus": (os, k, n, ag) => `Sur iNaturalist ${k > 1 ? `observations ${os} sont` : `observation ${os} est`} identifiée(s) uniquement au niveau du genre <i>${n}</i>${ag}; sur OSM, l'espèce et le genre sont manquants.`,
+    "hint/inatInfra": (os, k, n, r) => `Sur iNaturalist ${k > 1 ? `observations ${os} sont` : `observation ${os} est`} identifiée(s) comme <i>${n}</i> (${r}); sur OSM taxon:subspecies, taxon:variety et taxon:cultivar sont manquants.`,
+    "hint/inatRanks/subspecies": "sous-espèce",
+    "hint/inatRanks/variety": "variété",
+    "hint/inatRanks/form": "forme",
+    "hint/inatRanks/infrahybrid": "hybride de niveau infra-spécifique",
+    "hint/inatCultivar": (os, k, cv) => `Sur iNaturalist ${k > 1 ? `observations ${os} give` : `observation ${os} gives`} le cultivar “${cv}” dans un champ de l'observation; sur OSM taxon:cultivar est manquant.`,
+    "hint/inatDead": (o, d) => `Sur iNaturalist, l'observation ${o}${d ? ` of ${d}` : ""} a l'annotation « Vivant ou mort : Mort » ; sur OSM, c'est un arbre (natural=tree), pas une souche (natural=tree_stump).`,
+    "hint/inatSex": (os, k, v) => `Sur iNaturalist ${k > 1 ? `observations ${os} have` : `observation ${os} has`} l'annotation « Sexe : ${v} » ; sur OSM, le sexe est manquant.`,
+    "hint/inatSexes/female": "Femelle",
+    "hint/inatSexes/male": "Mâle",
+    "issueOpts/inat_species": "Espèces différentes de celle d'une observation iNaturalist",
+    "issueOpts/inat_far": "Observation iNaturalist à plus de 500 m de distance",
+    "issueOpts/inat_missing": "Observation référencée par ref:inaturalist.org introuvable",
+    "issueOpts/inat_other_node": "Observation référencée par ref:inaturalist.org liée à un autre nœud",
+    "issueOpts/inat_sex": "sexe différent de l'annotation sur iNaturalist",
+    "why/inat_species": "Le taxon d'une observation d'arbre sur iNaturalist (ref:inaturalist.org ou lié au champ « OpenStreetMap (OSM) ») ne correspond pas à l'espèce, ni au genre s'il n'y a que le genre ; dans ce cas, c'est le genre qui est comparé. Seules les plantes des genres répertoriés dans le wiki sont comparées : le champ permet également de lier les insectes, lichens ou plantes grimpantes observés sur l'arbre. Les synonymes des listes sont considérés comme appartenant à la même espèce. Le message indique le nombre d'identifications concordantes sur iNaturalist, y compris celle de l'observateur. Une correction peut être nécessaire sur OSM ou sur iNaturalist.",
+    "why/inat_far": "Une observation de l'arbre sur iNaturalist (ref:inaturalist.org ou liée au champ « OpenStreetMap (OSM) ») présente des coordonnées erronées de plus de 500 m par rapport à l'arbre, dépassant ainsi la précision indiquée. Les observations dont la localisation est masquée ne sont pas prises en compte.",
+    "why/inat_missing": "iNaturalist ne renvoie pas l'observation correspondant à ce numéro de référence inaturalist.org : elle n'existe pas ou elle n'est pas visible.",
+    "why/inat_other_node": "Une observation de ref:inaturalist.org indique dans le champ iNaturalist « OpenStreetMap (OSM) » le lien d'un autre nœud, et non de celui-ci.",
+    "why/inat_sex": "sex=* indique un genre et une observation iNaturalist de l'arbre, de la même espèce, comporte l'annotation « Sexe » avec l'autre genre.",
     "issue/inat_species": (os, k, name, ag, osm, tot, on, sp) => { const w = n => n <= 10 ? NUM_EN[n] : String(n);
-        const who = k === 1 ? (tot > 1 ? `One observation out of ${w(tot)} (${os}) indicates` : `Observation ${os} indicates`)
-          : tot === k ? `${k === 2 ? "Both observations" : `All ${w(k)} observations`} (${os}) indicate`
-          : `${cap(w(k))}${tot ? ` out of ${w(tot)}` : ""} observations (${os}) indicate`;
-        return `${who} ${name}, but ${sp ? "OSM has" : "the genus on OSM is"} ${on}`; },
-    // TODO translate
-    "issue/inat_far": (obs, m) => `iNaturalist observation ${obs}: the coordinates are ${m} m from this tree`,
-    // TODO translate
-    "issue/inatFarMore": n => `${n} more iNaturalist observations more than 500 m away`,
-    // TODO translate
-    "issue/inat_missing": obs => `ref:inaturalist.org=${obs}: observation not found on iNaturalist`,
-    // TODO translate
-    "issue/inat_other_node": (obs, nodes) => `iNaturalist observation ${obs}: the field “OpenStreetMap (OSM)” gives ${nodes.length > 1 ? "nodes" : "node"} ${nodes.join(", ")}`,
-    // TODO translate
-    "issue/inat_sex": (obs, v, sex) => `iNaturalist observation ${obs}: annotation “Sex: ${v}”; on OSM sex=${sex}`,
+        const who = k === 1 ? (tot > 1 ? `Une observation parmi ${w(tot)} (${os}) indique` : `Observation ${os} indique`)
+          : tot === k ? `${k === 2 ? "Les deux observations" : `Toutes les ${w(k)} observations`} (${os}) indiquent`
+          : `${cap(w(k))}${tot ? ` plus de ${w(tot)}` : ""} observations (${os}) indiquent`;
+        return `${who} ${name}, mais ${sp ? "OSM a" : "le genre sur OSM est"} ${on}`; },
+    "issue/inat_far": (obs, m) => `Observation iNaturalist ${obs} : les coordonnées sont à ${m} m de cet arbre`,
+    "issue/inatFarMore": n => `${n} autres observations iNaturalist à plus de 500 m de distance`,
+    "issue/inat_missing": obs => `ref:inaturalist.org=${obs}: observation non trouvée sur iNaturalist`,
+    "issue/inat_other_node": (obs, nodes) => `Observation iNaturalist ${obs} : le champ « OpenStreetMap (OSM) » indique ${nodes.length > 1 ? "nœuds" : "nœud"} ${nodes.join(", ")}`,
+    "issue/inat_sex": (obs, v, sex) => `Observation iNaturalist ${obs} : annotation « Sexe : ${v} » ; sur OSM sex=${sex}`,
 
     // ---- Added in English on 2026-12-01 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
