@@ -2204,6 +2204,7 @@ def feature_failures():
                ("masaf_group_single: non con una relazione con il codice", not has(fb_rel[9104], "masaf_group_single")),
                ("masaf_group_single: non fuori dall'Italia", not has(fb_out[9104], "masaf_group_single")),
                *photo_shared_cases(masaf_build, has),
+               *neighbour_cases(masaf_build, has),
                ("monument=tree nel file ridotto", b'"id":8' in ft.minimal({"features": [{"properties": {
                    "id": 8, "issues": "|", "monument": "tree"}}]}))]
     out += [f"FALLITO: {n}" for n, ok in checks if not ok]
@@ -2263,6 +2264,41 @@ def photo_shared_cases(build, has):
             ("ref_shared: stessa osservazione di iNaturalist tra più valori",
              fr[9226].get("rsh") == "1|9225:1112|ref:inaturalist.org=12345"),
             ("ref_shared: non entro 500 m", not has(fr[9227], "ref_shared") and not has(fr[9228], "ref_shared"))]
+
+
+def neighbour_cases(build, has):
+    """Check tra alberi vicini (neighbour_checks): same_point, trunk_overlap, near_point. Ogni prova sta 0,001° di
+    longitudine più a est della precedente (83 m), così le prove non si toccano; 0,0000018° di latitudine = 20 cm,
+    0,0000036° = 40 cm. circumference=0.3 è un tronco di 4,8 cm di raggio, 0.4 di 6,4 cm, 2 di 31,8 cm."""
+    at = lambda i, k, dlon, dlat, nat="tree", **tags: {"type": "node", "id": i, "lat": POS[1] + dlat,
+                                                     "lon": POS[0] + k * 0.001 + dlon, "tags": {"natural": nat, **tags}}
+    nb = build([at(9301, 0, 0, 0), at(9302, 0, 0, 0.0000018),                              # 20 cm
+                at(9303, 1, 0, 0), at(9304, 1, 0, 0.0000036),                              # 40 cm
+                at(9305, 2, 0, 0), at(9306, 2, 0, 0),                                      # stesso punto
+                at(9307, 3, 0, 0, circumference="2"), at(9308, 3, 0, 0.0000018),           # nodo dentro il tronco
+                at(9309, 4, 0, 0, circumference="0.3"), at(9310, 4, 0, 0.0000018, circumference="0.4"),
+                at(9311, 5, 0, 0, circumference="0.3"), at(9312, 5, 0, 0.0000018, circumference="0.3"),
+                at(9313, 6, 0, 0, circumference="0.3"), at(9314, 6, 0, 0.0000018),
+                at(9315, 7, 0, 0), at(9316, 7, 0, 0.0000018, "tree_stump"),
+                at(9317, 8, 0, 0), at(9318, 8, 0, 0), at(9319, 8, 0, 0.0000018),
+                # in diagonale (22 cm), verso nord-est e verso nord-ovest: celle diverse anche in longitudine
+                at(9320, 9, 0, 0), at(9321, 9, 0.0000019, 0.0000014),
+                at(9322, 10, 0, 0), at(9323, 10, -0.0000019, 0.0000014)])
+    no = lambda ids, *codes: not any(has(nb[i], c) for i in ids for c in codes)
+    return [("near_point: due alberi a 20 cm", has(nb[9301], "near_point") and nb[9301].get("np_nodes") == "9302:0.20"
+             and nb[9302].get("np_nodes") == "9301:0.20" and no((9301, 9302), "same_point", "trunk_overlap")),
+            ("near_point: non a 40 cm", no((9303, 9304), "near_point")),
+            ("same_point: due nodi nello stesso punto, senza near_point", has(nb[9305], "same_point")
+             and nb[9305].get("sp_nodes") == "9306" and no((9305, 9306), "near_point")),
+            ("trunk_overlap: nodo dentro il tronco, senza near_point", nb[9308].get("to_nodes") == "9307:0.20:0.32:i"
+             and nb[9307].get("to_nodes") == "9308:0.20:0.32:c" and no((9307, 9308), "near_point")),
+            ("near_point: non con due tronchi misurati diversi", no((9309, 9310), "near_point", "trunk_overlap")),
+            ("near_point: due tronchi misurati uguali", has(nb[9311], "near_point") and has(nb[9312], "near_point")),
+            ("near_point: un tronco misurato e uno no", has(nb[9313], "near_point") and has(nb[9314], "near_point")),
+            ("near_point: il ceppo non conta", no((9315, 9316), "near_point")),
+            ("near_point: vicino a due nodi nello stesso punto", nb[9319].get("np_nodes") == "9317:0.20;9318:0.20"
+             and has(nb[9317], "same_point") and nb[9317].get("np_nodes") == "9319:0.20"),
+            ("near_point: in diagonale tra celle diverse", all(has(nb[i], "near_point") for i in (9320, 9321, 9322, 9323)))]
 
 
 def fotoshi_failures():

@@ -1322,6 +1322,7 @@ const I18N = {
       unit_format: "Unità di misura scritta in forma non standard (8 metres, 2 M, 150cm, 30 ft)",
       circ_diam_mismatch: "circumference e diameter non coincidono",
       trunk_overlap: "Tronco sovrapposto a quello di un altro albero", same_point: "Nello stesso punto di un altro albero",
+      near_point: "A meno di 30 cm da un altro albero",
       number_invalid: "Valore numerico non valido (testo, intervallo, zero)", genus_mismatch: "Genus diverso dalla species",
       name_taxon_missing: "Name è una specie o un genere, senza species/genus", name_taxon_mismatch: "Name indica un'altra specie o genere",
       species_lang_mismatch: "species:xx indica un'altra specie o genere",
@@ -1580,6 +1581,7 @@ const I18N = {
       unit_format: "In OSM un'unità di misura si scrive dopo il numero, separata da uno spazio e in minuscolo (150 cm), e piedi e pollici con gli apici ' e \", senza spazi: 30', 7'4\" (wiki OSM, Map features/Units; come Osmose, anche 30 ft è segnalato). I piedi con i decimali (9.5') si scrivono in piedi e pollici (9'6\"), come nelle regole di JOSM usate da Osmose. Per i metri l'unità si può omettere, tranne in diameter, dove senza unità il valore è in millimetri. Il valore è comunque usato per disegnare l'albero.",
       trunk_overlap: "Il tronco (da circumference o diameter) si sovrappone a quello di un altro albero, o contiene un altro albero. Se sono lo stesso albero mappato due volte, va tenuto un solo nodo; se sono i tronchi di un unico albero, un solo nodo con multi_stemmed=*.",
       same_point: "Due nodi natural=tree con le stesse identiche coordinate. Se sono lo stesso albero mappato due volte, va tenuto un solo nodo.",
+      near_point: "Due nodi natural=tree a meno di 30 cm l'uno dall'altro, ma non nello stesso punto. Non sono segnalate le coppie già segnalate per i tronchi sovrapposti, né quelle con i due tronchi misurati (da circumference o diameter) con valori diversi. Se sono lo stesso albero mappato due volte, va tenuto un solo nodo; se sono i tronchi di un unico albero, un solo nodo con multi_stemmed=*.",
       circ_diam_mismatch: "La circonferenza dovrebbe essere circa π × diametro: segnalato uno scarto oltre il 20%. diameter senza unità è in millimetri, circumference in metri. Per disegnare il tronco si usa circumference.",
       number_invalid: "Una misura è un solo numero positivo, eventualmente con l'unità (150 cm). Testo, intervalli, elenchi e zero non sono misure.",
       species: "Il nome di una specie ha almeno due parole (Genere epiteto). Se si conosce solo il genere, va in genus=*.",
@@ -1677,6 +1679,7 @@ const I18N = {
         : k === "c" ? `il tronco contiene il nodo ${id} (distanza ${d}, raggio del tronco ${s})`
         : `il tronco si sovrappone a quello del nodo ${id} (distanza ${d}, somma dei raggi ${s})`,
       same_point: ids => `nello stesso punto ${ids.length > 1 ? "dei nodi" : "del nodo"} ${ids.join(", ")}`,
+      near_point: (id, d) => `a ${d} dal nodo ${id}`,
       number_invalid: t => `valore non numerico, intervallo o zero in ${t}`,
       link_format: t => `formato non valido in ${t}`,
       monument_denotation: t => `${t} senza denotation=natural_monument`,
@@ -2266,6 +2269,7 @@ const I18N = {
       unit_format: "Unit written in a non-standard form (8 metres, 2 M, 150cm, 30 ft)",
       circ_diam_mismatch: "circumference and diameter do not match",
       trunk_overlap: "Trunk overlapping another tree's trunk", same_point: "At the same point as another tree",
+      near_point: "Less than 30 cm from another tree",
       number_invalid: "Invalid numeric value (text, range, zero)", genus_mismatch: "Genus differs from species",
       name_taxon_missing: "Name is a species or genus, without species/genus", name_taxon_mismatch: "Name points to another species or genus",
       species_lang_mismatch: "species:xx points to another species or genus",
@@ -2509,6 +2513,7 @@ const I18N = {
       unit_format: "In OSM a unit is written after the number, separated by a space and in lowercase (150 cm), and feet and inches with the ' and \" marks, without spaces: 30', 7'4\" (OSM wiki, Map features/Units; as in Osmose, 30 ft is reported too). Decimal feet (9.5') are written in feet and inches (9'6\"), as in the JOSM rules used by Osmose. For metres the unit can be omitted, except in diameter, where without a unit the value is in millimetres. The value is used to draw the tree anyway.",
       trunk_overlap: "The trunk (from circumference or diameter) overlaps another tree's trunk, or contains another tree. If they are the same tree mapped twice, keep only one node; if they are the trunks of a single tree, one node with multi_stemmed=*.",
       same_point: "Two natural=tree nodes with exactly the same coordinates. If they are the same tree mapped twice, keep only one node.",
+      near_point: "Two natural=tree nodes less than 30 cm apart, but not at the same point. Pairs already reported for overlapping trunks are not reported, nor pairs with both trunks measured (from circumference or diameter) with different values. If they are the same tree mapped twice, keep only one node; if they are the trunks of a single tree, one node with multi_stemmed=*.",
       circ_diam_mismatch: "The circumference should be about π × diameter: a difference over 20% is reported. diameter without a unit is in millimetres, circumference in metres. The trunk is drawn from circumference.",
       number_invalid: "A measurement is a single positive number, optionally with a unit (150 cm). Text, ranges, lists and zero are not measurements.",
       species: "A species name has at least two words (Genus epithet). If only the genus is known, it goes in genus=*.",
@@ -2604,6 +2609,7 @@ const I18N = {
         : k === "c" ? `the trunk contains node ${id} (distance ${d}, trunk radius ${s})`
         : `the trunk overlaps that of node ${id} (distance ${d}, sum of radii ${s})`,
       same_point: ids => `at the same point as ${ids.length > 1 ? "nodes" : "node"} ${ids.join(", ")}`,
+      near_point: (id, d) => `${d} from node ${id}`,
       number_invalid: t => `non-numeric value, range or zero in ${t}`,
       link_format: t => `invalid format in ${t}`,
       monument_denotation: t => `${t} without denotation=natural_monument`,
@@ -7985,6 +7991,8 @@ const issueBase = (i, p) => {
     case "trunk_overlap":        // to_nodes: "id:distanza:raggi:tipo;…" (neighbour_checks in fetch_trees.py)
       return String(p.to_nodes || "").split(";").filter(Boolean).map(x => { const [id, d, s, k] = x.split(":"); return T[i](id, fmtM(d), fmtM(s), k); }).join("\n");
     case "same_point": return T[i](String(p.sp_nodes || "").split(";").filter(Boolean));   // sp_nodes: id degli altri alberi
+    case "near_point":           // np_nodes: "id:distanza;…", dal più vicino (neighbour_checks in fetch_trees.py)
+      return String(p.np_nodes || "").split(";").filter(Boolean).map(x => { const [id, d] = x.split(":"); return T[i](id, fmtM(d)); }).join("\n");
     case "number_invalid": return T[i](list(p.bad_num));
     case "link_format": return T[i](list(p.bad_links));
     // una riga sola con tutte le fonti: mon_src (separate da ";", fetch_trees.py) e la tutela su Wikidata (wd_her_*);

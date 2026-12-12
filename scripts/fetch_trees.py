@@ -5589,6 +5589,11 @@ def to_feature(el, fast=True):
 
 
 BIG_TRUNK = {"circumference", "circumference_species"}   # tronchi già segnalati come troppo grandi: niente confronto
+# near_point: due alberi a meno di NEAR_M, con coordinate diverse (voce 3.2 del report, 12/12/2026). Sui dati del
+# 12/12/2026 le coppie con i due tronchi misurati diversi (due alberi distinti) stavano quasi tutte tra 15 e 30 cm, ma
+# anche i doppioni (tag uguali, coppie isolate): una soglia più bassa li avrebbe persi, per questo quelle coppie si
+# tolgono a parte
+NEAR_M = 0.30
 
 
 def neighbour_checks(feats):
@@ -5597,7 +5602,10 @@ def neighbour_checks(feats):
     trunk_overlap = distanza tra i nodi minore della somma dei raggi dei tronchi misurati (non stimati, non già troppo
     grandi); un albero senza tronco misurato conta come un punto, segnalato se cade dentro il tronco di un altro.
     to_nodes: "id:distanza:raggi:tipo" separati da ";", tipo o = tronchi sovrapposti (raggi = somma dei due),
-    i = questo nodo è dentro il tronco dell'altro, c = questo tronco contiene l'altro nodo (raggi = raggio del tronco)."""
+    i = questo nodo è dentro il tronco dell'altro, c = questo tronco contiene l'altro nodo (raggi = raggio del tronco);
+    near_point = a meno di NEAR_M da un altro albero, con coordinate diverse: non le coppie già in trunk_overlap, né
+    quelle con i due tronchi misurati (come per trunk_overlap) con valori diversi, cioè due tronchi distinti che non si
+    toccano. np_nodes: "id:distanza" separati da ";", dal più vicino."""
     trees = [f for f in feats if not f["properties"].get("stump")]
     same, overlap = collections.defaultdict(list), collections.defaultdict(list)
     by_pt = collections.defaultdict(list)
@@ -5616,13 +5624,23 @@ def neighbour_checks(feats):
     if not trees:
         return
     kx = math.cos(math.radians(max(abs(f["geometry"]["coordinates"][1]) for f in trees)))
-    grid = collections.defaultdict(list)
+    # celle di NEAR_M per near_point, con chiave intera: colonna × NEAR_KEY + riga (le righe sono meno di NEAR_KEY / 2
+    # in valore assoluto: 90° di latitudine sono 33,4 milioni di celle), più veloce di una tupla. fine: il primo albero
+    # della cella; crowded: tutti gli alberi delle poche celle con più di uno. Una lista per ogni cella costava più del
+    # check (centinaia di migliaia di liste da far passare al garbage collector)
+    NEAR_KEY = 100_000_000
+    grid, fine, crowded = collections.defaultdict(list), {}, {}
     for f in trees:
         p = f["properties"]
         measured = p.get("tr") and not p.get("tr_est") and not BIG_TRUNK & set(p["issues"].strip("|").split("|"))
         lon, lat = f["geometry"]["coordinates"]
         x, y = lon * 111320 * kx, lat * 111320
-        grid[(int(x // CELL), int(y // CELL))].append((p["id"], lon, lat, p["tr"] if measured else 0))
+        t = (p["id"], lon, lat, p["tr"] if measured else 0)
+        grid[(int(x // CELL), int(y // CELL))].append(t)
+        key = int(x // NEAR_M) * NEAR_KEY + int(y // NEAR_M)
+        if (first := fine.setdefault(key, t)) is not t:
+            crowded.setdefault(key, [first]).append(t)
+    overlap_pairs = set()   # coppie (id minore, id maggiore) già in trunk_overlap
     # una coppia conta solo se almeno uno dei due ha un tronco misurato: si guardano solo le celle con un tronco
     # misurato e le otto intorno (quasi tutte le altre si saltano). L'ordine delle celle resta quello di grid
     active = {(cx + dx, cy + dy) for (cx, cy), cell in grid.items() if any(t[3] for t in cell)
@@ -5637,6 +5655,7 @@ def neighbour_checks(feats):
                     continue
                 d = math.hypot((a[1] - b[1]) * 111320 * math.cos(math.radians((a[2] + b[2]) / 2)), (a[2] - b[2]) * 111320)
                 if d < a[3] + b[3]:
+                    overlap_pairs.add((a[0], b[0]))
                     if a[3] and b[3]:
                         overlap[a[0]].append(f"{b[0]}:{d:.2f}:{a[3] + b[3]:.2f}:o")
                         overlap[b[0]].append(f"{a[0]}:{d:.2f}:{a[3] + b[3]:.2f}:o")
@@ -5644,6 +5663,28 @@ def neighbour_checks(feats):
                         t, pt = (a, b) if a[3] else (b, a)
                         overlap[pt[0]].append(f"{t[0]}:{d:.2f}:{t[3]:.2f}:i")
                         overlap[t[0]].append(f"{pt[0]}:{d:.2f}:{t[3]:.2f}:c")
+    # near_point: in celle di NEAR_M due alberi più vicini di NEAR_M stanno nella stessa cella o in due celle vicine
+    # (le celle non sono mai più strette di NEAR_M, come quelle da 15 m). Ogni coppia di celle si guarda una volta sola:
+    # la cella con sé stessa e con quattro delle otto intorno (colonna dopo: riga prima, stessa, dopo; stessa colonna:
+    # riga dopo), le altre quattro la guardano loro. Quasi tutte le celle hanno un albero solo e nessun vicino
+    close = collections.defaultdict(list)
+    o1, o2, o3 = NEAR_KEY - 1, NEAR_KEY, NEAR_KEY + 1
+    for key, first in fine.items():
+        if not (key + o1 in fine or key + o2 in fine or key + o3 in fine or key + 1 in fine or key in crowded):
+            continue
+        nkeys = [nk for nk in (key + o1, key + o2, key + o3, key + 1) if nk in fine]
+        cell = crowded.get(key) or [first]
+        nbrs = [t for nk in nkeys for t in crowded.get(nk) or [fine[nk]]]
+        for k, a in enumerate(cell):
+            for b in cell[k + 1:] + nbrs:
+                if a[1] == b[1] and a[2] == b[2]:   # stesse coordinate: same_point
+                    continue
+                d = math.hypot((a[1] - b[1]) * 111320 * math.cos(math.radians((a[2] + b[2]) / 2)), (a[2] - b[2]) * 111320)
+                if (d >= NEAR_M or (min(a[0], b[0]), max(a[0], b[0])) in overlap_pairs
+                        or (a[3] and b[3] and a[3] != b[3])):   # due tronchi misurati diversi: due alberi distinti
+                    continue
+                close[a[0]].append((d, b[0]))
+                close[b[0]].append((d, a[0]))
     for f in trees:
         p, extra = f["properties"], []
         if same.get(p["id"]):
@@ -5652,6 +5693,9 @@ def neighbour_checks(feats):
         if overlap.get(p["id"]):
             extra.append("trunk_overlap")
             p["to_nodes"] = ";".join(overlap[p["id"]])
+        if close.get(p["id"]):
+            extra.append("near_point")
+            p["np_nodes"] = ";".join(f"{i}:{d:.2f}" for d, i in sorted(close[p["id"]]))
         if extra:
             p["issues"] = "|" + "|".join([*p["issues"].strip("|").split("|"), *extra]).lstrip("|") + "|"
 

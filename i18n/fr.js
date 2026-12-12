@@ -1317,4 +1317,12 @@ window.DENDROSM_I18N = {
     "why/wikidata_ended": "The item of wikidata=* is a tree and on Wikidata it has a dissolution (P576), end (P582) or death (P570) date, even if “unknown value”. Not for stumps (natural=tree_stump).",
     // TODO translate
     "issue/wikidata_ended": (q, y) => `wikidata=${q}: on Wikidata the item has an end date (${y || "unknown"})`,
+
+    // ---- Added in English on 2026-12-12 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "issueOpts/near_point": "Less than 30 cm from another tree",
+    // TODO translate
+    "why/near_point": "Two natural=tree nodes less than 30 cm apart, but not at the same point. Pairs already reported for overlapping trunks are not reported, nor pairs with both trunks measured (from circumference or diameter) with different values. If they are the same tree mapped twice, keep only one node; if they are the trunks of a single tree, one node with multi_stemmed=*.",
+    // TODO translate
+    "issue/near_point": (id, d) => `${d} from node ${id}`,
 };
