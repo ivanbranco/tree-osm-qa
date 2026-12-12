@@ -814,10 +814,10 @@ window.DENDROSM_I18N = {
     "why/inat_missing": "iNaturalist ne renvoie pas l'observation correspondant à ce numéro de référence inaturalist.org : elle n'existe pas ou elle n'est pas visible.",
     "why/inat_other_node": "Une observation de ref:inaturalist.org indique dans le champ iNaturalist « OpenStreetMap (OSM) » le lien d'un autre nœud, et non de celui-ci.",
     "why/inat_sex": "sex=* indique un genre et une observation iNaturalist de l'arbre, de la même espèce, comporte l'annotation « Sexe » avec l'autre genre.",
-    "issue/inat_species": (os, k, name, ag, osm, tot, on, sp) => { const w = n => n <= 10 ? NUM_EN[n] : String(n);
+    "issue/inat_species": (os, k, name, ag, osm, tot, on, sp) => { const w = n => n <= 10 ? ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"][n] : String(n);
         const who = k === 1 ? (tot > 1 ? `Une observation parmi ${w(tot)} (${os}) indique` : `Observation ${os} indique`)
           : tot === k ? `${k === 2 ? "Les deux observations" : `Toutes les ${w(k)} observations`} (${os}) indiquent`
-          : `${cap(w(k))}${tot ? ` plus de ${w(tot)}` : ""} observations (${os}) indiquent`;
+          : `${cap(w(k))}${tot ? ` sur ${w(tot)}` : ""} observations (${os}) indiquent`;
         return `${who} ${name}, mais ${sp ? "OSM a" : "le genre sur OSM est"} ${on}`; },
     "issue/inat_far": (obs, m) => `Observation iNaturalist ${obs} : les coordonnées sont à ${m} m de cet arbre`,
     "issue/inatFarMore": n => `${n} autres observations iNaturalist à plus de 500 m de distance`,
