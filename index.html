@@ -7097,7 +7097,8 @@ map.on("load", async () => {
   // della regione caricata (dal vivo, caricate su iNaturalist negli
   // ultimi FEED_DAYS giorni, tutte, anche senza alberi vicini e le nere, con il segno della modalità iNat: obsMark; un
   // clic le apre lì, inatFeed). Le osservazioni nel tool QA, in «Tutto», sono una riga per giorno; con il pulsante delle
-  // osservazioni, o nella modalità iNat, una riga per osservazione. I pulsanti in alto filtrano un tipo alla volta.
+  // osservazioni, o nella modalità iNat, una riga per osservazione. Gli alberi con errori, in «Tutto», una riga per
+  // giorno, utente e regione (groupTrees); con il loro pulsante uno per riga. I pulsanti in alto filtrano un tipo alla volta.
   {
     const FEED_DAYS = 30, FEED_PAGE = 30, FEED_TTL = 10 * 60e3, FEED_INAT_MAX = 200;
     const FEED_OSMCHA = ["02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7", "25c888a4-2b02-4df2-8f43-1f6258e39dc1",
@@ -7282,6 +7283,26 @@ map.on("load", async () => {
       memo = { all: ALL, r: R, cut, out };
       return out;
     };
+    // in «Tutto» gli alberi con errori uno per riga (con la regione caricata, o di data/feed.json) diventano una riga per
+    // giorno, utente, regione e DendrOSM o no (treeKey), al posto del primo albero del gruppo, se sono almeno 2: un solo
+    // changeset con molti alberi non riempie la lista. Le righe per giorno e regione (regioni non ancora aggiornate) restano
+    const treeKey = i => [i.date, i.user || "", i.slug || "", i.dos ? 1 : 0].join("|");
+    const groupTrees = list => {
+      const by = new Map();
+      for (const i of list) if (i.type === "tree" && (i.f || i.codes)) {
+        const k = treeKey(i);
+        if (!by.has(k)) by.set(k, []);
+        by.get(k).push(i);
+      }
+      const out = [];
+      for (const i of list) {
+        const g = i.type === "tree" && (i.f || i.codes) ? by.get(treeKey(i)) : null;
+        if (!g || g.length < 2) { out.push(i); continue; }
+        if (g[0] !== i) continue;
+        out.push({ type: "tree", grp: g, key: treeKey(i), date: i.date, user: i.user, dos: i.dos, slug: i.slug });
+      }
+      return out;
+    };
     // allPosts: i post senza limite di giorni (per il filtro dei post)
     const items = (detail, allPosts = false) => {
       const cut = cutDay(), out = [], want = types();
@@ -7449,6 +7470,16 @@ map.on("load", async () => {
           // nome dell'errore nel menu) e quanti altri; un tocco apre la scheda
           const more = n => n > 1 ? ` <span class="fd-e">${esc(L.fd.moreErr(n - 1))}</span>` : "";
           const err = (txt, n) => `<div class="fd-e" style="color:#b00020">⚠ ${esc(txt)}${more(n)}</div>`;
+          if (i.grp) {
+            // gruppo di «Tutto» (groupTrees): quanti alberi, i due errori più frequenti con quanti alberi li hanno e
+            // quanti altri tipi; un tocco passa al filtro degli alberi, sulle righe del gruppo
+            const n = new Map();
+            for (const t of i.grp) for (const c of t.f ? t.f.properties.issues.split("|").filter(Boolean) : t.codes) n.set(c, (n.get(c) || 0) + 1);
+            const top = [...n].sort((a, b) => b[1] - a[1]);
+            const txt = top.slice(0, 2).map(([c, k]) => `${L.issueOpts[c] || c} (${fmtN(k)})`).join(" · ");
+            return row("tree", `<div>${who(i)}${esc(L.fd.errTrees(i.grp.length))}${i.slug ? " " + esc(L.fd.inRegions(regionName(i.slug))) : ""}</div>`
+              + err(txt, top.length - 1), () => toTrees(i.key));
+          }
           if (i.f) {
             const p = i.f.properties, codes = p.issues.split("|").filter(Boolean);
             return row("tree", `<div>${who(i)}${title(p)[0]}</div>${err(issueText(codes[0], p).split("\n")[0], codes.length)}`,
@@ -7519,14 +7550,15 @@ map.on("load", async () => {
       if (!want.includes(filter)) filter = "all";
       nameEl.textContent = L.fd.title(L.fd.f[filter]);
       const detail = !!INAT_SP || filter === "obs";
-      const all = items(detail, filter === "post"), sum = detail || filter === "post" ? items(false) : all;
+      // in «Tutto» (e nel suo numero) gli alberi raggruppati: groupTrees
+      const all = items(detail, filter === "post"), base = detail || filter === "post" ? items(false) : all, sum = groupTrees(base);
       // il numero di un pulsante è quello che mostra il suo filtro: per i post tutti quelli caricati («+» se ce ne sono altri)
       const PA = postsAll();
       const count = t => t === "all" ? sum.length : t === "obs" ? items(true).filter(i => i.type === "obs").length
         : t === "post" ? PA.list.length : all.filter(i => i.type === t).length;
       bar.innerHTML = want.map(t => `<button type="button" data-f="${t}" class="${t === filter ? "on" : ""}" title="${esc(L.fd.btn[t])}" aria-pressed="${t === filter}">${icon(t)}${fmtN(count(t))}${t === "post" && PA.more ? "+" : ""}</button>`).join("");
       bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; shown = FEED_PAGE; photoOpen.clear(); render(); });
-      const list = filter === "all" ? all : all.filter(i => i.type === filter);
+      const list = filter === "all" ? (base === all ? sum : groupTrees(all)) : all.filter(i => i.type === filter);
       const frag = document.createDocumentFragment();
       // stato: dove, quanti giorni, data dei dati della regione, fonti che non rispondono o in arrivo
       const failed = Object.entries(src).filter(([k, s]) => s.err && (k !== "cs" || want.includes("cs"))).map(([k]) => L.fd.src[k.split(":")[0]]);
@@ -7548,7 +7580,9 @@ map.on("load", async () => {
       let day = "";
       for (const i of list.slice(0, shown)) {
         if (i.date !== day) { day = i.date; frag.append(Object.assign(document.createElement("h4"), { textContent: dayName(day) })); }
-        frag.append(entry(i));
+        const d = entry(i);
+        if (i.type === "tree" && (i.f || i.codes)) d.dataset.k = treeKey(i);   // per toTrees
+        frag.append(d);
       }
       if (!list.length && !waiting) frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: filter === "post" ? L.fd.noPosts : L.fd.none(FEED_DAYS) }));
       // nel filtro dei post, finiti quelli caricati, il pulsante chiede a Mastodon i più vecchi (morePosts)
@@ -7563,6 +7597,25 @@ map.on("load", async () => {
       el.replaceChildren(frag);
       el.scrollTop = top;
       fitSideLists();
+      // dopo toTrees: la prima riga del gruppo in cima alla lista, con il titolo del giorno se è la prima del giorno
+      if (goKey) {
+        const r = el.querySelector(`[data-k="${CSS.escape(goKey)}"]`);
+        goKey = null;
+        if (r) {
+          const t = r.previousElementSibling?.tagName === "H4" ? r.previousElementSibling : r;
+          el.scrollTop += t.getBoundingClientRect().top - el.getBoundingClientRect().top;
+          r.focus({ preventScroll: true });
+        }
+      }
+    }
+    // un gruppo di alberi di «Tutto» (groupTrees): filtro degli alberi, mostrate abbastanza righe da arrivare al gruppo
+    let goKey = null;
+    function toTrees(key) {
+      const n = items(false).filter(i => i.type === "tree").findIndex(i => (i.f || i.codes) && treeKey(i) === key);
+      filter = "tree"; photoOpen.clear();
+      shown = Math.max(FEED_PAGE, n + FEED_PAGE);
+      goKey = key;
+      render();
     }
     onFeed = render;
     // avviso dei post nuovi: all'apertura della pagina e poi al massimo ogni NEW_TTL (un'ora: i post sono rari; con la
