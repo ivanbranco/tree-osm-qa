@@ -182,6 +182,7 @@ window.DENDROSM_I18N = {
       nameEn: v => `En anglais un nom propre commence par une majuscule : name:en=${v}`,
       nameTaxon: (v, k, n, sci) => `name=${v} est le nom ${sci ? "scientifique" : "commun"} ${k === "genus" ? "d'un genre" : "d'une espèce"} : on pourrait ajouter ${k}=${n}, en laissant name`,
       note: v => `Note pour les contributeurs : ${v}`,
+      // TODO check "hint/taxon": the English text changed and is now: (v, k, n, has, b, ep) => `taxon=${v} does not say which rank the name belongs to: ${!k ? "consider using a more precise tag if possible (species, genus, taxon:cultivar…)" : b ? `a genus and an epithet are the form of a species name (not in the wiki list), ${has ? "already in species=*: taxon could be removed" : `it could be written as species=${n} instead of taxon${ep ? ` and of species=${ep} (the epithet only)` : ""}. Check the name (synonyms, hybrid sign ×)`}` : has ? `it is a ${k} in the wiki list, already in ${k}=*: taxon could be removed` : `it is a ${k} in the wiki list, it could be written as ${k}=${n} instead of taxon${ep ? ` and of species=${ep} (the epithet only)` : ""}`}`
       taxon: (v, k, n, has, b) => `taxon=${v} ne dit pas à quel rang appartient le nom : ${!k ? "si possible, utiliser un tag plus précis (species, genus, taxon:cultivar…)"
         : b ? `genre et épithète ont la forme du nom d'une espèce (pas dans la liste du Wiki), ${has ? "déjà dans species=* : taxon pourrait être retiré"
           : `on pourrait écrire species=${n} à la place de taxon. Le nom est à vérifier (synonymes, signe d'hybride ×)`}`
@@ -920,7 +921,7 @@ window.DENDROSM_I18N = {
 
     // ---- Added in English on 2026-12-02 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
-    "hint/genusLang": (kv, g, many) => `No genus=*, but ${kv} ${many ? "are common names" : "is the common name"} of the genus ${g}: genus=${g} could be added`,
+    "hint/genusLang": (kv, g, many, caps) => `No genus=*, but ${kv} ${many ? "are common names" : "is the common name"} of the genus ${g}: genus=${g} could be added${caps ? `, and ${caps} written with a capital initial` : ""}`,
 
     // ---- Added in English on 2026-12-05 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate

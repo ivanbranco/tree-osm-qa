@@ -7,7 +7,7 @@ Scrive data/feed_daily.json:
      "cs": {"<changeset>": [ora di chiusura ISO, utente, commento, [ovest, sud, est, nord]]},
      "obs": [[giorno di caricamento, scheda, regione, osservazioni]]}
 
-- "cs": i changeset dei due feed RSS di OSMCha del sito (OSMCHA_FEEDS, gli stessi che il sito legge dal vivo), che
+- "cs": i changeset dei tre feed RSS di OSMCha del sito (OSMCHA_FEEDS, gli stessi che il sito legge dal vivo), che
   danno solo gli ultimi 50 changeset ciascuno (3-6 giorni): conservati qui per DAYS giorni, il sito li unisce a quelli
   dal vivo. Un changeset già nel file non si riscrive.
 - "obs": le osservazioni di iNaturalist da collegare caricate negli ultimi DAYS giorni, delle specie di INAT_TAXA, con
@@ -35,7 +35,9 @@ OUT = DATA / "feed_daily.json"
 DAYS = 30            # come FEED_DAYS in index.html
 INAT_REREAD = 3      # giorni di osservazioni riletti a ogni lancio
 OSMCHA_FEEDS = [f"https://osmcha.org/api/v1/aoi/{u}/changesets/feed/" for u in
-                ("02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7", "25c888a4-2b02-4df2-8f43-1f6258e39dc1")]   # hashtag, fonte
+                ("02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7",    # hashtag
+                 "25c888a4-2b02-4df2-8f43-1f6258e39dc1",    # fonte con l'indirizzo del sito
+                 "4639f48a-f2c9-447c-876d-c29dfee976b9")]   # fonte con «DendrOSM»
 GEORSS = "{http://www.georss.org/georss}polygon"
 
 

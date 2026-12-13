@@ -4274,18 +4274,29 @@ EPITHET = re.compile(r"[a-z]+(?:-[a-z]+)?")
 NOT_EPITHETS = {"sp", "spp", "ssp", "subsp", "var", "cv", "f", "x", "hybrid", "species"}
 
 
+def epithet_only(sp, name):
+    """Vero se species=* (sp) è solo l'epiteto del nome di specie name (species=Platyphyllos con taxon=Tilia
+    platyphyllos): una parola, uguale alla seconda di name senza badare alle maiuscole."""
+    w, nw = name_words(sp), name_words(name)
+    return len(w) == 1 and len(nw) == 2 and w[0].casefold() == nw[1].casefold()
+
+
 def taxon_precise(t, tx=None):
     """Tag più preciso per il valore di taxon=*, dalle liste wiki: ("species", nome della lista) se è genere ed
     epiteto di una specie della lista (senza cultivar o altro), ("genus", genere) se è un genere della lista;
     ("species", valore, "b") se non è nella lista ma è un genere noto con l'iniziale maiuscola seguito da un epiteto
     (taxon=Citrus sinensis): genere ed epiteto sono la forma del nome di una specie. None altrimenti, o se species o
-    genus (o il genere di species) dicono già un'altra cosa: la proposta non sarebbe certa. Con tx, lo stesso per quel
-    valore al posto di taxon=* (name:botanical, botanical_precise). L'autore del nome in taxon=* non conta
-    (taxon=Quercus robur L. -> species=Quercus robur, without_author)."""
+    genus (o il genere di species) dicono già un'altra cosa: la proposta non sarebbe certa. Per taxon=* species con
+    solo l'epiteto dello stesso nome non è un'altra cosa (epithet_only: la correzione con JOSM lo sostituisce). Con tx,
+    lo stesso per quel valore al posto di taxon=* (name:botanical, botanical_precise). L'autore del nome in taxon=* non
+    conta (taxon=Quercus robur L. -> species=Quercus robur, without_author)."""
+    own = tx is None
     tx = without_author(str(t.get("taxon") or "").strip()) if tx is None else tx.strip()
     if not tx or ";" in tx or "=" in tx:
         return None
     sp, g = str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()
+    if own and sp and epithet_only(sp, tx):
+        sp = ""
     words = name_words(tx)
     if len(words) == 2 and (name := SPECIES_BIN.get(binomial(tx))):
         same_g = not g or genus_key(g) == genus_key(genus_of_species(name))
@@ -4794,11 +4805,13 @@ def checks(t, pos, osm_id=None):
     # min_height uguale o maggiore di height: la base non sta sotto la cima; height si usa com'è scritto (tree_height)
     if (hr := num(t.get("height"))) and hr > 0 and (mh := num(t.get("min_height"))) is not None and mh >= hr:
         flag("min_height", mh_val=str(t["min_height"]))
-    if comma := comma_tags(t):
+    uf = unit_fixes(t)
+    # una chiave con unit_format non è anche in comma: le correzioni di unit_format hanno già il punto (4,1m -> 4.1)
+    if comma := [k for k in comma_tags(t) if k not in {x[0] for x in uf}]:
         flag("comma", comma=";".join(comma))
     if diameter_small(t):   # come comma, vale anche se c'è circumference e diameter non si usa
         flag("diameter_unit")
-    if uf := unit_fixes(t):  # righe "chiave|valore|correzione|…" separate da "\n" (i valori possono contenere ";")
+    if uf:  # righe "chiave|valore|correzione|…" separate da "\n" (i valori possono contenere ";")
         flag("unit_format", unit_fix="\n".join("|".join([k, v, *fix]) for k, v, fix in uf))
     if "circumference" in t and c and c > 0 and (d := diameter_m(t)) and abs(c / (math.pi * d) - 1) > CIRC_DIAM_TOL:
         flag("circ_diam_mismatch", cd_circ=round(math.pi * d, 2))   # circonferenza che corrisponde a diameter
@@ -6493,8 +6506,28 @@ def iso_candidates(left, n):
             for r in rows if "/node/" in r["tree"]]
 
 
-def iso_woods(ids, km):
-    """{id del nodo: (km, elemento, tipo)}: il bosco, la foresta o il filare più vicino entro km, per i nodi dati."""
+def iso_box(points, km):
+    """Riquadro (s, w, n, e) che contiene tutto ciò che è entro km dai punti [lon, lat], con un margine; tutte le
+    longitudini se passa i ±180° o si avvicina ai poli."""
+    dlat = km / 110.0 * 1.2
+    s, n = max(-90, min(p[1] for p in points) - dlat), min(90, max(p[1] for p in points) + dlat)
+    cos = math.cos(math.radians(min(89.9, max(abs(s), abs(n)))))
+    dlon = km / (111.3 * cos) * 1.2
+    w, e = min(p[0] for p in points) - dlon, max(p[0] for p in points) + dlon
+    return (s, -180, n, 180) if w < -180 or e > 180 else (s, w, n, e)
+
+
+def iso_woods(ids, km, timeout=300, box=None):
+    """{id del nodo: (km, elemento, tipo)}: il bosco, la foresta o il filare più vicino entro km, per i nodi dati.
+    timeout: secondi di attesa della risposta (vedi qlever). box: riquadro (s, w, n, e, iso_box) in cui cercarli,
+    per i raggi grandi: senza, la query degli alberi oltre ISO_CAP_KM confrontava i boschi di tutto il mondo e sul
+    planet del 7/12/2026 superava il limite di tempo di QLever (terre-australi-francesi, 1413 km); con il riquadro
+    3 s (13/12/2026)."""
+    filt = ""
+    if box:
+        s, w, n, e = box
+        filt = (f'\n      BIND("POLYGON(({w} {s}, {e} {s}, {e} {n}, {w} {n}, {w} {s}))"^^geo:wktLiteral AS ?box)'
+                f"\n      FILTER geof:sfIntersects(?box, ?gw)")
     rows = qlever(f"""SELECT ?tree ?wood ?kind ?dw WHERE {{
   VALUES ?tree {{ {" ".join(f"osmnode:{i}" for i in ids)} }}
   ?tree geo:hasGeometry/geo:asWKT ?g1 .
@@ -6504,9 +6537,9 @@ def iso_woods(ids, km):
         qlss:distanceUnit <http://qudt.org/vocab/unit/M> ; qlss:payload ?wood, ?kind .
     {{ {{ ?wood osmkey:natural "wood" BIND("wood" AS ?kind) }} UNION {{ ?wood osmkey:landuse "forest" BIND("forest" AS ?kind) }}
       UNION {{ ?wood osmkey:natural "tree_row" BIND("tree_row" AS ?kind) }}
-      ?wood geo:hasGeometry/geo:asWKT ?gw . }}
+      ?wood geo:hasGeometry/geo:asWKT ?gw .{filt} }}
   }}
-}}""")
+}}""", timeout=timeout)
     out = {}
     for r in rows:
         i, d = int(osm_ref(r["tree"]).split("/")[1]), float(r["dw"]) / 1000
@@ -6515,9 +6548,12 @@ def iso_woods(ids, km):
     return out
 
 
-def isolated_top(left, ids, label, top=RECORD_TOP):
+def isolated_top(left, ids, label, top=RECORD_TOP, keep_prev=False, pos=None):
     """I top alberi più isolati tra quelli scelti da left (SPARQL che lega ?tree) e presenti in ids, dal più isolato:
-    [(id, km, elemento più vicino, tipo, cap)]; None se QLever non risponde. Vedi «Più isolato» sopra."""
+    [(id, km, elemento più vicino, tipo, cap)]; None se QLever non risponde. Vedi «Più isolato» sopra.
+    keep_prev: c'è già un calcolo con le distanze vere (senza «oltre»): se la query degli alberi oltre ISO_CAP_KM non
+    risponde, None (resta quello) invece della lista con «oltre ISO_CAP_KM». pos: {id: [lon, lat]}, per cercare i
+    boschi degli alberi oltre ISO_CAP_KM solo nel riquadro attorno a loro (iso_box)."""
     done, far = {}, {}      # id -> (km, elemento, tipo, cap); far: id -> (km dall'albero, albero) se oltre il tetto
     if QLEVER_OFF:          # già rifiutato in questa corsa: l'avviso c'è già stato
         print(f"{label}: «Più isolato» non calcolato ({QLEVER_OFF}), resta quello precedente")
@@ -6554,29 +6590,38 @@ def isolated_top(left, ids, label, top=RECORD_TOP):
         return None
     rows = sorted(done.items(), key=lambda x: (-record_round(x[1][0]), x[0]))[:top]
     # alberi della lista oltre il tetto (isole remote): una query sola con il raggio fino al più lontano, per la
-    # distanza vera; lenta (2–3 minuti), quindi solo per questi. Se non risponde restano «oltre ISO_CAP_KM»
+    # distanza vera; lenta (2–3 minuti, a volte più di 5: terre-australi-francesi il 13/12/2026), quindi solo per
+    # questi e con 15 minuti di attesa. Se non risponde resta il calcolo precedente (keep_prev), se no «oltre ISO_CAP_KM»
     capped = [tid for tid, v in rows if v[3]]
     if capped:
         try:
-            woods = iso_woods(capped, max(far[t][0] for t in capped))
+            km = max(far[t][0] for t in capped)
+            box = iso_box([pos[t] for t in capped], km) if pos and all(t in pos for t in capped) else None
+            woods = iso_woods(capped, km, timeout=900, box=box)
             for tid in capped:
                 dt, near = far[tid]
                 w = woods.get(tid)
                 done[tid] = (w[0], w[1], w[2], False) if w and w[0] < dt else (dt, near, "tree", False)
             rows = sorted(done.items(), key=lambda x: (-record_round(x[1][0]), x[0]))[:top]
         except Exception as e:
-            warn(f"{label}: QLever non risponde per gli alberi oltre {ISO_CAP_KM} km ({str(e)[:150]})")
+            warn(f"{label}: QLever non risponde per gli alberi oltre {ISO_CAP_KM} km ({str(e)[:150]})"
+                 + (", «Più isolato» resta quello precedente" if keep_prev else ""))
+            if keep_prev:
+                return None
     return [(tid, *v) for tid, v in rows]
 
 
-def region_isolated(region, feats):
+def region_isolated(region, feats, prev=None):
     """Primato «Più isolato» della regione, nella forma di region_records ({"t": [...], "m": 0}); None se QLever non
-    risponde o la regione non ha una relazione."""
+    risponde o la regione non ha una relazione. prev: il calcolo precedente; se ha tutte distanze vere, non si
+    sostituisce con uno che ha «oltre ISO_CAP_KM» solo perché l'ultima query non ha risposto (isolated_top)."""
     if not region.get("rel"):
         return None
     by_id = {f["properties"]["id"]: f for f in feats
              if not f["properties"].get("stump") and not f["properties"].get("xmas")}
-    rows = isolated_top(ql_in_rel(region["rel"], "?g1"), by_id, region["slug"])
+    keep = bool(prev and prev.get("t") and not any(t.get("cap") for t in prev["t"]))
+    rows = isolated_top(ql_in_rel(region["rel"], "?g1"), by_id, region["slug"], keep_prev=keep,
+                        pos={i: f["geometry"]["coordinates"] for i, f in by_id.items()})
     if rows is None:
         return None
     out = []
@@ -6615,7 +6660,7 @@ def isolated_main(names):
     for i, region in enumerate(todo, 1):
         feats = json.loads(gzip.decompress((OUT_DIR / f"{region['slug']}.geojson.gz").read_bytes()))["features"]
         t = time.time()
-        iso = region_isolated(region, feats)
+        iso = region_isolated(region, feats, (rec.get(region["slug"]) or {}).get("isolated"))
         if QLEVER_OFF:
             sys.exit(f"QLever rifiuta le richieste: {QLEVER_OFF}")
         if iso:
@@ -6699,7 +6744,7 @@ FEED_PHOTOS_MAX = 200
 FEED_ERRORS_MAX = 500   # 1142 alberi modificati con errori in 30 giorni in 40 regioni (6/12/2026), 284 in Occitania
 
 # Changeset «di DendrOSM»: con l'hashtag #DendrOSM (hashtags=*, o nel commento) o con la fonte del sito (source con
-# «tree-osm-qa»), come i due filtri salvati di OSMCha del feed. I tag si leggono dall'API di OSM, fino a 100 changeset
+# «tree-osm-qa» o «DendrOSM»), come i tre filtri salvati di OSMCha del feed. I tag si leggono dall'API di OSM, fino a 100 changeset
 # per richiesta, e restano in CHANGESETS_FILE ({"<id>": [giorno di apertura, 1 se di DendrOSM o 0]}): un changeset
 # chiuso non cambia più. Le voci aperte da più di CHANGESET_KEEP_DAYS giorni si tolgono.
 CHANGESETS_FILE = DATA / "changesets.json"
@@ -6710,11 +6755,11 @@ CHANGESET_KEEP_DAYS = 60
 
 
 def is_dendrosm(tags):
-    """True se i tag di un changeset indicano DendrOSM (hashtag dendrosm, #dendrosm nel commento, fonte del sito)."""
+    """True se i tag di un changeset indicano DendrOSM (hashtag dendrosm, #dendrosm nel commento, fonte del sito o «DendrOSM»)."""
     tags = {k: str(v).casefold() for k, v in (tags or {}).items()}
     return ("dendrosm" in {x.strip().lstrip("#") for x in tags.get("hashtags", "").split(";")}
             or re.search(r"#dendrosm\b", tags.get("comment", "")) is not None
-            or "tree-osm-qa" in tags.get("source", ""))
+            or "tree-osm-qa" in tags.get("source", "") or "dendrosm" in tags.get("source", ""))
 
 
 def update_changesets(ids):
@@ -6848,6 +6893,8 @@ BUILDINGS_FILE = DATA / "buildings.json"
 # stessi alberi, cechia 21 s, russia-nordoccidentale 19, tanzania 33, Vienna 10 (3 prima).
 # Secondi di attesa della risposta per le due query; oltre, si passa alla regione dopo.
 QL_AREA_TIMEOUT = 180
+QL_AREA_BOX_TIMEOUT = 400   # per un riquadro quando la regione è divisa (ql_area_query)
+QL_AREA_SPLIT = 2           # divisioni in 4 al massimo: 16 riquadri
 IN_BUILDING_MIN_M = 1.0
 IN_BUILDING_MOVED = 0.5   # m
 IN_BUILDING = {}          # id del nodo -> riga di BUILDINGS_FILE, per la regione che si sta aggiornando (update_region)
@@ -6890,25 +6937,43 @@ def ql_area_query(region, select, area, trees):
     il cui riquadro copre tutte le longitudini: la query prendeva gli edifici del mondo intero e QLever la rifiutava
     («Tried to allocate 41.9 GB», 10/12/2026). Per queste regioni una query per lato dei 180°, con le aree filtrate
     prima dal riquadro del lato (lon_boxes) e poi dal confine; le righe si sommano (un'area a cavallo dei 180° può
-    tornare due volte: chi legge le righe tiene una sola riga per albero o per area)."""
+    tornare due volte: chi legge le righe tiene una sola riga per albero o per area).
+    Se QLever rifiuta la query per la memoria (qlever_oversized: giappone, «Tried to allocate 98.4 GB» sul planet del
+    7/12/2026, il 30/11 passava), si rifà in 4 riquadri (split_box) con lo stesso metodo, e ognuno che non passa
+    ancora in altri 4 (fino a QL_AREA_SPLIT volte). Giappone in 4, 13/12/2026: da 17 a 151 s per riquadro, per questo
+    i riquadri hanno QL_AREA_BOX_TIMEOUT."""
     rel = f'  osmrel:{region["rel"]} geo:hasGeometry/geo:asWKT ?rel_g .'
 
-    def one(box):
+    def one(box, depth=0):
         if box:    # nell'ordine provato il 10/12/2026: riquadro, aree, confine
             s, w, n, e = box
             head = (f'  BIND("POLYGON(({w} {s}, {e} {s}, {e} {n}, {w} {n}, {w} {s}))"^^geo:wktLiteral AS ?box)'
                     f"{area}\n  FILTER geof:sfIntersects(?box, ?ga)\n{rel}")
         else:
             head = f"{rel}{area}"
-        return qlever(f"""SELECT {select} WHERE {{
+        try:
+            return qlever(f"""SELECT {select} WHERE {{
 {head}
   FILTER geof:sfIntersects(?rel_g, ?ga)
 {trees}
   FILTER geof:sfIntersects(?ga, ?gt)
-}}""", QL_AREA_TIMEOUT)
+}}""", QL_AREA_BOX_TIMEOUT if box else QL_AREA_TIMEOUT)
+        except Exception as e:
+            if not qlever_oversized(e) or depth >= QL_AREA_SPLIT:
+                raise
+            parts = [q for b in ([box] if box else lon_boxes(region["bbox"])) for q in split_box(b)]
+            print(f"{region['slug']}: troppa memoria per QLever, divisa in {len(parts)} riquadri", flush=True)
+            return [r for b in parts for r in one(b, depth + 1)]
     if region["bbox"][3] <= 180:
         return one(None)
     return [r for box in lon_boxes(region["bbox"]) for r in one(box)]
+
+
+def split_box(box):
+    """I 4 quarti di un riquadro (s, w, n, e)."""
+    s, w, n, e = box
+    my, mx = (s + n) / 2, (w + e) / 2
+    return [(s, w, my, mx), (s, mx, my, e), (my, w, n, mx), (my, mx, n, e)]
 
 
 def region_buildings(region):

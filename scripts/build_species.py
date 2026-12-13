@@ -460,7 +460,8 @@ def species_isolated(n, s, rels):
             f"    VALUES ?rel {{ {' '.join(f'osmrel:{r}' for r in rels)} }} ?rel geo:hasGeometry/geo:asWKT ?rel_g .\n"
             f"    FILTER geof:sfContains(?rel_g, ?g1) }}"
             + (f" UNION {{ VALUES ?tree {{ {' '.join(f'osmnode:{i}' for i in extra)} }} }}" if extra else ""))
-    rows = ft.isolated_top(left, where, n, TOP)
+    rows = ft.isolated_top(left, where, n, TOP, pos={f["properties"]["id"]: f["geometry"]["coordinates"]
+                                                      for _, f in s["feats"] if f.get("geometry")})
     if rows is None:
         return None
     feats = {f["properties"]["id"]: f for _, f in s["feats"]}

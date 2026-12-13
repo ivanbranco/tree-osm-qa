@@ -34,7 +34,7 @@
     max-height:calc(100% - 20px);box-sizing:content-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
   #side>*{flex:none}
   .box{background:#fff;padding:10px 12px;border-radius:6px;box-shadow:0 1px 6px #0004}
-  /* schede richiudibili (legenda, classifica, andamento, completezza…; con una aperta nel tool QA, le schede a icone
+  /* schede richiudibili (legenda, classifica, andamento, completezza…; nel tool QA le schede a icone
      più sotto): quelle chiuse stanno su due colonne uguali,
      così hanno tutte la stessa larghezza; quella aperta sotto, a tutta larghezza. La sposta in fondo "order", senza
      toccare l'ordine nella pagina: richiusa, torna al suo posto. Se le chiuse sono dispari, l'ultima è sola sulla sua
@@ -56,8 +56,8 @@
   #tabs>details[open]{order:2;grid-column:1/-1;padding:0 12px 10px}
   #tabs>details[open]>summary{font-size:14px;padding:10px 0 0;text-align:left;white-space:normal;border-radius:0}
   #tabs>details[open]>summary::before{content:"▾";display:inline-block;width:14px;color:#888}
-  /* Schede a icone: con una scheda aperta e almeno tre chiuse (tool QA; non nei monumentali, dove le due chiuse stanno
-     già in una riga, né in modalità iNat) le chiuse diventano icone in una sola riga, con al suo posto quella della
+  /* Schede a icone: con almeno tre chiuse (tool QA; non nei monumentali, dove le due chiuse stanno
+     già in una riga, né in modalità iNat) le chiuse sono icone in una sola riga, anche con nessuna aperta; con una aperta, al suo posto quella della
      scheda aperta, evidenziata (#tab-open: la richiude); il nome al passaggio del mouse. Classi "icons" di #tabs e "ico"
      delle schede, ordine e nomi da layTabs. Le due righe guadagnate lasciano libero l'angolo della scala (fitSideLists).
      Icone su una griglia di 18 px, tratto 1,4 come quelle dei confronti: maschere (--ic) colorate dallo sfondo */
@@ -93,9 +93,9 @@
     .maplibregl-popup .osm-menu div a{padding:9px 12px}
     body:has(.maplibregl-popup) .maplibregl-ctrl-bottom-right{bottom:var(--sheet,0px)}
   }
-  /* Legenda: chioma della voce «Latifoglia»; Classifica: ▲▼ delle posizioni; Andamenti: linea; Completezza: anello a ¾;
+  /* Legenda: chioma di latifoglia a 7 lobi uguali, come le icone di Every Door (shape_pts in everydoor/build_plugin.py); Classifica: ▲▼ delle posizioni; Andamenti: linea; Completezza: anello a ¾;
      Alberi da record: trofeo; Feed: fumetto con righe (non il logo di Mastodon, che nel titolo apre il profilo) */
-  #legend-box{--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'><polygon points='19.0,11.0 19.3,10.1 19.4,9.1 19.1,8.2 18.5,7.4 17.8,6.8 16.9,6.3 16.3,5.7 16.0,4.7 15.5,3.9 14.7,3.3 13.8,2.9 12.9,2.8 11.9,3.1 11.0,3.5 10.2,3.5 9.2,3.2 8.2,3.1 7.3,3.3 6.4,3.7 5.8,4.5 5.4,5.4 5.1,6.3 4.6,7.0 3.8,7.5 3.1,8.2 2.6,9.1 2.5,10.0 2.6,11.0 3.1,11.9 3.7,12.7 3.9,13.5 3.8,14.5 3.9,15.5 4.3,16.4 4.9,17.1 5.8,17.5 6.8,17.8 7.8,17.7 8.5,18.1 9.2,18.8 10.1,19.3 11.0,19.6 12.0,19.5 12.9,19.2 13.6,18.5 14.2,17.7 15.0,17.4 16.0,17.3 16.9,16.9 17.7,16.4 18.3,15.6 18.5,14.6 18.5,13.6 18.3,12.7 18.5,11.8' transform='translate(-.3 -.5) scale(.85)' vector-effect='non-scaling-stroke'/></svg>")}
+  #legend-box{--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'><polygon points='9.0,3.0 9.4,2.7 9.8,2.4 10.3,2.2 10.8,2.0 11.3,2.0 11.8,2.0 12.2,2.2 12.6,2.5 13.0,2.8 13.2,3.3 13.4,3.8 13.5,4.3 13.5,4.8 13.6,5.2 14.1,5.3 14.6,5.5 15.1,5.7 15.5,6.0 15.8,6.4 16.0,6.9 16.2,7.3 16.2,7.8 16.0,8.3 15.8,8.7 15.5,9.2 15.2,9.5 14.7,9.9 14.7,10.3 14.9,10.8 15.1,11.3 15.2,11.8 15.1,12.3 15.0,12.8 14.8,13.2 14.5,13.5 14.1,13.8 13.6,14.0 13.1,14.1 12.6,14.1 12.1,14.0 11.5,13.9 11.3,14.3 11.0,14.8 10.7,15.2 10.4,15.5 9.9,15.8 9.5,16.0 9.0,16.0 8.5,16.0 8.1,15.8 7.6,15.5 7.3,15.2 7.0,14.8 6.7,14.3 6.5,13.9 5.9,14.0 5.4,14.1 4.9,14.1 4.4,14.0 3.9,13.8 3.5,13.5 3.2,13.2 3.0,12.8 2.9,12.3 2.8,11.8 2.9,11.3 3.1,10.8 3.3,10.3 3.3,9.9 2.8,9.5 2.5,9.2 2.2,8.7 2.0,8.3 1.8,7.8 1.8,7.3 2.0,6.9 2.2,6.4 2.5,6.0 2.9,5.7 3.4,5.5 3.9,5.3 4.4,5.2 4.5,4.8 4.5,4.3 4.6,3.8 4.8,3.3 5.0,2.8 5.4,2.5 5.8,2.2 6.2,2.0 6.7,2.0 7.2,2.0 7.7,2.2 8.2,2.4 8.6,2.7'/></svg>")}
   #rank-box{--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'><path d='M9 2.5L13.5 7.5H4.5ZM4.5 10.5H13.5L9 15.5Z'/></svg>")}
   #chart-box{--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'><path d='M2 13l4-4.5 3 2.5 6.5-7'/></svg>")}
   #comp-box{--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'><circle cx='9' cy='9' r='7' opacity='.4'/><path d='M9 2A7 7 0 1 1 2 9' stroke-width='2.24'/></svg>")}
@@ -690,7 +690,7 @@
       <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 5L17 17M17 5L5 17" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round"/></svg> <span data-i18n="legStump">Ceppo</span></li>
       <!-- filare senza alberi mappati (#56): alberi finti chiari con il contorno tratteggiato, come row-crown e row-line -->
       <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#5fa36f" fill-opacity=".3" stroke="#1b6b2c" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"/><circle cx="11" cy="11" r="1.5" fill="#7b4a1e" fill-opacity=".35"/></svg> <span data-i18n="legRow">Filare</span></li>
-      <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="19.0,11.0 19.3,10.1 19.4,9.1 19.1,8.2 18.5,7.4 17.8,6.8 16.9,6.3 16.3,5.7 16.0,4.7 15.5,3.9 14.7,3.3 13.8,2.9 12.9,2.8 11.9,3.1 11.0,3.5 10.2,3.5 9.2,3.2 8.2,3.1 7.3,3.3 6.4,3.7 5.8,4.5 5.4,5.4 5.1,6.3 4.6,7.0 3.8,7.5 3.1,8.2 2.6,9.1 2.5,10.0 2.6,11.0 3.1,11.9 3.7,12.7 3.9,13.5 3.8,14.5 3.9,15.5 4.3,16.4 4.9,17.1 5.8,17.5 6.8,17.8 7.8,17.7 8.5,18.1 9.2,18.8 10.1,19.3 11.0,19.6 12.0,19.5 12.9,19.2 13.6,18.5 14.2,17.7 15.0,17.4 16.0,17.3 16.9,16.9 17.7,16.4 18.3,15.6 18.5,14.6 18.5,13.6 18.3,12.7 18.5,11.8" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.5"/></svg> <span data-i18n="legBroad">Latifoglia</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11.0,4.0 11.5,3.5 12.1,3.1 12.8,2.8 13.5,2.7 14.1,2.7 14.7,2.9 15.3,3.3 15.7,3.8 16.0,4.4 16.2,5.1 16.3,5.8 16.2,6.5 16.9,6.6 17.6,6.9 18.2,7.2 18.8,7.6 19.2,8.2 19.4,8.8 19.4,9.4 19.3,10.1 19.0,10.7 18.6,11.3 18.1,11.8 17.5,12.2 17.9,12.8 18.1,13.5 18.2,14.2 18.2,14.9 18.1,15.5 17.7,16.0 17.3,16.5 16.7,16.8 16.0,17.0 15.3,17.0 14.6,16.9 13.9,16.7 13.6,17.4 13.3,18.0 12.8,18.5 12.2,18.9 11.6,19.2 11.0,19.3 10.4,19.2 9.8,18.9 9.2,18.5 8.7,18.0 8.4,17.4 8.1,16.7 7.4,16.9 6.7,17.0 6.0,17.0 5.3,16.8 4.7,16.5 4.3,16.0 3.9,15.5 3.8,14.9 3.8,14.2 3.9,13.5 4.1,12.8 4.5,12.2 3.9,11.8 3.4,11.3 3.0,10.7 2.7,10.1 2.6,9.4 2.6,8.8 2.8,8.2 3.2,7.6 3.8,7.2 4.4,6.9 5.1,6.6 5.8,6.5 5.7,5.8 5.8,5.1 6.0,4.4 6.3,3.8 6.7,3.3 7.3,2.9 7.9,2.7 8.5,2.7 9.2,2.8 9.9,3.1 10.5,3.5" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.5"/></svg> <span data-i18n="legBroad">Latifoglia</span></li>
       <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11.0,1.4 12.6,4.1 15.2,2.4 15.4,5.4 18.5,5.0 17.4,7.9 20.4,8.9 18.1,11.0 20.4,13.1 17.4,14.1 18.5,17.0 15.4,16.6 15.2,19.6 12.6,17.9 11.0,20.6 9.4,17.9 6.8,19.6 6.6,16.6 3.5,17.0 4.6,14.1 1.6,13.1 3.9,11.0 1.6,8.9 4.6,7.9 3.5,5.0 6.6,5.4 6.8,2.4 9.4,4.1" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.2"/></svg> <span data-i18n="legNeedle">Aghifoglia</span></li>
       <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="10.0,8.3 9.5,5.4 9.7,3.8 10.3,2.5 11.0,1.4 11.7,2.5 12.3,3.8 12.5,5.4 12.0,8.3 13.5,5.7 14.7,4.7 15.9,4.0 17.2,3.6 17.0,5.0 16.6,6.3 15.8,7.7 13.5,9.6 16.3,8.5 17.9,8.5 19.2,8.8 20.5,9.3 19.5,10.3 18.3,11.0 16.8,11.5 13.8,11.5 16.6,12.5 17.9,13.5 18.7,14.6 19.3,15.8 18.0,15.9 16.6,15.7 15.1,15.1 12.9,13.2 14.3,15.8 14.7,17.3 14.6,18.7 14.3,20.0 13.2,19.2 12.3,18.2 11.5,16.8 11.0,13.9 10.5,16.8 9.7,18.2 8.8,19.2 7.7,20.0 7.4,18.7 7.3,17.3 7.7,15.8 9.1,13.2 6.9,15.1 5.4,15.7 4.0,15.9 2.7,15.8 3.3,14.6 4.1,13.5 5.4,12.5 8.2,11.5 5.2,11.5 3.7,11.0 2.5,10.3 1.5,9.3 2.8,8.8 4.1,8.5 5.7,8.5 8.5,9.6 6.2,7.7 5.4,6.3 5.0,5.0 4.8,3.6 6.1,4.0 7.3,4.7 8.5,5.7" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.2"/></svg> <span data-i18n="legPalm">Palma</span></li>
       <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#1b6b2c" stroke-width="1.5"/></svg> <span data-i18n="legNoLeaf">Tipo di foglia non specificato</span></li>
@@ -905,7 +905,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 77 };
+const LANG_DONE = { fr: 79 };
 const LANG_MIN = 70, LANGS_HIDDEN = [];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -1326,16 +1326,17 @@ const I18N = {
       speciesIt: v => `Su OSM quasi tutti i valori di species:it iniziano con la maiuscola: species:it=${v}`,
       nameEn: v => `In inglese un nome proprio inizia con la maiuscola: name:en=${v}`,
       nameTaxon: (v, k, n, sci) => `name=${v} è il nome ${sci ? "scientifico" : "comune"} ${k === "genus" ? "di un genere" : "di una specie"}: si potrebbe aggiungere ${k}=${n}, lasciando name`,
-      // genus:xx senza genus (hint_gl, fetch_trees.py): kv "genus:ru=Берёза" (più nomi separati da "; ")
-      genusLang: (kv, g, many) => `Manca genus=*, ma ${kv} ${many ? "sono nomi comuni" : "è il nome comune"} del genere ${g}: si potrebbe aggiungere genus=${g}`,
+      // genus:xx senza genus (hint_gl, fetch_trees.py): kv "genus:ru=Берёза" (più nomi separati da "; "); caps: i nomi
+      // con l'iniziale maiuscola, "genus:fr=Chêne", se qualcuno inizia con la minuscola, altrimenti ""
+      genusLang: (kv, g, many, caps) => `Manca genus=*, ma ${kv} ${many ? "sono nomi comuni" : "è il nome comune"} del genere ${g}: si potrebbe aggiungere genus=${g}${caps ? `, e scrivere ${caps} con l'iniziale maiuscola` : ""}`,
       note: v => `Nota per chi mappa: ${v}`,
       // taxon=* (hint_tx, fetch_trees.py: "species|nome" o "genus|nome" se le liste wiki lo riconoscono)
-      // has: c'è già species o genus con lo stesso nome
-      taxon: (v, k, n, has, b) => `taxon=${v} non dice a quale rango appartiene il nome: ${!k ? "se possibile, usare un tag più preciso (species, genus, taxon:cultivar…)"
+      // has: c'è già species o genus con lo stesso nome; ep: species=* con solo l'epiteto (si sostituisce)
+      taxon: (v, k, n, has, b, ep) => `taxon=${v} non dice a quale rango appartiene il nome: ${!k ? "se possibile, usare un tag più preciso (species, genus, taxon:cultivar…)"
         : b ? `genere ed epiteto sono la forma del nome di una specie (non nella lista della wiki), ${has ? "già in species=*: taxon si potrebbe togliere"
-          : `si potrebbe scrivere species=${n} al posto di taxon. Il nome è da controllare (sinonimi, segno di ibrido ×)`}`
+          : `si potrebbe scrivere species=${n} al posto di taxon${ep ? ` e di species=${ep} (solo l'epiteto)` : ""}. Il nome è da controllare (sinonimi, segno di ibrido ×)`}`
         : has ? `è ${k === "species" ? "una specie" : "un genere"} della lista della wiki, già in ${k}=*: taxon si potrebbe togliere`
-        : `è ${k === "species" ? "una specie" : "un genere"} della lista della wiki, si potrebbe scrivere ${k}=${n} al posto di taxon`}`,
+        : `è ${k === "species" ? "una specie" : "un genere"} della lista della wiki, si potrebbe scrivere ${k}=${n} al posto di taxon${ep ? ` e di species=${ep} (solo l'epiteto)` : ""}`}`,
       // varietà e cultivar scritte in species (sp_base, sp_gen, sp_var, sp_cv: fetch_trees.py; il genere abbreviato è
       // l'errore species_genus_abbr, ma main ha già il genere per esteso). what: le lettere di sottospecie, varietà e
       // cultivar ("s", "v", "c", "sv", "svc"…); main: species=… senza,
@@ -2291,13 +2292,13 @@ const I18N = {
       speciesIt: v => `On OSM almost all species:it values start with a capital letter: species:it=${v}`,
       nameEn: v => `In English a proper name starts with a capital letter: name:en=${v}`,
       nameTaxon: (v, k, n, sci) => `name=${v} is the ${sci ? "scientific" : "common"} name of a ${k === "genus" ? "genus" : "species"}: ${k}=${n} could be added, keeping name`,
-      genusLang: (kv, g, many) => `No genus=*, but ${kv} ${many ? "are common names" : "is the common name"} of the genus ${g}: genus=${g} could be added`,
+      genusLang: (kv, g, many, caps) => `No genus=*, but ${kv} ${many ? "are common names" : "is the common name"} of the genus ${g}: genus=${g} could be added${caps ? `, and ${caps} written with a capital initial` : ""}`,
       note: v => `Note for mappers: ${v}`,
-      taxon: (v, k, n, has, b) => `taxon=${v} does not say which rank the name belongs to: ${!k ? "consider using a more precise tag if possible (species, genus, taxon:cultivar…)"
+      taxon: (v, k, n, has, b, ep) => `taxon=${v} does not say which rank the name belongs to: ${!k ? "consider using a more precise tag if possible (species, genus, taxon:cultivar…)"
         : b ? `a genus and an epithet are the form of a species name (not in the wiki list), ${has ? "already in species=*: taxon could be removed"
-          : `it could be written as species=${n} instead of taxon. Check the name (synonyms, hybrid sign ×)`}`
+          : `it could be written as species=${n} instead of taxon${ep ? ` and of species=${ep} (the epithet only)` : ""}. Check the name (synonyms, hybrid sign ×)`}`
         : has ? `it is a ${k} in the wiki list, already in ${k}=*: taxon could be removed`
-        : `it is a ${k} in the wiki list, it could be written as ${k}=${n} instead of taxon`}`,
+        : `it is a ${k} in the wiki list, it could be written as ${k}=${n} instead of taxon${ep ? ` and of species=${ep} (the epithet only)` : ""}`}`,
       infra: (sp, what, main, tags, gen, check) => `species=${sp} includes ${[...what].map(c => ({ s: "the subspecies", v: "the variety", c: "the cultivar" })[c])
         .join(", ").replace(/, ([^,]*)$/, " and $1")}: it could be written as ${main}`
         + (tags.length ? ` with ${tags.join(" and ")}` : "") + (gen ? " instead of species" : "")
@@ -2969,19 +2970,18 @@ function fitSideLists() {
 }
 // spazio per la scala della mappa in basso a sinistra: altezza della scala con il suo margine, e un po' d'aria sopra
 const SCALE_ROOM = 34;
-// Schede a icone (CSS di #tabs.icons): con una scheda aperta e almeno tre chiuse visibili, le chiuse diventano icone. Le
+// Schede a icone (CSS di #tabs.icons): nel tool QA, con almeno tre chiuse visibili, le chiuse sono icone, anche senza
+// nessuna scheda aperta (non nelle mappe mondiali, body.world, dove le chiuse sono al massimo tre). Le
 // schede nascoste (hidden, o dal CSS nella mappa dei monumentali) non contano: lì e in modalità iNat resta il testo. Al
 // passaggio del mouse il nome da chiusa (L, chiave data-i18n del titolo), non quello del momento («Feed: tutto»,
 // «Andamento errori»). #tab-open è l'icona della scheda aperta, al suo posto nella riga, e la richiude
 const TABS = document.getElementById("tabs"), TAB_OPEN = document.getElementById("tab-open");
 const tabName = d => { const s = d.querySelector(":scope>summary"); return L[(s.dataset.i18n ? s : s.querySelector("[data-i18n]")).dataset.i18n]; };
-// schermi stretti (smartphone, issue #142): le icone anche senza nessuna scheda aperta, al posto dei bottoni con il nome
-const NARROW = matchMedia("(max-width:600px)");
 function layTabs() {
   const kids = [...TABS.children];
   const vis = SIDE_BOXES.filter(d => !d.hidden && getComputedStyle(d).display !== "none");
   const open = vis.find(d => d.open), closed = vis.filter(d => !d.open);
-  const on = (!!open || NARROW.matches) && closed.length >= 3;
+  const on = !document.body.classList.contains("world") && closed.length >= 3;
   TABS.classList.toggle("icons", on);
   const showOpen = on && !!open;
   if (TAB_OPEN.hidden === showOpen) TAB_OPEN.hidden = !showOpen;
@@ -3005,7 +3005,6 @@ TAB_OPEN.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "
 { const mo = new MutationObserver(() => { layTabs(); fitSideLists(); });
   SIDE_BOXES.forEach(b => mo.observe(b, { attributes: true, attributeFilter: ["hidden"] })); }
 addEventListener("resize", fitSideLists);
-NARROW.addEventListener("change", () => { layTabs(); fitSideLists(); });
 layTabs();
 // anche quando cambia l'altezza del riquadro in cima (regione caricata, pulsante "Tutte le nazioni", conteggi)
 new ResizeObserver(fitSideLists).observe(document.getElementById("panel"));
@@ -7088,7 +7087,7 @@ map.on("load", async () => {
   // ---- Feed: le novità degli ultimi FEED_DAYS giorni in un'unica lista, sotto il titolo del giorno (dal più recente).
   // Tipi (FEED_TYPES): post di Mastodon scritti o rilanciati da @DendrOSM, senza le risposte (dal vivo; per i rilanci la
   // data è quella del rilancio; nel filtro dei post tutti, senza limite di giorni: postsAll); changeset
-  // con #dendrosm o con la fonte del sito (dal vivo, dai feed RSS di due filtri salvati su OSMCha, ognuno con gli
+  // con #dendrosm o con la fonte del sito o «DendrOSM» in source (dal vivo, dai feed RSS di tre filtri salvati su OSMCha, ognuno con gli
   // ultimi 50; solo senza regione caricata, perché coprono pochi giorni), raggruppati per utente e giorno; alberi
   // modificati con almeno un errore, uno per riga, con utente e changeset di DendrOSM o no (dai file di save_feed in
   // fetch_trees.py, scritti a ogni aggiornamento di una regione: data/feed.json per tutte le regioni, data/feed/<regione>.json con
@@ -7100,7 +7099,8 @@ map.on("load", async () => {
   // osservazioni, o nella modalità iNat, una riga per osservazione. I pulsanti in alto filtrano un tipo alla volta.
   {
     const FEED_DAYS = 30, FEED_PAGE = 30, FEED_TTL = 10 * 60e3, FEED_INAT_MAX = 200;
-    const FEED_OSMCHA = ["02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7", "25c888a4-2b02-4df2-8f43-1f6258e39dc1"]   // hashtag, fonte
+    const FEED_OSMCHA = ["02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7", "25c888a4-2b02-4df2-8f43-1f6258e39dc1",
+      "4639f48a-f2c9-447c-876d-c29dfee976b9"]   // hashtag, fonte con l'indirizzo del sito, fonte con «DendrOSM»
       .map(id => `https://osmcha.org/api/v1/aoi/${id}/changesets/feed/`);
     const FEED_MASTODON = "https://en.osm.town", FEED_ACCOUNT = "DendrOSM";
     const FEED_TYPES = ["all", "post", "cs", "tree", "photo", "obs"];
@@ -7305,7 +7305,9 @@ map.on("load", async () => {
           groups.get(k).list.push(c);
           csById.set(c.id, groups.get(k));
         }
-        for (const g of groups.values()) g.list.sort((a, b) => b.time - a.time), out.push(g);
+        // time: l'ora del changeset più recente del gruppo, per mettere in cima, nello stesso giorno, chi ha
+        // modificato per ultimo (i changeset arrivano nell'ordine dei feed di OSMCha, non per ora)
+        for (const g of groups.values()) g.list.sort((a, b) => b.time - a.time), g.time = g.list[0].time, out.push(g);
       }
       const F = want.includes("tree") || want.includes("photo") ? live("file", loadFile).data || {} : {};
       if (want.includes("tree") && current) {
@@ -7381,7 +7383,8 @@ map.on("load", async () => {
           }
         }
       }
-      return out.sort((a, b) => b.date.localeCompare(a.date) || FEED_TYPES.indexOf(a.type) - FEED_TYPES.indexOf(b.type));
+      return out.sort((a, b) => b.date.localeCompare(a.date) || FEED_TYPES.indexOf(a.type) - FEED_TYPES.indexOf(b.type)
+        || (a.type === "cs" && b.type === "cs" ? b.time - a.time : 0));
     };
     // indirizzo della modalità iNat (stessa pagina, ?inat=<scheda>) sulla regione (di solito quella caricata; nessuna:
     // la vista d'insieme), eventualmente su un punto e con l'osservazione obs da aprire (HASH_OBS)
@@ -9264,11 +9267,18 @@ function osmMenu(p, pos) {
 // changeset, in inglese. Niente per i check che chiedono una scelta (nome comune, …), né per il trattino basso:
 // spesso il valore non è un nome scientifico (species=Palmerawaste_basket).
 const capFirst = v => String(v).replace(/^(\s*×?\s*)(\p{Ll})/u, (m, a, b) => a + b.toUpperCase());
+// nomi di hint_gl ("genus:fr=chêne; genus:it=Quercia|Quercus") che iniziano con la minuscola: [[chiave, valore, valore
+// con l'iniziale maiuscola]]. Le scritture senza maiuscole (cinese, giapponese…) non hanno righe
+const glCaps = p => String(p.hint_gl || "").split("|")[0].split("; ").flatMap(s => {
+  const i = s.indexOf("="), v = s.slice(i + 1), c = capFirst(v);
+  return i > 0 && c !== v ? [[s.slice(0, i), v, c]] : []; });
 // tag dei consigli (ⓘ, hints): aggiunte di tag che mancano e due correzioni di forma. Non quelli che chiedono una
 // verifica sul posto (specie da Wikidata dell'albero, hint_sp), una scelta (notable) o non danno un tag (soglia MASAF)
 // valore per species dai consigli: solo un nome di almeno due parole (un genere come «Pinus» non è una specie;
 // i dati generati prima del controllo sul rango in fetch_trees.py possono ancora contenerne)
 const binomialHint = n => /\S\s+\S/.test(String(n || "").replace(/×/g, " ").trim()) ? n : undefined;
+// stesso nome di specie, senza badare a spazi e maiuscole (species=tilia  platyphyllos e Tilia platyphyllos)
+const sameSpName = (a, b) => String(a || "").trim().split(/\s+/).join(" ").toLowerCase() === String(b || "").trim().split(/\s+/).join(" ").toLowerCase();
 const FEET_SPACE =/^\s*\d+\s*'\s+\d+(?:\.\d+)?\s*"\s*$|^\s*\d+\s+'(?:\s*\d+(?:\.\d+)?\s*")?\s*$/;   // come in hints
 // Numero senza lo zero davanti al punto (.75, .5 m): [[chiave, valore con lo zero]]. Il valore si legge lo stesso
 // (parse_length in fetch_trees.py), quindi è un consiglio. Solo senza unità o con un'unità nella forma standard: le
@@ -9358,7 +9368,8 @@ const HINT_FIXES = [
   // name:en non è tra le proprietà della feature: il vecchio valore (quinto elemento) è hint_ne
   [p => p.stump || !p.hint_ne ? [] : [["name:en", capFirst(p.hint_ne), undefined, undefined, p.hint_ne]], "capitalise name:en"],
   // taxon=* che le liste wiki riconoscono come specie o genere (hint_tx): passa in species o genus (se c'è già con lo
-  // stesso nome, taxon si toglie e basta). Non se un altro consiglio propone una species diversa
+  // stesso nome, taxon si toglie e basta; species con solo l'epiteto, species=Platyphyllos con taxon=Tilia
+  // Platyphyllos, si sostituisce). Non se un altro consiglio propone una species diversa
   [p => { const [k, n] = String(p.hint_tx || "").split("|");
     if (p.stump || !n || !p.taxon) return [];
     const other = !p.species && (binomialHint(p.hint_sn) || binomialHint(p.hint_wn) || binomialHint(p.hint_la) || MONOTYPIC[String(p.genus || "").trim()]);
@@ -9369,7 +9380,8 @@ const HINT_FIXES = [
     const langs = String(p.hint_txl || "").split("\n").filter(Boolean).flatMap(kv => {
       const i = kv.indexOf("="), v = kv.slice(i + 1);
       return [[`${k}:${kv.slice(6, i)}`, v], [kv.slice(0, i), REMOVE, undefined, false, v]]; });
-    return [...p[k] ? [] : [[k, n]], ["taxon", REMOVE], ...langs]; }, "more precise tag instead of taxon"],
+    return [...p[k] && (k !== "species" || sameSpName(p[k], n)) ? [] : [[k, n]], ["taxon", REMOVE], ...langs]; },
+    "more precise tag instead of taxon"],
   // name=* che è il nome comune di una specie o di un genere (hint_nm, fetch_trees.py): si aggiunge species o genus,
   // name resta. Non se un altro consiglio propone una species diversa o se il tag c'è già
   [p => { const [k, n] = String(p.hint_nm || "").split("|");
@@ -9377,9 +9389,12 @@ const HINT_FIXES = [
     const other = binomialHint(p.hint_sn) || binomialHint(p.hint_wn) || binomialHint(p.hint_la) || MONOTYPIC[String(p.genus || "").trim()];
     return k === "species" && other && other !== n ? [] : [[k, n]]; }, "species or genus from the common name in name"],
   // genus:xx che è il nome comune di un genere, senza genus (hint_gl, fetch_trees.py: "genus:ru=Берёза|Betula"): si
-  // aggiunge genus, genus:xx resta
+  // aggiunge genus, genus:xx resta (con l'iniziale maiuscola se è scritto con la minuscola, genus:fr=chêne -> Chêne:
+  // glCaps). genus:xx non è tra le proprietà della feature: il vecchio valore (quinto elemento) viene da hint_gl
   [p => { const g = String(p.hint_gl || "").split("|")[1];
-    return p.stump || !g || p.genus || p.species ? [] : [["genus", g]]; }, "genus from the common name in genus:xx"],
+    return p.stump || !g || p.genus || p.species ? []
+      : [["genus", g], ...glCaps(p).map(([k, v, c]) => [k, c, "capitalise genus:xx", undefined, v])]; },
+    "genus from the common name in genus:xx"],
   [p => p.stump ? [] : hybridX(p), "hybrid sign × instead of x"],
   // ibrido della lista scritto senza × (hint_hx, fetch_trees.py): il nome della lista
   [p => p.stump || !p.hint_hx ? [] : [["species", p.hint_hx]], "hybrid sign × as in the wiki list of species"],
@@ -10716,9 +10731,13 @@ function hints(p, pos) {
   // hint_nm: name=* è il nome comune di una specie o di un genere, "species|nome" o "genus|nome" (fetch_trees.py)
   { const [k, n] = String(p.hint_nm || "").split("|"); if (n && p.name && !p[k] && !p.species) out.push(H.nameTaxon(p.name, k, n, !!p.nm_sci)); }
   // hint_gl: genus:xx senza genus, "genus:ru=Берёза|Betula" (fetch_trees.py, genus_lang_genus)
-  { const [kv, g] = String(p.hint_gl || "").split("|"); if (g && !p.genus && !p.species) out.push(H.genusLang(kv, g, kv.includes("; "))); }
+  { const [kv, g] = String(p.hint_gl || "").split("|"); if (g && !p.genus && !p.species) out.push(H.genusLang(kv, g, kv.includes("; "),
+    glCaps(p).map(([k, , c]) => `${k}=${c}`).join("; "))); }
   // taxon=* non dice il rango; hint_tx: "species|nome" o "genus|nome" se è nelle liste wiki (fetch_trees.py)
-  if (p.taxon) { const [k, n, b] = String(p.hint_tx || "").split("|"); out.push(H.taxon(p.taxon, n ? k : "", n, !!(n && p[k]), b === "b")); }
+  // ep: species=* con solo l'epiteto (hint_tx "species|…" anche se species c'è e non è lo stesso nome, epithet_only)
+  if (p.taxon) { const [k, n, b] = String(p.hint_tx || "").split("|");
+    const ep = n && k === "species" && p.species && !sameSpName(p.species, n) ? p.species : "";
+    out.push(H.taxon(p.taxon, n ? k : "", n, !!(n && p[k] && !ep), b === "b", ep)); }
   for (const [k, v] of hybridX(p)) out.push(H.hybridSign(k, v));
   // ibrido della lista scritto senza × (hint_hx) e specie non nella lista della wiki (hint_nl): fetch_trees.py, che li
   // toglie se c'è un errore sul nome. La issue è già compilata con il nome e l'albero (il nome della lista lo scrive chi segnala)
@@ -10797,6 +10816,31 @@ function hints(p, pos) {
     out.push({ html: `${esc(H.importDoc(`${key}=${v}`))} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(H.importDocLink)}</a>` }); }
   return out;
 }
+</script>
+<!-- PROVA TEMPORANEA (da togliere): icona di Alberi da record nelle schede a icone -->
+<script>
+(() => {
+  const ic = d => `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round' stroke-linecap='round'>${d}</svg>")`;
+  const V = {
+    Trofeo: "",
+    Medaglia: ic("<path d='M5.5 1.8h7L10.4 7.6H7.6Z'/><circle cx='9' cy='11.8' r='4.2'/>"),
+    Podio: ic("<path d='M1.5 15.5h15M2.5 15.5v-5h4v5M6.5 15.5V5.5h5v10M11.5 15.5v-3.5h4v3.5'/>"),
+    Stella: ic("<path d='M9 2.1L10.82 6.79L15.85 7.08L11.95 10.26L13.23 15.12L9 12.4L4.77 15.12L6.05 10.26L2.15 7.08L7.18 6.79Z'/>"),
+    Coccarda: ic("<circle cx='9' cy='7' r='4.8'/><path d='M6.6 11.2L5.3 16.2L7.4 15.2L8.6 16.8M11.4 11.2L12.7 16.2L10.6 15.2L9.4 16.8'/>"),
+    Primo: ic("<circle cx='9' cy='9' r='7'/><path d='M7.4 6.6L9.4 5.2V12.8M7.4 12.8h4'/>"),
+  };
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;right:60px;bottom:30px;z-index:99;background:#fff;padding:6px 8px;border-radius:6px;box-shadow:0 1px 6px #0004;font:13px sans-serif;display:flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:420px";
+  box.innerHTML = "Icona Record: " + Object.keys(V).map(k => `<button type="button" data-v="${k}">${k}</button>`).join("");
+  const set = k => {
+    const rb = document.getElementById("rec-box");
+    if (V[k]) rb.style.setProperty("--ic", V[k]); else rb.style.removeProperty("--ic");
+    layTabs();
+    box.querySelectorAll("button").forEach(b => b.style.fontWeight = b.dataset.v === k ? "700" : "400");
+  };
+  box.addEventListener("click", e => { if (e.target.dataset.v) set(e.target.dataset.v); });
+  document.body.append(box); set("Trofeo");
+})();
 </script>
 </body>
 </html>
