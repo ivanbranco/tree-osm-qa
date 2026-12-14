@@ -316,6 +316,9 @@
   .leg li.off{opacity:.45}
   .leg li.off [data-i18n]{text-decoration:line-through}
   .leg .why .tip{position:fixed;right:auto;box-sizing:border-box}   /* posizione e larghezza dallo script */
+  /* titoli dei gruppi della legenda (forma, colore, contorno, tronco, altro) */
+  .leg li.leg-h{margin:8px 0 1px;color:#666;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .leg li.leg-h:first-child{margin-top:0}
   #tip{position:absolute;z-index:3;display:none;pointer-events:none;background:#fff;padding:4px 8px;border-radius:4px;box-shadow:0 1px 6px #0004;font-size:12px}
   .note{font-size:11px;color:#777;margin-top:6px}
   #updated .old{color:#b35c00}   /* dati vecchi di almeno OLD_DAYS giorni (issue #59) */
@@ -663,6 +666,20 @@
   <details id="legend-box" class="box">
     <summary data-i18n="legend">Legenda</summary>
     <ul class="leg">
+      <!-- gruppi con un titolo (leg-h): forma, colore e contorno della chioma, tronco, altro -->
+      <li class="leg-h"><span data-i18n="legGShape">Forma della chioma</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11.0,4.0 11.5,3.5 12.1,3.1 12.8,2.8 13.5,2.7 14.1,2.7 14.7,2.9 15.3,3.3 15.7,3.8 16.0,4.4 16.2,5.1 16.3,5.8 16.2,6.5 16.9,6.6 17.6,6.9 18.2,7.2 18.8,7.6 19.2,8.2 19.4,8.8 19.4,9.4 19.3,10.1 19.0,10.7 18.6,11.3 18.1,11.8 17.5,12.2 17.9,12.8 18.1,13.5 18.2,14.2 18.2,14.9 18.1,15.5 17.7,16.0 17.3,16.5 16.7,16.8 16.0,17.0 15.3,17.0 14.6,16.9 13.9,16.7 13.6,17.4 13.3,18.0 12.8,18.5 12.2,18.9 11.6,19.2 11.0,19.3 10.4,19.2 9.8,18.9 9.2,18.5 8.7,18.0 8.4,17.4 8.1,16.7 7.4,16.9 6.7,17.0 6.0,17.0 5.3,16.8 4.7,16.5 4.3,16.0 3.9,15.5 3.8,14.9 3.8,14.2 3.9,13.5 4.1,12.8 4.5,12.2 3.9,11.8 3.4,11.3 3.0,10.7 2.7,10.1 2.6,9.4 2.6,8.8 2.8,8.2 3.2,7.6 3.8,7.2 4.4,6.9 5.1,6.6 5.8,6.5 5.7,5.8 5.8,5.1 6.0,4.4 6.3,3.8 6.7,3.3 7.3,2.9 7.9,2.7 8.5,2.7 9.2,2.8 9.9,3.1 10.5,3.5" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.5"/></svg> <span data-i18n="legBroad">Latifoglia</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11.0,1.4 12.6,4.1 15.2,2.4 15.4,5.4 18.5,5.0 17.4,7.9 20.4,8.9 18.1,11.0 20.4,13.1 17.4,14.1 18.5,17.0 15.4,16.6 15.2,19.6 12.6,17.9 11.0,20.6 9.4,17.9 6.8,19.6 6.6,16.6 3.5,17.0 4.6,14.1 1.6,13.1 3.9,11.0 1.6,8.9 4.6,7.9 3.5,5.0 6.6,5.4 6.8,2.4 9.4,4.1" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.2"/></svg> <span data-i18n="legNeedle">Aghifoglia</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="10.0,8.3 9.5,5.4 9.7,3.8 10.3,2.5 11.0,1.4 11.7,2.5 12.3,3.8 12.5,5.4 12.0,8.3 13.5,5.7 14.7,4.7 15.9,4.0 17.2,3.6 17.0,5.0 16.6,6.3 15.8,7.7 13.5,9.6 16.3,8.5 17.9,8.5 19.2,8.8 20.5,9.3 19.5,10.3 18.3,11.0 16.8,11.5 13.8,11.5 16.6,12.5 17.9,13.5 18.7,14.6 19.3,15.8 18.0,15.9 16.6,15.7 15.1,15.1 12.9,13.2 14.3,15.8 14.7,17.3 14.6,18.7 14.3,20.0 13.2,19.2 12.3,18.2 11.5,16.8 11.0,13.9 10.5,16.8 9.7,18.2 8.8,19.2 7.7,20.0 7.4,18.7 7.3,17.3 7.7,15.8 9.1,13.2 6.9,15.1 5.4,15.7 4.0,15.9 2.7,15.8 3.3,14.6 4.1,13.5 5.4,12.5 8.2,11.5 5.2,11.5 3.7,11.0 2.5,10.3 1.5,9.3 2.8,8.8 4.1,8.5 5.7,8.5 8.5,9.6 6.2,7.7 5.4,6.3 5.0,5.0 4.8,3.6 6.1,4.0 7.3,4.7 8.5,5.7" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.2"/></svg> <span data-i18n="legPalm">Palma</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#1b6b2c" stroke-width="1.5"/></svg> <span data-i18n="legNoLeaf">Tipo di foglia non specificato</span></li>
+      <li class="leg-h"><span data-i18n="legGColor">Colore della chioma</span></li>
+      <!-- interruttore delle stagioni (#51): con le stagioni accese l'icona è divisa in tre (foglie in alto a sinistra, autunno in alto a destra, spoglio in basso), spente è quella di sempre (.plain) -->
+      <li id="leg-deciduous"><svg width="22" height="22" viewBox="0 0 22 22"><g class="s-on"><path d="M11 11L4.07 15A8 8 0 0 1 11 3Z" fill="#a5d64c" fill-opacity=".75"/><path d="M11 11V3A8 8 0 0 1 17.93 15Z" fill="#dd8a1f" fill-opacity=".8"/><path d="M4.07 15A8 8 0 0 1 11 3A8 8 0 0 1 17.93 15" fill="none" stroke="#1b6b2c" stroke-width="1"/><path d="M17.93 15A8 8 0 0 1 4.07 15" fill="none" stroke="#7d6650" stroke-width="1.3"/></g><circle class="s-off" cx="11" cy="11" r="8" fill="#a5d64c" fill-opacity=".75" stroke="#1b6b2c" stroke-width="1"/></svg> <span data-i18n="legDeciduous">Caducifoglia</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#1f6b35" fill-opacity=".75" stroke="#1b6b2c" stroke-width="1"/></svg> <span data-i18n="legEvergreen">Sempreverde</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#5fa36f" fill-opacity=".75" stroke="#1b6b2c" stroke-width="1"/></svg> <span data-i18n="legNoCycle">Ciclo fogliare non specificato</span></li>
+      <!-- colori caratteristici di alcune specie (SPECIES_COLORS nello script): quattro spicchi rosso, giallo, argento, azzurro -->
+      <li id="leg-colors"><svg width="22" height="22" viewBox="0 0 22 22"><g fill-opacity=".85"><path d="M11 11V3A8 8 0 0 1 19 11Z" fill="#b8321f"/><path d="M11 11H19A8 8 0 0 1 11 19Z" fill="#f0c419"/><path d="M11 11V19A8 8 0 0 1 3 11Z" fill="#aebcae"/><path d="M11 11H3A8 8 0 0 1 11 3Z" fill="#7d9cb5"/></g><circle cx="11" cy="11" r="8" fill="none" stroke="#1b6b2c" stroke-width="1"/></svg> <span data-i18n="legColors">Colori delle specie (attivi)</span></li>
+      <li class="leg-h"><span data-i18n="legGEdge">Contorno</span></li>
       <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#e6a800" stroke-width="3"/></svg> <span data-i18n="legMonument">Albero monumentale</span><a class="globe qa-only" href="monumental-trees/" data-world="monumental"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13M2.6 4.6h10.8M2.6 11.4h10.8"/></g></svg></a></li>
       <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#1a9fe0" stroke-width="3"/></svg> <span data-i18n="legSacred">Albero sacro</span></li>
       <!-- mappa dei monumentali: gli alberi sacri si vedono solo come monumentali e sacri insieme (contorno metà e metà) -->
@@ -671,31 +688,22 @@
       <li class="world-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#f2c14e" fill-opacity=".25" stroke="#e6a800" stroke-width="2.5" stroke-dasharray="4 2.5"/></svg> <span data-i18n="legMasaf">Alberi Wikidata/MASAF</span></li>
       <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#7b3fc4" stroke-width="2"/></svg> <span data-i18n="legLandmark">Landmark</span></li>
       <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#d00020" stroke-width="2"/></svg> <span data-i18n="legIssues">Con problemi</span></li>
-      <!-- interruttore delle stagioni (#51): con le stagioni accese l'icona è divisa in tre (foglie in alto a sinistra, autunno in alto a destra, spoglio in basso), spente è quella di sempre (.plain) -->
-      <li id="leg-deciduous"><svg width="22" height="22" viewBox="0 0 22 22"><g class="s-on"><path d="M11 11L4.07 15A8 8 0 0 1 11 3Z" fill="#a5d64c" fill-opacity=".75"/><path d="M11 11V3A8 8 0 0 1 17.93 15Z" fill="#dd8a1f" fill-opacity=".8"/><path d="M4.07 15A8 8 0 0 1 11 3A8 8 0 0 1 17.93 15" fill="none" stroke="#1b6b2c" stroke-width="1"/><path d="M17.93 15A8 8 0 0 1 4.07 15" fill="none" stroke="#7d6650" stroke-width="1.3"/></g><circle class="s-off" cx="11" cy="11" r="8" fill="#a5d64c" fill-opacity=".75" stroke="#1b6b2c" stroke-width="1"/></svg> <span data-i18n="legDeciduous">Caducifoglia</span></li>
-      <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#1f6b35" fill-opacity=".75" stroke="#1b6b2c" stroke-width="1"/></svg> <span data-i18n="legEvergreen">Sempreverde</span></li>
-      <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#5fa36f" fill-opacity=".75" stroke="#1b6b2c" stroke-width="1"/></svg> <span data-i18n="legNoCycle">Ciclo fogliare non specificato</span></li>
-      <!-- colori caratteristici di alcune specie (SPECIES_COLORS nello script): quattro spicchi rosso, giallo, argento, azzurro -->
-      <li id="leg-colors"><svg width="22" height="22" viewBox="0 0 22 22"><g fill-opacity=".85"><path d="M11 11V3A8 8 0 0 1 19 11Z" fill="#b8321f"/><path d="M11 11H19A8 8 0 0 1 11 19Z" fill="#f0c419"/><path d="M11 11V19A8 8 0 0 1 3 11Z" fill="#aebcae"/><path d="M11 11H3A8 8 0 0 1 11 3Z" fill="#7d9cb5"/></g><circle cx="11" cy="11" r="8" fill="none" stroke="#1b6b2c" stroke-width="1"/></svg> <span data-i18n="legColors">Colori delle specie (attivi)</span></li>
+      <li class="leg-h"><span data-i18n="legGTrunk">Tronco</span></li>
       <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="4" fill="#7b4a1e"/></svg> <span data-i18n="legTrunk">Tronco</span></li>
       <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="4" fill="#7b4a1e" fill-opacity=".45"/></svg> <span data-i18n="legTrunkEst">Tronco stimato</span></li>
       <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="7" r="3" fill="#7b4a1e"/><circle cx="7" cy="14" r="3" fill="#7b4a1e"/><circle cx="15" cy="14" r="3" fill="#7b4a1e"/></svg> <span data-i18n="legStems">Più tronchi</span></li>
       <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="4" fill="#7b4a1e"/><g fill="#2e5e1a" stroke="#d9efb0" stroke-width=".5"><circle cx="18" cy="11" r="1.4"/><circle cx="16" cy="16" r="1.4"/><circle cx="11" cy="18" r="1.4"/><circle cx="6" cy="16" r="1.4"/><circle cx="4" cy="11" r="1.4"/><circle cx="6" cy="6" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="16" cy="6" r="1.4"/></g></svg> <span data-i18n="legIvy">Coperto d'edera</span></li>
+      <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 5L17 17M17 5L5 17" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round"/></svg> <span data-i18n="legStump">Ceppo</span></li>
+      <li class="leg-h"><span data-i18n="legGOther">Altro</span></li>
       <!-- fiori e frutti: l'immagine (frutti su una diagonale, fiori sull'altra) la disegna flowerDraw -->
       <li><svg width="22" height="22" viewBox="0 0 22 22"><image id="leg-flower" width="22" height="22"/></svg> <span data-i18n="legFruit">Fiori e frutti (stagionali)</span></li>
       <!-- solo dall'8 dicembre al 6 gennaio (XMAS nello script): chioma aghifoglia con lucine e stella -->
       <li id="leg-xmas" hidden><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11.0,1.4 12.6,4.1 15.2,2.4 15.4,5.4 18.5,5.0 17.4,7.9 20.4,8.9 18.1,11.0 20.4,13.1 17.4,14.1 18.5,17.0 15.4,16.6 15.2,19.6 12.6,17.9 11.0,20.6 9.4,17.9 6.8,19.6 6.6,16.6 3.5,17.0 4.6,14.1 1.6,13.1 3.9,11.0 1.6,8.9 4.6,7.9 3.5,5.0 6.6,5.4 6.8,2.4 9.4,4.1" stroke-linejoin="round" fill="#1f6b35" fill-opacity=".75" stroke="#1b6b2c" stroke-width="1"/><g stroke="#fff" stroke-width=".5"><circle cx="6.5" cy="8" r="1.6" fill="#e8322b"/><circle cx="15.5" cy="7" r="1.6" fill="#f6c21b"/><circle cx="16" cy="14.5" r="1.6" fill="#2f7de1"/><circle cx="7" cy="15" r="1.6" fill="#2fae4a"/></g><path d="M11 7.2L12 9.7L14.6 9.8L12.6 11.4L13.3 14L11 12.5L8.7 14L9.4 11.4L7.4 9.8L10 9.7Z" fill="#ffd21f" stroke="#9a6a00" stroke-width=".5" stroke-linejoin="round"/></svg> <span data-i18n="legXmas">Albero di Natale</span></li>
       <!-- martenitsa (#88): solo in marzo e fino al 15 aprile (MART nello script) e solo nei paesi di MART_ISO: filo bianco-rosso sulla chioma con una nappina bianca e una rossa ai capi -->
       <li id="leg-mart" hidden><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#1b6b2c" stroke-width="1"/><path d="M5.5 13.5Q11 7 16.5 13.5" fill="none" stroke="#8a8a8a" stroke-width="2.6"/><path d="M5.5 13.5Q11 7 16.5 13.5" fill="none" stroke="#ffffff" stroke-width="1.6"/><path d="M5.5 13.5Q11 7 16.5 13.5" fill="none" stroke="#d0202e" stroke-width="1.6" stroke-dasharray="1.6 1.6"/><circle cx="5.5" cy="13.5" r="1.8" fill="#ffffff" stroke="#8a8a8a" stroke-width=".6"/><circle cx="16.5" cy="13.5" r="1.8" fill="#d0202e" stroke="#8a1018" stroke-width=".6"/></svg> <span data-i18n="legMart">Martenitsa</span></li>
-      <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 5L17 17M17 5L5 17" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round"/></svg> <span data-i18n="legStump">Ceppo</span></li>
       <!-- filare senza alberi mappati (#56): alberi finti chiari con il contorno tratteggiato, come row-crown e row-line -->
       <li class="qa-only"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#5fa36f" fill-opacity=".3" stroke="#1b6b2c" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"/><circle cx="11" cy="11" r="1.5" fill="#7b4a1e" fill-opacity=".35"/></svg> <span data-i18n="legRow">Filare</span></li>
-      <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11.0,4.0 11.5,3.5 12.1,3.1 12.8,2.8 13.5,2.7 14.1,2.7 14.7,2.9 15.3,3.3 15.7,3.8 16.0,4.4 16.2,5.1 16.3,5.8 16.2,6.5 16.9,6.6 17.6,6.9 18.2,7.2 18.8,7.6 19.2,8.2 19.4,8.8 19.4,9.4 19.3,10.1 19.0,10.7 18.6,11.3 18.1,11.8 17.5,12.2 17.9,12.8 18.1,13.5 18.2,14.2 18.2,14.9 18.1,15.5 17.7,16.0 17.3,16.5 16.7,16.8 16.0,17.0 15.3,17.0 14.6,16.9 13.9,16.7 13.6,17.4 13.3,18.0 12.8,18.5 12.2,18.9 11.6,19.2 11.0,19.3 10.4,19.2 9.8,18.9 9.2,18.5 8.7,18.0 8.4,17.4 8.1,16.7 7.4,16.9 6.7,17.0 6.0,17.0 5.3,16.8 4.7,16.5 4.3,16.0 3.9,15.5 3.8,14.9 3.8,14.2 3.9,13.5 4.1,12.8 4.5,12.2 3.9,11.8 3.4,11.3 3.0,10.7 2.7,10.1 2.6,9.4 2.6,8.8 2.8,8.2 3.2,7.6 3.8,7.2 4.4,6.9 5.1,6.6 5.8,6.5 5.7,5.8 5.8,5.1 6.0,4.4 6.3,3.8 6.7,3.3 7.3,2.9 7.9,2.7 8.5,2.7 9.2,2.8 9.9,3.1 10.5,3.5" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.5"/></svg> <span data-i18n="legBroad">Latifoglia</span></li>
-      <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11.0,1.4 12.6,4.1 15.2,2.4 15.4,5.4 18.5,5.0 17.4,7.9 20.4,8.9 18.1,11.0 20.4,13.1 17.4,14.1 18.5,17.0 15.4,16.6 15.2,19.6 12.6,17.9 11.0,20.6 9.4,17.9 6.8,19.6 6.6,16.6 3.5,17.0 4.6,14.1 1.6,13.1 3.9,11.0 1.6,8.9 4.6,7.9 3.5,5.0 6.6,5.4 6.8,2.4 9.4,4.1" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.2"/></svg> <span data-i18n="legNeedle">Aghifoglia</span></li>
-      <li><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="10.0,8.3 9.5,5.4 9.7,3.8 10.3,2.5 11.0,1.4 11.7,2.5 12.3,3.8 12.5,5.4 12.0,8.3 13.5,5.7 14.7,4.7 15.9,4.0 17.2,3.6 17.0,5.0 16.6,6.3 15.8,7.7 13.5,9.6 16.3,8.5 17.9,8.5 19.2,8.8 20.5,9.3 19.5,10.3 18.3,11.0 16.8,11.5 13.8,11.5 16.6,12.5 17.9,13.5 18.7,14.6 19.3,15.8 18.0,15.9 16.6,15.7 15.1,15.1 12.9,13.2 14.3,15.8 14.7,17.3 14.6,18.7 14.3,20.0 13.2,19.2 12.3,18.2 11.5,16.8 11.0,13.9 10.5,16.8 9.7,18.2 8.8,19.2 7.7,20.0 7.4,18.7 7.3,17.3 7.7,15.8 9.1,13.2 6.9,15.1 5.4,15.7 4.0,15.9 2.7,15.8 3.3,14.6 4.1,13.5 5.4,12.5 8.2,11.5 5.2,11.5 3.7,11.0 2.5,10.3 1.5,9.3 2.8,8.8 4.1,8.5 5.7,8.5 8.5,9.6 6.2,7.7 5.4,6.3 5.0,5.0 4.8,3.6 6.1,4.0 7.3,4.7 8.5,5.7" stroke-linejoin="round" fill="none" stroke="#1b6b2c" stroke-width="1.2"/></svg> <span data-i18n="legPalm">Palma</span></li>
-      <li><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#1b6b2c" stroke-width="1.5"/></svg> <span data-i18n="legNoLeaf">Tipo di foglia non specificato</span></li>
     </ul>
-    <div class="note" data-i18n="legNote">Tronco e forme da zoom 16</div>
   </details>
   <details id="rank-box" class="box">
     <summary><span id="rank-name" data-i18n="rank">Classifica errori</span></summary>
@@ -1084,7 +1092,9 @@ const I18N = {
       legNeedle: "leaf_type=needleleaved, o stimato",
       legNoLeaf: "leaf_type mancante e non stimato" }, legBroad: "Latifoglia", legPalm: "Palma",
     legNeedle: "Aghifoglia", legNoLeaf: "Tipo di foglia non specificato",
-    legDeciduous: "Caducifoglia", legEvergreen: "Sempreverde", legNoCycle: "Ciclo fogliare non specificato", legNote: "Tronco e forme da zoom 16",
+    legDeciduous: "Caducifoglia", legEvergreen: "Sempreverde", legNoCycle: "Ciclo fogliare non specificato",
+    // titoli dei gruppi della legenda
+    legGShape: "Forma della chioma", legGColor: "Colore della chioma", legGEdge: "Contorno", legGTrunk: "Tronco", legGOther: "Altro",
     rank: "Classifica errori", rankWas: (n, d) => `${n}ª posizione il ${d}`,
     rankByN: "Ordina per numero di alberi con errori", rankByP: "Ordina per percentuale di alberi con errori",
     trends: "Andamenti", chart: "Andamento errori", chartTrees: "Andamento alberi", chartAll: "Tutte le regioni",
@@ -2076,7 +2086,8 @@ const I18N = {
       legNeedle: "leaf_type=needleleaved, or estimated",
       legNoLeaf: "leaf_type missing and not estimated" }, legBroad: "Broadleaved", legPalm: "Palm",
     legNeedle: "Needleleaved", legNoLeaf: "Leaf type not specified",
-    legDeciduous: "Deciduous", legEvergreen: "Evergreen", legNoCycle: "Leaf cycle not specified", legNote: "Trunks and shapes from zoom 16",
+    legDeciduous: "Deciduous", legEvergreen: "Evergreen", legNoCycle: "Leaf cycle not specified",
+    legGShape: "Crown shape", legGColor: "Crown colour", legGEdge: "Outline", legGTrunk: "Trunk", legGOther: "Other",
     rank: "Error ranking", rankWas: (n, d) => `Position ${n} on ${d}`,
     rankByN: "Sort by number of trees with errors", rankByP: "Sort by share of trees with errors",
     trends: "Trends", chart: "Error trend", chartTrees: "Tree trend", chartAll: "All regions",
@@ -7545,6 +7556,9 @@ map.on("load", async () => {
     function render() {
       nameEl.textContent = box.open ? L.fd.title(L.fd.f[filter]) : L.feed;
       if (!box.open) return;
+      // aperto con l'avviso dei post nuovi (fd-new, l'icona del Feed che lampeggia): si apre su «post»; markSeen
+      // toglie l'avviso, quindi vale solo per questa apertura
+      if (md.classList.contains("fd-new")) { filter = "post"; shown = FEED_PAGE; photoOpen.clear(); }
       markSeen();
       const want = types();
       if (!want.includes(filter)) filter = "all";
@@ -7575,7 +7589,7 @@ map.on("load", async () => {
         failed.length ? L.fd.fail(failed.join(", ")) : "", waiting || (current && partial) ? L.fd.loading : ""].filter(Boolean).join(" · ");
       frag.append(note);
       const obsLive = src["obs:" + current + ":" + (INAT_PAGE || "")];
-      if (current && obsLive?.data && obsLive.data.total > FEED_INAT_MAX && (filter === "obs" || filter === "all"))
+      if (current && obsLive?.data && obsLive.data.total > FEED_INAT_MAX && filter === "obs")
         frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: L.fd.obsMax(FEED_INAT_MAX) }));
       let day = "";
       for (const i of list.slice(0, shown)) {
