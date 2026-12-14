@@ -910,14 +910,10 @@ window.DENDROSM_I18N = {
     "issue/access_conflict": (v, el, kv) => `access=${v}, but the area containing the tree (${el}) has ${kv}`,
 
     // ---- Added in English on 2026-12-02 by scripts/i18n_missing.py: replace the English text with the translation ----
-    // TODO translate
-    "hint/inatAccess": (os, k, f) => `On iNaturalist ${k > 1 ? `observations ${os} give` : `observation ${os} gives`} a private place (${f.map(([a, b]) => `“${a}: ${b}”`).join(", ")}); on OSM access is missing, on the tree and on the area around it.`,
-    // TODO translate
-    "issueOpts/inat_access": "access inconsistent with the place on iNaturalist",
-    // TODO translate
-    "why/inat_access": "The tree's access=* says it can be entered (yes, public, designated) and an iNaturalist observation of the tree gives a private place in a field such as “Public or Private?”, or access=private or no and the observation gives a public place.",
-    // TODO translate
-    "issue/inat_access": (obs, f, v, acc) => `iNaturalist observation ${obs}: field “${f}: ${v}”; on OSM access=${acc}`,
+    "hint/inatAccess": (os, k, f) => `Sur iNaturalist ${k > 1 ? `observations ${os} donnent` : `observation ${os} donne`} un lieu privé (${f.map(([a, b]) => `“${a}: ${b}”`).join(", ")}); sur OSM l'accès est manquant, sur l'arbre et sur la zone autour de celui-ci.`,
+    "issueOpts/inat_access": "accès incompatible avec la localisation sur iNaturalist",
+    "why/inat_access": "L'attribut access=* de l'arbre indique qu'on peut y entrer (yes, public, designated) et une observation de l'arbre par iNaturalist indique un lieu privé dans un champ tel que « Public ou privé ? », ou access=private ou access=no et l'observation indique un lieu public.",
+    "issue/inat_access": (obs, f, v, acc) => `Observation iNaturalist ${obs}: attribut “${f}: ${v}”; sur OSM access=${acc}`,
 
     // ---- Added in English on 2026-12-02 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
@@ -1264,8 +1260,6 @@ window.DENDROSM_I18N = {
     "issue/near_point": (id, d) => `${d} du nœud ${id}`,
 
     // ---- Added in English on 2026-12-12 by scripts/i18n_missing.py: replace the English text with the translation ----
-    // TODO translate
-    "panelFold": "Collapse the panel",
-    // TODO translate
-    "panelUnfold": "Expand the panel",
+    "panelFold": "Réduire le panneau",
+    "panelUnfold": "Développer le panneau",
 };
