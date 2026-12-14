@@ -481,6 +481,9 @@ CASES = [
     ("dipendenza: con species_common_name niente species_parentheses",
      {"natural": "tree", "species": "Black Matipo (Pittosporum tenuifolium)"}, ["species_common_name"]),
     ("species_author", {"natural": "tree", "species": "Quercus robur L."}, ["species_author"]),
+    # il consiglio del sito aggiunge species:wikidata della specie senza autore (sp_fix_wd): da solo non è un errore
+    ("species_author con species:wikidata della specie",
+     {"natural": "tree", "species": "Quercus robur L.", "species:wikidata": "Q920001"}, ["species_author"]),
     ("dipendenza: con species_author niente species_parentheses",
      {"natural": "tree", "species": "Camellia sinensis (L.) Kuntze"}, ["species_author"]),
     ("species_parentheses", {"natural": "tree", "species": "Quercus robur (red)"}, ["species_parentheses"]),
@@ -2194,6 +2197,19 @@ def feature_failures():
                 == {"md_height": "2019-05-01", "md_diameter_crown": "2012-05-01"}),
                ("md_: source:date più recente non la toglie (non è un rilievo)", md({"height": "12",
                 "check_date:height": "2012", "source:date": "2024-03-01"}) == {"md_height": "2012"})]
+    # riga «Fonti» della scheda (source_props): src_<riga> da source:<chiave> delle righe, src da source=* senza il
+    # valore dell'import (quello del consiglio hint_imp_u / hint_imp_d)
+    src = lambda tags: {k: v for k, v in ft.to_feature(node(9018, {"natural": "tree", **tags}))["properties"].items()
+                        if k == "src" or k.startswith("src_")}
+    checks += [("src_: source:height e source:diameter_crown", src({"height": "12", "diameter_crown": "8",
+                "source:height": " IGN Lidar HD ", "source:diameter_crown": "IGN Lidar HD", "source": "survey"})
+                == {"src_height": "IGN Lidar HD", "src_diameter_crown": "IGN Lidar HD", "src": "survey"}),
+               ("src_: non senza il tag, né per source:date", src({"source:height": "estimated", "source:date": "2020"})
+                == {}),
+               ("src_: cultivar nella riga iv_cv", src({"cultivar": "Pendula", "source:cultivar": "survey"})
+                == {"src_iv_cv": "survey"}),
+               ("src: senza l'import documentato", src({"source": "survey;OGD Vienna"}) == {"src": "survey"}),
+               ("src: niente con il solo import non documentato", src({"source": "opendata.paris.fr/"}) == {})]
     # codici MASAF confrontati tra gli alberi (masaf_code_checks, issue #95): LISTED è un albero singolo, GROUP_CODE un
     # filare singolo. Con lo stesso punto c'è anche same_point: qui conta solo masaf_*
     def masaf_build(els, groups=None):

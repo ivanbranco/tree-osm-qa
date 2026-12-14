@@ -1275,4 +1275,10 @@ window.DENDROSM_I18N = {
     "legGTrunk": "Trunk",
     // TODO translate
     "legGOther": "Other",
+
+    // ---- Added in English on 2026-12-15 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "sources": "Sources",
+    // TODO translate
+    "sourceAll": "general",
 };

@@ -470,6 +470,8 @@
   .card .lidar-pick{border-bottom:0;color:#1a5fb4}.card .lidar-pick:hover{text-decoration:underline}
   .card .lidar-pick .tip{color:#222;font-size:12px;line-height:1.4;padding:6px 8px;white-space:normal;min-width:270px;text-decoration:none;cursor:auto}
   .card .mdate{color:#777}   /* check_date:<misura> dopo il valore della misura (issue #99) */
+  /* riga «Fonti» in fondo alla scheda: source:<chiave> delle righe, poi source=* */
+  .card .srcs{color:#777;font-size:.85em;margin-top:4px}
   /* pallino dell'età di check_date:<misura>, con i colori della barra di Completezza (.cp-bar i.y, i.o) */
   .card .mage{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px;cursor:help}
   .card .mage.y{background:#e3b505}  .card .mage.o{background:#e8730c}
@@ -913,7 +915,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 80 };
+const LANG_DONE = { fr: 79 };
 const LANG_MIN = 70, LANGS_HIDDEN = [];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -1556,6 +1558,7 @@ const I18N = {
     sexPhotoAlt: { "Ginkgo biloba": { female: "Semi di Ginkgo biloba", male: "Coni maschili di Ginkgo biloba" }, "Acer negundo": { female: "Fiori femminili di Acer negundo", male: "Infiorescenze maschili di Acer negundo" }, "Populus nigra": { female: "Amenti femminili di Populus nigra", male: "Amenti maschili di Populus nigra" }, "Populus alba": { female: "Amenti femminili di Populus alba", male: "Amenti maschili di Populus alba" }, "Taxus baccata": { female: "Semi di Taxus baccata con l'arillo rosso", male: "Coni maschili di Taxus baccata" } },
     fromDiameter: " (da diameter)",
     measChecked: kv => `Data dell'ultima verifica della misura: ${kv}`,   // suggerimento sulla data dopo una misura (issue #99)
+    sources: "Fonti", sourceAll: "generale",   // riga in fondo alla scheda: source:<misura> numerate, poi source=*
     // riquadro 📏 delle righe Altezza e Diametro chioma in Francia (Scopus, LiDAR HD dell'IGN): i nomi in francese sono
     // quelli dei pulsanti e dei riquadri di Scopus
     lidar: { link: "misura sul LiDAR", label: "Misurare sul LiDAR HD dell'IGN, in Scopus",
@@ -2500,6 +2503,7 @@ const I18N = {
     sexPhotoAlt: { "Ginkgo biloba": { female: "Ginkgo biloba seeds", male: "Ginkgo biloba male cones" }, "Acer negundo": { female: "Acer negundo female flowers", male: "Acer negundo male inflorescences" }, "Populus nigra": { female: "Populus nigra female catkins", male: "Populus nigra male catkins" }, "Populus alba": { female: "Populus alba female catkins", male: "Populus alba male catkins" }, "Taxus baccata": { female: "Taxus baccata seeds with red arils", male: "Taxus baccata male cones" } },
     fromDiameter: " (from diameter)",
     measChecked: kv => `Date the measurement was last checked: ${kv}`,
+    sources: "Sources", sourceAll: "general",
     lidar: { link: "measure on LiDAR", label: "Measure on IGN's LiDAR HD, in Scopus",
       hTitle: "Height from IGN's LiDAR HD", hIntro: "Scopus opens with a 40 m profile around the tree:",
       cTitle: "Crown diameter from IGN's LiDAR HD",
@@ -9443,6 +9447,11 @@ const synSsp = p => {
   const n = v => String(v).trim().toLowerCase().replace(/(^|\s)ssp\.?(?=\s)/g, "$1subsp.");
   return n(cur) === n(s) || n(cur) === n(s).split(" ").pop() ? [b, s, true] : null;
 };
+// species:wikidata da aggiungere: della specie della lista (hint_sw, fetch_trees.py) o, se species ha solo l'autore in
+// più (species_author senza refuso), della specie senza l'autore (sp_fix_wd: Adansonia digitata L. -> Q158742). Non con
+// species_typo, dove la specie è solo una proposta
+const hintSw = p => p.hint_sw
+  || (p.sp_fix_wd && p.sp_clean && !p.sp_fix && !p["species:wikidata"] && String(p.issues || "").split("|").includes("species_author") ? p.sp_fix_wd : null);
 // species da aggiungere: da species:wikidata, species:wikipedia, species:la o dal genere con una sola specie
 const speciesToAdd = p => binomialHint(p.hint_sn) || binomialHint(p.hint_wn) || binomialHint(p.hint_la)
   || MONOTYPIC[String(p.genus || "").trim()];
@@ -9451,7 +9460,7 @@ const HINT_FIXES = [
     .map(k => [k, String(p[k]).replace(/\s+/g, "")]), "feet and inches without spaces"],
   [p => leadDot(p), "zero before the decimal point"],
   [p => p.stump || p.species ? [] : [["species", speciesToAdd(p)]], "add species"],
-  [p => p.stump ? [] : [["species:wikidata", p.hint_sw || p.hint_wp]], "add species:wikidata"],
+  [p => p.stump ? [] : [["species:wikidata", hintSw(p) || p.hint_wp]], "add species:wikidata"],
   // genere con una sola specie (MONOTYPIC): species:wikidata della specie (hint_mw, fetch_trees.py), solo se la species
   // proposta è quella
   [p => p.stump || p.species || !p.hint_mw || speciesToAdd(p) !== MONOTYPIC[String(p.genus || "").trim()] ? []
@@ -9907,13 +9916,26 @@ function card(p, pos) {
     const t = esc(L.measAge[i](`check_date:${k}=${d}`));
     return ` <span class="mage ${i ? "o" : "y"}" role="img" title="${t}" aria-label="${t}"></span>`; };
   const mDate = k => p["md_" + k] ? " " + mSpan(k, `(${mYear(k)})`) + mAge(k) : "";
+  // fonti delle righe (src_<chiave>, da source:<chiave>): in fondo alla scheda la riga «Fonti», con il testo del tag
+  // dopo i nomi delle righe che lo hanno («Altezza e chioma: IGN Lidar HD»), nell'ordine delle righe. srcAdd si chiama
+  // mentre si scrivono le righe e non scrive niente
+  const srcMap = new Map();   // testo della fonte -> nomi delle righe
+  const srcAdd = (k, label) => { const s = p["src_" + k]; if (s) { if (!srcMap.has(s)) srcMap.set(s, []); srcMap.get(s).push(label); } return ""; };
   const fromDiamHtml = p.md_diameter ? `${esc(L.fromDiameter.replace(/\)$/, ", "))}${mSpan("diameter", mYear("diameter"))})${mAge("diameter")}` : esc(L.fromDiameter);
   // misure da prendere dal LiDAR (lidarNeed): le mancanti hanno comunque la riga, con «📏 misura sul LiDAR»
   const lidar = lidarNeed(p), lidarMiss = new Set(lidar.filter(k => !p[k]));
-  const rows = ROWS.filter(([k]) => (k === "diameter" ? p[k] && !fromDiam : p[k] || lidarMiss.has(k) || (k === "circumference" && fromDiam)) && k !== titleKey && !(k === "planted_date" && p.start_date) && !(k === "genus" && p.species && !genusIssue && !p.sp_gen) && !(k === "species" && p.sp_gen)).map(([k, label, f]) => k === "circumference" && fromDiam
+  // la riga che fa da titolo (name, species…) non c'è, ma la sua fonte sì, per prima
+  if (L.rows[titleKey]) srcAdd(titleKey, L.rows[titleKey]);
+  const rows = ROWS.filter(([k]) => (k === "diameter" ? p[k] && !fromDiam : p[k] || lidarMiss.has(k) || (k === "circumference" && fromDiam)) && k !== titleKey && !(k === "planted_date" && p.start_date) && !(k === "genus" && p.species && !genusIssue && !p.sp_gen) && !(k === "species" && p.sp_gen)).map(([k, label, f]) => srcAdd(k === "circumference" && fromDiam ? "diameter" : k, label) + (k === "circumference" && fromDiam
     ? `<dt>${label}</dt><dd>${cardLen(String(Number((dm * Math.PI).toFixed(3))))}${fromDiamHtml}${planPick(p)}</dd>`
     : lidarMiss.has(k) ? `<dt>${label}</dt><dd>${lidarPick(k, pos, L.lidar.link)}</dd>`
-    : `<dt>${label}</dt><dd>${IMP_ROWS.has(k) ? cardLen(p[k]) : k === "multi_stemmed" ? stemsHtml(p[k]) : k === "species" ? spLink(esc(p.sp_base || p[k])) : IV_WD[k] ? ivLink(k, esc(f ? f(p[k]) : p[k])) : esc(f ? f(p[k]) : p[k])}${MEAS_KEYS.includes(k) ? mDate(k) : ""}${lidar.includes(k) ? " " + lidarPick(k, pos) : ""}${k === "height" ? comparePick(p) : k === "circumference" || (k === "multi_stemmed" && p.circumference == null && !fromDiam) ? planPick(p) : ""}</dd>`).join("");
+    : `<dt>${label}</dt><dd>${IMP_ROWS.has(k) ? cardLen(p[k]) : k === "multi_stemmed" ? stemsHtml(p[k]) : k === "species" ? spLink(esc(p.sp_base || p[k])) : IV_WD[k] ? ivLink(k, esc(f ? f(p[k]) : p[k])) : esc(f ? f(p[k]) : p[k])}${MEAS_KEYS.includes(k) ? mDate(k) : ""}${lidar.includes(k) ? " " + lidarPick(k, pos) : ""}${k === "height" ? comparePick(p) : k === "circumference" || (k === "multi_stemmed" && p.circumference == null && !fromDiam) ? planPick(p) : ""}</dd>`)).join("");
+  // source=* (src) dopo le fonti delle righe, come «generale»: fetch_trees.py (source_props) toglie già il valore del
+  // consiglio sull'import (hint_imp_u, hint_imp_d)
+  const srcAll = String(p.src || "").split(";").map(s => s.trim()).filter(Boolean);
+  const lowRow = s => LANG === "de" ? s : s.toLocaleLowerCase(LANG);   // «Altezza e chioma» (in tedesco i nomi restano maiuscoli)
+  const srcParts = [...srcMap].map(([s, ls]) => `${esc(new Intl.ListFormat(LANG, { type: "conjunction" }).format(ls.map((l, i) => i ? lowRow(l) : l)))}: ${esc(s)}`);
+  if (srcAll.length) srcParts.push(`${esc(L.sourceAll)}: ${esc(srcAll.join("; "))}`);
   const issues = p.issues.split("|").filter(Boolean).map(i => [i, issueText(i, p)]);
   const rec = recognitions(p);
   const links = [osmMenu(p, pos)];
@@ -9939,7 +9961,8 @@ function card(p, pos) {
     : issues.flatMap(([i, x]) => { const w = L.why[i]; return x.split("\n").map(line => [typeof w === "function" ? w(p) : w, line, i]); }).map(([why, x, i]) =>
       `<div class="bad">${why ? `<span class="why" tabindex="0">⚠<span class="tip">${esc(why)}</span></span>` : "⚠"} ${esc(x)}</div>`).join("")}
     ${WORLD ? "" : hints(p, pos).map(h => `<div class="hint">ⓘ ${typeof h === "string" ? esc(h) : h.html}</div>`).join("")}
-    <div>${links.join(" · ")}</div></div>`;
+    <div>${links.join(" · ")}</div>${srcParts.length ? `
+    <div class="srcs">${esc(L.sources)}: ${srcParts.join(" · ")}</div>` : ""}</div>`;
 }
 
 // Consigli della scheda (ⓘ, in grigio): informazioni che potrebbero migliorare i dati, non errori. Non si segnalano
@@ -10814,7 +10837,7 @@ function hints(p, pos) {
   // Solo da leggere, senza correzione: la licenza di iNaturalist non permette di copiarne i dati su OSM
   for (const h of inatHints(p)) out.push({ html: `${h} ${esc(H.inatCheck)}` });
   if (binomialHint(p.hint_sn)) out.push(H.speciesFromWd(p.hint_sn));
-  if (p.hint_sw) out.push(H.speciesWikidata(p.hint_sw));
+  if (hintSw(p)) out.push(H.speciesWikidata(hintSw(p)));
   if (p.hint_wp) out.push(H.wikipediaNoWikidata(p.hint_wp));
   if (binomialHint(p.hint_wn)) out.push(H.speciesFromWp(p.hint_wn));
   if (!p.species && binomialHint(p.hint_la)) out.push(H.speciesFromLa(p.hint_la));   // species:la senza species

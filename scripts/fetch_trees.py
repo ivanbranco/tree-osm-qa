@@ -5465,6 +5465,30 @@ def bare_feature(el, natural):
             "geometry": {"type": "Point", "coordinates": [round(el["lon"], 7), round(el["lat"], 7)]}}
 
 
+# Riga «Fonti» della scheda: source:<chiave> delle righe della scheda (ROW_KEYS di index.html) -> src_<riga>. Le righe
+# di sottospecie, varietà e cultivar (iv_ssp, iv_var, iv_cv) prendono la fonte del primo tag che c'è
+SOURCE_ROWS = {k: (k,) for k in ("species", "genus", "taxon", "denotation", "leaf_type", "leaf_cycle", "circumference",
+                                 "diameter", "multi_stemmed", "height", "diameter_crown", "start_date", "planted_date")}
+SOURCE_ROWS.update({"iv_ssp": ("taxon:subspecies",), "iv_var": ("taxon:variety", "variety"),
+                    "iv_cv": ("taxon:cultivar", "cultivar")})
+
+
+def source_props(t):
+    """src_<riga>: source:<chiave> delle righe della scheda; src: source=* senza il valore che è già nel consiglio
+    sull'import (import_source, hint_imp_u e hint_imp_d), con i valori separati da ";"."""
+    out = {}
+    for row, keys in SOURCE_ROWS.items():
+        for k in keys:
+            if k in t and (v := str(t.get(f"source:{k}", "")).strip()):
+                out[f"src_{row}"] = v
+                break
+    imp = import_source(t)
+    skip = source_key(imp[1]) if imp and imp[3] == "source" else None
+    if vals := [v.strip() for v in str(t.get("source", "")).split(";") if v.strip() and source_key(v) != skip]:
+        out["src"] = ";".join(vals)
+    return out
+
+
 def to_feature(el, fast=True):
     """Feature GeoJSON di un albero. fast=False salta l'uscita rapida degli alberi con il solo tag natural (serve a
     test_checks.py per confrontare i due percorsi)."""
@@ -5490,6 +5514,7 @@ def to_feature(el, fast=True):
         p["ts"] = ts[:10]
     # md_<misura>: check_date:<misura> valida (measure_dates, issue #99), per l'età della misura (al posto di ts) e la scheda
     p.update({f"md_{k}": v for k, v in measure_dates(t).items()})
+    p.update(source_props(t))
     if (sp := t.get("species")) and (gn := GROUP_NAME.get(norm_species(sp))) and sp != gn:
         p["sp_key"] = gn   # la stessa specie con un altro nome: il sito la conta e la filtra con gli altri
     if is_sacred(t):   # contorno azzurro sulla mappa
