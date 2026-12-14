@@ -1083,7 +1083,7 @@ const I18N = {
       legIvy: "ivyclad=yes",
       legFruit: "Frutti: species=Malus domestica · Juglans regia · Citrus limon · Citrus sinensis · Citrus × aurantium · Olea europaea · Diospyros kaki. Fiori: 22 specie con fiori vistosi (Aesculus, Cercis siliquastrum, Prunus avium, Jacaranda mimosifolia…), con il colore di flower:colour se presente",
       legStump: "natural=tree_stump",
-      legRow: "natural=tree_row senza alberi mappati tra i suoi nodi: alberi disegnati lungo la linea, uno ogni 7 m circa, con leaf_type e leaf_cycle del filare o stimati dalla specie. Non sono alberi di OpenStreetMap: non si contano e non si possono aprire (da zoom 16)",
+      legRow: "natural=tree_row senza alberi mappati tra i suoi nodi: alberi disegnati lungo la linea, uno ogni 7 m circa, con leaf_type e leaf_cycle del filare o stimati dalla specie, e i fiori se species=* è una sola specie con i fiori. Non sono alberi di OpenStreetMap: non si contano e non si possono aprire (da zoom 16)",
       legXmas: "xmas:feature=tree (dall'8 dicembre al 6 gennaio, da zoom 16)",
       legMart: "Non dipende dai tag: in Bulgaria e Macedonia del Nord, da zoom 16, circa un albero su cinque (più spesso Prunus, Malus, Pyrus, Cydonia e Cornus; mai aghifoglie e palme). Compaiono dal 1° al 31 marzo, ogni albero in un giorno diverso, e restano fino al 15 aprile",
       legColors: "Colore della chioma dalla specie. Autunno: rosso species=Quercus rubra · Liquidambar styraciflua · Nyssa sylvatica · Acer rubrum (ottobre e novembre); giallo Ginkgo biloba (novembre) · Larix decidua (ottobre e novembre); bruno-arancio Taxodium distichum · Metasequoia glyptostroboides (ottobre e novembre). Argento Elaeagnus angustifolia (da aprile a ottobre). Verde opaco con macchiette argentate Populus alba, giallo con macchiette chiare in autunno. Azzurro Picea pungens · Eucalyptus cinerea · Eucalyptus pulverulenta (tutto l'anno). Nell'emisfero sud i mesi si spostano di 6. I colori autunnali ci sono solo con le stagioni attive (voce «Caducifoglia»)",
@@ -2077,7 +2077,7 @@ const I18N = {
       legIvy: "ivyclad=yes",
       legFruit: "Fruits: species=Malus domestica · Juglans regia · Citrus limon · Citrus sinensis · Citrus × aurantium · Olea europaea · Diospyros kaki. Flowers: 22 species with showy flowers (Aesculus, Cercis siliquastrum, Prunus avium, Jacaranda mimosifolia…), with the colour of flower:colour if present",
       legStump: "natural=tree_stump",
-      legRow: "natural=tree_row with no mapped trees among its nodes: trees drawn along the line, about one every 7 m, with the row's leaf_type and leaf_cycle or estimated from the species. They are not OpenStreetMap trees: they are not counted and cannot be opened (from zoom 16)",
+      legRow: "natural=tree_row with no mapped trees among its nodes: trees drawn along the line, about one every 7 m, with the row's leaf_type and leaf_cycle or estimated from the species, and flowers if species=* is a single species with flowers. They are not OpenStreetMap trees: they are not counted and cannot be opened (from zoom 16)",
       legXmas: "xmas:feature=tree (from 8 December to 6 January, from zoom 16)",
       legMart: "Not from the tags: in Bulgaria and North Macedonia, from zoom 16, about one tree in five (more often Prunus, Malus, Pyrus, Cydonia and Cornus; never needleleaved trees or palms). They appear from 1 to 31 March, each tree on a different day, and stay until 15 April",
       legColors: "Crown colour from the species. Autumn: red species=Quercus rubra · Liquidambar styraciflua · Nyssa sylvatica · Acer rubrum (October and November); yellow Ginkgo biloba (November) · Larix decidua (October and November); russet Taxodium distichum · Metasequoia glyptostroboides (October and November). Silver Elaeagnus angustifolia (April to October). Dull green with silvery spots Populus alba, yellow with light spots in autumn. Blue Picea pungens · Eucalyptus cinerea · Eucalyptus pulverulenta (all year). In the southern hemisphere the months shift by 6. Autumn colours need the seasons on (“Deciduous” entry)",
@@ -4177,18 +4177,22 @@ map.on("load", async () => {
     }
     // fiori (issue #53; flw: colore, flm: mesi della fioritura): 6 fiorellini a 5 petali (immagini "fl-<colore>",
     // flowerImage), raggio 0,2 della chioma, sugli angoli fra i frutti; ruotati a caso, sempre uguali per albero
-    if (p.flw && p.cr) {
-      const cr = p.cr, R = cr * 0.2, rot = hash01(id, 2) * 2 * Math.PI + Math.PI / 6, fs = inSeason(p.flm, lat);
-      for (let k = 0; k < FLOWER_N; k++) {
-        const a = rot + k * 2 * Math.PI / FLOWER_N + (hash01(id, k + 80) - 0.5) * (Math.PI / FLOWER_N) * 0.8;
-        const d = Math.max(0, Math.min(cr * (0.42 + 0.33 * hash01(id, k + 90)), cr * 0.95 - R * 1.05));
-        const f = pt(d * Math.cos(a), d * Math.sin(a), "flower", R, p.flw);
-        f.properties.fr = Math.round(hash01(id, k + 100) * 360);
-        f.properties.fs = fs;
-        out.push(f);
-      }
+    if (p.flw && p.cr) for (const [dx, dy, R, fr, fs] of flowerSpots(id, p.cr, p.flm, lat)) {
+      const f = pt(dx, dy, "flower", R, p.flw);
+      f.properties.fr = fr;
+      f.properties.fs = fs;
+      out.push(f);
     }
     return out;
+  };
+  // posizioni dei fiori di un albero (veri e finti dei filari): [dx, dy (m), raggio (m), rotazione (°), in stagione oggi]
+  const flowerSpots = (id, cr, flm, lat) => {
+    const R = cr * 0.2, rot = hash01(id, 2) * 2 * Math.PI + Math.PI / 6, fs = inSeason(flm, lat);
+    return Array.from({ length: FLOWER_N }, (_, k) => {
+      const a = rot + k * 2 * Math.PI / FLOWER_N + (hash01(id, k + 80) - 0.5) * (Math.PI / FLOWER_N) * 0.8;
+      const d = Math.max(0, Math.min(cr * (0.42 + 0.33 * hash01(id, k + 90)), cr * 0.95 - R * 1.05));
+      return [d * Math.cos(a), d * Math.sin(a), R, Math.round(hash01(id, k + 100) * 360), fs];
+    });
   };
   // Filari (natural=tree_row, issue #56): fc.rows di fetch_trees.py, solo i filari che non hanno alberi mappati tra i
   // loro nodi. Da SHAPE_Z ogni filare si riempie di alberi finti, uno ogni ROW_STEP metri circa, con la sagoma da
@@ -4225,6 +4229,7 @@ map.on("load", async () => {
         tr: Math.round((0.08 + 0.12 * hash01(id, 5)) * 1000) / 1000 };
       if (row.lt) p.lt = row.lt;
       if (row.lc) p.lc = row.lc;
+      if (row.flw) { p.flw = row.flw; p.flm = row.flm; }   // fiori: species unica del filare in FLOWER_SPECIES (#107)
       out.push({ type: "Feature", properties: p, geometry: { type: "Point",
         coordinates: [p0[0] + (dx * t - dy / d * off) / kx, p0[1] + (dy * t + dx / d * off) / ky] } });
     }
@@ -4266,7 +4271,13 @@ map.on("load", async () => {
         .map(([x, y]) => [lon + x * ax, lat + y * ay]);
       ring.push(ring[0]);
       return { type: "Feature", properties: p, geometry: { type: "Polygon", coordinates: [ring] } };
-    }), ...pts];
+    }), ...pts, ...pts.flatMap(f => {         // fiori (issue #107): come sugli alberi veri, livello "row-flower"
+      const [lon, lat] = f.geometry.coordinates, p = f.properties;
+      if (!p.flw) return [];
+      const ax = 1 / (111320 * Math.cos(lat * Math.PI / 180)), ay = 1 / 111320;
+      return flowerSpots(p.id, p.cr, p.flm, lat).map(([dx, dy, dr, fr, fs]) => ({ type: "Feature",
+        properties: { dk: "flower", dr, dc: p.flw, fr, fs, mk: p.mk }, geometry: { type: "Point", coordinates: [lon + dx * ax, lat + dy * ay] } }));
+    })];
   };
   map.addSource("rows", { type: "geojson", data: EMPTY });
   const ROW_POLY = ["==", ["geometry-type"], "Polygon"];
@@ -4485,9 +4496,16 @@ map.on("load", async () => {
   map.addLayer({ id: "row-line", type: "line", source: "rows", minzoom: SHAPE_Z, filter: ROW_POLY,
     layout: { "line-join": "round" }, paint: { "line-color": rowStroke(), "line-width": 1, "line-opacity": 0.6,
       "line-dasharray": [2, 2] } }, "crown");
-  map.addLayer({ id: "row-trunk", type: "circle", source: "rows", minzoom: SHAPE_Z, filter: ["!", ROW_POLY],
+  map.addLayer({ id: "row-trunk", type: "circle", source: "rows", minzoom: SHAPE_Z, filter: ["all", ["!", ROW_POLY], ["!", ["has", "dk"]]],
     paint: { "circle-radius": radius("tr", 1), "circle-color": TRUNK_COLOR, "circle-opacity": 0.35,
       "circle-pitch-alignment": "map" } }, "crown");
+  // fiori dei filari (issue #107): come il livello "flower", ma trasparenti come gli alberi finti (ROW_FLOWER_OP);
+  // visibilità e stagione da applyFruit
+  const ROW_FLOWER_OP = 0.45;
+  map.addLayer({ id: "row-flower", type: "symbol", source: "rows", minzoom: SHAPE_Z, filter: ["==", ["get", "dk"], "flower"],
+    layout: { "icon-image": ["concat", "fl-", ["get", "dc"]], "icon-size": radius("dr", 4.5, 32), "icon-rotate": ["get", "fr"],
+      "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-pitch-alignment": "map", "icon-rotation-alignment": "map" },
+    paint: { "icon-opacity": ROW_FLOWER_OP } }, "crown");
   const CROWN_IDS = TIERS.flatMap(t => ["crown", "crown-plain", "crown-poly"].map(i => i + t.suf));
 
   // Colori delle specie: un clic sul testo della voce di legenda li spegne (chiome coi colori del ciclo fogliare) o li
@@ -4617,6 +4635,8 @@ map.on("load", async () => {
       map.setLayoutProperty("flower" + t.suf, "visibility", fruitMode === "off" ? "none" : "visible");   // fiori: stessa voce
       map.setPaintProperty("flower" + t.suf, "icon-opacity", op);
     }
+    map.setLayoutProperty("row-flower", "visibility", fruitMode === "off" ? "none" : "visible");   // fiori dei filari
+    map.setPaintProperty("row-flower", "icon-opacity", fruitMode === "season" ? ["case", ["to-boolean", ["get", "fs"]], ROW_FLOWER_OP, 0] : ROW_FLOWER_OP);
     // la modalità tra parentesi va in uno span a parte, sottolineato a tratti: si capisce che è cliccabile
     const txt = { season: L.legFruit, always: L.legFruitAlways, off: L.legFruitOff }[fruitMode];
     const i = txt.lastIndexOf("(");

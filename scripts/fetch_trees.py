@@ -5857,7 +5857,7 @@ def xmas_feature(el):
 
 def tree_rows(elements):
     """Filari (way natural=tree_row) da disegnare con alberi finti (issue #56): {"id": id della way, "c": [[lon, lat],
-    …], "lt": leaf_type, "lc": leaf_cycle}. lt e lc sono il tag se è valido, altrimenti la stima dalle liste (come per
+    …], "lt": leaf_type, "lc": leaf_cycle, "flw"/"flm": fiori come per gli alberi}. lt e lc sono il tag se è valido, altrimenti la stima dalle liste (come per
     gli alberi; palm per le palme); mancano se non si conoscono. Un filare che ha tra i suoi nodi almeno un albero o
     un ceppo della regione (natural=tree o tree_stump) non c'è: i suoi alberi sono già mappati uno per uno. Solo per
     il disegno: niente check, conteggi o file ridotto."""
@@ -5881,6 +5881,8 @@ def tree_rows(elements):
         lc = t.get("leaf_cycle") if t.get("leaf_cycle") in LEAF_CYCLE else leaf_cycle_estimate(t)
         if lc:
             row["lc"] = lc
+        if fl := flower_info(t):   # fiori (issue #107): solo con un unico valore di species=* in FLOWER_SPECIES
+            row["flw"], row["flm"] = fl[0], ",".join(map(str, fl[1]))
         rows.append(row)
     return sorted(rows, key=lambda r: r["id"])
 
