@@ -61,6 +61,7 @@ window.DENDROSM_I18N = {
       legIvy: "ivyclad=yes",
       legFruit: "Fruits : species=Malus domestica · Juglans regia · Citrus limon · Citrus sinensis · Citrus × aurantium · Olea europaea · Diospyros kaki. Fleurs : 22 espèces à fleurs voyantes (Aesculus, Cercis siliquastrum, Prunus avium, Jacaranda mimosifolia…), avec la couleur de flower:colour si présent",
       legStump: "natural=tree_stump",
+      // TODO check "legTips/legRow": the English text changed and is now: "natural=tree_row with no mapped trees among its nodes: trees drawn along the line, about one every 7 m, with the row's leaf_type and leaf_cycle or estimated from the species, and flowers if species=* is a single species with flowers. They are not OpenStreetMap trees: they are not counted and cannot be opened (from zoom 16)"
       legRow: "natural=tree_row sans arbres cartographiés parmi ses nœuds : arbres dessinés le long de la ligne, un tous les 7 m environ, avec le leaf_type et le leaf_cycle de l'alignement ou estimés d'après l'espèce. Ce ne sont pas des arbres d'OpenStreetMap : ils ne sont pas comptés et on ne peut pas les ouvrir (à partir du zoom 16)",
       legXmas: "xmas:feature=tree (du 8 décembre au 6 janvier, à partir du zoom 16)",
       legMart: "Ne dépend pas des tags : en Bulgarie et en Macédoine du Nord, à partir du zoom 16, environ un arbre sur cinq (le plus souvent Prunus, Malus, Pyrus, Cydonia et Cornus ; jamais de conifères ni de palmiers). Ils apparaissent du 1er au 31 mars, chaque arbre un jour différent, et restent jusqu'au 15 avril",
@@ -70,7 +71,7 @@ window.DENDROSM_I18N = {
       legNeedle: "leaf_type=needleleaved, ou estimé",
       legNoLeaf: "leaf_type manquant et non estimé" }, legBroad: "Feuillu", legPalm: "Palmier",
     legNeedle: "Conifère", legNoLeaf: "Type de feuillage non précisé",
-    legDeciduous: "Caducifolié", legEvergreen: "Persistant", legNoCycle: "Cycle foliaire non précisé", legNote: "Tronc et formes à partir du zoom 16",
+    legDeciduous: "Caducifolié", legEvergreen: "Persistant", legNoCycle: "Cycle foliaire non précisé",
     rank: "Stats Erreurs", rankWas: (n, d) => `${n}ᵉ place le ${d}`,
     rankByN: "Trier par nombre d'arbres avec erreurs", rankByP: "Trier par pourcentage d'arbres avec erreurs",
     trends: "Évolutions", chart: "Évolution des erreurs", chartTrees: "Évolution des arbres", chartAll: "Toutes les régions",
@@ -1262,4 +1263,16 @@ window.DENDROSM_I18N = {
     // ---- Added in English on 2026-12-12 by scripts/i18n_missing.py: replace the English text with the translation ----
     "panelFold": "Réduire le panneau",
     "panelUnfold": "Développer le panneau",
+
+    // ---- Added in English on 2026-12-14 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "legGShape": "Crown shape",
+    // TODO translate
+    "legGColor": "Crown colour",
+    // TODO translate
+    "legGEdge": "Outline",
+    // TODO translate
+    "legGTrunk": "Trunk",
+    // TODO translate
+    "legGOther": "Other",
 };
