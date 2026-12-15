@@ -1,13 +1,13 @@
 {
  "regions": {
   "abruzzo": {
-   "count": 692311,
+   "count": 692769,
    "errors": 1952,
    "name": "Abruzzo",
-   "osm_base": "2026-12-12T05:10:29Z",
-   "sha1": "e42ce05ad49f2393f9a1be146f3ba52ef7aa01b0",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:13:37Z"
+   "osm_base": "2026-12-15T01:11:54Z",
+   "sha1": "ff91ce2bb0f52a6917939871e60f5895bbb49978",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:15:24Z"
   },
   "albania": {
    "count": 17976,
@@ -139,10 +139,10 @@
    "count": 14421,
    "errors": 103,
    "name": "Basilicata",
-   "osm_base": "2026-12-12T05:13:35Z",
-   "sha1": "091c9e4639a138630d95b9663ececaf4284d8922",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:15:35Z"
+   "osm_base": "2026-12-15T01:16:00Z",
+   "sha1": "47bb21bd8ec719486e8e6431159e6a827e3ea307",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:17:18Z"
   },
   "bassa-austria": {
    "count": 188000,
@@ -247,19 +247,19 @@
    "count": 28500,
    "errors": 50,
    "name": "Calabria",
-   "osm_base": "2026-12-12T05:14:24Z",
-   "sha1": "a65a57de92ce7b5889a39abb8aeeebef5955b122",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:16:10Z"
+   "osm_base": "2026-12-15T01:16:00Z",
+   "sha1": "8cb9069555073167da7e9d361360172dad801d4d",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:17:52Z"
   },
   "campania": {
-   "count": 15704,
+   "count": 15720,
    "errors": 89,
    "name": "Campania",
-   "osm_base": "2026-12-12T05:12:26Z",
-   "sha1": "089549326e98b858175559df2bc2144c9778e205",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:14:35Z"
+   "osm_base": "2026-12-15T01:13:55Z",
+   "sha1": "b0cf6d0159ed1f5de34732a4bf43faaaee8c86d0",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:16:23Z"
   },
   "canarie": {
    "count": 65902,
@@ -424,13 +424,13 @@
    "updated": "2026-12-12T04:04:52Z"
   },
   "emilia-romagna": {
-   "count": 241089,
-   "errors": 2358,
+   "count": 241126,
+   "errors": 2369,
    "name": "Emilia-Romagna",
-   "osm_base": "2026-12-12T05:06:29Z",
-   "sha1": "69ce63eed086dfe45bbe86c29cf64570a5701498",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:09:14Z"
+   "osm_base": "2026-12-15T01:08:58Z",
+   "sha1": "0e81c4926d4aaa11d289775089b497e0959ee08f",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:11:25Z"
   },
   "espace-mittelland": {
    "count": 211106,
@@ -478,13 +478,13 @@
    "updated": "2026-12-12T05:26:49Z"
   },
   "friuli-venezia-giulia": {
-   "count": 30872,
+   "count": 30929,
    "errors": 357,
    "name": "Friuli-Venezia Giulia",
-   "osm_base": "2026-12-12T05:05:25Z",
-   "sha1": "355f803d40f5c901f049919466cc8f306e0f4925",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:07:22Z"
+   "osm_base": "2026-12-15T01:08:58Z",
+   "sha1": "3fd77d2a17d1d6995cd23a0cddbba61254e56d3f",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:09:53Z"
   },
   "galizia": {
    "count": 55107,
@@ -613,13 +613,13 @@
    "updated": "2026-12-10T14:38:51Z"
   },
   "lazio": {
-   "count": 71519,
-   "errors": 488,
+   "count": 71705,
+   "errors": 491,
    "name": "Lazio",
-   "osm_base": "2026-12-12T05:09:29Z",
-   "sha1": "f55733f082e2f63c5448c561a225c3e47324e68a",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:11:43Z"
+   "osm_base": "2026-12-15T01:11:54Z",
+   "sha1": "bd50fb0080f5951720e465781b0864a34a778a6f",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:13:35Z"
   },
   "leinster": {
    "count": 605733,
@@ -650,12 +650,12 @@
   },
   "liguria": {
    "count": 8932,
-   "errors": 236,
+   "errors": 233,
    "name": "Liguria",
-   "osm_base": "2026-12-12T05:06:29Z",
-   "sha1": "558161a9a473af8518e938b6300c85fbc303a607",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:07:45Z"
+   "osm_base": "2026-12-15T01:08:58Z",
+   "sha1": "15d9e3d7ec368e889df2940a24de2813794f632c",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:10:11Z"
   },
   "lituania": {
    "count": 89561,
@@ -676,13 +676,13 @@
    "updated": "2026-12-12T04:14:39Z"
   },
   "lombardia": {
-   "count": 389542,
-   "errors": 1501,
+   "count": 389828,
+   "errors": 1512,
    "name": "Lombardia",
-   "osm_base": "2026-12-12T05:02:21Z",
-   "sha1": "b8a2538fd0dc2823b51b1f0f0d0e33e07f499a8a",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:04:49Z"
+   "osm_base": "2026-12-15T01:04:51Z",
+   "sha1": "60e588b9c1f464e5dad621d96c2e7cf836ddb08d",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:07:49Z"
   },
   "londra": {
    "count": 213877,
@@ -748,13 +748,13 @@
    "updated": "2026-12-10T13:08:51Z"
   },
   "marche": {
-   "count": 32595,
-   "errors": 214,
+   "count": 32630,
+   "errors": 215,
    "name": "Marche",
-   "osm_base": "2026-12-12T05:09:29Z",
-   "sha1": "88d55ba6553267020b2dd2de053004c1d7cf431d",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:10:51Z"
+   "osm_base": "2026-12-15T01:10:58Z",
+   "sha1": "dc5c6d1cfdcbec8381709e04bce6e54a326989fa",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:12:49Z"
   },
   "mazowieckie": {
    "count": 350456,
@@ -811,13 +811,13 @@
    "updated": "2026-12-12T03:11:02Z"
   },
   "molise": {
-   "count": 57855,
+   "count": 57862,
    "errors": 84,
    "name": "Molise",
-   "osm_base": "2026-12-12T05:12:26Z",
-   "sha1": "96a75bad914ed63e12b46171624e8086ce425872",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:13:57Z"
+   "osm_base": "2026-12-15T01:13:55Z",
+   "sha1": "0a02a2fbffa329e7266c546edf6dbf934d4a6d22",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:15:45Z"
   },
   "monaco": {
    "count": 658,
@@ -956,12 +956,12 @@
   },
   "piemonte": {
    "count": 73809,
-   "errors": 234,
+   "errors": 217,
    "name": "Piemonte",
-   "osm_base": "2026-12-14T23:24:19Z",
-   "sha1": "3ae06937415b158639698c67020de5fb2406a2ed",
-   "tried": "2026-12-14",
-   "updated": "2026-12-14T23:26:15Z"
+   "osm_base": "2026-12-15T01:03:47Z",
+   "sha1": "da1b0c0dfaa0d1d8722f79dff7230611afa78a83",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:06:12Z"
   },
   "podkarpackie": {
    "count": 92468,
@@ -1009,13 +1009,13 @@
    "updated": "2026-12-12T15:45:10Z"
   },
   "puglia": {
-   "count": 53992,
-   "errors": 503,
+   "count": 54136,
+   "errors": 502,
    "name": "Puglia",
-   "osm_base": "2026-12-12T05:13:35Z",
-   "sha1": "e6848a6534ab890f04d1dd4d0e5cb8671bd1d3b0",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:15:23Z"
+   "osm_base": "2026-12-15T01:14:51Z",
+   "sha1": "bc1ff8dfd74d3eab7764452958241545666f919b",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:17:08Z"
   },
   "regione-del-lemano": {
    "count": 238895,
@@ -1111,10 +1111,10 @@
    "count": 5456,
    "errors": 51,
    "name": "Sardegna",
-   "osm_base": "2026-12-12T05:15:33Z",
-   "sha1": "8e459866257ff80602c85f7618eb3a7ebb9469bb",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:17:41Z"
+   "osm_base": "2026-12-15T01:17:02Z",
+   "sha1": "74f9aed02fbe6edfe5b23407068356983f471621",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:19:20Z"
   },
   "sassonia": {
    "count": 241031,
@@ -1180,13 +1180,13 @@
    "updated": "2026-12-12T05:26:17Z"
   },
   "sicilia": {
-   "count": 49658,
-   "errors": 578,
+   "count": 49666,
+   "errors": 577,
    "name": "Sicilia",
-   "osm_base": "2026-12-12T05:14:24Z",
-   "sha1": "0a3e2dd2275dce47e164a0fcfe184a5ca29bf37b",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:17:04Z"
+   "osm_base": "2026-12-15T01:17:02Z",
+   "sha1": "c1c5ad54f4c7a622075a58b1e3be6487c109d93d",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:18:39Z"
   },
   "slaskie": {
    "count": 121030,
@@ -1306,22 +1306,22 @@
    "updated": "2026-12-12T02:16:20Z"
   },
   "toscana": {
-   "count": 117752,
+   "count": 118108,
    "errors": 1486,
    "name": "Toscana",
-   "osm_base": "2026-12-12T05:07:26Z",
-   "sha1": "6fa69eb7daf15623e417220af7fbb801145e8d93",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:10:19Z"
+   "osm_base": "2026-12-15T01:09:58Z",
+   "sha1": "0963806410b39d00c5c38aa378f9c82d32442365",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:12:20Z"
   },
   "trentino-alto-adige": {
-   "count": 68174,
-   "errors": 517,
+   "count": 68208,
+   "errors": 522,
    "name": "Trentino-Alto Adige",
-   "osm_base": "2026-12-12T05:03:21Z",
-   "sha1": "4c99f838a0e94bed39d120383df6127075f3a10b",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:05:49Z"
+   "osm_base": "2026-12-15T01:06:57Z",
+   "sha1": "231d1717be52bda6324a815a7dfb73a3c8434eee",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:08:37Z"
   },
   "turingia": {
    "count": 101519,
@@ -1342,13 +1342,13 @@
    "updated": "2026-12-12T03:30:34Z"
   },
   "umbria": {
-   "count": 17860,
+   "count": 17861,
    "errors": 150,
    "name": "Umbria",
-   "osm_base": "2026-12-12T05:09:29Z",
-   "sha1": "ff948083e0f8ade149b046962b334162e7d11fb6",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:10:29Z"
+   "osm_base": "2026-12-15T01:10:58Z",
+   "sha1": "da914834fbb5179af64a1b6b0102dba765e9fd2e",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:12:32Z"
   },
   "urali": {
    "count": 21998,
@@ -1363,10 +1363,10 @@
    "count": 18246,
    "errors": 20,
    "name": "Valle d'Aosta",
-   "osm_base": "2026-12-12T05:01:19Z",
-   "sha1": "6953e0681050100a9d4d66af1df7c1450cbf1d69",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:03:10Z"
+   "osm_base": "2026-12-15T01:04:51Z",
+   "sha1": "3f4cbf9909401fc67bcd044e6b863fe2dd53820b",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:06:27Z"
   },
   "vaticano": {
    "count": 795,
@@ -1378,13 +1378,13 @@
    "updated": "2026-12-10T13:08:45Z"
   },
   "veneto": {
-   "count": 149979,
-   "errors": 871,
+   "count": 149889,
+   "errors": 870,
    "name": "Veneto",
-   "osm_base": "2026-12-12T05:04:15Z",
-   "sha1": "1ab6d34ed2c12c1b4dae774e9b186e2e57bd0d91",
-   "tried": "2026-12-12",
-   "updated": "2026-12-12T05:07:01Z"
+   "osm_base": "2026-12-15T01:07:57Z",
+   "sha1": "ad966a38aabd813991661fefbae697ad84fbd699",
+   "tried": "2026-12-15",
+   "updated": "2026-12-15T01:09:36Z"
   },
   "venezuela": {
    "count": 63002,
