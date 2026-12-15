@@ -471,7 +471,7 @@
   .card .lidar-pick .tip{color:#222;font-size:12px;line-height:1.4;padding:6px 8px;white-space:normal;min-width:270px;text-decoration:none;cursor:auto}
   .card .mdate{color:#777}   /* check_date:<misura> dopo il valore della misura (issue #99) */
   /* riga «Fonti» in fondo alla scheda: source:<chiave> delle righe, poi source=* */
-  .card .srcs{color:#777;font-size:.85em;margin-top:4px}
+  .card .srcs{color:#777;font-size:.85em;margin-top:4px;overflow-wrap:anywhere}   /* indirizzi lunghi: a capo dove serve */
   /* pallino dell'età di check_date:<misura>, con i colori della barra di Completezza (.cp-bar i.y, i.o) */
   .card .mage{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px;cursor:help}
   .card .mage.y{background:#e3b505}  .card .mage.o{background:#e8730c}
@@ -1021,6 +1021,7 @@ const I18N = {
     locateError: "posizione non disponibile",
     editMenu: "Modifica", osmPage: "Pagina su OpenStreetMap", editId: "Modifica con iD", editJosm: "Apri in JOSM", editMapComplete: "Apri in MapComplete",
     fixJosm: "Sistema con JOSM", fixRemoved: "(da togliere)", gphotos: "Google Foto",
+    copyTags: "Copia tag", copiedTags: "Tag copiati", copyTagsRemove: k => `Da togliere a mano: ${k}`,
     josmMulti: {
       zoom: z => `Per sistemare con JOSM gli alberi in vista serve uno zoom di almeno ${z}.`,
       none: "Nessun albero in vista ha una correzione da passare a JOSM. Scaricare comunque in JOSM la zona in vista?",
@@ -2017,6 +2018,7 @@ const I18N = {
     locateError: "location not available",
     editMenu: "Edit", osmPage: "OpenStreetMap page", editId: "Edit with iD", editJosm: "Open in JOSM", editMapComplete: "Open in MapComplete",
     fixJosm: "Fix with JOSM", fixRemoved: "(removed)", gphotos: "Google Photos",
+    copyTags: "Copy tags", copiedTags: "Tags copied", copyTagsRemove: k => `Remove by hand: ${k}`,
     josmMulti: {
       zoom: z => `Fixing the trees in view with JOSM needs zoom ${z} or more.`,
       none: "No tree in view has a fix to pass to JOSM. Download the area in view in JOSM anyway?",
@@ -9354,8 +9356,42 @@ function osmMenu(p, pos) {
     josmFix(p, pos) || [josmUrl(p, pos), L.editJosm],
     [`https://mapcomplete.org/trees.html?z=19&lat=${lat}&lon=${lon}#node/${p.id}`, L.editMapComplete]];
   return `<details class="osm-menu"><summary>${L.editMenu} ▾</summary><div>${items.map(([u, t, tip]) =>
-    tip ? link(u, t).replace("<a ", `<a title="${esc(tip)}" `) : link(u, t)).join("")}</div></details>`;
+    tip ? link(u, t).replace("<a ", `<a title="${esc(tip)}" `) : link(u, t)).join("")}${copyTagsItem(p)}</div></details>`;
 }
+
+// Voce «Copia tag» del menu Modifica, per chi usa un editor dei tag come testo (vista testo di iD, Ctrl+Shift+V di
+// JOSM, Level0): le stesse correzioni di «Sistema con JOSM» (fixList) come righe chiave=valore. I tag da togliere
+// non si possono dire con un testo da incollare: restano fuori, e dopo la copia la voce li elenca
+function copyTagsItem(p) {
+  const [fixes] = fixList(p);
+  if (!fixes.length) return "";
+  const kinds = new Set(fixes.flatMap(f => f[3]));
+  const mark = (kinds.has("bad") ? "⚠" : "") + (kinds.has("hint") ? "ⓘ" : "");
+  const text = fixes.filter(([, , n]) => n !== "").map(([k, , n]) => `${k}=${n}`).join("\n");
+  const rm = fixes.filter(([, , n]) => n === "").map(([k]) => k).join(", ");
+  const tip = [text, rm && L.copyTagsRemove(rm)].filter(Boolean).join("\n");
+  return `<a href="#" data-copytags="${esc(text)}" data-rm="${esc(rm)}" title="${esc(tip)}">${mark} ${esc(L.copyTags)}</a>`;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest?.("[data-copytags]");
+  if (!a) return;
+  e.preventDefault();
+  const done = () => { a.textContent = a.dataset.rm ? `✓ ${L.copyTagsRemove(a.dataset.rm)}` : `✓ ${L.copiedTags}`; };
+  // se il browser non lascia scrivere negli appunti, il testo in una finestra, già selezionato, da copiare a mano
+  // (un'area di testo: un prompt ha una sola riga e perderebbe gli a capo). Si chiude con Esc o con un clic fuori
+  const fallback = () => {
+    const d = document.createElement("dialog"), t = document.createElement("textarea");
+    d.style.cssText = "padding:10px;border:1px solid #ccc;border-radius:6px";
+    t.readOnly = true; t.value = a.dataset.copytags; t.rows = Math.min(10, t.value.split("\n").length + 1); t.cols = 40;
+    d.append(t); document.body.append(d);
+    d.addEventListener("close", () => d.remove());
+    d.addEventListener("click", ev => { if (ev.target === d) d.close(); });
+    d.showModal(); t.select();
+  };
+  if (!a.dataset.copytags) done();
+  else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(a.dataset.copytags).then(done, fallback);
+  else fallback();
+});
 
 // Correzione con JOSM (issue #19): al posto di «Apri in JOSM», «Sistema con JOSM» passa a JOSM i tag da cambiare
 // (addtags), e JOSM li mostra prima di applicarli. Solo correzioni certe, che si capiscono tutte dal confronto vecchio →
@@ -9961,8 +9997,8 @@ function card(p, pos) {
     : issues.flatMap(([i, x]) => { const w = L.why[i]; return x.split("\n").map(line => [typeof w === "function" ? w(p) : w, line, i]); }).map(([why, x, i]) =>
       `<div class="bad">${why ? `<span class="why" tabindex="0">⚠<span class="tip">${esc(why)}</span></span>` : "⚠"} ${esc(x)}</div>`).join("")}
     ${WORLD ? "" : hints(p, pos).map(h => `<div class="hint">ⓘ ${typeof h === "string" ? esc(h) : h.html}</div>`).join("")}
-    <div>${links.join(" · ")}</div>${srcParts.length ? `
-    <div class="srcs">${esc(L.sources)}: ${srcParts.join(" · ")}</div>` : ""}</div>`;
+    ${srcParts.length ? `<div class="srcs">${esc(L.sources)}: ${srcParts.join(" · ")}</div>` : ""}
+    <div>${links.join(" · ")}</div></div>`;   // «Modifica» e i link in fondo, dopo le fonti
 }
 
 // Consigli della scheda (ⓘ, in grigio): informazioni che potrebbero migliorare i dati, non errori. Non si segnalano
