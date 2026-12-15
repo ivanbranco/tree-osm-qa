@@ -1361,7 +1361,9 @@ def hint_props(t, osm_id=None, pos=None):
     («OpenStreetMap node ID», wikidata_node_links) -> "QID;…". Se P11693 indica altri nodi è il check
     wikidata_other_node;
     hint_wd_img, hint_wd_win, hint_wd_sph: l'elemento di wikidata=* è un albero e non ha l'immagine (P18), la veduta
-    invernale (P5252) o l'immagine sferica (P4640), e l'albero ha una foto adatta (wikidata_photo_hints)."""
+    invernale (P5252) o l'immagine sferica (P4640), e l'albero ha una foto adatta (wikidata_photo_hints);
+    hint_pa: senza panoramax=*, ma con foto di Panoramax annotate sul nodo (PANO_NODE) -> la foto da proporre per
+    panoramax (pano_pick); le altre sono in pano_a."""
     out = {}
     if infra := species_infra(str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()):
         only_genus = len(name_words(infra[0])) == 1
@@ -1441,6 +1443,9 @@ def hint_props(t, osm_id=None, pos=None):
         out["hint_wd_nb"] = ";".join(nb)
     # l'elemento di wikidata=* non ha P18, P5252 o P4640 e l'albero ha una foto adatta: la modifica è su Wikidata
     out.update(wikidata_photo_hints(t, osm_id, pos))
+    # foto di Panoramax annotate sul nodo, e il nodo non ha panoramax=*: la correzione lo aggiunge con una di quelle
+    if "panoramax" not in t and (ann := panoramax_photo_ids(t, osm_id)):
+        out["hint_pa"] = pano_pick(ann)
     # elemento Wikidata della voce di species:wikipedia, se è una specie (un taxon non di rango genere o superiore)
     wq = wikipedia_qid(t) if t.get("species:wikipedia") else None
     if wq and (taxon_status(wq) is not True or rank_problem("species:wikidata", wq)):
@@ -1927,6 +1932,212 @@ def update_commons360_cache(elements):
                                    + "\n}\n", encoding="utf-8")
 
 
+# Foto di Panoramax annotate sugli alberi: su una foto si può disegnare un riquadro attorno a un elemento di OSM
+# (annotazione con osm=node/<id>). Valgono come le foto di panoramax=* (panoramax_photo_ids): foto della scheda,
+# galleria, Completezza, consigli hint_wd_* e hint_pa, numero di foto della mappa dei monumentali. Il catalogo di tutte
+# le istanze (api.panoramax.xyz) cerca nelle annotazioni solo dentro un riquadro piccolo della mappa (con uno grande
+# quanto una regione non risponde): si chiede a ogni istanza, una per una, l'elenco delle foto con un'annotazione su un
+# elemento qualsiasi (PANO_OSM_FILTER), e si tengono quelle dei nodi che sono alberi.
+# - Aggiornamento di una regione (pano_region): solo dentro il riquadro della regione e solo alle istanze che per la
+#   tabella scripts/panoramax_instances.json (curata a mano) hanno foto lì: {nome: {"url", "area": la zona a parole,
+#   "regions": ["*"] per tutto il mondo, o slug e nomi di gruppo (group_en di regions.json: "France"), [] se copre
+#   solo zone senza regioni del tool QA, "skip": true per non chiederla mai}}. Un'istanza senza "regions" (nuova, non
+#   ancora nella tabella) si chiede per ogni regione; status.py la segnala.
+# - Mappa dei monumentali (pano_world): tutto il mondo, tutte le istanze tranne quelle con "skip", al massimo una
+#   volta ogni PANO_WORLD_DAYS giorni; le foto degli alberi della mappa restano in data/panoramax_osm.json.
+# Un riquadro che arriva a PANO_OSM_LIMIT foto (il tetto di una risposta) si divide in quattro (pano_search).
+# data/panoramax_osm.json: {"instances": {nome: {"url", "first": giorno in cui è comparsa nell'elenco del catalogo,
+# "ok": giorno dell'ultima risposta, "err": errore dell'ultima richiesta o ""}}, "world": {"d": giorno dell'ultimo
+# scaricamento per la mappa dei monumentali, "photos": {uuid: [id dei nodi]}}}. Giorno di scatto, 360° e licenza di
+# ogni foto trovata vanno in data/panoramax.json, come per panoramax=*.
+PANO_OSM_FILE = DATA / "panoramax_osm.json"
+PANO_OSM = load_json(PANO_OSM_FILE)
+PANO_TABLE_FILE = HERE / "panoramax_instances.json"
+PANO_INSTANCES = "https://api.panoramax.xyz/api/instances"
+PANO_OSM_FILTER = "\"semantics.osm\" IS NOT NULL"
+PANO_OSM_LIMIT = 10000     # foto per risposta (il massimo dell'API)
+PANO_SPLIT_MAX = 6         # divisioni in quattro di un riquadro al tetto (6: 4096 riquadri al massimo)
+PANO_TIMEOUT_SPLIT = 2     # divisioni in quattro di un riquadro che va in timeout (2: 16 riquadri al massimo)
+PANO_WORLD_DAYS = 7        # giorni tra due scaricamenti per la mappa dei monumentali
+PANO_NODE = {}             # id del nodo -> uuid delle foto annotate (pano_region, pano_world)
+OSM_NODE_REF = re.compile(r"^node/(\d+)$")
+
+
+def panoramax_photo_ids(t, osm_id=None):
+    """Foto di Panoramax dell'albero: quelle di panoramax=* e quelle annotate sul nodo osm_id (PANO_NODE)."""
+    out = panoramax_ids(t)
+    return out + [i for i in PANO_NODE.get(osm_id, []) if i not in out] if osm_id is not None else out
+
+
+def pano_record(p):
+    """Voce di data/panoramax.json dalle properties di una foto dell'API di ricerca."""
+    rec = {"d": photo_day(p.get("datetimetz") or p.get("datetime")), "l": str(p.get("license") or "")}
+    if str((p.get("pers:interior_orientation") or {}).get("field_of_view")) == "360":
+        rec["s"] = 1
+    return rec
+
+
+def pano_pick(ids):
+    """La foto di Panoramax da proporre per panoramax=* (consiglio hint_pa): prima quelle non a 360° (nella scheda si
+    vedono meglio), poi la più recente (quelle senza data in fondo), poi l'ordine di ids."""
+    return sorted(sorted(ids, key=panoramax_day, reverse=True), key=panoramax_360)[0]   # ordinamenti stabili
+
+
+def pano_instances():
+    """Istanze da chiedere: {nome: {"url", "regions"}}, dall'elenco del catalogo (aggiorna "first" e "url" in
+    PANO_OSM) e dalla tabella scripts/panoramax_instances.json ("regions": None se l'istanza non c'è); senza quelle
+    con "skip"."""
+    today = utc_today().isoformat()
+    inst = PANO_OSM.setdefault("instances", {})
+    try:
+        r = requests.get(PANO_INSTANCES, headers=HEADERS, timeout=60)
+        r.raise_for_status()
+        for x in r.json().get("instances") or []:
+            if x.get("name") and str(x.get("url") or "").startswith("https://"):
+                inst.setdefault(x["name"], {"first": today})["url"] = x["url"].rstrip("/")
+    except Exception as e:
+        warn(f"Panoramax: elenco delle istanze non letto ({str(e)[:120]}): uso quello dell'ultima volta")
+    table = load_json(PANO_TABLE_FILE)
+    return {n: {"url": (table.get(n) or {}).get("url") or r["url"], "regions": (table.get(n) or {}).get("regions")}
+            for n, r in inst.items() if r.get("url") and not (table.get(n) or {}).get("skip")}
+
+
+def pano_search(name, url, box, trees, got, depth=0):
+    """Foto annotate dell'istanza nel riquadro box (ovest, sud, est, nord) sui nodi di trees: aggiunge a got {uuid:
+    [nodi]} e le loro voci a PANORAMAX. Al tetto di PANO_OSM_LIMIT divide il riquadro in quattro. Un errore passa a
+    chi chiama. Alcune istanze (a dicembre 2026 osm-be, koen, wales e altre) danno l'errore 500 con riquadro e filtro
+    insieme, non con uno solo dei due: allora senza riquadro, tenendo le foto che ci cadono dentro (senza divisioni)."""
+    params = {"filter": PANO_OSM_FILTER, "limit": PANO_OSM_LIMIT}
+    r = requests.get(url + "/api/search", headers=HEADERS, timeout=(15, 240),
+                     params={**params, "bbox": ",".join(f"{v:.6f}" for v in box)})
+    # riquadro troppo grande per l'istanza (timeout del server: a dicembre 2026 IGN su un quarto del mondo): si divide
+    # in quattro, come al tetto, ma al massimo PANO_TIMEOUT_SPLIT volte (un'istanza guasta darebbe centinaia di richieste)
+    if r.status_code == 504 and depth < PANO_TIMEOUT_SPLIT:
+        time.sleep(URL_PAUSE)
+        w, s, e, n = box
+        mx, my = (w + e) / 2, (s + n) / 2
+        for b in ((w, s, mx, my), (mx, s, e, my), (w, my, mx, n), (mx, my, e, n)):
+            pano_search(name, url, b, trees, got, depth + 1)
+        return
+    whole = r.status_code == 500
+    if whole:
+        time.sleep(URL_PAUSE)
+        r = requests.get(url + "/api/search", headers=HEADERS, timeout=(15, 240), params=params)
+    r.raise_for_status()
+    feats = r.json().get("features") or []
+    time.sleep(URL_PAUSE)
+    if whole:
+        if len(feats) >= PANO_OSM_LIMIT:
+            warn(f"Panoramax {name}: {len(feats)} foto senza riquadro (non lo accetta con il filtro): alcune mancano")
+        inside = lambda c: len(c) >= 2 and box[0] <= c[0] <= box[2] and box[1] <= c[1] <= box[3]
+        feats = [f for f in feats if inside((f.get("geometry") or {}).get("coordinates") or [])]
+    elif len(feats) >= PANO_OSM_LIMIT:
+        if depth >= PANO_SPLIT_MAX:
+            warn(f"Panoramax {name}: ancora {len(feats)} foto in un riquadro piccolo {box}: alcune mancano")
+        else:
+            w, s, e, n = box
+            mx, my = (w + e) / 2, (s + n) / 2
+            for b in ((w, s, mx, my), (mx, s, e, my), (w, my, mx, n), (mx, my, e, n)):
+                pano_search(name, url, b, trees, got, depth + 1)
+            return
+    for f in feats:
+        uid, p = str(f.get("id") or "").lower(), f.get("properties") or {}
+        nodes = {int(m.group(1)) for a in p.get("annotations") or [] for s in a.get("semantics") or []
+                 if s.get("key") == "osm" and (m := OSM_NODE_REF.match(str(s.get("value") or "")))} & trees
+        if nodes and UUID.fullmatch(uid):
+            got[uid] = sorted(set(got.get(uid, [])) | nodes)
+            PANORAMAX[uid] = pano_record(p)
+
+
+def pano_ask(names, trees):
+    """Chiede le foto annotate a ogni istanza di names ({nome: (url, [riquadri (ovest, sud, est, nord)])}): ({uuid:
+    [nodi]}, istanze che non hanno risposto). Aggiorna "ok" ed "err" in PANO_OSM."""
+    today, got, failed = utc_today().isoformat(), {}, []
+    inst = PANO_OSM.setdefault("instances", {})
+    for name, (url, boxes) in sorted(names.items()):
+        rec = inst.setdefault(name, {"url": url})
+        try:
+            for box in boxes:
+                pano_search(name, url, box, trees, got)
+            rec.update({"ok": today, "err": ""})
+        except Exception as e:
+            rec["err"] = str(e)[:200]
+            failed.append(name)
+    return got, failed
+
+
+def pano_set_nodes(photos):
+    """PANO_NODE da {uuid: [nodi]}."""
+    PANO_NODE.clear()
+    for uid, nodes in sorted(photos.items()):
+        for n in nodes:
+            PANO_NODE.setdefault(int(n), []).append(uid)
+
+
+def pano_save():
+    PANO_OSM_FILE.write_text(json.dumps(PANO_OSM, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    save_panoramax_cache()
+
+
+def pano_region(region, elements, path):
+    """Foto annotate sugli alberi di una regione (elements: i nodi): PANO_NODE e PANORAMAX. Se un'istanza non
+    risponde, restano anche le foto annotate (pano_a) del file della regione di prima (path)."""
+    s, w, n, e = region["bbox"]
+    groups = {region["slug"], region.get("group_en"), region.get("group")} - {None}
+    names = {k: (v["url"], [(w, s, e, n)]) for k, v in pano_instances().items()
+             if v["regions"] is None or "*" in v["regions"] or groups & set(v["regions"])}
+    trees = {el["id"] for el in elements if el.get("tags", {}).get("natural") in ("tree", "tree_stump")}
+    got, failed = pano_ask(names, trees)
+    if failed and path.exists():
+        try:
+            for f in json.loads(gzip.decompress(path.read_bytes())).get("features", []):
+                p = f.get("properties") or {}
+                for uid in str(p.get("pano_a") or "").split(";"):
+                    if uid and p.get("id") in trees:
+                        got[uid] = sorted(set(got.get(uid, [])) | {p["id"]})
+        except Exception as ex:
+            warn(f"Panoramax: foto annotate di prima non lette ({str(ex)[:120]})")
+    pano_set_nodes(got)
+    print(f" Panoramax: {len(got)} foto annotate su {len(PANO_NODE)} alberi, da {len(names)} istanze"
+          + (f" (non hanno risposto: {', '.join(failed)}; restano le foto di prima)" if failed else ""))
+    pano_save()
+
+
+def pano_world(elements):
+    """Foto annotate sugli alberi della mappa dei monumentali (elements): da tutte le istanze, al massimo una volta ogni
+    PANO_WORLD_DAYS giorni; nel frattempo quelle salvate. A un'istanza con le regioni nella tabella solo i riquadri di
+    quelle regioni (un riquadro grande quanto il mondo manda in timeout alcune istanze piccole); il mondo intero a quelle
+    con "*", con [] (zone senza regioni del tool QA) e a quelle non ancora nella tabella. Un'istanza che non risponde
+    tiene le foto di prima."""
+    world = PANO_OSM.setdefault("world", {})
+    trees = {el["id"] for el in elements if el.get("type") == "node"}
+    d = world.get("d") or ""
+    if not d or (utc_today() - datetime.date.fromisoformat(d)).days >= PANO_WORLD_DAYS:
+        regs = load_json(HERE / "regions.json") or []
+
+        def boxes(sel):
+            if not sel or "*" in sel:
+                return [(-180, -90, 180, 90)]
+            return [(r["bbox"][1], r["bbox"][0], r["bbox"][3], r["bbox"][2]) for r in regs
+                    if {r["slug"], r.get("group_en"), r.get("group")} & set(sel)]
+        names = {k: (v["url"], boxes(v["regions"])) for k, v in pano_instances().items()}
+        got, failed = pano_ask(names, trees)
+        if failed:   # le foto di prima, per i nodi ancora nella mappa
+            for uid, nodes in (world.get("photos") or {}).items():
+                if keep := set(nodes) & trees:
+                    got[uid] = sorted(set(got.get(uid, [])) | keep)
+        world.update({"d": utc_today().isoformat(), "photos": got})
+        print(f" Panoramax: {len(got)} foto annotate sugli alberi della mappa, da {len(names)} istanze"
+              + (f" (non hanno risposto: {', '.join(failed)})" if failed else ""))
+        pano_save()
+    pano_set_nodes({u: [x for x in ns if x in trees] for u, ns in (world.get("photos") or {}).items()})
+
+
+def save_panoramax_cache():
+    PANORAMAX_FILE.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, sort_keys=True)}"
+                                                for k, v in sorted(PANORAMAX.items())) + "\n}\n", encoding="utf-8")
+
+
 def update_panoramax_cache(elements):
     """Legge giorno di scatto, 360° e licenza delle foto di Panoramax non ancora in cache; aggiorna e salva
     data/panoramax.json. Le voci scritte prima della licenza ("l") si rileggono."""
@@ -1938,13 +2149,8 @@ def update_panoramax_cache(elements):
         try:
             r = requests.get(PANORAMAX_API, headers=HEADERS, timeout=60, params={"ids": ",".join(batch), "limit": len(batch)})
             r.raise_for_status()
-            got = {}
-            for f in r.json().get("features") or []:
-                p = f.get("properties") or {}
-                rec = {"d": photo_day(p.get("datetimetz") or p.get("datetime")), "l": str(p.get("license") or "")}
-                if str((p.get("pers:interior_orientation") or {}).get("field_of_view")) == "360":
-                    rec["s"] = 1
-                got[str(f.get("id") or "").lower()] = rec
+            got = {str(f.get("id") or "").lower(): pano_record(f.get("properties") or {})
+                   for f in r.json().get("features") or []}
         except Exception as e:
             warn(f"Panoramax non risponde ({str(e)[:120]}): {len(ids) - k} foto restano da leggere")
             break
@@ -1954,8 +2160,7 @@ def update_panoramax_cache(elements):
         time.sleep(URL_PAUSE)
     if done:
         print(f" Panoramax: giorno di scatto, 360° e licenza letti per {done} foto")
-        PANORAMAX_FILE.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, sort_keys=True)}"
-                                                    for k, v in sorted(PANORAMAX.items())) + "\n}\n", encoding="utf-8")
+        save_panoramax_cache()
 
 
 # Categorie di Commons degli alberi (wikimedia_commons=Category:… e P373 o collegamento a Commons dell'elemento di
@@ -2639,7 +2844,7 @@ def wikidata_photo_hints(t, osm_id, pos):
         o = obs.get(i, {})
         if o.get("o") and (i in inat_ids(t) or o.get("k") == "Plantae") and commons_license_ok(o["o"][1]):
             photos.append(("i", f"{i}:{o['o'][0]}", o.get("od") or "", False))
-    for i in panoramax_ids(t):
+    for i in panoramax_photo_ids(t, osm_id):   # anche le foto annotate sul nodo
         if isinstance(x := PANORAMAX.get(i), dict) and commons_license_ok(x.get("l")):
             photos.append(("p", i, x.get("d") or "", bool(x.get("s"))))
     cats = [(c, COMMONS_CATS[c]) for c in tree_commons_cats(t) if c in COMMONS_CATS]
@@ -5498,11 +5703,12 @@ def to_feature(el, fast=True):
     # invece non cambiano. Nemmeno per gli alberi dentro un edificio (in_building) o in un'area con access=* (riga
     # «Accesso» della scheda), che hanno un errore o proprietà in più, né per quelli collegati da un'osservazione di
     # iNaturalist con il campo (inat_x, foto, check e consigli hint_inat_*: prima del 06/12/2026 un albero con il
-    # solo natural=tree non aveva il consiglio sulla specie di iNaturalist)
+    # solo natural=tree non aveva il consiglio sulla specie di iNaturalist), né per quelli con una foto di Panoramax
+    # annotata sul nodo (pano_a)
     if (fast and len(t) == 1 and (nat := t.get("natural")) in ("tree", "tree_stump")
             and (nat == "tree_stump" or not MASAF_GROUPS.get(el["id"]))
             and el["id"] not in IN_BUILDING and el["id"] not in AREA_ACCESS
-            and str(el["id"]) not in (INAT.get("osm") or {})):
+            and str(el["id"]) not in (INAT.get("osm") or {}) and el["id"] not in PANO_NODE):
         return bare_feature(el, nat)
     p = {k: t[k] for k in KEEP if k in t}
     # albero su un tetto o una terrazza (min_height_m): "height" è l'altezza dell'albero, che il sito usa per disegno,
@@ -5522,9 +5728,13 @@ def to_feature(el, fast=True):
     pano = panoramax_ids(t)
     if pano:
         p["panoramax"] = ";".join(pano)
-        # foto a 360° (issue #138): per la scheda vengono dopo tutte le altre foto (imageInfo in index.html)
-        if s := [i for i in pano if panoramax_360(i)]:
-            p["pano360"] = ";".join(s)
+    # foto di Panoramax annotate sul nodo e non in panoramax=* (update_panoramax_osm): per la scheda valgono come quelle
+    # del tag; pano_a e non panoramax, che è il tag com'è scritto
+    if ann := panoramax_photo_ids(t, el["id"])[len(pano):]:
+        p["pano_a"] = ";".join(ann)
+    # foto a 360° (issue #138): per la scheda vengono dopo tutte le altre foto (imageInfo in index.html)
+    if s := [i for i in pano + ann if panoramax_360(i)]:
+        p["pano360"] = ";".join(s)
     if t.get("natural") == "tree_stump":
         # ceppo: una X grande quanto la circonferenza (se manca, raggio di default e X più chiara)
         c, from_d = circ_value(t)
@@ -7246,6 +7456,7 @@ def update_region(region, regions_index):
     update_url_cache(els)        # e al check sui link rotti
     update_fotoshi_cache(els)    # autore, licenza e giorno di scatto delle foto di Fotoshi
     update_panoramax_cache(els)  # e foto di Panoramax a 360°, per la scheda (issue #138)
+    pano_region(region, els, path)   # foto di Panoramax annotate sugli alberi della regione
     update_commons360_cache(els)  # foto sferiche di Commons, per la scheda (issue #138; dopo Wikidata: P18 e P5252)
     update_commons_cats(els)     # foto delle categorie di Commons, per i consigli hint_wd_* (dopo Wikidata: P373)
     update_gphotos_cache(els)    # indirizzo delle foto di Google Foto, per la scheda

@@ -1,0 +1,226 @@
+{
+ "instances": {
+  "at_mathias_house": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.basi.re"
+  },
+  "bikespace": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.bikespaceproject.ca"
+  },
+  "burakonder": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.burakonder.net"
+  },
+  "foxel": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.foxel.org"
+  },
+  "gastein": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://gastein.panoramax.at"
+  },
+  "grabier": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.grabier.fr"
+  },
+  "hillview": {
+   "err": "404 Client Error: Not Found for url: https://p1.geovisio.hillview.cz/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=-180.000000%2C-90.000000%2C180.000000%2C90.000000",
+   "first": "",
+   "url": "https://p1.geovisio.hillview.cz"
+  },
+  "ign": {
+   "err": "504 Server Error: Gateway Time-out for url: https://panoramax.ign.fr/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=0.000000%2C-90.000000%2C180.000000%2C0.000000",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.ign.fr"
+  },
+  "kasik-gis": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://pano.kasik-gis.eu"
+  },
+  "koen": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.koenhabets.nl"
+  },
+  "mahdi": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://pano.mahdi.cz"
+  },
+  "mapcomplete": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.mapcomplete.org"
+  },
+  "multimob": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.multimob.be"
+  },
+  "multimodall": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.multimodall.com"
+  },
+  "nl-test": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://nl.panoramax.xyz"
+  },
+  "olhoposto": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.ocarroeletrico.com"
+  },
+  "osm-be": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.osm.be"
+  },
+  "osm-es": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.openstreetmap.es"
+  },
+  "osm-fr": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.openstreetmap.fr"
+  },
+  "osm-fulda": {
+   "err": "503 Server Error: Service Unavailable for url: https://panorama.osm-fulda.de/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=9.622500%2C50.525000%2C9.661094%2C50.560469",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panorama.osm-fulda.de"
+  },
+  "osm-hr": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.osm-hr.org"
+  },
+  "osm-lens": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://osm-lens.vee.network"
+  },
+  "osm-tw": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.osm.tw"
+  },
+  "panoramax-ar": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.libre.net.ar"
+  },
+  "panoramax-us-nw": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://pano.locus.sbs"
+  },
+  "seespider": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://seespider.net"
+  },
+  "serenedeluge": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.serenedeluge.se"
+  },
+  "ulm": {
+   "err": "HTTPSConnectionPool(host='panoramax-ulm.jjbaur.de', port=443): Max retries exceeded with url: /api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=-180.000000%2C-90.000000%2C180.000000%",
+   "first": "",
+   "url": "https://panoramax-ulm.jjbaur.de"
+  },
+  "us-ne": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.horatio.us"
+  },
+  "vee": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.vee.network"
+  },
+  "veloroute_hamburg": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://panoramax.veloroute.hamburg"
+  },
+  "wales": {
+   "err": "",
+   "first": "",
+   "ok": "2026-12-15",
+   "url": "https://www.panoramax.wales"
+  }
+ },
+ "world": {
+  "d": "2026-12-15",
+  "photos": {
+   "000a61ca-3462-492f-b785-b3a7515bd28b": [
+    945347272
+   ],
+   "215bfd1d-6403-4bc8-bea5-7544992ca039": [
+    9050409587
+   ],
+   "4fd1fd84-5726-4858-b053-4db029beecc1": [
+    8420481819
+   ],
+   "53525ee8-e917-4fa0-8a2c-7e993aa41713": [
+    945347272
+   ],
+   "551b3e9d-9118-4b7b-af7d-314207bc485c": [
+    5552311315
+   ],
+   "8003cfd4-6da3-4da8-bac8-a8e436a82e13": [
+    5552311315
+   ],
+   "9ea126be-c4be-43d7-81ba-816280ec8ef7": [
+    5552311315
+   ],
+   "ea7b35a8-3fdf-4750-95c6-5d0b82707ec6": [
+    5552311315
+   ],
+   "f5fe4d52-3c4b-4d08-96d5-59d64a750185": [
+    945347272
+   ]
+  }
+ }
+}

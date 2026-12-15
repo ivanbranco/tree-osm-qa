@@ -75,12 +75,12 @@ COMMONS_IN_URL = ("commons.wikimedia.org/wiki/", "commons.m.wikimedia.org/wiki/"
 
 
 def has_photo(p):
-    """Vero se l'albero ha una foto che la scheda mostra (photoShown in index.html): wikimedia_commons, panoramax,
-    image:fotoshi o fotoshi, image con un file di Commons (File:… o un link), immagine dell'elemento Wikidata, foto di
+    """Vero se l'albero ha una foto che la scheda mostra (photoShown in index.html): wikimedia_commons, panoramax o
+    una foto di Panoramax annotata sul nodo (pano_a), image:fotoshi o fotoshi, image con un file di Commons (File:… o un link), immagine dell'elemento Wikidata, foto di
     iNaturalist con inat_lic in INAT_SHOWN (aperta o non commerciale, issue #133). Non image con l'indirizzo di un
     altro sito (licenza sconosciuta) né le foto di iNaturalist ND o con tutti i diritti riservati."""
     image = str(p.get("image", ""))
-    return bool(p.get("wikimedia_commons") or p.get("panoramax") or ft.fotoshi_tag(p)[0] or p.get("wd_img")
+    return bool(p.get("wikimedia_commons") or p.get("panoramax") or p.get("pano_a") or ft.fotoshi_tag(p)[0] or p.get("wd_img")
                 or image.startswith("File:") or any(s in image for s in COMMONS_IN_URL)
                 or p.get("inat_lic") in ft.INAT_SHOWN)
 
@@ -559,7 +559,8 @@ def fetch_map(key, spec):
 # Vista Foto della mappa (issue #131): per ogni albero con una foto che la scheda mostra (has_photo) "phn" = numero di
 # foto che la galleria della scheda mostra (galStatic e galMore in index.html): i file di
 # Commons dei tag (wikimedia_commons=File:…, image con un file o un link di Commons), le immagini (P18) e le vedute
-# invernali (P5252) degli elementi di wikidata=* che non sono taxon, panoramax e Fotoshi, tutti i file delle categorie
+# invernali (P5252) degli elementi di wikidata=* che non sono taxon, panoramax, le foto di Panoramax annotate sul
+# nodo (pano_a) e Fotoshi, tutti i file delle categorie
 # di Commons (wikimedia_commons=Category:… e quelle degli elementi Wikidata: P373 e il collegamento a Commons; al
 # massimo tre, come la galleria) senza contare due volte i file già contati, e le foto aperte o non commerciali
 # (INAT_SHOWN, issue #133) delle osservazioni di iNaturalist (ref:inaturalist.org, e quelle collegate se sono piante). Non image con
@@ -646,7 +647,7 @@ def photo_counts(features):
         for k in ("wd_img", "wd_img_w"):
             if p.get(k):
                 files.add(commons_title(p[k]))
-        other.update("p:" + x for x in ft.panoramax_ids(p))
+        other.update("p:" + x for x in ft.panoramax_ids(p) + str(p.get("pano_a") or "").split(";") if x)
         if ft.fotoshi_tag(p)[0]:
             other.add("fs")
         static[p["id"]] = (files, other)
@@ -856,6 +857,7 @@ def update_map(key, index):
     ft.update_wikidata_cache(data["elements"])   # check su Wikidata, foto e voci di Wikipedia nella scheda
     ft.update_fotoshi_cache(data["elements"])
     ft.update_panoramax_cache(data["elements"])   # foto a 360° di Panoramax e di Commons, che la scheda mostra
+    ft.pano_world(data["elements"])               # foto di Panoramax annotate sugli alberi (al massimo una volta a settimana)
     ft.update_commons360_cache(data["elements"])  # solo se non ce ne sono altre (issue #138)
     ft.update_gphotos_cache(data["elements"])   # foto di Google Foto in image=*, per la scheda
     ft.update_inat_cache(data["elements"])      # osservazioni e foto di iNaturalist, per la scheda

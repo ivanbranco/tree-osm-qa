@@ -1281,4 +1281,28 @@ window.DENDROSM_I18N = {
     "sources": "Sources",
     // TODO translate
     "sourceAll": "general",
+
+    // ---- Added in English on 2026-12-15 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "copyTags": "Copy tags",
+    // TODO translate
+    "copiedTags": "Tags copied",
+    // TODO translate
+    "copyTagsRemove": k => `Remove by hand: ${k}`,
+    // TODO translate
+    "cp/seasons": ["winter", "spring", "summer", "autumn"],
+    // TODO translate
+    "cp/season": s => `Photo in ${s}`,
+    // TODO translate
+    "cp/seasonParts": ["last 5 years", "older", ""],
+    // TODO translate
+    "cp/seasonTitle": ["", "Highlight on the map the trees with photos of this season only from more than 5 years ago", ""],
+    // TODO translate
+    "cp/hlSeason": s => `Highlighted: no photo in ${s}`,
+    // TODO translate
+    "cp/hlSeasonOld": s => `Highlighted: photos in ${s} from more than 5 years ago`,
+    // TODO translate
+    "cp/tips/season": () => `Trees with at least one photo taken in the current season, of any year: the same photos as the «Photo» row (Commons category files included), but only those with the day they were taken (the date taken of Commons files, not the upload date; the observation day for iNaturalist). Seasons are the meteorological ones (winter from December to February…), shifted by six months south of the equator; the name in the row is the one of the hemisphere of the map centre. Trees between the tropics do not count, as seasons are not told apart that way there. The colours of the bar: green a photo from the last 5 years, yellow only older photos. Tapping the yellow part, or «older» below the bar, highlights those trees. Dates are updated with the monumental trees map.`,
+    // TODO translate
+    "hint/panoAnnot": (links, n, id) => `On Panoramax ${n > 1 ? `${n} photos have` : "a photo has"} a box linked to this tree (${links}), but the node has no panoramax=*: panoramax=${id} could be added`,
 };

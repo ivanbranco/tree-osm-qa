@@ -235,6 +235,9 @@ FIXTURES = {
                                           "s": ["File:Big oak 360.jpg"], "d": "2026-12-11"}},
     "PANORAMAX": {PANO_360: {"d": "2022-12-10", "l": "CC-BY-SA-4.0", "s": 1},
                   PANO_WIN: {"d": "2023-01-05", "l": "etalab-2.0"}, PANO_NC: {"d": "2023-01-05", "l": "CC-BY-NC-4.0"}},
+    # foto di Panoramax annotate sui nodi (pano_region, pano_world): la foto a 360° sul nodo 9061; sul 9062 anche una
+    # non a 360°
+    "PANO_NODE": {9061: [PANO_360], 9062: [PANO_360, PANO_WIN]},
     "FOTOSHI": {"fotoshiOpen01": {"author": "A", "license": "CC BY 4.0", "c": "2020-06-01"},
                 "fotoshiNC0001": {"author": "B", "license": "CC BY-NC 4.0", "c": "2020-01-10"}},
     # elementi-albero con P11693 per nodo (wikidata_links_node) e QID di wikidata=* usati da più nodi della regione
@@ -1323,6 +1326,14 @@ HINT_CASES = [
     ("hint_wd_img: non con Panoramax non commerciale", {**OAK, "wikidata": "Q910041", "panoramax": PANO_NC}, 9051, "hint_wd_img", False),
     ("hint_wd_sph: Panoramax a 360°", {**OAK, "wikidata": "Q910041", "panoramax": PANO_360}, 9051, "hint_wd_sph",
      f"Q910041|p|{PANO_360}"),
+    ("hint_wd_sph: Panoramax a 360° annotata sul nodo", {**OAK, "wikidata": "Q910041"}, 9061, "hint_wd_sph",
+     f"Q910041|p|{PANO_360}"),
+    ("hint_wd_sph: non con una foto annotata su un altro nodo", {**OAK, "wikidata": "Q910041"}, 9051, "hint_wd_sph", False),
+    # foto di Panoramax annotate sul nodo, senza panoramax=* (hint_pa): prima quelle non a 360°, poi la più recente
+    ("hint_pa: foto annotata e niente panoramax=*", OAK, 9061, "hint_pa", PANO_360),
+    ("hint_pa: prima la foto non a 360°", OAK, 9062, "hint_pa", PANO_WIN),
+    ("hint_pa: non con panoramax=*", {**OAK, "panoramax": PANO_WIN}, 9061, "hint_pa", False),
+    ("hint_pa: non senza foto annotate", OAK, 9051, "hint_pa", False),
     ("hint_wd_img: Fotoshi CC BY", {**OAK, "wikidata": "Q910041", "fotoshi:photo": "fotoshiOpen01"}, 9051, "hint_wd_img",
      "Q910041|f|fotoshiOpen01"),
     ("hint_wd_win: non con una foto di giugno", {**OAK, "wikidata": "Q910041", "fotoshi:photo": "fotoshiOpen01"}, 9051,
@@ -2076,6 +2087,11 @@ def feature_failures():
                "species": "Agave americana"}))["properties"]),
               ("sp_key: ibrido senza × contato con la specie della lista", ft.to_feature(node(9015, {"natural": "tree",
                "species": "Platanus acerifolia"}))["properties"].get("sp_key") == "Platanus × acerifolia"),
+              # foto di Panoramax annotate sul nodo (PANO_NODE): pano_a, anche con il solo natural=tree (niente uscita rapida)
+              ("Panoramax annotata: pano_a e pano360", (lambda q: q.get("pano_a") == PANO_360 and q.get("pano360") == PANO_360
+               and "panoramax" not in q)(ft.to_feature(node(9061, {"natural": "tree"}))["properties"])),
+              ("Panoramax annotata e già nel tag: niente pano_a", "pano_a" not in ft.to_feature(node(9061, {"natural": "tree",
+               "panoramax": PANO_360}))["properties"]),
               # ref=* per il titolo della scheda (issue #89)
               ("ref nella feature", ft.to_feature(node(9008, {**tags, "ref": "1543"}))["properties"].get("ref") == "1543"),
               # TROBI e champion trees: tag per la riga ★ della scheda

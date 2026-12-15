@@ -1381,6 +1381,8 @@ const I18N = {
       // hint_ip, hint_mly (fetch_trees.py): image=* è una pagina web; mly: identificativo della foto di Mapillary
       imagePage: (site, mly) => site === "mapillary.com" ? `image=* contiene una foto di Mapillary: per Mapillary c'è il tag mapillary=*${mly ? `, si potrebbe usare mapillary=${mly}` : ""}`
         : `image=* è una pagina web (${site}), non il file di un'immagine. Una foto si può anche caricare su Wikimedia Commons o Panoramax e collegare con wikimedia_commons=* o panoramax=*`,
+      // hint_pa (fetch_trees.py): foto di Panoramax annotate sul nodo (pano_a), niente panoramax=*; links: HTML dei link
+      panoAnnot: (links, n, id) => `Su Panoramax ${n > 1 ? `${n} foto hanno` : "una foto ha"} un riquadro collegato a questo albero (${links}), ma il nodo non ha panoramax=*: si potrebbe aggiungere panoramax=${id}`,
       feetInchSpace: (k, v, fix) => `${k}=${v}: la wiki indica di scrivere piedi e pollici senza spazi (${fix})`,
       leadDot: (k, v, fix) => `${k}=${v}: il numero inizia con il punto; con lo zero davanti (${fix}) è più leggibile`,
       // w: da dove viene la data, «ultima modifica: …» (lastEdit) o «check_date:height=…»; list: le misure con la loro data
@@ -2341,7 +2343,8 @@ const I18N = {
       masafSize: (c, s, n) => `The circumference (${c}) reaches the MASAF threshold for ${n} (${s}): it could be a monumental tree`,
       commonsImage: f => `image=* points to a Wikimedia Commons file: it could be replaced with wikimedia_commons=${f}`,
       imagePage: (site, mly) => site === "mapillary.com" ? `image=* contains a Mapillary photo: Mapillary has its own tag, mapillary=*${mly ? `; mapillary=${mly} could be used` : ""}`
-        : `image=* is a web page (${site}), not an image file. A photo can also be uploaded to Wikimedia Commons or Panoramax and linked with wikimedia_commons=* or panoramax=*`,      feetInchSpace: (k, v, fix) => `${k}=${v}: the wiki writes feet and inches without spaces (${fix})`,
+        : `image=* is a web page (${site}), not an image file. A photo can also be uploaded to Wikimedia Commons or Panoramax and linked with wikimedia_commons=* or panoramax=*`,
+      panoAnnot: (links, n, id) => `On Panoramax ${n > 1 ? `${n} photos have` : "a photo has"} a box linked to this tree (${links}), but the node has no panoramax=*: panoramax=${id} could be added`,      feetInchSpace: (k, v, fix) => `${k}=${v}: the wiki writes feet and inches without spaces (${fix})`,
       leadDot: (k, v, fix) => `${k}=${v}: the number starts with the point; with a zero in front (${fix}) it is easier to read`,
       oldMeasures: (n, list) => `${n > 1 ? "Measurements" : "Measurement"} unchanged for more than 10 years: ${list}. After surveying again on the ground, even with the same values, the date of the survey can be written in check_date=* (whole tree) or in check_date:height=*, check_date:circumference=* and the like (one measurement)`,
       heightRange: v => `height=${v} is a range: height=* is a single measurement, a range of heights can be written in height:range=*`,
@@ -5200,7 +5203,7 @@ map.on("load", async () => {
     ...DIO_GENERA.map(g => spStarts(g + " ")), ...DIO_SPECIES.map(s => ["any", ["==", SP, s], spStarts(s + " ")])];
   // photoLic come espressioni: open = almeno una foto con licenza aperta, web = image con un indirizzo (http)
   const IMG = ["to-string", ["coalesce", ["get", "image"], ""]];
-  const PHOTO_E = { open: ["any", ...["wikimedia_commons", "panoramax", "fotoshi:photo", "image:fotoshi", "fotoshi", "wd_img"].map(k => ["!", noTag(k)]),
+  const PHOTO_E = { open: ["any", ...["wikimedia_commons", "panoramax", "pano_a", "fotoshi:photo", "image:fotoshi", "fotoshi", "wd_img"].map(k => ["!", noTag(k)]),
       ["in", ["to-string", ["coalesce", ["get", "inat_lic"], ""]], ["literal", INAT_OPEN]],
       ["==", ["slice", IMG, 0, 5], "File:"], ...COMMONS_IN_URL.map(s => ["in", s, IMG])],
     web: ["==", ["slice", IMG, 0, 4], "http"] };
@@ -8766,7 +8769,9 @@ function recognitions(p) {
   return r;
 }
 
-const panoramaxIds = p => String(p.panoramax || "").split(";").filter(x => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x));
+// foto di Panoramax dell'albero: panoramax=* e, dopo, quelle annotate sul nodo e non nel tag (pano_a, da fetch_trees.py)
+const panoramaxIds = p => [...new Set([p.panoramax, p.pano_a].flatMap(v => String(v || "").split(";")))]
+  .filter(x => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x));
 
 const commonsFile = name => "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(name) + "?width=400";
 // Tag della foto di Fotoshi in ordine di precedenza (come fotoshi_tag in fetch_trees.py).
@@ -8862,12 +8867,12 @@ function imageInfo(p, pos, all) {
 // foto a 360° da mostrare se la categoria di Commons della scheda non ha file (vedi imageInfo): { pano } o { commons }
 const pano360Fallback = (p, pos) => /^Category:/.test(p.wikimedia_commons || "") ? imageInfo(p, pos, true) : null;
 // Licenza delle foto di un albero (barra «Foto» di Completezza, issue #131): 2 = almeno una foto con licenza aperta
-// (Commons, anche con un link in image, Panoramax, Fotoshi, immagine di Wikidata, iNaturalist con inat_lic in
+// (Commons, anche con un link in image, Panoramax, anche annotata sul nodo, Fotoshi, immagine di Wikidata, iNaturalist con inat_lic in
 // INAT_OPEN); 1 = solo image con l'indirizzo di un altro sito (licenza sconosciuta, anche Google Foto); 0 = solo una
 // foto di iNaturalist con un'altra licenza Creative Commons; -1 = nessuna foto. Le stesse regole nelle espressioni di
 // COMP.photo e in has_photo di fetch_world.py
 const COMMONS_IN_URL = ["commons.wikimedia.org/wiki/", "commons.m.wikimedia.org/wiki/", "upload.wikimedia.org/wikipedia/commons/"];
-const photoOpen = p => !!(p.wikimedia_commons || p.panoramax || p["fotoshi:photo"] || p["image:fotoshi"] || p.fotoshi || p.wd_img
+const photoOpen = p => !!(p.wikimedia_commons || p.panoramax || p.pano_a || p["fotoshi:photo"] || p["image:fotoshi"] || p.fotoshi || p.wd_img
   || INAT_OPEN.includes(p.inat_lic) || /^File:/.test(p.image || "") || COMMONS_IN_URL.some(s => String(p.image || "").includes(s)));
 const photoLic = p => photoOpen(p) ? 2 : /^https?:\/\//.test(p.image || "") ? 1 : p.inat_lic ? 0 : -1;
 // l'albero ha una foto che la scheda mostra: aperta, o di iNaturalist non commerciale (INAT_SHOWN; in Completezza resta
@@ -8959,7 +8964,7 @@ function panoCredit(f) {
 
 // ---- Galleria delle foto dell'albero: tutte le foto delle fonti che la scheda conosce, dalla più
 // recente (galOrdered): file di Commons (wikimedia_commons, image, l'immagine e la veduta invernale di Wikidata), i file della categoria
-// di Commons, Panoramax, Fotoshi, le foto delle osservazioni di iNaturalist (ref:inaturalist.org e, solo piante, quelle
+// di Commons, Panoramax (panoramax=* e le foto con un riquadro disegnato sull'albero), Fotoshi, le foto delle osservazioni di iNaturalist (ref:inaturalist.org e, solo piante, quelle
 // collegate con il campo). Solo foto con una licenza aperta, come la foto della scheda (photoLic): niente image con
 // l'indirizzo di un altro sito né Google Foto, di iNaturalist solo CC0, CC BY e CC BY-SA. L'icona in alto a destra sulla foto compare con almeno due foto. Le foto di
 // iNaturalist e della categoria si cercano quando si apre la scheda (galPrep: servono per il numero sull'icona); autori,
@@ -8971,6 +8976,8 @@ const GAL_MAX = 50;              // titoli di Commons ed elementi di Wikidata pe
 const GAL_INAT_PAGE = 200;       // osservazioni di iNaturalist per richiesta (il massimo dell'API)
 const GAL_CAT_PAGE = 500;        // file di una categoria di Commons per richiesta (il massimo dell'API)
 const GAL_LIMIT = 1000;          // tetto di sicurezza: osservazioni di iNaturalist e file di ogni categoria (es. una categoria enorme collegata per sbaglio)
+const GAL_PANO_BOX = 0.00135;    // mezzo lato del riquadro per le foto di Panoramax annotate sull'albero, in gradi (~150 m)
+const GAL_PANO_PAGE = 100;       // foto di Panoramax annotate sull'albero per richiesta
 const GAL_TROPIC = 23.44;        // latitudine dei tropici
 const GAL_SEASONS = ["spring", "summer", "autumn", "winter"];
 const GAL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="10" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/>'
@@ -9083,6 +9090,22 @@ function galMore(t) {
         } catch (e) {}
       }));
     })());
+    // foto di Panoramax con un riquadro disegnato sull'albero (annotazione con osm=node/<id>), anche senza panoramax=*
+    // sul nodo. Il catalogo di tutte le istanze (api.panoramax.xyz) cerca nelle annotazioni solo dentro un riquadro
+    // della mappa (senza, la richiesta non finisce): GAL_PANO_BOX gradi di latitudine attorno all'albero, circa 150 m
+    const [lon, lat] = (t.pos || []).map(Number);
+    if (/^\d+$/.test(String(p.id)) && isFinite(lon) && isFinite(lat)) {
+      const dy = GAL_PANO_BOX, dx = dy / Math.max(0.1, Math.cos(lat * Math.PI / 180)), f6 = v => v.toFixed(6);
+      const bbox = [lon - dx, lat - dy, lon + dx, lat + dy].map(f6).join(",");
+      jobs.push(fetch(`https://api.panoramax.xyz/api/search?bbox=${bbox}&limit=${GAL_PANO_PAGE}&filter=`
+        + encodeURIComponent(`"semantics.osm"='node/${p.id}'`)).then(r => r.json()).then(r => {
+        for (const f of (r.features || []).filter(f => /^[\w-]+$/.test(f.id || ""))) {
+          galMerge(t.list, [galPanoItem(f.id)]);
+          const x = t.list.find(x => x.key === "p:" + f.id);
+          if (x && !x.done) galPanoFill(x, f, t);
+        }
+      }).catch(() => {}));
+    }
     // tutte le osservazioni (fino a GAL_LIMIT), GAL_INAT_PAGE per richiesta; le richieste una dopo l'altra, a un secondo
     // di distanza (iNaturalist chiede di non superare circa una richiesta al secondo)
     const tag = galIds(p["ref:inaturalist.org"]), ids = [...new Set([...tag, ...galIds(p.inat_x)])].slice(0, GAL_LIMIT);
@@ -9132,6 +9155,13 @@ const galSeason = (date, lat) => {
   if (lat < 0) m = (m + 5) % 12 + 1;
   return m === 12 || m <= 2 ? "winter" : m <= 5 ? "spring" : m <= 8 ? "summer" : "autumn";
 };
+// autore, licenza, data e vista a 360° di una foto di Panoramax x dalla sua feature f dell'API di ricerca
+function galPanoFill(x, f, t) {
+  const [author, lic] = panoCredit(f);
+  Object.assign(x, { author, lic, date: galDate(f.properties?.datetime), done: 1 });
+  if (String(f.properties?.["pers:interior_orientation"]?.field_of_view) === "360")
+    Object.assign(x, { s360: 1, view: { ...panoView(f, t), sd: x.src, hd: x.big } });
+}
 // autori, licenze e date dei file di Commons (GAL_MAX per richiesta) e delle foto di Panoramax; foto a 360° (s360, view)
 async function galDetails(t) {
   const jobs = [], cm = t.list.filter(x => x.kind === "commons" && !x.done), pm = t.list.filter(x => x.kind === "pano" && !x.done);
@@ -9155,11 +9185,7 @@ async function galDetails(t) {
     jobs.push(fetch(`https://api.panoramax.xyz/api/search?ids=${pm.map(x => x.id).join(",")}&limit=${pm.length}`).then(r => r.json()).then(r => {
       for (const f of r.features || []) {
         const x = pm.find(x => x.id === f.id);
-        if (!x) continue;
-        const [author, lic] = panoCredit(f);
-        Object.assign(x, { author, lic, date: galDate(f.properties?.datetime), done: 1 });
-        if (String(f.properties?.["pers:interior_orientation"]?.field_of_view) === "360")
-          Object.assign(x, { s360: 1, view: { ...panoView(f, t), sd: x.src, hd: x.big } });
+        if (x) galPanoFill(x, f, t);
       }
     }).catch(() => {}));
   await Promise.all(jobs);
@@ -9596,7 +9622,9 @@ const HINT_FIXES = [
   [p => { const f = !String(p.image || "").includes(";") && commonsOfImage(p);
     return f ? [["wikimedia_commons", f], ["image", REMOVE]] : []; }, "replace image with wikimedia_commons"],
   // pagina di una foto di Mapillary in image (hint_mly, solo senza mapillary=*: fetch_trees.py)
-  [p => p.hint_mly && p.image ? [["mapillary", p.hint_mly], ["image", REMOVE]] : [], "Mapillary photo in mapillary instead of image"]
+  [p => p.hint_mly && p.image ? [["mapillary", p.hint_mly], ["image", REMOVE]] : [], "Mapillary photo in mapillary instead of image"],
+  // foto di Panoramax annotate sul nodo (hint_pa, solo senza panoramax=*: fetch_trees.py)
+  [p => p.hint_pa && !p.panoramax ? [["panoramax", p.hint_pa]] : [], "add panoramax, from a Panoramax photo with a box linked to this tree"]
 ];
 // species corretta da species_author o species_typo (sp_fix, sp_clean: fetch_trees.py) e i tag che ne derivano e che
 // mancano (sp_fix_wd, sp_fix_lt, sp_fix_lc); non genus, già implicito in species
@@ -10859,6 +10887,10 @@ function hints(p, pos) {
   if (cf) out.push(H.commonsImage(cf));
   // image=* è una pagina web (hint_ip, hint_mly: fetch_trees.py)
   if (p.hint_ip) out.push(H.imagePage(p.hint_ip, p.hint_mly));
+  // foto di Panoramax annotate sul nodo e niente panoramax=* (hint_pa: la foto da proporre; pano_a: tutte, fetch_trees.py)
+  { const ids = String(p.pano_a || "").split(";").filter(x => /^[0-9a-f-]{36}$/.test(x));
+    if (p.hint_pa && !p.panoramax && ids.length)
+      out.push({ html: H.panoAnnot(ids.map(id => link(`https://api.panoramax.xyz/#focus=pic&pic=${id}`, id.slice(0, 8) + "…")).join(", "), ids.length, esc(p.hint_pa)) }); }
   // note=* (hint_nt: righe "chiave=valore", fetch_trees.py): anche sui ceppi; la scheda mostra solo il valore
   for (const kv of String(p.hint_nt || "").split("\n").filter(Boolean)) out.push(H.note(kv.slice(kv.indexOf("=") + 1)));
   if (p.stump) return out;

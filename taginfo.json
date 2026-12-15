@@ -160,7 +160,7 @@
     {"key": "wikidata", "object_types": ["node"], "description": "Used for QA checks, the info panel and statistics."},
     {"key": "wikidata", "object_types": ["way", "relation"], "description": "Tree rows and groups: used for the monumental trees map."},
     {"key": "wikimedia_commons", "object_types": ["node"], "description": "Used for QA checks, the info panel and statistics."},
-    {"key": "panoramax", "object_types": ["node"], "description": "Used for QA checks, the info panel and statistics."},
+    {"key": "panoramax", "object_types": ["node"], "description": "Used for QA checks, hints, the info panel and statistics."},
     {"key": "image", "object_types": ["node"], "description": "Used for QA checks, hints, the info panel and statistics."},
     {"key": "fotoshi:photo", "object_types": ["node"], "description": "Used for QA checks, the info panel and statistics."},
     {"key": "image:fotoshi", "object_types": ["node"], "description": "Same use as fotoshi:photo."},

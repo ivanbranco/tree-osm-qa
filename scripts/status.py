@@ -367,6 +367,40 @@ def qlever_local():
     group("Calcoli locali con QLever", lines, "; ".join(fixes) + " (poi commit, e arrivano con l'aggiornamento delle regioni)" if fixes else None)
 
 
+# ---------------------------------------------------------------- Panoramax
+PANO_DAYS = 7    # giorni: un'istanza che non risponde da più tempo si segnala
+
+
+def panoramax():
+    """Istanze di Panoramax per le foto annotate sugli alberi (pano_region e pano_world di fetch_trees.py): istanze
+    dell'elenco del catalogo senza le regioni di riferimento in scripts/panoramax_instances.json, regioni della
+    tabella che non esistono, istanze che non hanno mai risposto o non rispondono da più di PANO_DAYS giorni (non quelle
+    con "skip", che non si chiedono)."""
+    load = lambda p: json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    inst = load(ROOT / "data" / "panoramax_osm.json").get("instances") or {}
+    table = load(ROOT / "scripts" / "panoramax_instances.json")
+    regs = json.loads((ROOT / "scripts" / "regions.json").read_text(encoding="utf-8"))
+    known = {"*"} | {r["slug"] for r in regs} | {r[k] for r in regs for k in ("group", "group_en") if r.get(k)}
+    lines, fixes = [], []
+    if miss := sorted(n for n in inst if (table.get(n) or {}).get("regions") is None and not (table.get(n) or {}).get("skip")):
+        lines.append("A queste istanze mancano le regioni di riferimento (intanto si chiedono per ogni regione): "
+                     + "; ".join(f"{n} ({inst[n].get('url')})" for n in miss))
+        fixes.append("scrivere le regioni in scripts/panoramax_instances.json (\"*\" per tutto il mondo, slug o gruppi "
+                     "come \"France\", [] se copre solo zone senza regioni, \"skip\": true per non chiederla mai)")
+    if bad := sorted({f"{n}: {x}" for n, v in table.items() for x in (v or {}).get("regions") or [] if x not in known}):
+        lines.append("regioni sconosciute in scripts/panoramax_instances.json: " + "; ".join(bad))
+        fixes.append("correggerle (slug di regions.json o i suoi gruppi)")
+    asked = lambda n: not (table.get(n) or {}).get("skip")
+    err = lambda n, r: f"{n} ({r.get('url')}: {r.get('err', '')[:80]})"
+    if never := [err(n, r) for n, r in sorted(inst.items()) if asked(n) and r.get("err") and not r.get("ok")]:
+        lines.append("istanze che non hanno mai risposto: " + "; ".join(never))
+    if down := [err(n, r) for n, r in sorted(inst.items()) if asked(n) and r.get("err") and r.get("ok") and days(r["ok"]) > PANO_DAYS]:
+        lines.append(f"istanze che non rispondono da più di {PANO_DAYS} giorni: " + "; ".join(down))
+    if never or down:
+        fixes.append("un'istanza spenta da tempo si può segnare con \"skip\": true")
+    group("Istanze di Panoramax", lines, "; ".join(fixes) or None)
+
+
 # ---------------------------------------------------------------- Every Door
 def everydoor():
     sys.path.insert(0, str(ROOT / "everydoor"))
@@ -395,7 +429,7 @@ def main():
                 print(" ".join(dict.fromkeys(never + behind + old)))
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
-    for f in (inat, pages, year_events, seedthree, translations, regions, qlever_local, everydoor):
+    for f in (inat, pages, year_events, seedthree, translations, regions, qlever_local, panoramax, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri
