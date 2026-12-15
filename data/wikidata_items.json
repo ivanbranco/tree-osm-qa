@@ -126354,9 +126354,13 @@
 ],
 "image": "Bologna - Cedro dell'Atlante - 2023-09-05 13-12-13 001.jpg",
 "mon": true,
-"osm": [],
+"osm": [
+"2130092471"
+],
 "sphere": "",
-"taxa": [],
+"taxa": [
+"Q112257937"
+],
 "taxon": false,
 "tree": true,
 "wp": {}
@@ -126664,6 +126668,47 @@
 "osm": [
 "1876019836"
 ],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55741644": {
+"cats": [
+"Category:Falsa canfora monumentale (Arenzano)"
+],
+"coords": [
+[
+8.6828833,
+44.4027366
+]
+],
+"heritage": [],
+"image": "Falsa canfora (Arenzano).jpg",
+"mon": true,
+"mt": "ita/liguria/genova/22881_villapallavicini/42791",
+"osm": [
+"1876012168"
+],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55741651": {
+"cats": [],
+"coords": [
+[
+9.036006,
+44.385772
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
 "sphere": "",
 "taxa": [],
 "taxon": false,
@@ -127114,6 +127159,24 @@
 "tree": true,
 "wp": {}
 },
+"Q55741712": {
+"cats": [],
+"coords": [
+[
+8.380939,
+44.3896
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
 "Q55741739": {
 "cats": [],
 "coords": [
@@ -127165,9 +127228,7 @@
 "wp": {}
 },
 "Q55741794": {
-"cats": [
-"Category:Veteran trees in Gorgonzola"
-],
+"cats": [],
 "coords": [
 [
 9.406625,
@@ -127217,9 +127278,7 @@
 "wp": {}
 },
 "Q55741796": {
-"cats": [
-"Category:Veteran trees in Gorgonzola"
-],
+"cats": [],
 "coords": [
 [
 9.407772,
@@ -127861,6 +127920,62 @@
 "tree": true,
 "wp": {}
 },
+"Q55742281": {
+"cats": [],
+"coords": [
+[
+8.06,
+45.576111
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742283": {
+"cats": [],
+"coords": [
+[
+8.138994,
+45.615261
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742285": {
+"cats": [
+"Category:Parco della Burcina (Pollone)"
+],
+"coords": [
+[
+8.009131,
+45.584567
+]
+],
+"heritage": [],
+"image": "Veduta Parco Burcina.jpg",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
 "Q55742289": {
 "cats": [],
 "coords": [
@@ -128184,6 +128299,24 @@
 [
 7.206694,
 44.681483
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742314": {
+"cats": [],
+"coords": [
+[
+7.913183,
+44.148011
 ]
 ],
 "heritage": [],
@@ -128690,6 +128823,48 @@
 "tree": true,
 "wp": {}
 },
+"Q55742356": {
+"cats": [],
+"coords": [
+[
+7.074167,
+45.045
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742358": {
+"cats": [],
+"coords": [
+[
+7.014758,
+45.142458
+]
+],
+"heritage": [
+[
+"Dichiarazione di notevole interesse pubblico",
+"Dichiarazione di notevole interesse pubblico",
+"Q55713838"
+]
+],
+"image": "Castagno di Giaglione.jpg",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
 "Q55742360": {
 "cats": [],
 "coords": [
@@ -128756,6 +128931,24 @@
 "it": "https://it.wikipedia.org/wiki/Frassino_di_Moncenisio"
 }
 },
+"Q55742365": {
+"cats": [],
+"coords": [
+[
+7.721467,
+45.030417
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
 "Q55742366": {
 "cats": [
 "Category:Cedro di Montalenghe"
@@ -128786,6 +128979,142 @@
 "tree": true,
 "wp": {
 "it": "https://it.wikipedia.org/wiki/Cedro_di_Montalenghe"
+}
+},
+"Q55742369": {
+"cats": [],
+"coords": [
+[
+7.594317,
+44.993506
+]
+],
+"heritage": [],
+"image": "Salice bianco del Parco naturale di Stupinigi.jpg",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742371": {
+"cats": [],
+"coords": [
+[
+7.600644,
+44.994006
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742372": {
+"cats": [],
+"coords": [
+[
+6.825494,
+45.044903
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742373": {
+"cats": [],
+"coords": [
+[
+6.740278,
+45.0375
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742374": {
+"cats": [],
+"coords": [
+[
+6.738611,
+45.036111
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742375": {
+"cats": [],
+"coords": [
+[
+7.349422,
+44.863092
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742377": {
+"cats": [
+"Category:Agrifoglio di Porte"
+],
+"coords": [
+[
+7.268047,
+44.887394
+]
+],
+"heritage": [
+[
+"Dichiarazione di notevole interesse pubblico",
+"Dichiarazione di notevole interesse pubblico",
+"Q55713838"
+]
+],
+"image": "Agrifoglio di Porte.jpg",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {
+"it": "https://it.wikipedia.org/wiki/Agrifoglio_di_Porte"
 }
 },
 "Q55742378": {
@@ -128845,6 +129174,36 @@
 "taxon": false,
 "tree": true,
 "wp": {}
+},
+"Q55742386": {
+"cats": [
+"Category:Platano di Cavour (Santena)"
+],
+"coords": [
+[
+7.776439,
+44.950639
+]
+],
+"heritage": [
+[
+"Dichiarazione di notevole interesse pubblico",
+"Dichiarazione di notevole interesse pubblico",
+"Q55713838"
+]
+],
+"image": "Platano di Cavour a Santena.jpg",
+"mon": true,
+"osm": [
+"6339512782"
+],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {
+"it": "https://it.wikipedia.org/wiki/Platano_di_Cavour"
+}
 },
 "Q55742387": {
 "cats": [
@@ -129068,6 +129427,44 @@
 "osm": [
 "1864160610"
 ],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742418": {
+"cats": [
+"Category:Castagno di Villar Focchiardo"
+],
+"coords": [
+[
+7.231675,
+45.099728
+]
+],
+"heritage": [],
+"image": "Castagno monumentale di Villar Focchiardo con persona 8718.jpg",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q55742420": {
+"cats": [],
+"coords": [
+[
+7.204939,
+45.092867
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
 "sphere": "",
 "taxa": [],
 "taxon": false,
@@ -129942,6 +130339,26 @@
 "taxon": false,
 "tree": true,
 "wp": {}
+},
+"Q55743197": {
+"cats": [],
+"coords": [
+[
+7.559383,
+45.937275
+]
+],
+"heritage": [],
+"image": "",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {
+"it": "https://it.wikipedia.org/wiki/Larice_di_Gordz%C3%A9"
+}
 },
 "Q55743218": {
 "cats": [],
@@ -131264,6 +131681,36 @@
 "taxon": false,
 "tree": true,
 "wp": {}
+},
+"Q56629565": {
+"cats": [
+"Category:Platano di Palazzo Alfieri"
+],
+"coords": [
+[
+8.197792,
+44.899422
+]
+],
+"heritage": [
+[
+"Dichiarazione di notevole interesse pubblico",
+"Dichiarazione di notevole interesse pubblico",
+"Q55713838"
+]
+],
+"image": "Platano alfieri2.JPG",
+"mon": true,
+"osm": [
+"4669660582"
+],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {
+"it": "https://it.wikipedia.org/wiki/Platano_di_Vittorio_Alfieri"
+}
 },
 "Q56629576": {
 "cats": [],
