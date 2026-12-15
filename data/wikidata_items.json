@@ -649,10 +649,12 @@
 "wp": {}
 },
 "Q1046948": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -804,6 +806,9 @@
 "wp": {}
 },
 "Q10498456": {
+"cats": [
+"Category:Framtidsträdet"
+],
 "coords": [
 [
 18.06272222,
@@ -816,6 +821,7 @@
 "osm": [
 "3408269303"
 ],
+"sphere": "",
 "taxa": [
 "Q156907"
 ],
@@ -1207,6 +1213,9 @@
 "wp": {}
 },
 "Q10512329": {
+"cats": [
+"Category:Gällstaöeken"
+],
 "coords": [
 [
 17.842876322,
@@ -1229,6 +1238,7 @@
 "osm": [
 "3409214413"
 ],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -2423,6 +2433,29 @@
 "tree": true,
 "wp": {}
 },
+"Q105492767": {
+"cats": [],
+"coords": [
+[
+14.508224,
+52.36081
+]
+],
+"heritage": [
+[
+"single natural monument in Brandenburg",
+"single natural monument in Brandenburg",
+"Q118133544"
+]
+],
+"image": "",
+"osm": [],
+"sphere": "",
+"taxa": [],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
 "Q105492788": {
 "cats": [],
 "coords": [
@@ -2985,6 +3018,9 @@
 "wp": {}
 },
 "Q1061704": {
+"cats": [
+"Category:Chandelier Tree"
+],
 "coords": [
 [
 -123.719,
@@ -2997,6 +3033,7 @@
 "osm": [
 "469605599"
 ],
+"sphere": "",
 "taxa": [
 "Q150129"
 ],
@@ -3007,6 +3044,9 @@
 }
 },
 "Q106188982": {
+"cats": [
+"Category:Almond tree in Pécs"
+],
 "coords": [
 [
 18.238,
@@ -3017,6 +3057,7 @@
 "image": "2019 The Almond Tree of the Snowy Hill in Pécs HU.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -4833,10 +4874,14 @@
 "wp": {}
 },
 "Q106555579": {
+"cats": [
+"Category:Živena"
+],
 "coords": [],
 "heritage": [],
 "image": "4-a945b954569042111fa9cdcd60f7e6c5ad1479e5.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -5983,6 +6028,7 @@
 "wp": {}
 },
 "Q107416848": {
+"cats": [],
 "coords": [
 [
 34.8196717,
@@ -5990,8 +6036,9 @@
 ]
 ],
 "heritage": [],
-"image": "Дуб Сергія Табали 02.jpg",
+"image": "Дуб Сергія Табали 03.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q12004"
 ],
@@ -6210,6 +6257,9 @@
 "wp": {}
 },
 "Q108310668": {
+"cats": [
+"Category:Árbol de la Noche Triste"
+],
 "coords": [
 [
 -99.179261111,
@@ -6220,6 +6270,7 @@
 "image": "Frente del Árbol de la Noche Victoriosa.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q1429751"
 ],
@@ -6369,6 +6420,9 @@
 "wp": {}
 },
 "Q108420962": {
+"cats": [
+"Category:Árvores Gêmeas"
+],
 "coords": [
 [
 -47.82735,
@@ -6384,6 +6438,7 @@
 ],
 "image": "Árvores Gêmeas, Laranjal Paulista.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -7096,6 +7151,9 @@
 "wp": {}
 },
 "Q109589178": {
+"cats": [
+"Category:Kouratier"
+],
 "coords": [
 [
 -12.265684166,
@@ -7106,6 +7164,7 @@
 "image": "Kouratier.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q15369349"
 ],
@@ -7170,6 +7229,9 @@
 "wp": {}
 },
 "Q109919113": {
+"cats": [
+"Category:Dubinné oak"
+],
 "coords": [
 [
 21.437669444,
@@ -7180,6 +7242,7 @@
 "image": "Dubinne Village (Slovakia).jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -7317,6 +7380,9 @@
 "wp": {}
 },
 "Q110610030": {
+"cats": [
+"Category:Drnava oak"
+],
 "coords": [
 [
 20.661688888,
@@ -7329,6 +7395,7 @@
 "osm": [
 "7716743284"
 ],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -7359,6 +7426,9 @@
 "wp": {}
 },
 "Q110639473": {
+"cats": [
+"Category:Pink pear from Bošáca"
+],
 "coords": [
 [
 17.839611111,
@@ -7371,6 +7441,7 @@
 "osm": [
 "7891122023"
 ],
+"sphere": "",
 "taxa": [
 "Q146281"
 ],
@@ -7379,6 +7450,9 @@
 "wp": {}
 },
 "Q110645438": {
+"cats": [
+"Category:Apple tree from Bošáca"
+],
 "coords": [
 [
 17.834666666,
@@ -7391,6 +7465,7 @@
 "osm": [
 "9323648746"
 ],
+"sphere": "",
 "taxa": [
 "Q18674606"
 ],
@@ -8971,6 +9046,9 @@
 "wp": {}
 },
 "Q112958266": {
+"cats": [
+"Category:Shuliavka Quercus"
+],
 "coords": [
 [
 30.44334514,
@@ -8980,16 +9058,19 @@
 "heritage": [],
 "image": "Шулявський дуб, Солом'янський район, м.Київ.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q113018547": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "Дуб-Оберіг 02.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -9189,6 +9270,9 @@
 "wp": {}
 },
 "Q113564094": {
+"cats": [
+"Category:Giant Plane (Kőszeg)"
+],
 "coords": [
 [
 16.544463888,
@@ -9199,6 +9283,7 @@
 "image": "Naturdenkmal, Platane, Baumstamm, 2021 Kőszeg.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q161374"
 ],
@@ -9941,6 +10026,7 @@
 "wp": {}
 },
 "Q114840216": {
+"cats": [],
 "coords": [
 [
 4.974111111,
@@ -9951,6 +10037,7 @@
 "image": "De boom die alles zag.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q149553"
 ],
@@ -10789,10 +10876,12 @@
 "wp": {}
 },
 "Q116871956": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "Дуб Шурун DSC 1000 stitch.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -17349,7 +17438,7 @@
 "Q117466468"
 ]
 ],
-"image": "Eichen am Kriegerdenkmal Obernessa - Stamm der südlichen Eiche.jpg",
+"image": "Eichen am Kriegerdenkmal Obernessa - östliche Eiche mit Kriegerdenkmal.jpg",
 "mon": true,
 "osm": [
 "11980159003"
@@ -19755,6 +19844,9 @@
 "wp": {}
 },
 "Q12034637": {
+"cats": [
+"Category:Tilia of King Matthias Corvinus in Bojnice"
+],
 "coords": [
 [
 18.577419444,
@@ -19767,6 +19859,7 @@
 "osm": [
 "451716220"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -23455,6 +23548,10 @@
 "wp": {}
 },
 "Q12102587": {
+"cats": [
+"Category:Dido Oak (Stuzhytsia)",
+"Category:Dub zvychainyi (Stuzhytsia)"
+],
 "coords": [
 [
 22.590833,
@@ -23464,12 +23561,16 @@
 "heritage": [],
 "image": "Ужанський національний природний парк, унікальний дуб Дідо.JPG",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q12102588": {
+"cats": [
+"Category:Shevchenko Oak in Poltava"
+],
 "coords": [
 [
 34.55060556,
@@ -23485,6 +23586,7 @@
 ],
 "image": "Полтава Дуб Шевченка (1).JPG",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -23524,6 +23626,9 @@
 "wp": {}
 },
 "Q12128910": {
+"cats": [
+"Category:Old pear tree (Kryvyj Rih)"
+],
 "coords": [
 [
 33.406111111,
@@ -23534,6 +23639,7 @@
 "image": "Дерево культурної груші - панорама.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -23582,6 +23688,7 @@
 "wp": {}
 },
 "Q12172931": {
+"cats": [],
 "coords": [
 [
 27.37863889,
@@ -23591,6 +23698,7 @@
 "heritage": [],
 "image": "Uzef.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -23740,6 +23848,9 @@
 "wp": {}
 },
 "Q122298959": {
+"cats": [
+"Category:Maksym Zalizniak Oak Tree, Sofiyivsky Park"
+],
 "coords": [
 [
 30.2318672,
@@ -23757,6 +23868,7 @@
 "osm": [
 "1930248300"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -23783,6 +23895,7 @@
 "wp": {}
 },
 "Q122333214": {
+"cats": [],
 "coords": [
 [
 -46.5356536,
@@ -23801,6 +23914,7 @@
 "osm": [
 "7146907585"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -25410,6 +25524,9 @@
 "wp": {}
 },
 "Q124327896": {
+"cats": [
+"Category:McKinney Kauri"
+],
 "coords": [
 [
 174.67,
@@ -25420,6 +25537,7 @@
 "image": "Parry Kauri Park - McKinney kauri tree-2.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q955413"
 ],
@@ -25428,6 +25546,9 @@
 "wp": {}
 },
 "Q124327903": {
+"cats": [
+"Category:Simpson Kauri"
+],
 "coords": [
 [
 174.669722222,
@@ -25438,6 +25559,7 @@
 "image": "Parry Kauri Park - Simpson kauri tree-2.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q955413"
 ],
@@ -25446,6 +25568,7 @@
 "wp": {}
 },
 "Q124336024": {
+"cats": [],
 "coords": [
 [
 -65.5051,
@@ -25458,6 +25581,7 @@
 "osm": [
 "10935096569"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -25702,6 +25826,7 @@
 "wp": {}
 },
 "Q1252509": {
+"cats": [],
 "coords": [
 [
 21.649722,
@@ -25712,6 +25837,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -28196,6 +28322,7 @@
 "wp": {}
 },
 "Q12601127": {
+"cats": [],
 "coords": [
 [
 126.984722222,
@@ -28212,6 +28339,7 @@
 "image": "Lacebark pine - Jaedong, Seoul, South Korea.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q1074872"
 ],
@@ -28220,6 +28348,7 @@
 "wp": {}
 },
 "Q12601128": {
+"cats": [],
 "coords": [
 [
 126.981944444,
@@ -28236,6 +28365,7 @@
 "image": "Lacebark pine of Susong-dong.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q1074872"
 ],
@@ -28244,6 +28374,9 @@
 "wp": {}
 },
 "Q12606443": {
+"cats": [
+"Category:Ginkgo Tree of Yongmunsa Temple, Yangpyeong"
+],
 "coords": [
 [
 127.570844,
@@ -28260,6 +28393,7 @@
 "image": "양평 용문사 은행나무 (5).jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q43284"
 ],
@@ -28460,6 +28594,9 @@
 "wp": {}
 },
 "Q12614513": {
+"cats": [
+"Category:Jangseong Danjeon-ri Zelkova tree"
+],
 "coords": [
 [
 126.8725,
@@ -28476,6 +28613,7 @@
 "image": "장성단전리의 느티나무 (2).jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q920344"
 ],
@@ -28656,6 +28794,9 @@
 "wp": {}
 },
 "Q12624560": {
+"cats": [
+"Category:Suseongsong Pine Tree in Seongnae-ri, Haenam"
+],
 "coords": [
 [
 126.599135,
@@ -28672,6 +28813,7 @@
 "image": "해남 성내리 수성송 줄기 (촬영년도 2015년).jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q50853554"
 ],
@@ -28994,6 +29136,9 @@
 "wp": {}
 },
 "Q126708806": {
+"cats": [
+"Category:Hraničná hruška, Borský Svätý Júr"
+],
 "coords": [
 [
 17.0279325,
@@ -29004,6 +29149,7 @@
 "image": "Hraničná hruška, Borský Svätý Júr, okres Senica.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q149332"
 ],
@@ -29270,6 +29416,7 @@
 "wp": {}
 },
 "Q12762198": {
+"cats": [],
 "coords": [
 [
 21.260555555,
@@ -29281,12 +29428,14 @@
 "osm": [
 "6327955649"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
 "wp": {}
 },
 "Q12766343": {
+"cats": [],
 "coords": [
 [
 21.258888888,
@@ -29298,12 +29447,14 @@
 "osm": [
 "451716544"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
 "wp": {}
 },
 "Q12767911": {
+"cats": [],
 "coords": [
 [
 21.249444444,
@@ -29315,6 +29466,7 @@
 "osm": [
 "451716535"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -29343,6 +29495,7 @@
 "wp": {}
 },
 "Q12773911": {
+"cats": [],
 "coords": [
 [
 21.246388888,
@@ -29354,12 +29507,16 @@
 "osm": [
 "451716465"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
 "wp": {}
 },
 "Q12777632": {
+"cats": [
+"Category:Topoľ biely v Mestskom parku"
+],
 "coords": [
 [
 21.265,
@@ -29371,12 +29528,14 @@
 "osm": [
 "2659303292"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
 "wp": {}
 },
 "Q12778091": {
+"cats": [],
 "coords": [
 [
 21.251111111,
@@ -29388,6 +29547,7 @@
 "osm": [
 "451716538"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -29726,6 +29886,9 @@
 }
 },
 "Q130054179": {
+"cats": [
+"Category:Cathay Life banyan"
+],
 "coords": [
 [
 120.2161476,
@@ -29738,6 +29901,7 @@
 "osm": [
 "5361759659"
 ],
+"sphere": "",
 "taxa": [
 "Q714180"
 ],
@@ -29815,6 +29979,9 @@
 "wp": {}
 },
 "Q1301863": {
+"cats": [
+"Category:Old Tjikko"
+],
 "coords": [
 [
 12.6763256,
@@ -29825,6 +29992,7 @@
 "image": "Old-Tjikko-2011-07-19-001.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q145992"
 ],
@@ -30179,6 +30347,9 @@
 "wp": {}
 },
 "Q131284068": {
+"cats": [
+"Category:Quishuar de Llocllapampa"
+],
 "coords": [
 [
 -75.65505,
@@ -30189,6 +30360,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -30255,11 +30427,13 @@
 "wp": {}
 },
 "Q13141836": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "The Virgin's Tree --Traditionally, where Mary Rested During the Flight into Egypt (1897) - front - TIMEA.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -30487,6 +30661,9 @@
 "wp": {}
 },
 "Q132116094": {
+"cats": [
+"Category:Árbol de la Amistad"
+],
 "coords": [
 [
 -100.391986504,
@@ -30497,6 +30674,7 @@
 "image": "Árbol de la Amistad en Querétaro 1.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q161070"
 ],
@@ -31566,10 +31744,14 @@
 "wp": {}
 },
 "Q135415902": {
+"cats": [
+"Category:Prešovský platan, chránený strom"
+],
 "coords": [],
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -31919,6 +32101,7 @@
 "wp": {}
 },
 "Q137645862": {
+"cats": [],
 "coords": [
 [
 17.8342262,
@@ -31937,12 +32120,16 @@
 "osm": [
 "11345046981"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q137708580": {
+"cats": [
+"Category:Zhanghu Bischofia javanica"
+],
 "coords": [
 [
 120.642632,
@@ -31955,6 +32142,7 @@
 "osm": [
 "11586430087"
 ],
+"sphere": "",
 "taxa": [
 "Q8248272"
 ],
@@ -32158,10 +32346,14 @@
 "wp": {}
 },
 "Q138617": {
+"cats": [
+"Category:Ceiba pentandra"
+],
 "coords": [],
 "heritage": [],
 "image": "Ceiba pentandra in Cuba.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -32422,6 +32614,7 @@
 "wp": {}
 },
 "Q139672493": {
+"cats": [],
 "coords": [
 [
 24.719388,
@@ -32431,6 +32624,7 @@
 "heritage": [],
 "image": "Dewajtis oak in Hrusheva.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -32459,6 +32653,7 @@
 "wp": {}
 },
 "Q139765262": {
+"cats": [],
 "coords": [
 [
 14.1676002,
@@ -32471,6 +32666,7 @@
 "osm": [
 "13808226015"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -33319,6 +33515,9 @@
 "wp": {}
 },
 "Q1421130": {
+"cats": [
+"Category:Tree That Owns Itself"
+],
 "coords": [
 [
 -83.3824,
@@ -33331,6 +33530,7 @@
 "osm": [
 "2626985473"
 ],
+"sphere": "",
 "taxa": [
 "Q469555"
 ],
@@ -33695,6 +33895,9 @@
 }
 },
 "Q14683400": {
+"cats": [
+"Category:Moreton Bay Fig Tree (Santa Barbara, California)"
+],
 "coords": [
 [
 -119.694,
@@ -33703,12 +33906,14 @@
 ],
 "heritage": [],
 "image": "Moreton Bay Fig Tree.jpg",
+"mon": true,
 "osm": [
 "4302164505"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
-"tree": false,
+"tree": true,
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Moreton_Bay_Fig_Tree_(Santa_Barbara,_California)"
 }
@@ -33731,10 +33936,14 @@
 }
 },
 "Q146935": {
+"cats": [
+"Category:Cedrus deodara"
+],
 "coords": [],
 "heritage": [],
 "image": "Cedrus deodara Manali 2.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -33891,6 +34100,9 @@
 }
 },
 "Q1475947": {
+"cats": [
+"Category:Kvills naturreservat"
+],
 "coords": [
 [
 15.626766818,
@@ -33902,6 +34114,7 @@
 "osm": [
 "290406291"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -33968,10 +34181,14 @@
 }
 },
 "Q149335": {
+"cats": [
+"Category:Cupressaceae"
+],
 "coords": [],
 "heritage": [],
 "image": "Sequoiafarm Sequoiadendron giganteum.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -34135,10 +34352,14 @@
 }
 },
 "Q150584": {
+"cats": [
+"Category:Anadenanthera peregrina"
+],
 "coords": [],
 "heritage": [],
 "image": "Anadenanthera peregrina.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -34385,6 +34606,9 @@
 }
 },
 "Q152482": {
+"cats": [
+"Category:General Sherman Tree"
+],
 "coords": [
 [
 -118.751388888,
@@ -34398,6 +34622,7 @@
 "osm": [
 "313753662"
 ],
+"sphere": "",
 "taxa": [
 "Q149851"
 ],
@@ -34431,10 +34656,12 @@
 "wp": {}
 },
 "Q15281786": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "Taprohmroots01.JPG",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -34719,6 +34946,9 @@
 "wp": {}
 },
 "Q1540200": {
+"cats": [
+"Category:Te Matua Ngahere"
+],
 "coords": [
 [
 173.528611111,
@@ -34729,6 +34959,7 @@
 "image": "Kauri Te Matua Ngahere.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -34825,6 +35056,9 @@
 "wp": {}
 },
 "Q1542275": {
+"cats": [
+"Category:Tree of Life, Bahrain"
+],
 "coords": [
 [
 50.58307,
@@ -34835,6 +35069,7 @@
 "image": "Tree of Life, Bahrain - ജീവന്റെ മരം, ബഹ്റൈൻ 01.JPG",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q1136117"
 ],
@@ -34967,10 +35202,14 @@
 "wp": {}
 },
 "Q15530082": {
+"cats": [
+"Category:Copaifera officinalis"
+],
 "coords": [],
 "heritage": [],
 "image": "Copaifera officinalis - Köhler–s Medizinal-Pflanzen-047.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -36042,6 +36281,7 @@
 }
 },
 "Q15872847": {
+"cats": [],
 "coords": [
 [
 35.8231,
@@ -36052,6 +36292,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -36060,12 +36301,16 @@
 }
 },
 "Q158742": {
+"cats": [
+"Category:Adansonia digitata"
+],
 "coords": [],
 "heritage": [],
 "image": "Baobab and elephant, Tanzania.jpg",
 "osm": [
 "2485949469"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -36389,6 +36634,7 @@
 }
 },
 "Q16094269": {
+"cats": [],
 "coords": [
 [
 127.788427777,
@@ -36405,6 +36651,7 @@
 "image": "Ginkgo Tree of Bangye-ri, Winter.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q43284"
 ],
@@ -37953,7 +38200,7 @@
 ]
 ],
 "heritage": [],
-"image": "Hrušeň v Drahovicích (2).JPG",
+"image": "Hrušeň v Drahovicích (1).JPG",
 "mon": true,
 "osm": [],
 "sphere": "",
@@ -38003,18 +38250,23 @@
 "wp": {}
 },
 "Q16694066": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "",
 "osm": [
 "8009843521"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q16697033": {
+"cats": [
+"Category:Adamivka Pear (botanical monument)"
+],
 "coords": [
 [
 30.502186,
@@ -38024,6 +38276,7 @@
 "heritage": [],
 "image": "Груша Адамівська.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -38049,16 +38302,21 @@
 "wp": {}
 },
 "Q16698400": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q16698450": {
+"cats": [
+"Category:Try Braty (Lynovytsya)"
+],
 "coords": [
 [
 32.388611,
@@ -38068,22 +38326,30 @@
 "heritage": [],
 "image": "Багатовіковий дуб «Велетень», Прилуцький район, сел. Линовиця 74-241-5026.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q16698460": {
+"cats": [
+"Category:Ancient Oak (Botanical Natural Monument)"
+],
 "coords": [],
 "heritage": [],
 "image": "Віковий дуб у Кузьминському лісництві.JPG",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q16698722": {
+"cats": [
+"Category:Dido Oak (Stuzhytsia)"
+],
 "coords": [
 [
 22.5909,
@@ -38094,6 +38360,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -38122,6 +38389,9 @@
 "wp": {}
 },
 "Q16715641": {
+"cats": [
+"Category:Dub Kosachivskyi"
+],
 "coords": [
 [
 30.609778,
@@ -38131,12 +38401,16 @@
 "heritage": [],
 "image": "Дуб косачівський.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q16717297": {
+"cats": [
+"Category:Gogol Pine (Botanical Natural Monument)"
+],
 "coords": [
 [
 31.62833333,
@@ -38146,12 +38420,14 @@
 "heritage": [],
 "image": "Pinus sylvestris Прохорівка.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q16717298": {
+"cats": [],
 "coords": [
 [
 26.135,
@@ -38161,12 +38437,14 @@
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q16717302": {
+"cats": [],
 "coords": [
 [
 35.02102,
@@ -38176,6 +38454,7 @@
 "heritage": [],
 "image": "Сосна Паліцина взимку.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -38400,6 +38679,9 @@
 }
 },
 "Q16897747": {
+"cats": [
+"Category:Lone Cypress (Pebble Beach, California)"
+],
 "coords": [
 [
 -121.965,
@@ -38412,6 +38694,7 @@
 "osm": [
 "1925901335"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -38508,6 +38791,7 @@
 "wp": {}
 },
 "Q16997958": {
+"cats": [],
 "coords": [
 [
 -111.63257,
@@ -38520,6 +38804,7 @@
 "osm": [
 "9214767983"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -38528,16 +38813,21 @@
 }
 },
 "Q17047352": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q17092160": {
+"cats": [
+"Category:Sunland Baobab"
+],
 "coords": [
 [
 30.1977,
@@ -38548,6 +38838,7 @@
 "image": "Baobab Tree.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q158742"
 ],
@@ -39472,6 +39763,9 @@
 "wp": {}
 },
 "Q1789423": {
+"cats": [
+"Category:Tane Mahuta"
+],
 "coords": [
 [
 173.527222222,
@@ -39482,6 +39776,7 @@
 "image": "00 29 0496 Waipoua Forest NZ - Kauri Baum Tane Mahuta.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q955413"
 ],
@@ -39910,10 +40205,12 @@
 "wp": {}
 },
 "Q18332793": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -39931,6 +40228,9 @@
 }
 },
 "Q18358030": {
+"cats": [
+"Category:Big Tree in Chirinda Forest"
+],
 "coords": [
 [
 32.7042,
@@ -39941,6 +40241,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -39981,6 +40282,7 @@
 "wp": {}
 },
 "Q18435216": {
+"cats": [],
 "coords": [
 [
 5.29577,
@@ -39991,6 +40293,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q127849"
 ],
@@ -40423,6 +40726,7 @@
 "wp": {}
 },
 "Q186346": {
+"cats": [],
 "coords": [
 [
 14.98776793,
@@ -40439,6 +40743,7 @@
 "image": "Ombalantu Baobab Tree.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q158742"
 ],
@@ -40449,6 +40754,9 @@
 }
 },
 "Q18659964": {
+"cats": [
+"Category:Keisarinmänty"
+],
 "coords": [
 [
 24.39183333,
@@ -40459,6 +40767,7 @@
 "image": "Keisarinmänty 01.JPG",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q133128"
 ],
@@ -41170,6 +41479,7 @@
 "wp": {}
 },
 "Q19369070": {
+"cats": [],
 "coords": [
 [
 11.098333333,
@@ -41179,6 +41489,7 @@
 "heritage": [],
 "image": "Hektnereika.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -41511,6 +41822,9 @@
 "wp": {}
 },
 "Q19865684": {
+"cats": [
+"Category:Lahaina Banyan Tree"
+],
 "coords": [
 [
 -156.67762,
@@ -41523,6 +41837,7 @@
 "osm": [
 "4810238838"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -41760,6 +42075,9 @@
 "wp": {}
 },
 "Q20076516": {
+"cats": [
+"Category:Lytiachi Oak"
+],
 "coords": [
 [
 25.498296,
@@ -41769,6 +42087,7 @@
 "heritage": [],
 "image": "Dub Lytiatskyi RB.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -41794,6 +42113,9 @@
 "wp": {}
 },
 "Q20076536": {
+"cats": [
+"Category:Pedunculate oak (Kherson, Shevchenko Park)"
+],
 "coords": [
 [
 32.620001,
@@ -41803,16 +42125,19 @@
 "heritage": [],
 "image": "Дуб черешчатий, парк Леніна 01.JPG",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q20078273": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -41929,6 +42254,7 @@
 "wp": {}
 },
 "Q20110420": {
+"cats": [],
 "coords": [
 [
 57.5101,
@@ -41938,6 +42264,7 @@
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -42822,6 +43149,7 @@
 "wp": {}
 },
 "Q2060107": {
+"cats": [],
 "coords": [
 [
 5.667539,
@@ -42834,6 +43162,7 @@
 "osm": [
 "4885733867"
 ],
+"sphere": "",
 "taxa": [
 "Q42292"
 ],
@@ -42951,6 +43280,7 @@
 "wp": {}
 },
 "Q20730166": {
+"cats": [],
 "coords": [
 [
 17.981711,
@@ -42961,6 +43291,7 @@
 "image": "Halldin 1915 Linnés ask.png",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q156907"
 ],
@@ -42969,6 +43300,9 @@
 "wp": {}
 },
 "Q2073129": {
+"cats": [
+"Category:Tnjri"
+],
 "coords": [
 [
 46.948725,
@@ -42979,6 +43313,7 @@
 "image": "Starý platan, Náhorní Karabach.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -43279,6 +43614,7 @@
 "wp": {}
 },
 "Q20857822": {
+"cats": [],
 "coords": [
 [
 -119.7971,
@@ -43291,6 +43627,7 @@
 "osm": [
 "11219122888"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -44348,6 +44685,7 @@
 "wp": {}
 },
 "Q2115659": {
+"cats": [],
 "coords": [
 [
 5.16161,
@@ -44364,6 +44702,7 @@
 "image": "Lummen - Duizendjarige eik.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q12004"
 ],
@@ -44596,12 +44935,16 @@
 "wp": {}
 },
 "Q214542": {
+"cats": [
+"Category:Crescentia cujete"
+],
 "coords": [],
 "heritage": [],
 "image": "Calabash Tree (Crescentia cujete).jpg",
 "osm": [
 "13927988400"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -44700,10 +45043,14 @@
 "wp": {}
 },
 "Q216469": {
+"cats": [
+"Category:Caesalpinia echinata"
+],
 "coords": [],
 "heritage": [],
 "image": "Brazilwood tree in Vitória, ES, Brazil.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -45182,11 +45529,12 @@
 ],
 "heritage": [],
 "image": "",
+"mon": true,
 "osm": [],
 "sphere": "",
 "taxa": [],
 "taxon": false,
-"tree": false,
+"tree": true,
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Lime_in_Ciel%C4%99tniki"
 }
@@ -45391,10 +45739,14 @@
 }
 },
 "Q238486": {
+"cats": [
+"Category:Delonix regia"
+],
 "coords": [],
 "heritage": [],
 "image": "Royal Poinciana.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -45497,10 +45849,14 @@
 "wp": {}
 },
 "Q239403": {
+"cats": [
+"Category:Dendrocereus nudiflorus"
+],
 "coords": [],
 "heritage": [],
 "image": "Dendrocereus nudiflorus0.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -45643,6 +45999,9 @@
 "wp": {}
 },
 "Q2403284": {
+"cats": [
+"Category:Conjoux"
+],
 "coords": [
 [
 5.069097222,
@@ -45653,6 +46012,7 @@
 "image": "Conjoux JPG01.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q127849"
 ],
@@ -45789,6 +46149,7 @@
 "wp": {}
 },
 "Q24197336": {
+"cats": [],
 "coords": [
 [
 -81.0963,
@@ -45801,6 +46162,7 @@
 "osm": [
 "3698964831"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -46072,6 +46434,9 @@
 "wp": {}
 },
 "Q245835": {
+"cats": [
+"Category:Cypress of Abarkuh"
+],
 "coords": [
 [
 53.279736,
@@ -46088,6 +46453,7 @@
 "image": "Iran (3472017841).jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q147513"
 ],
@@ -46139,6 +46505,9 @@
 "wp": {}
 },
 "Q2473173": {
+"cats": [
+"Category:Oak of Mamre"
+],
 "coords": [
 [
 35.0856543,
@@ -46149,6 +46518,7 @@
 "image": "Oak of Mamre 1.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q158178"
 ],
@@ -46304,6 +46674,9 @@
 "wp": {}
 },
 "Q2509765": {
+"cats": [
+"Category:The Great Banyan"
+],
 "coords": [
 [
 88.28666667,
@@ -46314,6 +46687,7 @@
 "image": "Acharya Jagadish Chandra Bose Indian Botanic Garden - Howrah 2011-01-08 9728.JPG",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q1405636"
 ],
@@ -46368,6 +46742,9 @@
 "wp": {}
 },
 "Q252182": {
+"cats": [
+"Category:El Árbol del Tule"
+],
 "coords": [
 [
 -96.636111,
@@ -46381,6 +46758,7 @@
 "osm": [
 "353469160"
 ],
+"sphere": "",
 "taxa": [
 "Q1429751"
 ],
@@ -46467,6 +46845,9 @@
 "wp": {}
 },
 "Q25436970": {
+"cats": [
+"Category:Poplar Patriarch"
+],
 "coords": [
 [
 24.35611,
@@ -46476,12 +46857,16 @@
 "heritage": [],
 "image": "Repekhiv Topolia-Patriarkh RB.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q25437026": {
+"cats": [
+"Category:Buk weeping form"
+],
 "coords": [
 [
 23.50556,
@@ -46491,12 +46876,16 @@
 "heritage": [],
 "image": "Плакучий бук у \"Берізки\".jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q25437037": {
+"cats": [
+"Category:Magnolia Group"
+],
 "coords": [
 [
 23.506225,
@@ -46506,12 +46895,16 @@
 "heritage": [],
 "image": "Один із екзотів на площі Ринок -магнолія (крайня праворуч в кам`яному квітнику).jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q25440698": {
+"cats": [
+"Category:Alder tree from an oak (Botanical Natural Monument)"
+],
 "coords": [
 [
 31.839979,
@@ -46521,12 +46914,16 @@
 "heritage": [],
 "image": "Vilha z dubom Cherk-318.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q25445611": {
+"cats": [
+"Category:Ginkgo (natural monument, Lviv Oblast)"
+],
 "coords": [
 [
 23.51083,
@@ -46537,6 +46934,7 @@
 "image": "Drohobych Ginkgo RB.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q43284"
 ],
@@ -46545,6 +46943,9 @@
 "wp": {}
 },
 "Q25445613": {
+"cats": [
+"Category:Group Tysiv"
+],
 "coords": [
 [
 23.50139,
@@ -46554,12 +46955,16 @@
 "heritage": [],
 "image": "Група тисів навколо пам`ятника Міцкевичу.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q25445616": {
+"cats": [
+"Category:Acetic Tree"
+],
 "coords": [
 [
 23.50389,
@@ -46569,12 +46974,16 @@
 "heritage": [],
 "image": "Оцтове дерево близ лікарні в Дрогобичі.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q25445617": {
+"cats": [
+"Category:Magnolia Chinese"
+],
 "coords": [
 [
 23.50389,
@@ -46584,12 +46993,16 @@
 "heritage": [],
 "image": "Магнолія китайська.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q25445664": {
+"cats": [
+"Category:Platan (Natural Monument)"
+],
 "coords": [
 [
 23.99556,
@@ -46599,6 +47012,7 @@
 "heritage": [],
 "image": "Платан на вул. Копистинського.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -46999,6 +47413,9 @@
 }
 },
 "Q25588674": {
+"cats": [
+"Category:Kannimara Teak"
+],
 "coords": [
 [
 76.7482386,
@@ -47009,6 +47426,7 @@
 "image": "The kanimara teak.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q156938"
 ],
@@ -47095,6 +47513,7 @@
 }
 },
 "Q25824102": {
+"cats": [],
 "coords": [
 [
 29.7742729,
@@ -47105,6 +47524,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -47191,12 +47611,16 @@
 "wp": {}
 },
 "Q259500": {
+"cats": [
+"Category:Samanea saman"
+],
 "coords": [],
 "heritage": [],
 "image": "\"+arya+\" Samanea saman ꦮꦶꦠ꧀ ꦧꦲꦸꦗꦤ꧀ pohon baujan 2019 01.jpg",
 "osm": [
 "12012068919"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -47338,10 +47762,14 @@
 "wp": {}
 },
 "Q26325": {
+"cats": [
+"Category:Juniperus communis"
+],
 "coords": [],
 "heritage": [],
 "image": "Juniperus communis fruits - Keila.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -47374,6 +47802,7 @@
 "wp": {}
 },
 "Q2654077": {
+"cats": [],
 "coords": [
 [
 4.821472,
@@ -47385,6 +47814,7 @@
 "mon": true,
 "mt": "nld/northbrabant/oosterhout/2519_deachterstraatendevrachelsestraat/4170",
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -111102,7 +111532,7 @@
 ]
 ],
 "heritage": [],
-"image": "Lípa Johany z Rožmitálu II.jpg",
+"image": "Lípa Johany z Rožmitálu.jpg",
 "mon": true,
 "osm": [],
 "sphere": "",
@@ -116928,31 +117358,41 @@
 "wp": {}
 },
 "Q28006561": {
+"cats": [
+"Category:Kažan-Haradok oaks"
+],
 "coords": [],
 "heritage": [],
 "image": "Кожан-Городок, Вековые дубы, Дуб-№1.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q28006566": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q28006572": {
+"cats": [
+"Category:Pažežynski Oak"
+],
 "coords": [],
 "heritage": [],
 "image": "Tsar-oak in Starae Ramatava, Brest Region, Belarus.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -116961,10 +117401,14 @@
 "wp": {}
 },
 "Q28006598": {
+"cats": [
+"Category:Juscijanaŭski Oak"
+],
 "coords": [],
 "heritage": [],
 "image": "Dub-volat, Juscijan.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -117086,6 +117530,7 @@
 "wp": {}
 },
 "Q28705428": {
+"cats": [],
 "coords": [
 [
 26.55222,
@@ -117095,12 +117540,14 @@
 "heritage": [],
 "image": "Угілецька тополя -аншлаг.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
 "wp": {}
 },
 "Q28705429": {
+"cats": [],
 "coords": [
 [
 26.57167,
@@ -117110,12 +117557,16 @@
 "heritage": [],
 "image": "Башинський дуб- аншлаг.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q28706503": {
+"cats": [
+"Category:Dub Veleten (Volodymyr)"
+],
 "coords": [
 [
 24.315416666,
@@ -117125,12 +117576,16 @@
 "heritage": [],
 "image": "Volodymyr Volynska-Dub-Veleten in 2022-1.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q28706980": {
+"cats": [
+"Category:Dub Burhundskyi (Berehovo)"
+],
 "coords": [
 [
 22.65166667,
@@ -117140,12 +117595,16 @@
 "heritage": [],
 "image": "21-102-5003 Береговo вул. Ліннера, 2.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q28707474": {
+"cats": [
+"Category:Dub chereshchatyi (m. Kherson, vul. Poltavska,89) natural monument"
+],
 "coords": [
 [
 32.56055556,
@@ -117155,6 +117614,7 @@
 "heritage": [],
 "image": "Дуб черешчатий 007.JPG",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -117196,6 +117656,9 @@
 }
 },
 "Q28922793": {
+"cats": [
+"Category:Wufu Linmen Sacred Tree"
+],
 "coords": [
 [
 120.786468,
@@ -117205,6 +117668,7 @@
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -117628,6 +118092,9 @@
 "wp": {}
 },
 "Q3007781": {
+"cats": [
+"Category:Curtain Fig Tree"
+],
 "coords": [
 [
 145.574,
@@ -117644,6 +118111,7 @@
 "image": "Ficus virens 239303864.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q2717818"
 ],
@@ -117707,12 +118175,16 @@
 }
 },
 "Q3071706": {
+"cats": [
+"Category:Ficus religiosa"
+],
 "coords": [],
 "heritage": [],
 "image": "Bodhi Baum (Ficus religiosa).jpg",
 "osm": [
 "2485949492"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -117873,6 +118345,9 @@
 "wp": {}
 },
 "Q30960537": {
+"cats": [
+"Category:Oak of Desna"
+],
 "coords": [
 [
 30.68597222,
@@ -117882,16 +118357,21 @@
 "heritage": [],
 "image": "Деснянський дуб DSC 0791.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q30963621": {
+"cats": [
+"Category:T.G. Shevchenko oak (0.2) Botanical Natural Monument"
+],
 "coords": [],
 "heritage": [],
 "image": "Дуб Т. Г. Шевченка1.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -119623,11 +120103,13 @@
 }
 },
 "Q31891224": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q163760"
 ],
@@ -119636,6 +120118,9 @@
 "wp": {}
 },
 "Q321437": {
+"cats": [
+"Category:Bodhi Tree"
+],
 "coords": [
 [
 84.991469444,
@@ -119646,6 +120131,7 @@
 "image": "Bodhgaya 3639641913 f4c5f73689 t.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q3071706"
 ],
@@ -119940,6 +120426,9 @@
 "wp": {}
 },
 "Q3528520": {
+"cats": [
+"Category:Linde van Sambeek"
+],
 "coords": [
 [
 5.96862,
@@ -119951,6 +120440,7 @@
 "mon": true,
 "mt": "nld/northbrabant/boxmeer/982_grotestraat/1753",
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q163760"
 ],
@@ -120088,6 +120578,9 @@
 }
 },
 "Q3664932": {
+"cats": [
+"Category:Centurion tree"
+],
 "coords": [
 [
 146.769,
@@ -120098,6 +120591,7 @@
 "image": "Centurion tree 99.82.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q1542486"
 ],
@@ -120805,6 +121299,9 @@
 "wp": {}
 },
 "Q4165176": {
+"cats": [
+"Category:Kam Tin Tree House"
+],
 "coords": [
 [
 114.060686,
@@ -120817,12 +121314,16 @@
 "osm": [
 "4561133837"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
 "wp": {}
 },
 "Q4169050": {
+"cats": [
+"Category:Maksym Zalizniak Oak Tree"
+],
 "coords": [
 [
 32.266944444,
@@ -120832,6 +121333,7 @@
 "heritage": [],
 "image": "1 100-літній Дуб Максима Залізняка.JPG",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -120866,6 +121368,9 @@
 "wp": {}
 },
 "Q41798581": {
+"cats": [
+"Category:Patriarca (tree)"
+],
 "coords": [
 [
 -47.596944444,
@@ -120878,6 +121383,7 @@
 "osm": [
 "3479054852"
 ],
+"sphere": "",
 "taxa": [
 "Q1941484"
 ],
@@ -121172,6 +121678,9 @@
 }
 },
 "Q4535952": {
+"cats": [
+"Category:Yablunia Koloniia"
+],
 "coords": [
 [
 33.35111111,
@@ -121181,6 +121690,7 @@
 "heritage": [],
 "image": "Яблуня-колонія, м.Кролевець, img5.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q104819"
 ],
@@ -121211,10 +121721,14 @@
 "wp": {}
 },
 "Q465570": {
+"cats": [
+"Category:Banyans"
+],
 "coords": [],
 "heritage": [],
 "image": "Banyan botanical c1800-1830.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -121290,6 +121804,9 @@
 }
 },
 "Q46994246": {
+"cats": [
+"Category:Vikovyi dub (Skole)"
+],
 "coords": [
 [
 23.49,
@@ -121299,6 +121816,7 @@
 "heritage": [],
 "image": "46-245-5029 Skole Oak RB 18.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -121538,6 +122056,9 @@
 }
 },
 "Q4762234": {
+"cats": [
+"Category:Angel Oak"
+],
 "coords": [
 [
 -80.0794,
@@ -121550,6 +122071,7 @@
 "osm": [
 "2218474054"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -121675,6 +122197,9 @@
 "wp": {}
 },
 "Q48790574": {
+"cats": [
+"Category:La Pochota"
+],
 "coords": [
 [
 -93.016667,
@@ -121689,6 +122214,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -121962,6 +122488,9 @@
 "wp": {}
 },
 "Q4943345": {
+"cats": [
+"Category:Boole Tree"
+],
 "coords": [
 [
 -118.949,
@@ -121974,6 +122503,7 @@
 "osm": [
 "5566642127"
 ],
+"sphere": "",
 "taxa": [
 "Q149851"
 ],
@@ -122033,6 +122563,9 @@
 }
 },
 "Q5003097": {
+"cats": [
+"Category:Sunderland Buttonball (tree)"
+],
 "coords": [
 [
 -72.5784,
@@ -122045,6 +122578,7 @@
 "osm": [
 "2296793854"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -122170,6 +122704,9 @@
 }
 },
 "Q50407806": {
+"cats": [
+"Category:Pedunculate oak (Sumy, Petropavlivska)"
+],
 "coords": [
 [
 34.78667,
@@ -122179,6 +122716,7 @@
 "heritage": [],
 "image": "Gaivoronska -59-101-5001-3.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q12004"
 ],
@@ -123936,6 +124474,9 @@
 "wp": {}
 },
 "Q50816975": {
+"cats": [
+"Category:Platan východný v Jelke"
+],
 "coords": [
 [
 17.521891666,
@@ -123948,6 +124489,7 @@
 "osm": [
 "451716969"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -125053,6 +125595,9 @@
 "wp": {}
 },
 "Q5151683": {
+"cats": [
+"Category:Comfort Maple"
+],
 "coords": [
 [
 -79.3453,
@@ -125069,6 +125614,7 @@
 "image": "Comfort Maple 01.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q214733"
 ],
@@ -125498,10 +126044,14 @@
 "wp": {}
 },
 "Q5225073": {
+"cats": [
+"Category:Erythrina falcata"
+],
 "coords": [],
 "heritage": [],
 "image": "Erythrina falcata.JPG",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -125742,6 +126292,9 @@
 "wp": {}
 },
 "Q5368989": {
+"cats": [
+"Category:Emancipation Oak"
+],
 "coords": [
 [
 -76.3304,
@@ -125760,6 +126313,7 @@
 "osm": [
 "2738825743"
 ],
+"sphere": "",
 "taxa": [
 "Q1758722"
 ],
@@ -125832,14 +126386,14 @@
 ],
 "heritage": [
 [
-"Árbol Singular de la Comunidad de Madrid",
-"Árbol Singular de la Comunidad de Madrid",
-"Q54823961"
-],
-[
 "bien de interés cultural",
 "bien de interés cultural",
 "Q23712"
+],
+[
+"Árbol Singular de la Comunidad de Madrid",
+"Árbol Singular de la Comunidad de Madrid",
+"Q54823961"
 ]
 ],
 "image": "Retiro Park - Ahuehuete.jpg",
@@ -125937,6 +126491,7 @@
 "wp": {}
 },
 "Q5504407": {
+"cats": [],
 "coords": [
 [
 -89.1361,
@@ -125949,6 +126504,7 @@
 "osm": [
 "9165056002"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -125974,6 +126530,7 @@
 }
 },
 "Q5532789": {
+"cats": [],
 "coords": [
 [
 -118.669395,
@@ -125986,6 +126543,7 @@
 "osm": [
 "5566642128"
 ],
+"sphere": "",
 "taxa": [
 "Q149851"
 ],
@@ -126087,6 +126645,9 @@
 }
 },
 "Q55608010": {
+"cats": [
+"Category:Dva vikovi duby (Truskavets)"
+],
 "coords": [
 [
 23.50802,
@@ -126096,12 +126657,16 @@
 "heritage": [],
 "image": "Два вікові дуби 1 DSC 0088.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
 "wp": {}
 },
 "Q55608014": {
+"cats": [
+"Category:Taxus baccata (Truskavets)"
+],
 "coords": [
 [
 23.50028,
@@ -126111,16 +126676,19 @@
 "heritage": [],
 "image": "Тис DSC 0470.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
 "wp": {}
 },
 "Q55608036": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "«Дуб свідок», ботанічна пам'ятка природи.JPG",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -131269,6 +131837,9 @@
 "wp": {}
 },
 "Q5609795": {
+"cats": [
+"Category:Grizzly Giant"
+],
 "coords": [
 [
 -119.601,
@@ -131282,6 +131853,7 @@
 "osm": [
 "3331427773"
 ],
+"sphere": "",
 "taxa": [
 "Q149851"
 ],
@@ -131376,6 +131948,9 @@
 }
 },
 "Q56303696": {
+"cats": [
+"Category:Gomero de la Recoleta"
+],
 "coords": [
 [
 -58.391156149,
@@ -131386,6 +131961,7 @@
 "image": "Rubber Tree in Recoleta.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q160576"
 ],
@@ -134141,7 +134717,7 @@
 ]
 ],
 "heritage": [],
-"image": "Königheim WSS vor Naturdenkmal 1 Linde Hohe Bild.jpg",
+"image": "Landappbw 324813 1824 Hohes Bild Hohes Bild, Königheim.jpg",
 "osm": [],
 "sphere": "",
 "taxa": [],
@@ -136766,6 +137342,9 @@
 "wp": {}
 },
 "Q58623066": {
+"cats": [
+"Category:Chortoriiskyi Dub"
+],
 "coords": [
 [
 31.3972534,
@@ -136776,6 +137355,7 @@
 "image": "Малинівка IMG 20170430 05.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -136821,6 +137401,9 @@
 }
 },
 "Q590039": {
+"cats": [
+"Category:Methuselah (Pinus longaeva tree)"
+],
 "coords": [
 [
 -118.177,
@@ -136833,6 +137416,7 @@
 "osm": [
 "5566419121"
 ],
+"sphere": "",
 "taxa": [
 "Q1116374"
 ],
@@ -136905,6 +137489,9 @@
 "wp": {}
 },
 "Q6022305": {
+"cats": [
+"Category:Ana Ardıç monumental tree"
+],
 "coords": [
 [
 34.561389,
@@ -136915,6 +137502,7 @@
 "image": "Ana Ardıç Fotoğrafı.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -136963,14 +137551,14 @@
 ],
 "heritage": [
 [
-"Tesoro nazionale",
-"National Treasure of Japan",
-"Q1139795"
-],
-[
 "monumento naturale",
 "natural monument",
 "Q23790"
+],
+[
+"Tesoro nazionale",
+"National Treasure of Japan",
+"Q1139795"
 ]
 ],
 "image": "Azusawake Jinja no Okusu -02.jpg",
@@ -137230,6 +137818,7 @@
 "wp": {}
 },
 "Q60720996": {
+"cats": [],
 "coords": [
 [
 21.623611111,
@@ -137242,6 +137831,7 @@
 "osm": [
 "3902316431"
 ],
+"sphere": "",
 "taxa": [
 "Q196332"
 ],
@@ -137302,16 +137892,21 @@
 "wp": {}
 },
 "Q60764207": {
+"cats": [
+"Category:El Sargento"
+],
 "coords": [
 [
 -99.180821628,
 19.419341032
 ]
 ],
+"end": "1969",
 "heritage": [],
 "image": "Ahuehuete \"El Sargento\" del Bosque de Chapultepec.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q1429751"
 ],
@@ -137415,6 +138010,7 @@
 "wp": {}
 },
 "Q61094330": {
+"cats": [],
 "coords": [],
 "heritage": [
 [
@@ -137425,12 +138021,16 @@
 ],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
 "wp": {}
 },
 "Q61117070": {
+"cats": [
+"Category:Dub Kotliarevskoho"
+],
 "coords": [
 [
 32.737777,
@@ -137446,6 +138046,7 @@
 ],
 "image": "Дуб Котляревського 2.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -137577,6 +138178,7 @@
 "wp": {}
 },
 "Q61376607": {
+"cats": [],
 "coords": [
 [
 30.339166666,
@@ -137587,6 +138189,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -137807,6 +138410,9 @@
 "wp": {}
 },
 "Q61951444": {
+"cats": [
+"Category:Stromy vo Vojke"
+],
 "coords": [
 [
 17.38086,
@@ -137816,15 +138422,19 @@
 "heritage": [],
 "image": "",
 "osm": [
-"451717139",
-"451717140"
+"451717140",
+"451717139"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
 "wp": {}
 },
 "Q61951457": {
+"cats": [
+"Category:Topoľ čierny v Topoľníkoch"
+],
 "coords": [
 [
 17.760564,
@@ -137836,6 +138446,7 @@
 "osm": [
 "451717153"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -137976,6 +138587,7 @@
 "wp": {}
 },
 "Q6315436": {
+"cats": [],
 "coords": [
 [
 -117.391,
@@ -137987,6 +138599,7 @@
 "osm": [
 "9047680444"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -138033,6 +138646,9 @@
 "wp": {}
 },
 "Q63324759": {
+"cats": [
+"Category:Tiecheng Stupa"
+],
 "coords": [
 [
 98.5841477,
@@ -138048,6 +138664,7 @@
 ],
 "image": "芒市树包塔 - 整体 - 2025-05-14 02.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -138251,6 +138868,7 @@
 "wp": {}
 },
 "Q65040815": {
+"cats": [],
 "coords": [
 [
 43.126944444,
@@ -138260,6 +138878,7 @@
 "heritage": [],
 "image": "",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -138288,11 +138907,13 @@
 "wp": {}
 },
 "Q65245667": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "Heinolan tsaarinpoppeli.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q17561950"
 ],
@@ -138450,6 +139071,7 @@
 "wp": {}
 },
 "Q65923775": {
+"cats": [],
 "coords": [
 [
 30.3218848,
@@ -138460,6 +139082,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -138468,6 +139091,7 @@
 "wp": {}
 },
 "Q65923777": {
+"cats": [],
 "coords": [
 [
 30.319898,
@@ -138478,6 +139102,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q165145"
 ],
@@ -138736,6 +139361,7 @@
 "wp": {}
 },
 "Q6703503": {
+"cats": [],
 "coords": [
 [
 -124.05277778,
@@ -138748,6 +139374,7 @@
 "osm": [
 "5313484384"
 ],
+"sphere": "",
 "taxa": [
 "Q150129"
 ],
@@ -138837,6 +139464,9 @@
 "wp": {}
 },
 "Q6818298": {
+"cats": [
+"Category:Mercer Oak"
+],
 "coords": [
 [
 -74.6746,
@@ -138849,6 +139479,7 @@
 "osm": [
 "300758956"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -139049,11 +139680,15 @@
 "wp": {}
 },
 "Q7194121": {
+"cats": [
+"Category:Pillalamari Banyan Tree"
+],
 "coords": [],
 "heritage": [],
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -139062,6 +139697,9 @@
 }
 },
 "Q7194941": {
+"cats": [
+"Category:Pinchot Sycamore"
+],
 "coords": [
 [
 -72.8065,
@@ -139073,6 +139711,7 @@
 "osm": [
 "1578642460"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -141917,6 +142556,7 @@
 }
 },
 "Q7385865": {
+"cats": [],
 "coords": [
 [
 18.25805556,
@@ -141927,6 +142567,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -141983,6 +142624,7 @@
 }
 },
 "Q7399338": {
+"cats": [],
 "coords": [
 [
 30.63312,
@@ -141995,6 +142637,7 @@
 "osm": [
 "6635516819"
 ],
+"sphere": "",
 "taxa": [
 "Q158742"
 ],
@@ -142005,6 +142648,10 @@
 }
 },
 "Q7420358": {
+"cats": [
+"Category:Santiago Surrender Tree, Santiago de Cuba",
+"Category:Santiago Surrender Tree"
+],
 "coords": [
 [
 -75.801185926,
@@ -142014,6 +142661,7 @@
 "heritage": [],
 "image": "Santiago - Peace Tree.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q284019"
 ],
@@ -142062,6 +142710,7 @@
 "wp": {}
 },
 "Q7457431": {
+"cats": [],
 "coords": [
 [
 -90.09875,
@@ -142074,6 +142723,7 @@
 "osm": [
 "10299299626"
 ],
+"sphere": "",
 "taxa": [
 "Q1758722"
 ],
@@ -142269,6 +142919,7 @@
 "wp": {}
 },
 "Q7596912": {
+"cats": [],
 "coords": [
 [
 -118.61878,
@@ -142281,6 +142932,7 @@
 "osm": [
 "5566642126"
 ],
+"sphere": "",
 "taxa": [
 "Q149851"
 ],
@@ -142372,6 +143024,9 @@
 "wp": {}
 },
 "Q7836941": {
+"cats": [
+"Category:Treaty Oak (Jacksonville)"
+],
 "coords": [
 [
 -81.6581,
@@ -142383,6 +143038,7 @@
 "osm": [
 "5637868194"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -142391,6 +143047,9 @@
 }
 },
 "Q7836942": {
+"cats": [
+"Category:Treaty Oak (Austin, Texas)"
+],
 "coords": [
 [
 -97.7555,
@@ -142402,6 +143061,7 @@
 "osm": [
 "5595232009"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": false,
@@ -142410,6 +143070,7 @@
 }
 },
 "Q7840184": {
+"cats": [],
 "coords": [
 [
 146.769,
@@ -142420,6 +143081,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -142601,12 +143263,16 @@
 }
 },
 "Q80235": {
+"cats": [
+"Category:Tamarindus indica"
+],
 "coords": [],
 "heritage": [],
 "image": "Tamarindus indica pods.JPG",
 "osm": [
 "2935021601"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -142998,10 +143664,12 @@
 "wp": {}
 },
 "Q85192266": {
+"cats": [],
 "coords": [],
 "heritage": [],
 "image": "Licania tomentosa (Fruits).jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": true,
 "tree": false,
@@ -143027,6 +143695,7 @@
 }
 },
 "Q85332326": {
+"cats": [],
 "coords": [
 [
 16.61132,
@@ -143037,6 +143706,7 @@
 "image": "Körmendi platán 1.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q161374"
 ],
@@ -143299,6 +143969,7 @@
 "wp": {}
 },
 "Q86918824": {
+"cats": [],
 "coords": [
 [
 15.484616882,
@@ -143316,6 +143987,7 @@
 "osm": [
 "11913937093"
 ],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -143685,6 +144357,9 @@
 "wp": {}
 },
 "Q911662": {
+"cats": [
+"Category:Cajueiro de Pirangi"
+],
 "coords": [
 [
 -35.12902,
@@ -143695,6 +144370,7 @@
 "image": "Maior cajueiro do mundo 3.jpg",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [
 "Q34007"
 ],
@@ -144116,6 +144792,7 @@
 "wp": {}
 },
 "Q939238": {
+"cats": [],
 "coords": [
 [
 30.96909,
@@ -144126,6 +144803,7 @@
 "image": "",
 "mon": true,
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,
@@ -144904,6 +145582,7 @@
 }
 },
 "Q97198201": {
+"cats": [],
 "coords": [
 [
 27.13404,
@@ -144913,6 +145592,7 @@
 "heritage": [],
 "image": "Дуб звичайний. Панорама.jpg",
 "osm": [],
+"sphere": "",
 "taxa": [],
 "taxon": false,
 "tree": true,

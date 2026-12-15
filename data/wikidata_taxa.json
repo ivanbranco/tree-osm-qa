@@ -17868,6 +17868,24 @@
 "taxon": true
 },
 "Q156938": {
+"alias": {
+"en": [
+"teak tree",
+"teak",
+"teaktree"
+],
+"fr": [
+"Teck"
+],
+"it": [
+"Legno Teak",
+"Teck",
+"Teak"
+],
+"ja": [
+"チーク材"
+]
+},
 "en": "Tectona grandis",
 "fr": "Tectona grandis",
 "it": "Tectona",
@@ -20705,7 +20723,7 @@
 "it": [],
 "ja": []
 },
-"en": "Catalpa speciosa",
+"en": "Northern catalpa",
 "fr": "Catalpa à feuilles cordées",
 "it": "Catalpa speciosa",
 "names": [
@@ -28669,6 +28687,14 @@
 "Q68947"
 ],
 "taxon": true
+},
+"Q2064154": {
+"en": "Cajueiro da Praia",
+"fr": "Cajueiro da Praia",
+"it": "Cajueiro da Praia",
+"names": [],
+"ranks": [],
+"taxon": false
 },
 "Q206425": {
 "alias": {
@@ -50692,8 +50718,8 @@
 "榎"
 ]
 },
-"en": "Celtis sinensis",
-"fr": "Celtis sinensis",
+"en": "Chinese hackberry",
+"fr": "Micocoulier de Chine",
 "it": "Celtis sinensis",
 "ja": "エノキ",
 "names": [
