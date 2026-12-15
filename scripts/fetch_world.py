@@ -719,6 +719,7 @@ def photo_counts(features):
                     cache["inat:" + x] = {"s": 0, "p": False, "d": d}
     except Exception as e:
         ft.warn(f"iNaturalist non risponde ({str(e)[:150]}): numero di foto dalla cache")
+    photo_seasons(features, trees, static, cats_of, cache, get, ids)
     PHOTO_CACHE.write_text(json.dumps(cache, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     # numero di foto e primo file della categoria
     for p in trees:
@@ -742,6 +743,102 @@ def photo_counts(features):
             if f1:
                 p["phf"] = f1
     print(f"numero di foto: {len(trees)} alberi con foto, {sum(p['phn'] for p in trees)} foto in tutto", flush=True)
+
+
+# Riga «Foto in <stagione>» della scheda Completezza (solo mappa dei monumentali): per ogni albero con foto fuori dai
+# tropici "pq0"…"pq3" = giorno di scatto più recente (AAAA-MM-GG) delle sue foto in ogni trimestre meteorologico
+# (0 dicembre–febbraio, 1 marzo–maggio, 2 giugno–agosto, 3 settembre–novembre: la pagina dà il nome della stagione
+# secondo l'emisfero); "pqt" = 1 per gli alberi tra i tropici (|lat| < TROPIC_LAT), dove le stagioni non si contano.
+# Contano solo le foto con il giorno di scatto: per i file di Commons DateTimeOriginal (photo_day, niente data di
+# caricamento), per iNaturalist il giorno dell'osservazione, per Panoramax e Fotoshi quello delle loro cache.
+# Foto: le stesse di phn (file dei tag e di Wikidata, file delle categorie, Panoramax, Fotoshi, iNaturalist).
+# Cache in PHOTO_CACHE: "dt:<file>" {"t": giorno o ""} per i file dei tag e di Wikidata (se url_status.json non ha già
+# il giorno), per sempre; nelle voci "cat:…" "t" = giorni di scatto dei file della categoria, senza doppioni, e "tn" =
+# numero di file quando sono stati letti: si rileggono quando "n" cambia. La prima volta sono circa 3.600 richieste:
+# al massimo SEASON_REQ_MAX per aggiornamento, le altre categorie al prossimo.
+SEASON_REQ_MAX = 1200
+SEASON_KEYS = ("pq0", "pq1", "pq2", "pq3")
+
+
+def season_slot(day):
+    """Trimestre meteorologico (0–3, vedi sopra) del giorno AAAA-MM-GG."""
+    return int(day[5:7]) % 12 // 3
+
+
+def photo_seasons(features, trees, static, cats_of, cache, get, ids):
+    """Scrive pq0…pq3 e pqt (vedi sopra) e aggiorna nella cache le date dei file e delle categorie."""
+    lat = {f["properties"]["id"]: f["geometry"]["coordinates"][1] for f in features}
+    for f in features:
+        if abs(f["geometry"]["coordinates"][1]) < ft.TROPIC_LAT:
+            f["properties"]["pqt"] = 1
+    trees = [p for p in trees if abs(lat[p["id"]]) >= ft.TROPIC_LAT]
+    known = lambda f: "t" in ft.URL_STATUS.get("geo:File:" + f, {})
+    budget = SEASON_REQ_MAX
+    try:
+        todo = sorted({f for p in trees for f in static[p["id"]][0] if not known(f) and "dt:" + f not in cache})
+        for batch in ft.title_batches(["File:" + f for f in todo]):
+            if budget <= 0:
+                break
+            budget -= 1
+            r = get(ft.COMMONS_API, {"action": "query", "prop": "imageinfo", "iiprop": "extmetadata",
+                                     "iiextmetadatafilter": "DateTimeOriginal", "uselang": "en", "titles": "|".join(batch),
+                                     "formatversion": 2})
+            q = r.get("query") or {}
+            back = {n["to"]: n["from"] for n in q.get("normalized", [])}
+            for pg in q.get("pages", []):
+                meta = ((pg.get("imageinfo") or [{}])[0].get("extmetadata") or {}).get("DateTimeOriginal") or {}
+                cache["dt:" + back.get(pg["title"], pg["title"])[5:]] = {"t": ft.photo_day(meta.get("value"))}
+            for f in batch:   # file che Commons non ha restituito
+                cache.setdefault("dt:" + f[5:], {"t": ""})
+        todo = sorted({c for p in trees for c in cats_of[p["id"]]
+                       if (v := cache.get("cat:" + c, {})).get("n") and v.get("tn") != v["n"]})
+        left = 0
+        for c in todo:
+            v = cache["cat:" + c]
+            if budget < -(-v["n"] // 50):
+                left += 1
+                continue
+            days, cont = set(), {}
+            while True:
+                budget -= 1
+                r = get(ft.COMMONS_API, {"action": "query", "generator": "categorymembers", "gcmtitle": c, "gcmtype": "file",
+                                         "gcmlimit": 50, "prop": "imageinfo", "iiprop": "extmetadata",
+                                         "iiextmetadatafilter": "DateTimeOriginal", "uselang": "en", "formatversion": 2, **cont})
+                for pg in (r.get("query") or {}).get("pages", []):
+                    meta = ((pg.get("imageinfo") or [{}])[0].get("extmetadata") or {}).get("DateTimeOriginal") or {}
+                    if d := ft.photo_day(meta.get("value")):
+                        days.add(d)
+                if not r.get("continue"):
+                    break
+                cont = r["continue"]
+            v["t"], v["tn"] = sorted(days), v["n"]
+        if left:
+            print(f"stagioni delle foto: {left} categorie di Commons rimandate al prossimo aggiornamento", flush=True)
+    except Exception as e:
+        ft.warn(f"Commons non risponde ({str(e)[:150]}): stagioni delle foto dalla cache")
+    n = 0
+    for p in trees:
+        files, other = static[p["id"]]
+        days = [ft.URL_STATUS["geo:File:" + f]["t"] if known(f) else cache.get("dt:" + f, {}).get("t", "") for f in files]
+        for c in cats_of[p["id"]]:
+            days += cache.get("cat:" + c, {}).get("t", [])
+        days += [ft.panoramax_day(x[2:]) for x in other if x.startswith("p:")]
+        if "fs" in other:
+            days.append(str((ft.FOTOSHI.get(ft.fotoshi_tag(p)[1]) or {}).get("c") or ""))
+        tag, obs = ids(p.get("ref:inaturalist.org")), ft.INAT.get("obs", {})
+        for i in dict.fromkeys(tag + ids(p.get("inat_x"))):
+            v = cache.get("inat:" + i) or {}
+            if v.get("s") and (i in tag or v.get("p")):
+                days.append(str(obs.get(i, {}).get("od") or ""))
+        best = {}
+        for d in days:
+            if re.fullmatch(r"\d{4}-\d\d-\d\d", d[:10]):
+                s = season_slot(d[:10])
+                best[s] = max(best.get(s, ""), d[:10])
+        for s, d in best.items():
+            p[SEASON_KEYS[s]] = d
+        n += bool(best)
+    print(f"stagioni delle foto: {n} alberi fuori dai tropici con foto datate, su {len(trees)} con foto", flush=True)
 
 
 def update_map(key, index):

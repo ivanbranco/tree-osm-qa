@@ -1132,6 +1132,11 @@ const I18N = {
       // voce «Specie o genere»: taxa nell'ordine delle parti della barra (verde species, giallo solo genus)
       taxa: ["specie", "solo genere", ""], taxTitle: ["", "Evidenzia sulla mappa gli alberi con il solo genere", ""],
       hlGenus: "Evidenziati: solo genere",
+      // voce «Foto in <stagione>» (mappa dei monumentali): seasons per trimestre meteorologico (dicembre–febbraio…)
+      // nell'emisfero nord; seasonParts nell'ordine delle parti della barra (verde, giallo)
+      seasons: ["inverno", "primavera", "estate", "autunno"], season: s => `Foto in ${s}`,
+      seasonParts: ["ultimi 5 anni", "più vecchie", ""], seasonTitle: ["", "Evidenzia sulla mappa gli alberi con foto di questa stagione solo di più di 5 anni fa", ""],
+      hlSeason: s => `Evidenziati: senza foto in ${s}`, hlSeasonOld: s => `Evidenziati: foto in ${s} di più di 5 anni fa`,
       photoOn: host => `Foto su ${host}`,
       masafTitle: "Elenco MASAF già su OSM", italy: "Italia", regions: "Per regione",
       masafRowTitle: "Evidenzia sulla mappa gli alberi dell'elenco MASAF non ancora su OSM",
@@ -1153,7 +1158,8 @@ const I18N = {
         height: k => `${k("height")}: in metri, dal suolo al punto più alto della chioma (es. height=12). Si misura con un ipsometro, un clinometro o un telemetro laser.`,
         circumference: k => `${k("circumference")}: circonferenza del tronco in metri, misurata a 1,30 m da terra con un metro a nastro (es. circumference=2.4). Conta anche un albero con ${k("diameter")}.`,
         diameter_crown: k => `${k("diameter_crown")}: diametro della chioma in metri (es. diameter_crown=8). Si misura a terra, da un bordo all'altro della chioma passando per il tronco.`,
-        photo: k => `Una foto dell'albero: ${k("wikimedia_commons")} (File:… o Category:…), ${k("panoramax")}, fotoshi:photo=* (o image:fotoshi=* o fotoshi=*) o ${k("image")}. Conta anche la foto (P18) dell'elemento Wikidata di ${k("wikidata")}, e una foto di iNaturalist di un'osservazione in ref:inaturalist.org=* o collegata all'albero su iNaturalist. I colori della barra dicono la licenza della foto migliore dell'albero: verde una licenza aperta (Commons, Panoramax, Fotoshi, iNaturalist con CC0, CC BY o CC BY-SA), giallo una licenza sconosciuta (${k("image")} con l'indirizzo di un altro sito), arancione una licenza non aperta (iNaturalist con CC BY-NC o simili). La scheda e la galleria mostrano solo le foto con licenza aperta. Toccando la parte gialla o arancione, o la voce sotto la barra, si evidenziano quegli alberi.` } },
+        photo: k => `Una foto dell'albero: ${k("wikimedia_commons")} (File:… o Category:…), ${k("panoramax")}, fotoshi:photo=* (o image:fotoshi=* o fotoshi=*) o ${k("image")}. Conta anche la foto (P18) dell'elemento Wikidata di ${k("wikidata")}, e una foto di iNaturalist di un'osservazione in ref:inaturalist.org=* o collegata all'albero su iNaturalist. I colori della barra dicono la licenza della foto migliore dell'albero: verde una licenza aperta (Commons, Panoramax, Fotoshi, iNaturalist con CC0, CC BY o CC BY-SA), giallo una licenza sconosciuta (${k("image")} con l'indirizzo di un altro sito), arancione una licenza non aperta (iNaturalist con CC BY-NC o simili). La scheda e la galleria mostrano solo le foto con licenza aperta. Toccando la parte gialla o arancione, o la voce sotto la barra, si evidenziano quegli alberi.`,
+        season: () => `Alberi con almeno una foto scattata nella stagione in corso, di qualsiasi anno: le stesse foto della voce «Foto» (anche i file delle categorie di Commons), ma solo quelle con il giorno di scatto (la data di scatto dei file di Commons, non quella di caricamento; il giorno dell'osservazione per iNaturalist). Le stagioni sono quelle meteorologiche (inverno da dicembre a febbraio…), spostate di sei mesi a sud dell'equatore; il nome nella riga è quello dell'emisfero del centro della mappa. Non contano gli alberi tra i tropici, dove le stagioni non si distinguono così. I colori della barra: verde una foto degli ultimi 5 anni, giallo solo foto più vecchie. Toccando la parte gialla, o «più vecchie» sotto la barra, si evidenziano quegli alberi. Le date si aggiornano con la mappa dei monumentali.` } },
     // scheda Alberi da record (issue #15). how: come si calcola ogni primato (al passaggio del mouse sul nome)
     rec: "Alberi da record",
     rc: { names: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", elevation: "Quota più alta", isolated: "Più isolato" },
@@ -2121,6 +2127,9 @@ const I18N = {
       hlLic: ["", "Highlighted: photos of unknown licence", "Highlighted: photos of non-open licence"],
       taxa: ["species", "genus only", ""], taxTitle: ["", "Highlight on the map the trees with only the genus", ""],
       hlGenus: "Highlighted: genus only",
+      seasons: ["winter", "spring", "summer", "autumn"], season: s => `Photo in ${s}`,
+      seasonParts: ["last 5 years", "older", ""], seasonTitle: ["", "Highlight on the map the trees with photos of this season only from more than 5 years ago", ""],
+      hlSeason: s => `Highlighted: no photo in ${s}`, hlSeasonOld: s => `Highlighted: photos in ${s} from more than 5 years ago`,
       photoOn: host => `Photo on ${host}`,
       masafTitle: "MASAF list already on OSM", italy: "Italy", regions: "By region",
       masafRowTitle: "Highlight on the map the trees of the MASAF list not yet on OSM",
@@ -2141,7 +2150,8 @@ const I18N = {
         height: k => `${k("height")}: in metres, from the ground to the highest point of the crown (e.g. height=12). It is measured with a hypsometer, a clinometer or a laser rangefinder.`,
         circumference: k => `${k("circumference")}: trunk circumference in metres, measured 1.30 m above the ground with a tape measure (e.g. circumference=2.4). A tree with ${k("diameter")} counts too.`,
         diameter_crown: k => `${k("diameter_crown")}: crown diameter in metres (e.g. diameter_crown=8). It is measured on the ground, from one edge of the crown to the other through the trunk.`,
-        photo: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, fotoshi:photo=* (or image:fotoshi=* or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist. The colours of the bar tell the licence of the tree's best photo: green an open licence (Commons, Panoramax, Fotoshi, iNaturalist with CC0, CC BY or CC BY-SA), yellow an unknown licence (${k("image")} with the address of another site), orange a non-open licence (iNaturalist with CC BY-NC or similar). The tree card and the gallery show only photos with an open licence. Tapping the yellow or orange part, or its entry below the bar, highlights those trees.` } },
+        photo: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, fotoshi:photo=* (or image:fotoshi=* or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist. The colours of the bar tell the licence of the tree's best photo: green an open licence (Commons, Panoramax, Fotoshi, iNaturalist with CC0, CC BY or CC BY-SA), yellow an unknown licence (${k("image")} with the address of another site), orange a non-open licence (iNaturalist with CC BY-NC or similar). The tree card and the gallery show only photos with an open licence. Tapping the yellow or orange part, or its entry below the bar, highlights those trees.`,
+        season: () => `Trees with at least one photo taken in the current season, of any year: the same photos as the «Photo» row (Commons category files included), but only those with the day they were taken (the date taken of Commons files, not the upload date; the observation day for iNaturalist). Seasons are the meteorological ones (winter from December to February…), shifted by six months south of the equator; the name in the row is the one of the hemisphere of the map centre. Trees between the tropics do not count, as seasons are not told apart that way there. The colours of the bar: green a photo from the last 5 years, yellow only older photos. Tapping the yellow part, or «older» below the bar, highlights those trees. Dates are updated with the monumental trees map.` } },
     rec: "Record trees",
     rc: { names: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", elevation: "Highest elevation", isolated: "Most isolated" },
       how: { height: "The highest value of height=*.",
@@ -5224,7 +5234,18 @@ map.on("load", async () => {
     // access=* dell'albero o, se manca, quello dell'area che lo contiene (ar_v), come la riga «Accesso» della scheda
     access: { has: p => accValue(p) !== "", miss: ["==", ACC_E, ""], hlText: L.cp.hlAccess },
   };
-  for (const k in COMP) COMP[k].label = k === "photo" ? L.cp.photo : k === "sex" ? L.cp.sex : k === "species" ? L.cp.taxon : L.rows[k];
+  // Voce «Foto in <stagione>» (solo mappa dei monumentali): pq0…pq3 = giorno di scatto più recente delle foto
+  // dell'albero in ogni trimestre meteorologico (0 dicembre–febbraio…), pqt = albero tra i tropici (photo_seasons di
+  // fetch_world.py). SEASON_Q = trimestre di oggi; verde una foto da SEASON_CUT (5 anni fa) in poi, giallo più vecchia.
+  // Il nome della stagione (seasonName) è quello dell'emisfero del centro della mappa
+  const SEASON_Q = Math.floor((new Date().getMonth() + 1) % 12 / 3);
+  const SEASON_K = "pq" + SEASON_Q;
+  const SEASON_CUT = (d => (d.setFullYear(d.getFullYear() - 5), d.toISOString().slice(0, 10)))(new Date());
+  const seasonName = () => L.cp.seasons[map.getCenter().lat < 0 ? (SEASON_Q + 2) % 4 : SEASON_Q];
+  if (WORLD) COMP.season = { has: hasTag(SEASON_K), among: p => !p.pqt, miss: ["all", noTag("pqt"), noTag(SEASON_K)],
+    hlText: L.cp.hlSeason(seasonName()) };
+  for (const k in COMP) COMP[k].label = k === "photo" ? L.cp.photo : k === "sex" ? L.cp.sex : k === "species" ? L.cp.taxon
+    : k === "season" ? L.cp.season(seasonName()) : L.rows[k];
   // evidenziazione «più di 10 anni» delle voci di AGE_KEYS (hl = "old:" + chiave, issue #94): alberi con il dato e la
   // sua data (measDate, issue #99) prima di AGE_CUT[1], con le regole di before; per la circonferenza, senza
   // circumference conta diameter (trunkKey)
@@ -5241,14 +5262,18 @@ map.on("load", async () => {
   ACC_HL.forEach((miss, i) => { OLD_HL["acc" + i] = { label: COMP.access.label, miss, hlText: L.cp.hlAcc[i] }; });
   // evidenziazione degli alberi con il solo genere (parte gialla della voce «Specie o genere»)
   OLD_HL.genusOnly = { label: COMP.species.label, miss: ["all", noTag("species"), ["!", noTag("genus")]], hlText: L.cp.hlGenus };
+  // evidenziazione degli alberi con foto della stagione solo di più di 5 anni fa (parte gialla di «Foto in <stagione>»)
+  if (WORLD) OLD_HL.seasonOld = { label: COMP.season.label, miss: ["all", hasT(SEASON_K), ["<", ["to-string", ["get", SEASON_K]], SEASON_CUT]],
+    hlText: L.cp.hlSeasonOld(seasonName()) };
   // barre divise in tre (split di compRow): nomi delle parti, chiavi di evidenziazione e suggerimenti di giallo e arancione
   const SPLIT = k => k === "photo" ? { names: L.cp.lics, hl: [null, "lic1", "lic0"], titles: L.cp.licTitle }
     : k === "access" ? { names: L.cp.accs, hl: ["acc0", "acc1", "acc2"], titles: L.cp.accTitle }
     : k === "species" ? { names: L.cp.taxa, hl: [null, "genusOnly", null], titles: L.cp.taxTitle }
+    : k === "season" ? { names: L.cp.seasonParts, hl: [null, "seasonOld", null], titles: L.cp.seasonTitle }
     : { names: L.cp.ages, hl: [null, null, "old:" + k], titles: ["", "", L.cp.oldTitle] };
   // gruppi di voci: nel tool QA i dati di base e, a parte, misure e foto; nella mappa dei monumentali le voci
   // facoltative sono il diametro della chioma e l'accesso. In fondo, in entrambe, le piante dioiche (gruppo nascosto se non ce ne sono)
-  const COMP_GROUPS = (WORLD ? [[L.cp.inView, "", ["species", "height", "circumference", "photo"]], [L.cp.optional, "", ["diameter_crown", "access"]]]
+  const COMP_GROUPS = (WORLD ? [[L.cp.inView, "", ["species", "height", "circumference", "photo", "season"]], [L.cp.optional, "", ["diameter_crown", "access"]]]
     : [[L.cp.basic, L.cp.basicSub, ["species", "leaf_type", "leaf_cycle"]], [L.cp.extra, L.cp.extraSub, ["height", "circumference", "diameter_crown", "photo"]]])
     .concat([[L.cp.dio, "", ["sex"]]]);
   const COMP_KEYS = COMP_GROUPS.flatMap(g => g[2]);
@@ -5394,8 +5419,8 @@ map.on("load", async () => {
       const h = el("h4", "", title);
       if (sub) h.append(" ", el("small", "", "· " + sub));
       compRows.append(h, ...keys.map(k => { COMP[k].head = h; const age = !WORLD && AGE_KEYS.includes(k);
-        return COMP[k].row = compRow(k, COMP[k].label, L.cp.tips[k](wikiKey, dioList, dioSp) + (k === "photo" || k === "access" ? "" : " " + esc(L.cp.measured))
-          + (age ? " " + esc(L.cp.ageTip(k)) : ""), L.cp.rowTitle, false, age || ["photo", "access", "species"].includes(k) ? SPLIT(k) : null); }));
+        return COMP[k].row = compRow(k, COMP[k].label, L.cp.tips[k](wikiKey, dioList, dioSp) + (["photo", "access", "season"].includes(k) ? "" : " " + esc(L.cp.measured))
+          + (age ? " " + esc(L.cp.ageTip(k)) : ""), L.cp.rowTitle, false, age || ["photo", "access", "species", "season"].includes(k) ? SPLIT(k) : null); }));
     }
     compEl.append(compMsg, compRows, compNote);
     applyHl();
@@ -5411,7 +5436,7 @@ map.on("load", async () => {
     // ag: età del dato (measDate: check_date:<misura> o l'ultima modifica) degli alberi che lo hanno, per le voci di
     // AGE_KEYS (setCompRow); per la circonferenza, senza circumference quella di diameter. Per la foto la licenza
     // (photoLic: 2 aperta, 1 sconosciuta, 0 non aperta)
-    const ag = { ...(WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]))), photo: [0, 0, 0, 0], access: [0, 0, 0, 0], species: [0, 0, 0, 0] };
+    const ag = { ...(WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]))), photo: [0, 0, 0, 0], access: [0, 0, 0, 0], species: [0, 0, 0, 0], season: [0, 0, 0, 0] };
     let tot = 0;
     eachInView(p => { tot++;
       for (const k of COMP_KEYS) { const c = COMP[k]; if (c.among && !c.among(p)) continue; den[k]++;
@@ -5421,6 +5446,7 @@ map.on("load", async () => {
         if (k === "photo") { a[3]++; a[2 - photoLic(p)]++; }
         else if (k === "access") { a[3]++; a[accClass(accValue(p))]++; }
         else if (k === "species") { a[3]++; a[hasTag("species")(p) ? 0 : 1]++; }   // verde species, giallo solo genus
+        else if (k === "season") { a[3]++; a[String(p[SEASON_K]) >= SEASON_CUT ? 0 : 1]++; }   // verde ultimi 5 anni
         else if (a) { const t = measDate(p, k === "circumference" ? trunkKey(p) : k);
           if (t) a[3]++; a[!before(t, AGE_CUT[0]) ? 0 : !before(t, AGE_CUT[1]) ? 1 : 2]++; } } });
     // stati vuoti: nessuna regione, dati ancora in arrivo (del file della regione c'è solo la parte ridotta, o la
@@ -5431,6 +5457,18 @@ map.on("load", async () => {
     compNote.textContent = note; compNote.hidden = !note;
     if (!msg) {
       for (const k of COMP_KEYS) { COMP[k].row.hidden = !den[k]; setCompRow(COMP[k].row, cnt[k], den[k], ag[k]); }
+      if (COMP.season) {
+        // dati scritti prima delle stagioni (nessun albero con pqt): riga nascosta. Il nome della stagione segue
+        // l'emisfero del centro della mappa
+        COMP.season.row.hidden ||= !ALL.some(f => f.properties.pqt);
+        const s = seasonName(), label = L.cp.season(s);
+        if (label !== COMP.season.label) {
+          COMP.season.label = OLD_HL.seasonOld.label = label;
+          COMP.season.hlText = L.cp.hlSeason(s); OLD_HL.seasonOld.hlText = L.cp.hlSeasonOld(s);
+          COMP.season.row.querySelector(".lb b").textContent = label;
+          if (hl === "season" || hl === "seasonOld") applyHl();
+        }
+      }
       // un gruppo senza righe visibili (piante dioiche assenti dalla vista) non mostra neanche il titolo
       for (const [, , keys] of COMP_GROUPS) COMP[keys[0]].head.hidden = keys.every(k => !den[k]);
     }
