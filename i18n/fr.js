@@ -830,7 +830,7 @@ window.DENDROSM_I18N = {
     // ---- Added in English on 2026-12-01 by scripts/i18n_missing.py: replace the English text with the translation ----
     "notOnOsmGroup": "Arbres non répertoriés sur OSM",
     "fotoshiIssues": "Photographié sur Fotoshi",
-    "countFotoshi": n => `Arbres Fotoshi non visibles sur OSM : ${n}`,
+    "countFotoshi": n => `Arbres Fotoshi absents d'OSM dans la vue : ${n}`,
     "fsTitle": "Arbre photographié sur Fotoshi",
     "fsNote": "D'après Fotoshi, aucun arbre n'est répertorié sur OpenStreetMap à proximité de ce point. Veuillez vérifier l'emplacement et les arbres environnants avant de l'ajouter.",
     "fsReview": "Examiner et ajouter à OSM",
@@ -838,7 +838,7 @@ window.DENDROSM_I18N = {
     "issueOpts/access_conflict": "accès différent de celui de la zone",
     "rows/access": "Accès",
     "access/yes": "public",
-    "access/permissive": "ouvert avec la permission du propriétairen",
+    "access/permissive": "ouvert avec la permission du propriétaire",
     "access/public": "public",
     "access/designated": "ouvert",
     "access/private": "privé",
@@ -861,14 +861,14 @@ window.DENDROSM_I18N = {
     "access/forestry": "véhicules forestiers uniquement",
     "accessArea": el => `selon la zone ${el}`,
     "accessAreaTip": (kv, el) => `${kv} sur la zone ${el}, qui contient l'arbre (l'arbre n'a pas de tag access=*)`,
-    "why/access_value": "Comparé à l'usage de access=* sur les noeuds sur Taginfo : les valeurs sont utilisées au maximum 10 fois, valeurs au format invalide et valeurs contenant des espaces autour de \";\" qui sépare plusieurs valeurs.",
-    "why/access_conflict": "L'arbre a un access=* ouvert à tous. (yes, permissive, public, designated) et la zone qui le contient est fermée (private, no), ou l'inverse. Pour la zone foot=* compte si présent, sinon access=*; avec plusieurs zones, la plus petite. Les routes, les bâtiments et les parkings ne sont pas pris en compte. La comparaison avec les zones OSM est calculée séparément et peut avoir quelques semaines de retard.",
+    "why/access_value": "Comparé à l'usage de access=* sur les nœuds sur Taginfo : sont signalées les valeurs utilisées au maximum 10 fois, les valeurs au format invalide et les valeurs contenant des espaces autour du \";\" qui sépare plusieurs valeurs.",
+    "why/access_conflict": "L'arbre a un access=* ouvert à tous (yes, permissive, public, designated) et la zone qui le contient un access=* fermé (private, no), ou l'inverse. Pour la zone, foot=* compte s'il est présent, sinon access=* ; avec plusieurs zones, la plus petite. Les routes, les bâtiments et les parkings ne sont pas pris en compte. La comparaison avec les zones OSM est calculée séparément et peut avoir quelques semaines de retard.",
     "issue/genus_sp": (g, s, has) => `genus=${g} est le nom d'une espèce, pas d'un genre : ${has ? "l'espèce est renseignée, le genre pourrait être supprimé." : `utiliser species=${s} plutôt que genus`}`,
-    "issue/acc_format": v => `access=${v}: format invalide`,
-    "issue/acc_space": v => `access: espace avant ou après "${v}" (les valeurs multiples sont séparées par ";" sans espace)`,
-    "issue/acc_rare": (v, n) => n == 0 ? `access=${v} non trouvé sur Taginfo` : n == 1 ? `access=${v} utilisé une seule fois dans OSM`
+    "issue/acc_format": v => `access=${v} : format invalide`,
+    "issue/acc_space": v => `access : espace avant ou après "${v}" (les valeurs multiples sont séparées par ";" sans espace)`,
+    "issue/acc_rare": (v, n) => n == 0 ? `access=${v} non trouvé sur Taginfo` : n == 1 ? `access=${v} utilisé une seule fois sur OSM`
         : `access=${v} utilisé seulement ${n} fois sur OSM`,
-    "issue/access_conflict": (v, el, kv) => `access=${v}, mais la zone contenant l'arbre (${el}) est ${kv}`,
+    "issue/access_conflict": (v, el, kv) => `access=${v}, mais la zone contenant l'arbre (${el}) a ${kv}`,
 
     // ---- Added in English on 2026-12-02 by scripts/i18n_missing.py: replace the English text with the translation ----
     "hint/inatAccess": (os, k, f) => `Sur iNaturalist ${k > 1 ? `observations ${os} donnent` : `observation ${os} donne`} un lieu privé (${f.map(([a, b]) => `“${a}: ${b}”`).join(", ")}); sur OSM l'accès est manquant, sur l'arbre et sur la zone autour de celui-ci.`,
@@ -1225,8 +1225,8 @@ window.DENDROSM_I18N = {
     "panelUnfold": "Développer le panneau",
 
     // ---- Added in English on 2026-12-14 by scripts/i18n_missing.py: replace the English text with the translation ----
-    "legGShape": "Forme de couronne",
-    "legGColor": "Couleur de la couronne",
+    "legGShape": "Forme du houppier",
+    "legGColor": "Couleur du houppier",
     "legGEdge": "Contour",
     "legGTrunk": "Tronc",
     "legGOther": "Autre",
@@ -1240,11 +1240,11 @@ window.DENDROSM_I18N = {
     "copiedTags": "Tags copiés",
     "copyTagsRemove": k => `Retirer à la main : ${k}`,
     "cp/seasons": ["hiver", "printemps", "été", "automne"],
-    "cp/season": s => `Photos en ${s}`,
-    "cp/seasonParts": ["ces 5 dernières années", "plus ancien", ""],
-    "cp/seasonTitle": ["", "Sur la carte, met en évidence les arbres dont les photos datent de cette saison et remontent à plus de 5 ans.", ""],
-    "cp/hlSeason": s => `Surligné: pas de photos en ${s}`,
-    "cp/hlSeasonOld": s => `Surligné: photos en ${s} de plus de 5 ans`,
-    "cp/tips/season": () => `Arbres ayant au moins une photo prise durant la saison actuelle, quelle que soit l'année : il s'agit des mêmes photos que celles de la ligne « Photo » (fichiers de la catégorie Commons inclus), mais uniquement celles dont la date de prise de vue est indiquée (date de prise de vue pour les fichiers Commons, et non date de chargement ; jour d'observation pour iNaturalist). Les saisons correspondent aux saisons météorologiques (hiver de décembre à février…), décalées de six mois au sud de l'équateur ; le nom dans la ligne est celui de l'hémisphère du centre de la carte. Les arbres situés entre les tropiques ne sont pas comptabilisés, car les saisons n'y sont pas différenciées de cette manière. Les couleurs de la barre sont les suivantes : vert pour les photos des 5 dernières années, jaune pour les photos plus anciennes. Appuyer sur la partie jaune, ou sur « Plus anciennes » sous la barre, met ces arbres en surbrillance. Les dates sont mises à jour avec la carte des arbres remarquables.`,
-    "hint/panoAnnot": (links, n, id) => `Sur Panoramax ${n > 1 ? `${n} photos ont` : "une photo a"} un lien à cet arbre (${links}), mais le nœud n'a pas de panoramax=*: panoramax=${id} pourrait être ajouté`,
+    "cp/season": s => `Photos ${s === "printemps" ? "au" : "en"} ${s}`,
+    "cp/seasonParts": ["ces 5 dernières années", "plus anciennes", ""],
+    "cp/seasonTitle": ["", "Met en évidence sur la carte les arbres dont les photos de cette saison ont toutes plus de 5 ans", ""],
+    "cp/hlSeason": s => `En évidence : pas de photos ${s === "printemps" ? "au" : "en"} ${s}`,
+    "cp/hlSeasonOld": s => `En évidence : photos ${s === "printemps" ? "au" : "en"} ${s} de plus de 5 ans`,
+    "cp/tips/season": () => `Arbres ayant au moins une photo prise durant la saison actuelle, quelle que soit l'année : il s'agit des mêmes photos que celles de la ligne « Photo » (fichiers de la catégorie Commons inclus), mais uniquement celles dont la date de prise de vue est indiquée (date de prise de vue pour les fichiers Commons, et non date de chargement ; jour d'observation pour iNaturalist). Les saisons correspondent aux saisons météorologiques (hiver de décembre à février…), décalées de six mois au sud de l'équateur ; le nom dans la ligne est celui de l'hémisphère du centre de la carte. Les arbres situés entre les tropiques ne sont pas comptabilisés, car les saisons n'y sont pas différenciées de cette manière. Les couleurs de la barre sont les suivantes : vert pour les photos des 5 dernières années, jaune si toutes les photos sont plus anciennes. Appuyer sur la partie jaune, ou sur « plus anciennes » sous la barre, met ces arbres en évidence. Les dates sont mises à jour avec la carte des arbres monumentaux.`,
+    "hint/panoAnnot": (links, n, id) => `Sur Panoramax ${n > 1 ? `${n} photos ont` : "une photo a"} un cadre lié à cet arbre (${links}), mais le nœud n'a pas de panoramax=* : panoramax=${id} pourrait être ajouté`,
 };
