@@ -37,7 +37,7 @@
    "url": "https://panoramax.grabier.fr"
   },
   "hillview": {
-   "err": "404 Client Error: Not Found for url: https://p1.geovisio.hillview.cz/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=-180.000000%2C-90.000000%2C180.000000%2C90.000000",
+   "err": "404 Client Error: Not Found for url: https://p1.geovisio.hillview.cz/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=-2.100000%2C48.100000%2C1.900000%2C50.100000",
    "first": "",
    "url": "https://p1.geovisio.hillview.cz"
   },
@@ -150,7 +150,7 @@
    "url": "https://pano.locus.sbs"
   },
   "seespider": {
-   "err": "",
+   "err": "403 Client Error: Forbidden for url: https://seespider.net/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=-2.100000%2C48.100000%2C1.900000%2C50.100000",
    "first": "",
    "ok": "2026-12-16",
    "url": "https://seespider.net"
@@ -162,7 +162,7 @@
    "url": "https://panoramax.serenedeluge.se"
   },
   "ulm": {
-   "err": "HTTPSConnectionPool(host='panoramax-ulm.jjbaur.de', port=443): Max retries exceeded with url: /api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=-180.000000%2C-90.000000%2C180.000000%",
+   "err": "HTTPSConnectionPool(host='panoramax-ulm.jjbaur.de', port=443): Max retries exceeded with url: /api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=-2.100000%2C48.100000%2C1.900000%2C50.",
    "first": "",
    "url": "https://panoramax-ulm.jjbaur.de"
   },
