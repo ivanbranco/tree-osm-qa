@@ -828,87 +828,47 @@ window.DENDROSM_I18N = {
     "issue/inat_sex": (obs, v, sex) => `Observation iNaturalist ${obs} : annotation « Sexe : ${v} » ; sur OSM sex=${sex}`,
 
     // ---- Added in English on 2026-12-01 by scripts/i18n_missing.py: replace the English text with the translation ----
-    // TODO translate
-    "notOnOsmGroup": "Trees not on OSM",
-    // TODO translate
-    "fotoshiIssues": "Photographed on Fotoshi",
-    // TODO translate
-    "countFotoshi": n => `Fotoshi trees not on OSM in view: ${n}`,
-    // TODO translate
-    "fsTitle": "Tree photographed on Fotoshi",
-    // TODO translate
-    "fsNote": "According to Fotoshi, there is no tree on OpenStreetMap near this point. Check the location and the nearby trees before adding it.",
-    // TODO translate
-    "fsReview": "Review and add to OSM",
-    // TODO translate
-    "issueOpts/access_value": "Rare or invalid access",
-    // TODO translate
-    "issueOpts/access_conflict": "access different from the area's",
-    // TODO translate
-    "rows/access": "Access",
-    // TODO translate
+    "notOnOsmGroup": "Arbres non répertoriés sur OSM",
+    "fotoshiIssues": "Photographié sur Fotoshi",
+    "countFotoshi": n => `Arbres Fotoshi non visibles sur OSM : ${n}`,
+    "fsTitle": "Arbre photographié sur Fotoshi",
+    "fsNote": "D'après Fotoshi, aucun arbre n'est répertorié sur OpenStreetMap à proximité de ce point. Veuillez vérifier l'emplacement et les arbres environnants avant de l'ajouter.",
+    "fsReview": "Examiner et ajouter à OSM",
+    "issueOpts/access_value": "Accès rare ou invalide",
+    "issueOpts/access_conflict": "accès différent de celui de la zone",
+    "rows/access": "Accès",
     "access/yes": "public",
-    // TODO translate
-    "access/permissive": "open with the owner's permission",
-    // TODO translate
+    "access/permissive": "ouvert avec la permission du propriétairen",
     "access/public": "public",
-    // TODO translate
-    "access/designated": "open",
-    // TODO translate
-    "access/private": "private",
-    // TODO translate
-    "access/no": "forbidden",
-    // TODO translate
-    "access/customers": "customers only",
-    // TODO translate
-    "access/permit": "with a permit",
-    // TODO translate
-    "access/destination": "destination only",
-    // TODO translate
-    "access/delivery": "deliveries only",
-    // TODO translate
-    "access/residents": "residents only",
-    // TODO translate
-    "access/members": "members only",
-    // TODO translate
-    "access/employees": "employees only",
-    // TODO translate
-    "access/students": "students only",
-    // TODO translate
-    "access/children": "children only",
-    // TODO translate
-    "access/visitors": "visitors only",
-    // TODO translate
-    "access/guests": "guests only",
-    // TODO translate
-    "access/military": "military",
-    // TODO translate
-    "access/restricted": "restricted",
-    // TODO translate
-    "access/discouraged": "discouraged",
-    // TODO translate
-    "access/agricultural": "agricultural vehicles only",
-    // TODO translate
-    "access/forestry": "forestry vehicles only",
-    // TODO translate
-    "accessArea": el => `from area ${el}`,
-    // TODO translate
-    "accessAreaTip": (kv, el) => `${kv} on area ${el}, which contains the tree (the tree has no access=*)`,
-    // TODO translate
-    "why/access_value": "Compared with the usage of access=* on nodes on Taginfo: reported are values used at most 10 times, values with an invalid format and values with spaces around the \";\" that separates multiple values.",
-    // TODO translate
-    "why/access_conflict": "The tree has an access=* open to everyone (yes, permissive, public, designated) and the area containing it a closed one (private, no), or the other way round. For the area foot=* counts if present, otherwise access=*; with several areas, the smallest one. Roads, buildings and parking lots do not count. The comparison with areas is computed separately and can be a few weeks behind.",
-    // TODO translate
-    "issue/genus_sp": (g, s, has) => `genus=${g} is the name of a species, not of a genus: ${has ? "species is already there, genus could be removed" : `use species=${s} instead of genus`}`,
-    // TODO translate
-    "issue/acc_format": v => `access=${v}: invalid format`,
-    // TODO translate
-    "issue/acc_space": v => `access: space before or after "${v}" (multiple values are separated by ";" without spaces)`,
-    // TODO translate
-    "issue/acc_rare": (v, n) => n == 0 ? `access=${v} not found on Taginfo` : n == 1 ? `access=${v} used only once in OSM`
-        : `access=${v} used only ${n} times in OSM`,
-    // TODO translate
-    "issue/access_conflict": (v, el, kv) => `access=${v}, but the area containing the tree (${el}) has ${kv}`,
+    "access/designated": "ouvert",
+    "access/private": "privé",
+    "access/no": "interdit",
+    "access/customers": "clients seulement",
+    "access/permit": "avec un permis",
+    "access/destination": "destination uniquement",
+    "access/delivery": "livraisons uniquement",
+    "access/residents": "résidents seulement",
+    "access/members": "réservé aux membres",
+    "access/employees": "employés seulement",
+    "access/students": "étudiants seulement",
+    "access/children": "enfants seulement",
+    "access/visitors": "visiteurs seulement",
+    "access/guests": "invités seulement",
+    "access/military": "militaire",
+    "access/restricted": "limité",
+    "access/discouraged": "découragé",
+    "access/agricultural": "véhicules agricoles uniquement",
+    "access/forestry": "véhicules forestiers uniquement",
+    "accessArea": el => `selon la zone ${el}`,
+    "accessAreaTip": (kv, el) => `${kv} sur la zone ${el}, qui contient l'arbre (l'arbre n'a pas de tag access=*)`,
+    "why/access_value": "Comparé à l'usage de access=* sur les noeuds sur Taginfo : les valeurs sont utilisées au maximum 10 fois, valeurs au format invalide et valeurs contenant des espaces autour de \";\" qui sépare plusieurs valeurs.",
+    "why/access_conflict": "L'arbre a un access=* ouvert à tous. (yes, permissive, public, designated) et la zone qui le contient est fermée (private, no), ou l'inverse. Pour la zone foot=* compte si présent, sinon access=*; avec plusieurs zones, la plus petite. Les routes, les bâtiments et les parkings ne sont pas pris en compte. La comparaison avec les zones OSM est calculée séparément et peut avoir quelques semaines de retard.",
+    "issue/genus_sp": (g, s, has) => `genus=${g} est le nom d'une espèce, pas d'un genre : ${has ? "l'espèce est renseignée, le genre pourrait être supprimé." : `utiliser species=${s} plutôt que genus`}`,
+    "issue/acc_format": v => `access=${v}: format invalide`,
+    "issue/acc_space": v => `access: espace avant ou après "${v}" (les valeurs multiples sont séparées par ";" sans espace)`,
+    "issue/acc_rare": (v, n) => n == 0 ? `access=${v} non trouvé sur Taginfo` : n == 1 ? `access=${v} utilisé une seule fois dans OSM`
+        : `access=${v} utilisé seulement ${n} fois sur OSM`,
+    "issue/access_conflict": (v, el, kv) => `access=${v}, mais la zone contenant l'arbre (${el}) est ${kv}`,
 
     // ---- Added in English on 2026-12-02 by scripts/i18n_missing.py: replace the English text with the translation ----
     "hint/inatAccess": (os, k, f) => `Sur iNaturalist ${k > 1 ? `observations ${os} donnent` : `observation ${os} donne`} un lieu privé (${f.map(([a, b]) => `“${a}: ${b}”`).join(", ")}); sur OSM l'accès est manquant, sur l'arbre et sur la zone autour de celui-ci.`,
@@ -1265,44 +1225,26 @@ window.DENDROSM_I18N = {
     "panelUnfold": "Développer le panneau",
 
     // ---- Added in English on 2026-12-14 by scripts/i18n_missing.py: replace the English text with the translation ----
-    // TODO translate
-    "legGShape": "Crown shape",
-    // TODO translate
-    "legGColor": "Crown colour",
-    // TODO translate
-    "legGEdge": "Outline",
-    // TODO translate
-    "legGTrunk": "Trunk",
-    // TODO translate
-    "legGOther": "Other",
+    "legGShape": "Forme de couronne",
+    "legGColor": "Couleur de la couronne",
+    "legGEdge": "Contour",
+    "legGTrunk": "Tronc",
+    "legGOther": "Autre",
 
     // ---- Added in English on 2026-12-15 by scripts/i18n_missing.py: replace the English text with the translation ----
-    // TODO translate
     "sources": "Sources",
-    // TODO translate
-    "sourceAll": "general",
+    "sourceAll": "général",
 
     // ---- Added in English on 2026-12-15 by scripts/i18n_missing.py: replace the English text with the translation ----
-    // TODO translate
-    "copyTags": "Copy tags",
-    // TODO translate
-    "copiedTags": "Tags copied",
-    // TODO translate
-    "copyTagsRemove": k => `Remove by hand: ${k}`,
-    // TODO translate
-    "cp/seasons": ["winter", "spring", "summer", "autumn"],
-    // TODO translate
-    "cp/season": s => `Photo in ${s}`,
-    // TODO translate
-    "cp/seasonParts": ["last 5 years", "older", ""],
-    // TODO translate
-    "cp/seasonTitle": ["", "Highlight on the map the trees with photos of this season only from more than 5 years ago", ""],
-    // TODO translate
-    "cp/hlSeason": s => `Highlighted: no photo in ${s}`,
-    // TODO translate
-    "cp/hlSeasonOld": s => `Highlighted: photos in ${s} from more than 5 years ago`,
-    // TODO translate
-    "cp/tips/season": () => `Trees with at least one photo taken in the current season, of any year: the same photos as the «Photo» row (Commons category files included), but only those with the day they were taken (the date taken of Commons files, not the upload date; the observation day for iNaturalist). Seasons are the meteorological ones (winter from December to February…), shifted by six months south of the equator; the name in the row is the one of the hemisphere of the map centre. Trees between the tropics do not count, as seasons are not told apart that way there. The colours of the bar: green a photo from the last 5 years, yellow only older photos. Tapping the yellow part, or «older» below the bar, highlights those trees. Dates are updated with the monumental trees map.`,
-    // TODO translate
-    "hint/panoAnnot": (links, n, id) => `On Panoramax ${n > 1 ? `${n} photos have` : "a photo has"} a box linked to this tree (${links}), but the node has no panoramax=*: panoramax=${id} could be added`,
+    "copyTags": "Copier les tags",
+    "copiedTags": "Tags copiés",
+    "copyTagsRemove": k => `Retirer à la main : ${k}`,
+    "cp/seasons": ["hiver", "printemps", "été", "automne"],
+    "cp/season": s => `Photos en ${s}`,
+    "cp/seasonParts": ["ces 5 dernières années", "plus ancien", ""],
+    "cp/seasonTitle": ["", "Sur la carte, met en évidence les arbres dont les photos datent de cette saison et remontent à plus de 5 ans.", ""],
+    "cp/hlSeason": s => `Surligné: pas de photos en ${s}`,
+    "cp/hlSeasonOld": s => `Surligné: photos en ${s} de plus de 5 ans`,
+    "cp/tips/season": () => `Arbres ayant au moins une photo prise durant la saison actuelle, quelle que soit l'année : il s'agit des mêmes photos que celles de la ligne « Photo » (fichiers de la catégorie Commons inclus), mais uniquement celles dont la date de prise de vue est indiquée (date de prise de vue pour les fichiers Commons, et non date de chargement ; jour d'observation pour iNaturalist). Les saisons correspondent aux saisons météorologiques (hiver de décembre à février…), décalées de six mois au sud de l'équateur ; le nom dans la ligne est celui de l'hémisphère du centre de la carte. Les arbres situés entre les tropiques ne sont pas comptabilisés, car les saisons n'y sont pas différenciées de cette manière. Les couleurs de la barre sont les suivantes : vert pour les photos des 5 dernières années, jaune pour les photos plus anciennes. Appuyer sur la partie jaune, ou sur « Plus anciennes » sous la barre, met ces arbres en surbrillance. Les dates sont mises à jour avec la carte des arbres remarquables.`,
+    "hint/panoAnnot": (links, n, id) => `Sur Panoramax ${n > 1 ? `${n} photos ont` : "une photo a"} un lien à cet arbre (${links}), mais le nœud n'a pas de panoramax=*: panoramax=${id} pourrait être ajouté`,
 };
