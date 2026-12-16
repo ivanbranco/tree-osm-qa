@@ -489,6 +489,7 @@ window.DENDROSM_I18N = {
       start_date_invalid: "Formes du Wiki OSM (Key:start_date) : 1850, 1850-05, 1850-05-01, ~1850, 1850s, early/mid/late 1850s, C19, early/mid/late C19, before 1850, after 1850 et les intervalles 1850..1900. Valables aussi pour planted_date. check_date et survey:date (date du dernier relevé), y compris celle d'une seule mesure (check_date:height, check_date:circumference, check_date:diameter, check_date:diameter_crown), et source:date (date de la source) s'écrivent AAAA-MM-JJ (2024-09-02), ou AAAA-MM et AAAA. Sont aussi signalées les dates qui n'existent pas (2020-02-30) et celles postérieures à la date de mise à jour des données.",
       date_mismatch: "L'arbre a start_date et planted_date de valeurs différentes (espaces en trop exclus). Pour l'âge dans la fiche et pour « Le plus vieux », le site utilise start_date. Non signalé si l'une des deux dates n'est pas valide (« start_date ou planted_date non valide ou dans le futur »).",
       wikipedia_is_taxon: p => `wikipedia=* relie l'article de l'arbre individuel ; l'article ${p.wp_genus ? "du genre se relie avec genus:wikipedia=*" : "de l'espèce se relie avec species:wikipedia=*"}. L'élément Wikidata relié à l'article est un taxon (il a un nom scientifique, P225).`,
+      // TODO check "why/denotation_value": the English text changed and is now: "Compared with usage on Taginfo: reported are values used at most 10 times, values with an invalid format, values with spaces around the \";\" that separates multiple values and common values with other text attached. Also reported are values that are the scientific name of a genus or a species (denotation=acer), which belong in genus or species."
       denotation_value: "Comparaison avec les usages sur Taginfo : sont signalées les valeurs utilisées au plus 10 fois, celles au format non valide, celles avec des espaces autour du « ; » qui sépare plusieurs valeurs et les valeurs courantes avec du texte collé.",
       undocumented_tag: "tree=* et type=* ne sont pas documentés pour les arbres dans le Wiki OSM.",
       key_typo: "La clé ne fait pas partie de celles utilisées pour les arbres, mais n'en diffère que par des majuscules, une lettre (deux dans les clés d'au moins 12 lettres) ou deux lettres voisines inversées. Sont aussi signalés les synonymes de planted_date : year_planted, date:planted, date_planted, planted:date et planted (sauf planted=yes et planted=no), et les clés différentes des registres d'arbres monumentaux : ref:mipaaf (ref:masaf), ref:drusop et ref:drusop:tree (ref:usop). Les clés dans OSM sont en minuscules. La valeur n'est pas utilisée pour dessiner l'arbre.",
@@ -1207,6 +1208,7 @@ window.DENDROSM_I18N = {
     "hint/wdPhotoCat": (c, n) => n > 1 ? `l'une des ${n} photos de la catégorie ${c} de Commons pourrait y être ajoutée.` : `la photo de la catégorie ${c} de Commons pourrait y être ajoutée.`,
     "hint/wdPhotoUpload": (f, src) => `la photo ${src} ${f} a une licence acceptée par Commons : elle pourrait être téléchargée sur Commons puis ajoutée à l'élément.`,
     "hint/wdPhotoTaken": d => ` (prise le ${d})`,
+    // TODO check "gal/hd": the English text changed and is now: size => `Load the photo in high definition${size ? ` (${size})` : ""}`
     "gal/hd": size => `Charger la photo à 360° en haute définition${size ? ` (${size})` : ""}`,
     "gal/hdOn": "Photo haute définition",
 
@@ -1246,5 +1248,24 @@ window.DENDROSM_I18N = {
     "cp/hlSeason": s => `En évidence : pas de photos ${s === "printemps" ? "au" : "en"} ${s}`,
     "cp/hlSeasonOld": s => `En évidence : photos ${s === "printemps" ? "au" : "en"} ${s} de plus de 5 ans`,
     "cp/tips/season": () => `Arbres ayant au moins une photo prise durant la saison actuelle, quelle que soit l'année : il s'agit des mêmes photos que celles de la ligne « Photo » (fichiers de la catégorie Commons inclus), mais uniquement celles dont la date de prise de vue est indiquée (date de prise de vue pour les fichiers Commons, et non date de chargement ; jour d'observation pour iNaturalist). Les saisons correspondent aux saisons météorologiques (hiver de décembre à février…), décalées de six mois au sud de l'équateur ; le nom dans la ligne est celui de l'hémisphère du centre de la carte. Les arbres situés entre les tropiques ne sont pas comptabilisés, car les saisons n'y sont pas différenciées de cette manière. Les couleurs de la barre sont les suivantes : vert pour les photos des 5 dernières années, jaune si toutes les photos sont plus anciennes. Appuyer sur la partie jaune, ou sur « plus anciennes » sous la barre, met ces arbres en évidence. Les dates sont mises à jour avec la carte des arbres monumentaux.`,
+    // TODO check "hint/panoAnnot": the English text changed and is now: (links, n, id, spring) => `On Panoramax ${n > 1 ? `${n} photos have` : "a photo has"} a box linked to this tree (${links}), but the node has no panoramax=*: panoramax=${id} could be added${spring ? ", taken in spring" : ""}`
     "hint/panoAnnot": (links, n, id) => `Sur Panoramax ${n > 1 ? `${n} photos ont` : "une photo a"} un cadre lié à cet arbre (${links}), mais le nœud n'a pas de panoramax=* : panoramax=${id} pourrait être ajouté`,
+
+    // ---- Added in English on 2026-12-17 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "expertOn": "Expert mode on",
+    // TODO translate
+    "expertOff": "Expert mode off",
+    // TODO translate
+    "cp/privOff": "Exclude trees with private access (access=private or no, of the tree or of the area containing it)",
+    // TODO translate
+    "cp/privOn": "Include trees with private access",
+    // TODO translate
+    "cp/privCount": (n, s) => n === 1 ? "1 tree with private access excluded" : `${s} trees with private access excluded`,
+    // TODO translate
+    "cp/privNone": "No trees with private access in view",
+    // TODO translate
+    "issue/den_genus": (v, g) => `denotation=${v}: name of a genus (genus=${g})`,
+    // TODO translate
+    "issue/den_species": (v, s) => `denotation=${v}: name of a species (species=${s})`,
 };

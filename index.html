@@ -114,6 +114,14 @@
   #chart-box[open]>summary{padding-right:28px}
   #chart-mode{display:flex;padding:1px 3px;border:1px solid #ccc;border-radius:3px;background:#fff;color:#555;cursor:pointer}
   #chart-mode:hover{color:#1a5fb4;border-color:#1a5fb4}
+  /* Completezza (tool QA, issue #116): lucchetto che esclude dai conteggi gli alberi ad accesso privato; acceso è verde */
+  #comp-box{position:relative}
+  #comp-priv{position:absolute;top:9px;right:12px;display:flex;padding:1px 3px;border:1px solid #ccc;border-radius:3px;background:#fff;color:#555;cursor:pointer}
+  #comp-priv[hidden]{display:none}
+  #comp-priv:hover{color:#1a5fb4;border-color:#1a5fb4}
+  #comp-priv[aria-pressed="true"]{background:#2e7d32;border-color:#2e7d32;color:#fff}
+  #comp-box[open]:has(>#comp-priv:not([hidden]))>summary{padding-right:28px}
+  #comp .cp-priv{font-size:11px;color:#2e7d32;margin:0 0 6px}
   /* Feed: account Mastodon a destra del titolo, anche da chiusa. Sta dentro il <summary> per restare visibile da
      chiusa: un link lì dentro si apre senza aprire o chiudere la scheda. Deve restare nell'HTML statico: rel="me" fa
      comparire la spunta verde sul link del sito nel profilo di @DendrOSM */
@@ -342,6 +350,13 @@
   #crumb .car{font-size:9px;color:#888;transform:translateY(1px)}
   #crumb:hover,#crumb[aria-expanded=true]{background:#eef3ef}
   #crumb:hover .car{color:#222}
+  /* tre tocchi veloci sull'icona = tasto E: niente zoom del browser al doppio tocco */
+  #crumb{touch-action:manipulation}
+  /* avviso breve della modalità Expert accesa o spenta (expertNote), in basso al centro */
+  #expert-note{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:1100;background:rgba(34,34,34,.9);
+    color:#fff;font:13px system-ui,sans-serif;padding:7px 14px;border-radius:16px;pointer-events:none;
+    opacity:0;transition:opacity .25s;white-space:nowrap}
+  #expert-note.on{opacity:1}
   /* il menu ha posizione fissa: il pannello taglierebbe quello che sporge. top e left li mette modeMenu */
   #mode-menu{position:fixed;z-index:1000;width:288px;max-width:calc(100vw - 12px);box-sizing:border-box;background:#fff;
     border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06);padding:5px;font-size:13px;font-weight:400}
@@ -722,6 +737,7 @@
   <!-- Completezza (issue #31): quanti alberi in vista hanno i dati principali; riempita da renderComp -->
   <details id="comp-box" class="box">
     <summary data-i18n="comp">Completezza</summary>
+    <button id="comp-priv" type="button" aria-pressed="false" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     <div id="comp"></div>
   </details>
   <!-- Osservazioni di iNaturalist da collegare (?inat=<specie>, INAT_SP): al posto di Completezza; riempita da renderInat -->
@@ -1012,6 +1028,7 @@ const I18N = {
     keyJ: "Con una regione aperta, da zoom 17: passa a JOSM le correzioni degli alberi in vista (fino a 25)",
     keyE: "Modalità esperto: cerchia gli alberi in vista con un consiglio e senza errori; J funziona da zoom 10 con fino a 100 alberi",
     keyEInat: "Modalità esperto: mostra in nero anche le osservazioni che di solito non compaiono",
+    expertOn: "Modalità esperto attiva", expertOff: "Modalità esperto spenta",
     keySInat: "Passa dalla specie scelta a tutte le specie, e ritorno",
     keyEnter: "Su una riga della legenda o dei record, su ♂ / ♀ e sulle foto: la apre o la evidenzia",
     keyEsc: "Chiude un riquadro o una finestra",
@@ -1116,6 +1133,10 @@ const I18N = {
       noTrees: "Nessun albero nella vista.", loading: "Caricamento degli alberi…",
       partialQa: "A questo zoom la mappa mostra solo gli alberi con errori (da zoom 9 anche i monumentali): le barre contano quelli. Da zoom 10 contano tutti gli alberi.",
       partialWorld: "A questo zoom la mappa mostra solo una parte degli alberi: le barre contano quelli. Da zoom 7 contano tutti gli alberi.",
+      privOff: "Escludi gli alberi ad accesso privato (access=private o no, dell'albero o dell'area che lo contiene)",
+      privOn: "Includi gli alberi ad accesso privato",
+      privCount: (n, s) => n === 1 ? "1 albero ad accesso privato escluso" : `${s} alberi ad accesso privato esclusi`,
+      privNone: "Nessun albero ad accesso privato nella vista",
       rowTitle: "Evidenzia sulla mappa gli alberi a cui manca questo dato",
       hl: n => `Evidenziati: senza ${n}`, hlMasaf: "Evidenziati: MASAF non su OSM", hlOff: "Togli l'evidenziazione",
       measured: "I valori vanno rilevati sul posto o presi da una fonte, non stimati.",
@@ -2019,6 +2040,7 @@ const I18N = {
     keyJ: "With a region open, from zoom 17: passes to JOSM the fixes of the trees in view (up to 25)",
     keyE: "Expert mode: rings the trees in view with a hint and no errors; J works from zoom 10 with up to 100 trees",
     keyEInat: "Expert mode: also shows in black the observations that usually do not appear",
+    expertOn: "Expert mode on", expertOff: "Expert mode off",
     keySInat: "Switches from the chosen species to all species, and back",
     keyEnter: "On a row of the legend or of the records, on ♂ / ♀ and on the photos: opens or highlights it",
     keyEsc: "Closes a pop-up or a window",
@@ -2119,6 +2141,10 @@ const I18N = {
       noTrees: "No trees in view.", loading: "Loading trees…",
       partialQa: "At this zoom the map shows only trees with errors (from zoom 9 also monumental trees): the bars count those. From zoom 10 they count all trees.",
       partialWorld: "At this zoom the map shows only some of the trees: the bars count those. From zoom 7 they count all trees.",
+      privOff: "Exclude trees with private access (access=private or no, of the tree or of the area containing it)",
+      privOn: "Include trees with private access",
+      privCount: (n, s) => n === 1 ? "1 tree with private access excluded" : `${s} trees with private access excluded`,
+      privNone: "No trees with private access in view",
       rowTitle: "Highlight on the map the trees missing this value",
       hl: n => `Highlighted: no ${n}`, hlMasaf: "Highlighted: MASAF trees not on OSM", hlOff: "Remove the highlight",
       measured: "Values should be surveyed on the ground or taken from a source, not estimated.",
@@ -3069,6 +3095,17 @@ const modeUrl = m => {
   const slug = n && Object.keys(INAT_TAXA).find(k => nm(INAT_TAXA[k].name) === n) || "all";
   return (INAT_SP ? location.pathname : BASE + "index.html") + "?inat=" + slug + hash;
 };
+// modalità Expert: la funzione che la accende e spegne (come il tasto E) la mette la mappa che ce l'ha (tool QA: anelli
+// dei consigli; iNaturalist: osservazioni nere); sulla mappa dei monumentali resta null. expertNote mostra per 2 s
+// l'avviso «attiva / spenta»: sugli smartphone, con il riquadro chiuso, il nome rosso non si vede
+let expertToggle = null, expertNoteTimer;
+function expertNote(on) {
+  let el = document.getElementById("expert-note");
+  if (!el) { el = Object.assign(document.createElement("div"), { id: "expert-note" }); el.setAttribute("role", "status"); document.body.append(el); }
+  el.textContent = on ? L.expertOn : L.expertOff;
+  el.classList.add("on");
+  clearTimeout(expertNoteTimer); expertNoteTimer = setTimeout(() => el.classList.remove("on"), 2000);
+}
 (() => {
   const home = document.getElementById("home"), btn = document.getElementById("crumb"), menu = document.getElementById("mode-menu");
   const img = btn.querySelector("img");
@@ -3095,8 +3132,17 @@ const modeUrl = m => {
   };
   menu.append(item("qa"), item("monumental"), item("inat"), document.createElement("hr"), item("everydoor"));
   const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  // tre tocchi (o clic) entro TAP3_MS sull'icona: come il tasto E, per chi non ha la tastiera. I primi due aprono e
+  // chiudono il menu come sempre (chi tocca una volta non aspetta niente), il terzo lo chiude e cambia la modalità
+  const TAP3_MS = 700;
+  let taps = [];
   btn.addEventListener("click", e => {
     e.stopPropagation();
+    if (expertToggle) {
+      const now = e.timeStamp;
+      taps = taps.filter(t => now - t < TAP3_MS); taps.push(now);
+      if (taps.length >= 3) { taps = []; close(); expertNote(expertToggle()); return; }
+    }
     if (!menu.hidden) { close(); return; }
     menu.hidden = false; btn.setAttribute("aria-expanded", "true");
     menu.querySelectorAll("a").forEach(a => a.dispatchEvent(new Event("focus")));
@@ -5313,10 +5359,24 @@ map.on("load", async () => {
   let hl = null, REST = [];
   const hlChip = document.getElementById("hl-chip"), compBox = document.getElementById("comp-box"), compEl = document.getElementById("comp");
   hlChip.title = L.cp.hlOff;
+  // Lucchetto nel titolo (solo tool QA, issue #116): acceso, gli alberi ad accesso chiuso (accClass 2: access=private o
+  // no dell'albero o, se manca, dell'area che lo contiene, come la voce «Accesso» dei monumentali) non contano nelle
+  // barre e non si evidenziano. La scelta resta nel browser (compPrivate)
+  const privBtn = document.getElementById("comp-priv"), PRIV_E = ["in", ACC_E, ["literal", ACCESS_CLOSED]];
+  let privEx = false;
+  if (!WORLD) try { privEx = localStorage.getItem("compPrivate") === "off"; } catch (e) {}
+  const setPrivBtn = () => { privBtn.setAttribute("aria-pressed", privEx);
+    privBtn.title = privEx ? L.cp.privOn : L.cp.privOff; privBtn.setAttribute("aria-label", privBtn.title); };
+  privBtn.hidden = WORLD; setPrivBtn();
+  privBtn.onclick = () => {
+    privEx = !privEx; setPrivBtn();
+    try { localStorage.setItem("compPrivate", privEx ? "off" : "on"); } catch (e) {}
+    applyHl(); renderComp();
+  };
   const applyHl = () => {
     const item = COMP[hl] || OLD_HL[hl];
     for (const l of HL_LAYERS) {
-      if (item) map.setFilter(l.id, ["all", l.cond, item.miss, ...REST]);
+      if (item) map.setFilter(l.id, ["all", l.cond, item.miss, ...(privEx ? [["!", PRIV_E]] : []), ...REST]);
       map.setLayoutProperty(l.id, "visibility", item ? "visible" : "none");
     }
     if (map.getLayer("masaf-hl")) map.setLayoutProperty("masaf-hl", "visibility", hl === "masaf" ? "visible" : "none");
@@ -5378,7 +5438,7 @@ map.on("load", async () => {
   };
   const wikiKey = k => link("https://wiki.openstreetmap.org/wiki/Key:" + k, k + "=*");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  let compBuilt = false, compMsg, compNote, compRows;
+  let compBuilt = false, compMsg, compNote, compRows, compPriv;
   // il riquadro MASAF si vede solo quando il centro della mappa è in Italia: confine nazionale ("g:Italia") di
   // regions_boundaries.geojson, che la mappa dei monumentali carica solo qui, alla prima apertura della scheda.
   // italy: undefined = confine in arrivo (riquadro nascosto), null = non caricato (riquadro sempre visibile)
@@ -5427,7 +5487,7 @@ map.on("load", async () => {
         .then(fc => { italy = (fc.features.find(f => f.properties.key === "g:Italia") || {}).geometry || null; })
         .catch(() => { italy = null; }).then(() => { showMasaf(); fitSideLists(); });
     }
-    compMsg = el("div", "note"); compRows = el("div"); compNote = el("div", "note");
+    compMsg = el("div", "note"); compRows = el("div"); compNote = el("div", "note"); compPriv = el("div", "cp-priv");
     const dioList = DIO_GENERA.join(", "), dioSp = DIO_SPECIES.join(", ");
     for (const [title, sub, keys] of COMP_GROUPS) {
       const h = el("h4", "", title);
@@ -5436,7 +5496,7 @@ map.on("load", async () => {
         return COMP[k].row = compRow(k, COMP[k].label, L.cp.tips[k](wikiKey, dioList, dioSp) + (["photo", "access", "season"].includes(k) ? "" : " " + esc(L.cp.measured))
           + (age ? " " + esc(L.cp.ageTip(k)) : ""), L.cp.rowTitle, false, age || ["photo", "access", "species", "season"].includes(k) ? SPLIT(k) : null); }));
     }
-    compEl.append(compMsg, compRows, compNote);
+    compEl.append(compPriv, compMsg, compRows, compNote);
     applyHl();
   };
   // conta solo con la scheda aperta; chiamata da update (mappa spostata, filtri cambiati, dati caricati)
@@ -5451,8 +5511,10 @@ map.on("load", async () => {
     // AGE_KEYS (setCompRow); per la circonferenza, senza circumference quella di diameter. Per la foto la licenza
     // (photoLic: 2 aperta, 1 sconosciuta, 0 non aperta)
     const ag = { ...(WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]))), photo: [0, 0, 0, 0], access: [0, 0, 0, 0], species: [0, 0, 0, 0], season: [0, 0, 0, 0] };
-    let tot = 0;
-    eachInView(p => { tot++;
+    let tot = 0, nPriv = 0;       // nPriv: alberi ad accesso privato tolti dal lucchetto (privEx)
+    eachInView(p => {
+      if (privEx && accClass(accValue(p)) === 2) { nPriv++; return; }
+      tot++;
       for (const k of COMP_KEYS) { const c = COMP[k]; if (c.among && !c.among(p)) continue; den[k]++;
         if (!c.has(p)) continue;
         cnt[k]++;
@@ -5467,6 +5529,9 @@ map.on("load", async () => {
     // mappa dei monumentali non è ancora caricata), nessun albero nella vista
     const msg = !current ? L.cp.noRegion : !ALL.length || (partial && z >= ALL_Z) ? L.cp.loading : !tot ? L.cp.noTrees : "";
     compMsg.textContent = msg; compMsg.hidden = !msg; compRows.hidden = !!msg;
+    // con il lucchetto acceso, quanti alberi ad accesso privato sono stati tolti (anche 0, così si vede che è acceso)
+    compPriv.hidden = !privEx || (!!msg && msg !== L.cp.noTrees);
+    compPriv.textContent = nPriv ? L.cp.privCount(nPriv, fmtN(nPriv)) : L.cp.privNone;
     const note = msg ? "" : WORLD ? (z < FULL_Z ? L.cp.partialWorld : "") : z < ALL_Z ? L.cp.partialQa : "";
     compNote.textContent = note; compNote.hidden = !note;
     if (!msg) {
@@ -5869,8 +5934,11 @@ map.on("load", async () => {
     // osservazioni di iNaturalist: E è la loro modalità esperto (allObs, più giù); qui S passa dalla specie a tutte le
     // specie e torna all'ultima specie aperta (inatLast, ricordata nel browser; se non c'è, da «all» S non fa niente)
     if (INAT_SP) return;
-    hintsOn = !hintsOn; document.body.classList.toggle("expert", hintsOn); updateHintMarks();
+    expertNote(expertToggle());
   });
+  // anche tre tocchi sull'icona della mappa (expertToggle, vicino al menu delle modalità)
+  if (!WORLD && !INAT_SP) expertToggle = () => {
+    hintsOn = !hintsOn; document.body.classList.toggle("expert", hintsOn); updateHintMarks(); return hintsOn; };
   // anche i tronchi (singoli e multipli) aprono la scheda: da zoom 16 sono disegnati sopra la chioma
   const TREE_CLICK = [...CROWN_IDS, ...TIERS.map(t => "crown-palm" + t.suf), ...TIERS.map(t => "trunk" + t.suf), ...TIERS.map(t => "stem" + t.suf),
     ...(WORLD ? TIERS.map(t => "size-dot" + t.suf) : []), "stumps", "crown-issues", "crown-issues-mid"];
@@ -7130,13 +7198,17 @@ map.on("load", async () => {
     }
     onInatToggle = renderInat;
     // tasto E (modalità esperto, come sulla mappa QA): accende e spegne allObs (non si ricorda: alla prossima apertura
-    // è spento); la vista si ricarica subito
-    addEventListener("keydown", e => {
-      if (e.key.toLowerCase() !== "e" || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.target.closest?.("input, select, textarea, [contenteditable], dialog") || document.querySelector("dialog[open]")) return;
+    // è spento); la vista si ricarica subito. Anche tre tocchi sull'icona della mappa (expertToggle)
+    expertToggle = () => {
       allObs = !allObs; document.body.classList.toggle("expert", allObs);
       if (popup) popup.remove();
       clearTimeout(timer); lastKey = ""; load();
+      return allObs;
+    };
+    addEventListener("keydown", e => {
+      if (e.key.toLowerCase() !== "e" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest?.("input, select, textarea, [contenteditable], dialog") || document.querySelector("dialog[open]")) return;
+      expertNote(expertToggle());
     });
     // un'osservazione del Feed (o di #obs=<id>), anche nera, aperta sulla mappa: la mappa si sposta lì e si apre la sua
     // scheda (fo: come in loadObs del Feed)
