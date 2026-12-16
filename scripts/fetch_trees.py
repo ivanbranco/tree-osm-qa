@@ -1952,7 +1952,7 @@ def update_commons360_cache(elements):
 
 # Foto di Panoramax annotate sugli alberi: su una foto si può disegnare un riquadro attorno a un elemento di OSM
 # (annotazione con osm=node/<id>). Valgono come le foto di panoramax=* (panoramax_photo_ids): foto della scheda,
-# galleria, Completezza, consigli hint_wd_* e hint_pa, numero di foto della mappa dei monumentali. Il catalogo di tutte
+# galleria, Completezza, foto del feed (tree_photos), consigli hint_wd_* e hint_pa, numero di foto della mappa dei monumentali. Il catalogo di tutte
 # le istanze (api.panoramax.xyz) cerca nelle annotazioni solo dentro un riquadro piccolo della mappa (con uno grande
 # quanto una regione non risponde): si chiede a ogni istanza, una per una, l'elenco delle foto con un'annotazione su un
 # elemento qualsiasi (PANO_OSM_FILTER), e si tengono quelle dei nodi che sono alberi.
@@ -7055,11 +7055,11 @@ def utc_today():
 def tree_photos(t, osm_id=None):
     """Foto dell'albero con il giorno di scatto noto: [(giorno, fonte, foto, altro)], fonti come in FEED_FILE.
     iNaturalist: le osservazioni di ref:inaturalist.org e quelle collegate al nodo con il campo (solo piante, come in
-    inat_props), con il giorno dell'osservazione."""
+    inat_props), con il giorno dell'osservazione. Panoramax: panoramax=* e le foto annotate sul nodo (PANO_NODE)."""
     out = []
     for f in commons_photo_files(t):
         out.append(((URL_STATUS.get("geo:" + f) or {}).get("t") or "", "c", f[5:], []))
-    for i in panoramax_ids(t):
+    for i in panoramax_photo_ids(t, osm_id):
         out.append((panoramax_day(i), "x", i, []))
     if (v := fotoshi_tag(t)[1]) and FOTOSHI_ID.match(v):
         out.append(((FOTOSHI.get(v) or {}).get("c") or "", "f", v, []))
