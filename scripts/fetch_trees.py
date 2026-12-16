@@ -5073,11 +5073,12 @@ def checks(t, pos, osm_id=None):
         ckv = common_name_kv(t, "genus", cg_lang, spw[0], sp) if cg else None
         # sp_binom: genus seguito dalla parola di species, in qualunque maiuscola, è una specie della lista wiki
         # (genus=Taxus, species=Baccata -> species=Taxus baccata), scritta come nella lista; solo se la parola non è un
-        # genere e con un genus di una parola sola (senza ";"). sp_bin_wd, sp_bin_lt, sp_bin_lc: i tag che mancano per
-        # quella specie
+        # genere e con un genus di una parola sola (senza ";"). Vale anche l'epiteto seguito dall'autore (genus=Ulmus,
+        # species=glabra Huds. -> species=Ulmus glabra, senza l'autore). sp_bin_wd, sp_bin_lt, sp_bin_lc: i tag che
+        # mancano per quella specie
         g0 = str(t.get("genus") or "")
         bn = (SPECIES_BIN.get(binomial(f"{genus_words(g0)[0]} {spw[0]}"))
-              if not gr and len(spw) == 1 and ";" not in g0 and len(genus_words(g0)) == 1 else None)
+              if not gr and (len(spw) == 1 or genus_author) and ";" not in g0 and len(genus_words(g0)) == 1 else None)
         if bn:
             props.update(species_lang_extras(t, bn, "sp_bin_"))
         # con un genus diverso (genus=Quercus, species=Ilex) non si sa quale dei due sia sbagliato: niente sp_as_genus,
@@ -5290,8 +5291,10 @@ def checks(t, pos, osm_id=None):
     # (anche dopo il segno di ibrido: "x carnea"). Con più valori in genus o in species (Crataegus;Quercus) non si
     # confronta: il genere di una specie non è quello delle altre. Vale anche la parola maiuscola che non è un genere
     # noto ("Pinea" o "x Sepulcralis" con genus=Quercus o Salix): è l'epiteto scritto maiuscolo, e basta l'errore
-    # species (una sola parola)
+    # species (una sola parola). L'autore dopo la parola non conta ("glabra Huds." con genus=Ulmus è un epiteto)
     sp_words = name_words(sp) if sp is not None else []
+    if len(sp_words) == 2 and AUTHOR.match(sp_words[1]) and not species_unidentified(sp):
+        sp_words = sp_words[:1]
     sp_epithet = len(sp_words) == 1 and (sp_words[0][:1].islower()
                                          or sp_words[0].lstrip("×").casefold() not in KNOWN_GENERA)
     if (g is not None and sp is not None and ";" not in g and ";" not in sp and len(gw := genus_words(g)) == 1

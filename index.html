@@ -3186,12 +3186,15 @@ const metersPx = (m, z) => ["/", ["*", m, MK], M0 / Math.pow(2, z)];
 // candidato di Fotoshi sotto il punto p (pixel) o null: MapLibre conta il clic su un'area dei simboli molto più grande
 // dell'anello disegnato (anche 4 volte), quindi qui vale solo la distanza dal centro, entro il raggio dell'anello (lo
 // stesso del livello "fotoshi": la chioma di ripiego CROWN_R, mai sotto gli 8 px) più 2 px
+// posizione esatta di un candidato di Fotoshi (proprietà _lon/_lat, scritte da setCands): la geometria dei simboli
+// restituiti da queryRenderedFeatures è arrotondata alla griglia della tessera
+const fsLL = f => f.properties._lon != null ? [f.properties._lon, f.properties._lat] : f.geometry.coordinates;
 function fotoshiAt(p) {
   if (!map.getLayer("fotoshi") || map.getLayoutProperty("fotoshi", "visibility") === "none") return null;
   const z = map.getZoom();
   let best = null, bestD = Infinity;
   for (const f of map.queryRenderedFeatures(p, { layers: ["fotoshi"] })) {
-    const c = map.project(f.geometry.coordinates), d = Math.hypot(c.x - p.x, c.y - p.y);
+    const c = map.project(fsLL(f)), d = Math.hypot(c.x - p.x, c.y - p.y);
     const r = Math.max(8, CROWN_R * (f.properties.mk ?? 1) * 2 ** z / M0) + 2;
     if (d <= r && d < bestD) { best = f; bestD = d; }
   }
@@ -4897,7 +4900,11 @@ map.on("load", async () => {
   }
   const setCands = list => {
     CANDS = list;
-    map.getSource("fotoshi").setData({ type: "FeatureCollection", features: list });
+    // coordinate esatte anche nelle proprietà (fsLL): quelle dei simboli disegnati MapLibre le arrotonda alla griglia
+    // della tessera, e a zoom basso l'errore è di decine di metri (il riquadro aperto lì restava lontano dall'anello)
+    const feats = list.map(f => ({ ...f, properties: { ...f.properties,
+      _lon: f.geometry.coordinates[0], _lat: f.geometry.coordinates[1] } }));
+    map.getSource("fotoshi").setData({ type: "FeatureCollection", features: feats });
     updateTaxa(); update();
   };
   const fsInView = () => {
@@ -6158,7 +6165,7 @@ map.on("load", async () => {
       if (!f || !/^https:\/\/osm\.fotoshi\.com\//.test(f.properties.review_url || "")) return;   // solo il loro editor
       closeCard();
       cardPopup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false })
-        .setLngLat(f.geometry.coordinates).setHTML(fotoshiCard(f.properties)).addTo(map);
+        .setLngLat(fsLL(f)).setHTML(fotoshiCard(f.properties)).addTo(map);
     });
     // la manina solo sull'anello; fuori si toglie solo se l'ha messa questo livello (sotto può esserci un albero)
     let fsHand = false;
@@ -10047,9 +10054,7 @@ function card(p, pos) {
   // Commons e Fotoshi solo se la foto mostrata non è già quella: in quel caso il credito sulla foto porta lì
   const shownCommons = img?.commons && /^File:/.test(p.wikimedia_commons || "");
   if (p.wikimedia_commons && !shownCommons) links.push(link(`https://commons.wikimedia.org/wiki/${p.wikimedia_commons}`, "Commons"));
-  const pano = panoramaxIds(p);
-  // come Commons: la foto Panoramax mostrata ha già il link nel credito
-  pano.forEach((id, i) => { if (id !== img?.pano) links.push(link(`https://api.panoramax.xyz/#focus=pic&pic=${id}`, pano.length > 1 ? `Panoramax ${i + 1}` : "Panoramax")); });
+  // niente link a Panoramax: le foto sono tutte nella galleria, ognuna con il link nel credito
   if (fotoshiId(p) && !img?.href?.includes(fotoshiId(p))) links.push(link(`https://www.fotoshi.com/photo/${fotoshiId(p)}`, "Fotoshi"));
   links.push(...photoElsewhere(p));   // foto con licenza sconosciuta: solo il link
   return `<div class="card"><h3>${titleHtml}${refHtml}${sexMark(p)}</h3>

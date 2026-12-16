@@ -743,6 +743,10 @@ CASES = [
      {"natural": "tree", "genus": "Quercus", "species": "Pinea"}, ["species"]),
     ("species di una parola che è un altro genere: genus_mismatch",
      {"natural": "tree", "genus": "Quercus", "species": "Pinus"}, ["species", "genus_mismatch"]),
+    ("dipendenza: species è un epiteto con l'autore, niente genus_mismatch",
+     {"natural": "tree", "genus": "Quercus", "species": "robur L."}, ["species"]),
+    ("species di una parola con l'autore che è un altro genere: genus_mismatch",
+     {"natural": "tree", "genus": "Quercus", "species": "Pinus L."}, ["species", "genus_mismatch"]),
 
     # --- leaf_type e leaf_cycle ---
     ("leaf_type", {"natural": "tree", "leaf_type": "broad"}, ["leaf_type"]),
@@ -1861,6 +1865,8 @@ SP_FIX_CASES = [
     ("genus ed epiteto minuscolo: la specie della lista", {"natural": "tree", "genus": "Quercus", "species": "robur",
                                                           "leaf_type": "broadleaved"},
      {"sp_binom": "Quercus robur", "sp_bin_lt": None}),
+    ("genus ed epiteto con l'autore: la specie della lista, senza l'autore",
+     {"natural": "tree", "genus": "Quercus", "species": "robur Huds."}, {"sp_binom": "Quercus robur"}),
     ("genus ed epiteto dopo il segno di ibrido: l'ibrido della lista",
      {"natural": "tree", "genus": "Platanus", "species": "x acerifolia"}, {"sp_binom": "Platanus × acerifolia"}),
     ("genus ed epiteto che non sono una specie della lista: nessuna proposta",
