@@ -2031,6 +2031,15 @@ def pano_instances():
             for n, r in inst.items() if r.get("url") and not (table.get(n) or {}).get("skip")}
 
 
+def pano_osm_nodes(p):
+    """Nodi di OSM a cui è collegata una foto di Panoramax (properties p dell'API di ricerca): il tag osm=node/<id>
+    di un riquadro disegnato sulla foto (annotations) o della foto intera (semantics, senza riquadro). Il filtro
+    PANO_OSM_FILTER le trova tutte e due."""
+    sems = list(p.get("semantics") or []) + [s for a in p.get("annotations") or [] for s in a.get("semantics") or []]
+    return {int(m.group(1)) for s in sems
+            if s.get("key") == "osm" and (m := OSM_NODE_REF.match(str(s.get("value") or "")))}
+
+
 def pano_search(name, url, box, trees, got, depth=0):
     """Foto annotate dell'istanza nel riquadro box (ovest, sud, est, nord) sui nodi di trees: aggiunge a got {uuid:
     [nodi]} e le loro voci a PANORAMAX. Al tetto di PANO_OSM_LIMIT divide il riquadro in quattro. Un errore passa a
@@ -2071,8 +2080,7 @@ def pano_search(name, url, box, trees, got, depth=0):
             return
     for f in feats:
         uid, p = str(f.get("id") or "").lower(), f.get("properties") or {}
-        nodes = {int(m.group(1)) for a in p.get("annotations") or [] for s in a.get("semantics") or []
-                 if s.get("key") == "osm" and (m := OSM_NODE_REF.match(str(s.get("value") or "")))} & trees
+        nodes = pano_osm_nodes(p) & trees
         if nodes and UUID.fullmatch(uid):
             got[uid] = sorted(set(got.get(uid, [])) | nodes)
             PANORAMAX[uid] = pano_record(p)

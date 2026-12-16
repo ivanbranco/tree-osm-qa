@@ -542,7 +542,7 @@
   /* foto a 360° (galPano): il visore occupa tutto il riquadro, crediti e frecce sopra; cerchio sull'albero */
   #gal-pano{position:absolute;inset:0}
   #gal .main .credit,#gal .nav,#gal .hd360{z-index:3}
-  /* tasto HD delle foto a 360° (galPanoHd): in alto a destra; verde quando la foto HD è nel visore */
+  /* tasto HD delle foto a 360° e delle foto di Panoramax (galPanoHd): in alto a destra; verde quando c'è la foto HD */
   #gal .hd360{position:absolute;top:4px;right:4px;font:600 12px/1 system-ui,sans-serif;padding:6px 8px;border:0;border-radius:4px;
     background:#000a;color:#fff;cursor:pointer}
   #gal .hd360:hover:not(:disabled){background:#000d}
@@ -1994,7 +1994,7 @@ const I18N = {
       seasons: { spring: "Primavera", summer: "Estate", autumn: "Autunno", winter: "Inverno" },
       tropics: "Tra i tropici le foto non si dividono per stagione.",
       seasonNote: "Stagioni meteorologiche alla latitudine dell'albero (nell'emisfero sud spostate di sei mesi), dalla data dello scatto.",
-      hd: size => `Carica la foto a 360° in alta definizione${size ? ` (${size})` : ""}`, hdOn: "Foto in alta definizione" },
+      hd: size => `Carica la foto in alta definizione${size ? ` (${size})` : ""}`, hdOn: "Foto in alta definizione" },
   },
   en: {
     pageTitle: "DendrOSM – OpenStreetMap tree QA", title: "DendrOSM", github: "Source code", subtitle: "Quality checks for OpenStreetMap trees",
@@ -2899,7 +2899,7 @@ const I18N = {
       seasons: { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" },
       tropics: "In the tropics photos are not split by season.",
       seasonNote: "Meteorological seasons at the tree's latitude (shifted by six months in the southern hemisphere), from the date the photo was taken.",
-      hd: size => `Load the 360° photo in high definition${size ? ` (${size})` : ""}`, hdOn: "High-definition photo" },
+      hd: size => `Load the photo in high definition${size ? ` (${size})` : ""}`, hdOn: "High-definition photo" },
   },
 };
 // testi di una lingua della comunità sopra quelli inglesi: { "josmMulti/zoom": … } (o un gruppo annidato) sostituisce
@@ -9001,8 +9001,11 @@ const commonsName = s => { s = String(s || ""); try { s = decodeURIComponent(s);
 const galCommonsItem = f => { const n = commonsName(f);
   return { key: "c:" + n, kind: "commons", file: n, src: commonsFile(n), big: commonsFile(n).replace(/width=\d+$/, "width=1280"),
     href: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(n) }; };
-const galPanoItem = id => ({ key: "p:" + id, kind: "pano", id, src: `https://api.panoramax.xyz/api/pictures/${id}/sd.jpg`,
-  big: `https://api.panoramax.xyz/api/pictures/${id}/hd.jpg`, href: `https://api.panoramax.xyz/#focus=pic&pic=${id}` });
+// Panoramax: miniatura thumb.jpg (500 px, ~100 kB), foto grande sd.jpg (2048 px), originale hd.jpg (il file caricato,
+// anche 7 MB) solo con il tasto HD (galPanoHd)
+const galPanoItem = id => ({ key: "p:" + id, kind: "pano", id, src: `https://api.panoramax.xyz/api/pictures/${id}/thumb.jpg`,
+  big: `https://api.panoramax.xyz/api/pictures/${id}/sd.jpg`, orig: `https://api.panoramax.xyz/api/pictures/${id}/hd.jpg`,
+  href: `https://api.panoramax.xyz/#focus=pic&pic=${id}` });
 const galFotoshiItem = (id, p) => ({ key: "f:" + id, kind: "fs", src: `https://cdn.fotoshi.com/thumbnails/${id}.jpeg`,
   big: `https://cdn.fotoshi.com/thumbnails/${id}.jpeg`, href: `https://www.fotoshi.com/photo/${id}`, author: p.fs_author || "", lic: p.fs_author ? p.fs_license || "" : "" });
 // foto di un'osservazione di iNaturalist (API v1): autore dall'attribuzione della foto («(c) Nome, some rights
@@ -9171,9 +9174,9 @@ const galSeason = (date, lat) => {
 // autore, licenza, data e vista a 360° di una foto di Panoramax x dalla sua feature f dell'API di ricerca
 function galPanoFill(x, f, t) {
   const [author, lic] = panoCredit(f);
-  Object.assign(x, { author, lic, date: galDate(f.properties?.datetime), done: 1 });
+  Object.assign(x, { author, lic, date: galDate(f.properties?.datetime), done: 1, bytes: Number(f.properties?.["original_file:size"]) || 0 });
   if (String(f.properties?.["pers:interior_orientation"]?.field_of_view) === "360")
-    Object.assign(x, { s360: 1, view: { ...panoView(f, t), sd: x.src, hd: x.big } });
+    Object.assign(x, { s360: 1, view: { ...panoView(f, t), sd: x.big, hd: x.orig } });
 }
 // autori, licenze e date dei file di Commons (GAL_MAX per richiesta) e delle foto di Panoramax; foto a 360° (s360, view)
 async function galDetails(t) {
@@ -9295,22 +9298,24 @@ async function galPano(it, at) {
     disableKeyboardCtrl: true, showFullscreenCtrl: !!it.hd,
     hotSpots: [{ yaw: v.yaw, pitch: v.mark ? v.pitch : 0, cssClass: "pano-tree" }] });
 }
-// tasto HD: scarica la foto grande e, quando è arrivata, la mette nel visore con la stessa vista (finché arriva resta la SD)
+// tasto HD: scarica la foto grande e, quando è arrivata, la mette al posto della SD (finché arriva resta la SD): nel
+// visore con la stessa vista per le foto a 360°, nella galleria per le foto piatte di Panoramax (it.orig)
 function galPanoHd(b) {
-  const it = galState?.t.list.find(x => x.key === galState.key);
-  if (!it?.s360 || it.hd || b.disabled) return;
+  const it = galState?.t.list.find(x => x.key === galState.key), pano = it?.s360 && it.view;
+  if (!it || !(pano || it.orig) || it.hd || b.disabled) return;
   b.disabled = true; b.classList.add("wait");
   const img = new Image();
-  img.crossOrigin = "anonymous";
+  if (pano) img.crossOrigin = "anonymous";
   img.onload = () => {
     if (galState?.key !== it.key) return;
     it.hd = 1;
+    if (!pano) return galRender();
     const at = galViewer ? { yaw: galViewer.getYaw(), pitch: galViewer.getPitch(), hfov: galViewer.getHfov() } : null;
     b.classList.remove("wait"); b.setAttribute("aria-pressed", "true"); b.title = L.gal.hdOn;
     galPano(it, at);
   };
   img.onerror = () => { b.disabled = false; b.classList.remove("wait"); };
-  img.src = it.view.hd;
+  img.src = pano ? it.view.hd : it.orig;
 }
 const galMB = n => n ? (n / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 }) + " MB" : "";
 const galViewerStop = () => { try { galViewer?.destroy(); } catch (e) {} galViewer = null; };
@@ -9374,10 +9379,12 @@ function galRender() {
     + `<button type="button" class="nav n" data-go="1" title="${esc(G.next)}" aria-label="${esc(G.next)}">›</button>` : "";
   galViewerStop();
   const pano = it?.s360 && it.view;   // foto a 360°: nel visore (galPano)
-  const hd = pano && (it.hd ? `<button type="button" class="hd360" aria-pressed="true" disabled title="${esc(G.hdOn)}">HD</button>`
-    : `<button type="button" class="hd360" data-hd="1" aria-pressed="false" title="${esc(G.hd(galMB(it.view.size)))}">HD</button>`);
-  document.getElementById("gal-body").innerHTML = `<div class="stage">` + (it ? `<div class="main">${pano ? `<div id="gal-pano"></div>${hd}` : `<img src="${esc(it.big)}" alt=""${it.noref ? ' referrerpolicy="no-referrer"' : ""}
-      onerror="this.onerror = null; this.src = ${esc(JSON.stringify(it.src))}">`}
+  // tasto HD: foto a 360° e foto piatte di Panoramax (it.orig, l'originale; prima la versione da 2048 px)
+  const hd = (pano || it?.orig) && (it.hd ? `<button type="button" class="hd360" aria-pressed="true" disabled title="${esc(G.hdOn)}">HD</button>`
+    : `<button type="button" class="hd360" data-hd="1" aria-pressed="false" title="${esc(G.hd(galMB(pano ? it.view.size : it.bytes)))}">HD</button>`);
+  const big = !pano && it?.orig && it.hd ? it.orig : it?.big;
+  document.getElementById("gal-body").innerHTML = `<div class="stage">` + (it ? `<div class="main">${pano ? `<div id="gal-pano"></div>${hd}` : `<img src="${esc(big)}" alt=""${it.noref ? ' referrerpolicy="no-referrer"' : ""}
+      onerror="this.onerror = null; this.src = ${esc(JSON.stringify(it.src))}">${hd || ""}`}
       <a class="credit" target="_blank" rel="noopener" href="${esc(it.href || it.big)}" title="${esc(creditText(it.author, it.lic))}">${credit}</a>${nav}</div>` : "")
     // miniature: in colonna a destra della foto (le foto sono spesso verticali: lo spazio ai lati resterebbe nero),
     // sotto in fila sugli schermi stretti
