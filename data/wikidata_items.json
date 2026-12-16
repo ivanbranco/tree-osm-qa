@@ -6036,7 +6036,7 @@
 ]
 ],
 "heritage": [],
-"image": "Дуб Сергія Табали 03.jpg",
+"image": "Дуб Сергія Табали 02.jpg",
 "osm": [],
 "sphere": "",
 "taxa": [
@@ -33352,6 +33352,30 @@
 "sphere": "",
 "taxa": [
 "Q158746"
+],
+"taxon": false,
+"tree": true,
+"wp": {}
+},
+"Q141522946": {
+"cats": [
+"Category:Cèdre de Jussieu"
+],
+"coords": [
+[
+2.356241681,
+48.84353165
+]
+],
+"heritage": [],
+"image": "Cedrus libani (Jardin des Plantes de Paris) 3.jpg",
+"mon": true,
+"osm": [
+"12713694122"
+],
+"sphere": "",
+"taxa": [
+"Q61105"
 ],
 "taxon": false,
 "tree": true,
@@ -111562,7 +111586,7 @@
 ]
 ],
 "heritage": [],
-"image": "Lípa Johany z Rožmitálu II.jpg",
+"image": "Lípa Johany z Rožmitálu.jpg",
 "mon": true,
 "osm": [],
 "sphere": "",
@@ -126581,6 +126605,30 @@
 "tree": true,
 "wp": {
 "en": "https://en.wikipedia.org/wiki/Genesis_Tree"
+}
+},
+"Q55419503": {
+"cats": [
+"Category:Rumskullaeken"
+],
+"coords": [
+[
+15.628888888,
+57.734722222
+]
+],
+"heritage": [],
+"image": "Kvilleken 2010.JPG",
+"mon": true,
+"osm": [],
+"sphere": "",
+"taxa": [
+"Q12004"
+],
+"taxon": false,
+"tree": true,
+"wp": {
+"en": "https://en.wikipedia.org/wiki/Rumskulla_oak"
 }
 },
 "Q55527106": {
