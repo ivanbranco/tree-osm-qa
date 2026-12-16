@@ -1121,6 +1121,12 @@ CASES = [
     ("denotation_value: spazio dopo il punto e virgola", {"natural": "tree", "denotation": "urban; park"},
      ["denotation_value"]),
     ("denotation_value: più valori senza spazi", {"natural": "tree", "denotation": "urban;park"}, []),
+    # nome scientifico di un genere o di una specie (denotation_taxon): segnalato anche se non è raro
+    ("denotation_value: nome di un genere", {"natural": "tree", "denotation": "tilia"}, ["denotation_value"]),
+    ("denotation_value: nome di un genere con la maiuscola", {"natural": "tree", "denotation": "urban;Pinus"},
+     ["denotation_value"]),
+    ("denotation_value: nome di una specie con _", {"natural": "tree", "denotation": "pinus_pinea"},
+     ["denotation_value"]),
     ("access_value: formato", {"natural": "tree", "access": "Private"}, ["access_value"]),
     ("access_value: valore raro", {"natural": "tree", "access": "rarevalue"}, ["access_value"]),
     ("access_value: valore che non risulta su Taginfo", {"natural": "tree", "access": "privat"}, ["access_value"]),
@@ -2516,6 +2522,13 @@ def main():
                        ({"osm3s": {"timestamp_osm_base": "15/11/2026"}}, ""), ({"elements": []}, "")):
         if ft.osm_base(data) != want:
             failures.append(f"FALLITO: osm_base\n  dati:    {data}\n  atteso:  {want!r}\n  uscito:  {ft.osm_base(data)!r}")
+    # denotation con il nome di un genere o di una specie (denotation_problems): il motivo dà il nome da scrivere
+    for den, want in (("tilia", [("tilia", "genus:Tilia", 0)]), ("urban;Pinus", [("Pinus", "genus:Pinus", 0)]),
+                      ("pinus_pinea", [("pinus_pinea", "species:Pinus pinea", 0)]),
+                      ("Quercus Robur", [("Quercus Robur", "species:Quercus robur", 0)]),
+                      ("rarevalue", [("rarevalue", "rare", 3)]), ("park", [])):
+        if (got := ft.denotation_problems({"denotation": den})) != want:
+            failures.append(f"FALLITO: denotation_problems\n  denotation: {den}\n  atteso:  {want}\n  uscito:  {got}")
     # nomi giapponesi (ja_species_names): whitelist prima del preset JOSM, anche in katakana e in hiragana
     for got, want in ((ft.kana_forms("けやき"), ["けやき", "ケヤキ"]), (ft.kana_forms("ソメイヨシノ"), ["ソメイヨシノ", "そめいよしの"]),
                       (ft.kana_forms("犬槇"), ["犬槇"]), (ft.kana_forms("ヒマラヤスギ"), ["ヒマラヤスギ", "ひまらやすぎ"]),

@@ -1747,7 +1747,7 @@ const I18N = {
       date_mismatch: "L'albero ha start_date e planted_date con valori diversi (spazi in più esclusi). Per l'età nella scheda e per «Più vecchio» il sito usa start_date. Non segnalato se una delle due date non è valida («start_date o planted_date non valido o nel futuro»).",
       // wp_genus (fetch_trees.py): l'elemento della voce è di rango genere
       wikipedia_is_taxon: p => `wikipedia=* collega la voce del singolo albero; la voce ${p.wp_genus ? "del genere si collega con genus:wikipedia=*" : "della specie si collega con species:wikipedia=*"}. L'elemento Wikidata collegato alla voce è un taxon (ha un nome scientifico, P225).`,
-      denotation_value: "Confronto con gli usi su Taginfo: segnalati i valori usati al massimo 10 volte, quelli con un formato non valido, quelli con spazi intorno al \";\" che separa più valori e quelli comuni con altro testo attaccato.",
+      denotation_value: "Confronto con gli usi su Taginfo: segnalati i valori usati al massimo 10 volte, quelli con un formato non valido, quelli con spazi intorno al \";\" che separa più valori e quelli comuni con altro testo attaccato. Segnalati anche i valori che sono il nome scientifico di un genere o di una specie (denotation=acer), che vanno in genus o species.",
       undocumented_tag: "tree=* e type=* non sono documentati per gli alberi nella wiki OSM.",
       key_typo: "La chiave non è tra quelle usate per gli alberi, ma differisce da una di esse solo per le maiuscole, per una lettera (due nelle chiavi di almeno 12 lettere) o per due lettere vicine scambiate. Sono segnalati anche i sinonimi di planted_date: year_planted, date:planted, date_planted, planted:date e planted (tranne planted=yes e planted=no), e le chiavi diverse dei registri degli alberi monumentali: ref:mipaaf (ref:masaf), ref:drusop e ref:drusop:tree (ref:usop). Le chiavi in OSM sono minuscole. Il valore non è usato per disegnare l'albero.",
       fixme: "fixme=* (o FIXME=*) descrive qualcosa da verificare o correggere nei dati dell'albero (wiki OSM, Key:fixme). Una volta risolto, il tag va tolto.",
@@ -1912,6 +1912,8 @@ const I18N = {
       den_format: v => `denotation=${v}: formato non valido`,
       den_space: v => `denotation: spazio prima o dopo "${v}" (più valori si separano con ";" senza spazi)`,
       den_glued: (v, pre) => `denotation=${v}: sembra "${pre}" con altro testo attaccato`,
+      den_genus: (v, g) => `denotation=${v}: è il nome di un genere (genus=${g})`,
+      den_species: (v, s) => `denotation=${v}: è il nome di una specie (species=${s})`,
       den_rare: (v, n) => n == 0 ? `denotation=${v} non risulta su Taginfo` : n == 1 ? `denotation=${v} usato una sola volta in OSM`
         : `denotation=${v} usato solo ${n} volte in OSM`,
       acc_format: v => `access=${v}: formato non valido`,
@@ -2687,7 +2689,7 @@ const I18N = {
       start_date_invalid: "Forms on the OSM wiki (Key:start_date): 1850, 1850-05, 1850-05-01, ~1850, 1850s, early/mid/late 1850s, C19, early/mid/late C19, before 1850, after 1850 and the ranges 1850..1900. They apply to planted_date too. check_date and survey:date (date of the last survey), also that of a single measurement (check_date:height, check_date:circumference, check_date:diameter, check_date:diameter_crown), and source:date (date of the source) are written YYYY-MM-DD (2024-09-02), or YYYY-MM and YYYY. Dates that do not exist (2020-02-30) and dates after the data update are reported too.",
       date_mismatch: "The tree has start_date and planted_date with different values (extra spaces aside). For the age in the info panel and for \"Oldest\" the site uses start_date. Not reported if one of the two dates is invalid (\"Invalid or future start_date or planted_date\").",
       wikipedia_is_taxon: p => `wikipedia=* links the article about the individual tree; the ${p.wp_genus ? "genus article is linked with genus:wikipedia=*" : "species article is linked with species:wikipedia=*"}. The Wikidata item linked to the article is a taxon (it has a scientific name, P225).`,
-      denotation_value: "Compared with usage on Taginfo: reported are values used at most 10 times, values with an invalid format, values with spaces around the \";\" that separates multiple values and common values with other text attached.",
+      denotation_value: "Compared with usage on Taginfo: reported are values used at most 10 times, values with an invalid format, values with spaces around the \";\" that separates multiple values and common values with other text attached. Also reported are values that are the scientific name of a genus or a species (denotation=acer), which belong in genus or species.",
       undocumented_tag: "tree=* and type=* are not documented for trees on the OSM wiki.",
       key_typo: "The key is not one of those used for trees, but differs from one of them only in capitalisation, by one letter (two in keys of at least 12 letters) or by two adjacent letters swapped. Synonyms of planted_date are reported too: year_planted, date:planted, date_planted, planted:date and planted (except planted=yes and planted=no), and other keys of the registers of monumental trees: ref:mipaaf (ref:masaf), ref:drusop and ref:drusop:tree (ref:usop). OSM keys are lowercase. The value is not used to draw the tree.",
       fixme: "fixme=* (or FIXME=*) describes something to check or correct in the tree's data (OSM wiki, Key:fixme). Once it is resolved, the tag should be removed.",
@@ -2834,6 +2836,8 @@ const I18N = {
       den_format: v => `denotation=${v}: invalid format`,
       den_space: v => `denotation: space before or after "${v}" (multiple values are separated by ";" without spaces)`,
       den_glued: (v, pre) => `denotation=${v}: looks like "${pre}" with extra text attached`,
+      den_genus: (v, g) => `denotation=${v}: name of a genus (genus=${g})`,
+      den_species: (v, s) => `denotation=${v}: name of a species (species=${s})`,
       den_rare: (v, n) => n == 0 ? `denotation=${v} not found on Taginfo` : n == 1 ? `denotation=${v} used only once in OSM`
         : `denotation=${v} used only ${n} times in OSM`,
       acc_format: v => `access=${v}: invalid format`,
@@ -8589,7 +8593,9 @@ const issueBase = (i, p) => {
       const ws = String(p.den_why || "").split(";"), ns = String(p.den_n || "").split(";");
       return String(p.den_bad || "").split(";").map((v, k) => {
         const w = ws[k] || "";
-        return w === "format" ? T.den_format(v) : w === "space" ? T.den_space(v) : w.startsWith("glued:") ? T.den_glued(v, w.slice(6)) : T.den_rare(v, fmtN(ns[k] || 0));
+        return w === "format" ? T.den_format(v) : w === "space" ? T.den_space(v) : w.startsWith("glued:") ? T.den_glued(v, w.slice(6))
+          : w.startsWith("genus:") ? T.den_genus(v, w.slice(6)) : w.startsWith("species:") ? T.den_species(v, w.slice(8))
+          : T.den_rare(v, fmtN(ns[k] || 0));
       }).join("\n");
     }
     case "access_value": {        // acc_bad, acc_why, acc_n: come per denotation_value (fetch_trees.py)
@@ -9766,10 +9772,32 @@ const FIXES = {
       ...k === "species" ? [["species:wikidata", p.nb_wd, "add species:wikidata", true],
       ["leaf_type", p.nb_lt, "add leaf_type", true], ["leaf_cycle", p.nb_lc, "add leaf_cycle", true]] : []]; },
     "scientific name in species or genus instead of name:botanical"],
-  // spazi intorno a ";" in denotation (den_why "space", fetch_trees.py): si tolgono, i valori restano
-  denotation_value: [p => String(p.den_why || "").split(";").includes("space") && p.denotation
-    ? [["denotation", String(p.denotation).split(";").map(x => x.trim()).filter(Boolean).join(";")]] : [],
-    "remove the spaces around ; in denotation"],
+  // spazi intorno a ";" in denotation (den_why "space", fetch_trees.py): si tolgono, i valori restano. Nome di un genere
+  // o di una specie (den_why "genus:Acer", "species:Quercus robur"): il valore si toglie da denotation (il tag intero,
+  // se resta vuoto) e diventa genus o species, se mancano; se l'albero ha già quel genere o quella specie (anche il
+  // genere di species) si toglie e basta. Con un genus o una species diversi, o due nomi diversi, il valore resta
+  denotation_value: [p => {
+    if (!p.denotation) return [];
+    const ws = String(p.den_why || "").split(";"), bad = String(p.den_bad || "").split(";");
+    const lc = v => String(v || "").replace(/^\s*×\s*/, "").trim().toLowerCase(), g0 = lc(p.genus), s0 = lc(p.species);
+    const drop = new Set(), adds = new Map(), w = "scientific name in genus or species instead of denotation";
+    ws.forEach((x, k) => {
+      const m = /^(genus|species):(.+)$/.exec(x);
+      if (!m) return;
+      const [, key, name] = m;
+      if (key === "genus" ? g0 === lc(name) || s0.split(/\s+/)[0] === lc(name) : s0 === lc(name)) drop.add(bad[k]);
+      else if (!s0 && (!g0 || g0 === lc(name).split(/\s+/)[0])) adds.set(bad[k], [key, name, w, true]);
+    });
+    // due nomi da aggiungere nella stessa chiave (o un genere e una specie di un altro genere): nessuno si sposta
+    const nk = new Set([...adds.values()].map(a => a[0]));
+    const ok = adds.size === nk.size && !(nk.size === 2 && (() => { const [g, s] = ["genus", "species"]
+      .map(k => [...adds.values()].find(a => a[0] === k)[1]); return lc(s).split(/\s+/)[0] !== lc(g); })());
+    const moved = ok ? [...adds.values()].filter(a => !(a[0] === "genus" && nk.has("species"))) : [];
+    if (ok) adds.forEach((_, v) => drop.add(v));
+    const den = String(p.denotation).split(";").map(x => x.trim()).filter(x => x && !drop.has(x)).join(";");
+    if (!drop.size && !ws.includes("space")) return [];
+    return [["denotation", den || REMOVE, drop.size ? w : "remove the spaces around ; in denotation"], ...moved];
+  }, "remove the spaces around ; in denotation"],
   // solo un numero con una virgola tra le cifre (2,9 o 2,9 m): altri valori con la virgola non sono certi
   // non con tre cifre dopo la virgola e un numero da 1 a 999 (1,200, AMBIG_COMMA): può essere 1.2 oppure 1200, la
   // correzione si fa a mano

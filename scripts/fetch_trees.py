@@ -527,8 +527,24 @@ DEN_FORMAT = re.compile(r"^[a-z][a-z0-9_]*$")   # minuscole, cifre e _, come i v
 DEN_COMMON = sorted((v for v, n in DEN_COUNTS.items() if n >= DEN_COMMON_MIN and DEN_FORMAT.match(v)), key=len, reverse=True)
 
 
+def denotation_taxon(v):
+    """Nome scientifico di un genere o di una specie scritto in denotation (acer, Jacaranda, quercus_robur, betula
+    pendula): ("genus", "Acer") o ("species", "Quercus robur"), altrimenti None. Le maiuscole non contano, "_" vale
+    come uno spazio; solo generi noti (KNOWN_GENERA) e specie della lista o sinonimi (SPECIES_BIN)."""
+    words = [w for w in v.replace("_", " ").casefold().split() if w != "×"]
+    if len(words) == 1 and words[0] in KNOWN_GENERA:
+        return "genus", GENUS_REF.get(words[0], (words[0].capitalize(),))[0]
+    b = " ".join(words)
+    if len(words) == 2 and b in SPECIES_BIN:
+        ref = SPECIES_REF_BIN.get(b)
+        return "species", ref[0] if ref else " ".join(SPECIES_BIN[b].split()[:2])
+    return None
+
+
 def denotation_problems(t):
     """Valori di denotation sospetti (ogni parte di un valore multiplo separatamente): (valore, motivo, usi).
+    genus:<Genere> o species:<Specie>: il nome scientifico di un genere o di una specie (denotation_taxon), se il
+    valore non è comune; Fix with JOSM (index.html) lo sposta in genus o species;
     format: caratteri non ammessi (=, :, /, spazi, maiuscole, …) o non inizia con una lettera;
     space: spazi prima o dopo il valore (urban; natural_monument): i valori si separano con ";" senza spazi, e lo
     stile della mappa (hasDen in index.html) cerca ";valore;" senza toglierli;
@@ -542,7 +558,9 @@ def denotation_problems(t):
         if not v:
             continue
         n = DEN_COUNTS.get(v, 0)
-        if not DEN_FORMAT.match(v):
+        if n < DEN_COMMON_MIN and (tx := denotation_taxon(v)):
+            out.append((v, f"{tx[0]}:{tx[1]}", n))
+        elif not DEN_FORMAT.match(v):
             out.append((v, "format", n))
         elif raw != v:
             out.append((v, "space", n))
@@ -7266,7 +7284,8 @@ def buildings_main(names):
 
 # Accesso dell'area (issue #114): per gli alberi (natural=tree e tree_stump) dentro un'area con access=*, cioè una way
 # chiusa o una relazione (non i nodi), quale area e il suo access. Non contano le aree in cui access=* riguarda i
-# veicoli o l'ingresso in un edificio: highway=*, building=* (non building=no) e i parcheggi (AREA_ACCESS_SKIP_AMENITY).
+# veicoli o l'ingresso in un edificio: highway=*, building=* (non building=no), i parcheggi (AREA_ACCESS_SKIP_AMENITY)
+# e le zone a basse emissioni (boundary=low_emission_zone, 16/12/2026).
 # Se l'area ha foot=*, vale quello (chi va a vedere l'albero va a piedi). Con più aree vale la più piccola (un giardino
 # privato dentro un parco aperto). Come «Dentro un edificio» si calcola con QLever, in locale con
 # «python scripts/fetch_trees.py --access <regioni>» (access_main), che scrive AREA_ACCESS_FILE:
@@ -7331,9 +7350,9 @@ def region_access(region):
     area = f"""
   ?a osmkey:access ?av ; geo:hasGeometry/geo:asWKT ?ga .
   OPTIONAL {{ ?a osmkey:foot ?fv }} OPTIONAL {{ ?a osmkey:highway ?hw }} OPTIONAL {{ ?a osmkey:building ?bd }}
-  OPTIONAL {{ ?a osmkey:amenity ?am }}
+  OPTIONAL {{ ?a osmkey:amenity ?am }} OPTIONAL {{ ?a osmkey:boundary ?bnd }}
   FILTER (!CONTAINS(STR(?a), "/node/") && !BOUND(?hw) && (!BOUND(?bd) || ?bd = "no")
-          && (!BOUND(?am) || ?am NOT IN ({skip})))"""
+          && (!BOUND(?am) || ?am NOT IN ({skip})) && (!BOUND(?bnd) || ?bnd != "low_emission_zone"))"""
     trees_q = """
   ?tree osmkey:natural ?nat ; geo:hasGeometry/geo:asWKT ?gt .
   FILTER (?nat IN ("tree", "tree_stump"))"""
