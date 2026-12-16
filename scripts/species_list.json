@@ -1,5 +1,5 @@
 {
-"count": 962,
+"count": 985,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -356,7 +356,7 @@
 "Acer sempervirens": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
-"wikidata": "Q6666037"
+"wikidata": "Q1788044"
 },
 "Acer spicatum": {
 "leaf_cycle": "deciduous",
@@ -2439,7 +2439,7 @@
 "wikidata": "Q990982"
 },
 "Magnolia virginiana": {
-"leaf_cycle": "deciduous",
+"leaf_cycle": null,
 "leaf_type": "broadleaved",
 "wikidata": "Q1859063"
 },
@@ -3197,6 +3197,11 @@
 "leaf_cycle": "evergreen",
 "leaf_type": "needleleaved",
 "wikidata": "Q149548"
+},
+"Pinus virginiana": {
+"leaf_cycle": "evergreen",
+"leaf_type": "needleleaved",
+"wikidata": "Q3505749"
 },
 "Pinus wallichiana": {
 "leaf_cycle": "evergreen",
@@ -4168,10 +4173,70 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q3009812"
 },
+"Quercus × atlantica": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15336968"
+},
+"Quercus × benderi": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15336985"
+},
 "Quercus × bimundorum": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q15337489"
+},
+"Quercus × brittonii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15337093"
+},
+"Quercus × bushii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15337312"
+},
+"Quercus × capesii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15337264"
+},
+"Quercus × dysophylla": {
+"leaf_cycle": "evergreen",
+"leaf_type": "broadleaved",
+"wikidata": "Q15337422"
+},
+"Quercus × exacta": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15337663"
+},
+"Quercus × fernaldii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15338334"
+},
+"Quercus × filialis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15337878"
+},
+"Quercus × ganderi": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15337838"
+},
+"Quercus × hastingsii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15338286"
+},
+"Quercus × hawkinsiae": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15338493"
 },
 "Quercus × heterophylla": {
 "leaf_cycle": "deciduous",
@@ -4188,10 +4253,60 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q21370449"
 },
+"Quercus × leana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15338157"
+},
 "Quercus × libanerris": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q21370450"
+},
+"Quercus × ludoviciana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15338478"
+},
+"Quercus × morehus": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15339202"
+},
+"Quercus × rehderi": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15338500"
+},
+"Quercus × richteri": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q111332827"
+},
+"Quercus × riparia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15338962"
+},
+"Quercus × rudkinii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15339676"
+},
+"Quercus × runcinata": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15338528"
+},
+"Quercus × schochiana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15339791"
+},
+"Quercus × sternbergii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q140307033"
 },
 "Quercus × turneri": {
 "leaf_cycle": "deciduous",
