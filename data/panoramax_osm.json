@@ -37,7 +37,7 @@
    "url": "https://panoramax.grabier.fr"
   },
   "hillview": {
-   "err": "404 Client Error: Not Found for url: https://p1.geovisio.hillview.cz/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=20.200000%2C43.600000%2C30.100000%2C48.300000",
+   "err": "404 Client Error: Not Found for url: https://p1.geovisio.hillview.cz/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=10.050000%2C46.600000%2C13.020000%2C47.790000",
    "first": "",
    "url": "https://p1.geovisio.hillview.cz"
   },
@@ -50,7 +50,7 @@
   "kasik-gis": {
    "err": "",
    "first": "",
-   "ok": "2026-12-15",
+   "ok": "2026-12-16",
    "url": "https://pano.kasik-gis.eu"
   },
   "koen": {
@@ -62,13 +62,13 @@
   "mahdi": {
    "err": "",
    "first": "",
-   "ok": "2026-12-15",
+   "ok": "2026-12-16",
    "url": "https://pano.mahdi.cz"
   },
   "mapcomplete": {
    "err": "",
    "first": "",
-   "ok": "2026-12-15",
+   "ok": "2026-12-16",
    "url": "https://panoramax.mapcomplete.org"
   },
   "multimob": {
@@ -80,7 +80,7 @@
   "multimodall": {
    "err": "",
    "first": "",
-   "ok": "2026-12-15",
+   "ok": "2026-12-16",
    "url": "https://panoramax.multimodall.com"
   },
   "nl-test": {
@@ -110,7 +110,7 @@
   "osm-fr": {
    "err": "",
    "first": "",
-   "ok": "2026-12-15",
+   "ok": "2026-12-16",
    "url": "https://panoramax.openstreetmap.fr"
   },
   "osm-fulda": {
@@ -122,13 +122,13 @@
   "osm-hr": {
    "err": "",
    "first": "",
-   "ok": "2026-12-15",
+   "ok": "2026-12-16",
    "url": "https://panoramax.osm-hr.org"
   },
   "osm-lens": {
    "err": "",
    "first": "",
-   "ok": "2026-12-15",
+   "ok": "2026-12-16",
    "url": "https://osm-lens.vee.network"
   },
   "osm-tw": {
@@ -150,7 +150,7 @@
    "url": "https://pano.locus.sbs"
   },
   "seespider": {
-   "err": "403 Client Error: Forbidden for url: https://seespider.net/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=20.200000%2C43.600000%2C30.100000%2C48.300000",
+   "err": "403 Client Error: Forbidden for url: https://seespider.net/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=10.050000%2C46.600000%2C13.020000%2C47.790000",
    "first": "",
    "ok": "2026-12-15",
    "url": "https://seespider.net"
@@ -162,7 +162,7 @@
    "url": "https://panoramax.serenedeluge.se"
   },
   "ulm": {
-   "err": "HTTPSConnectionPool(host='panoramax-ulm.jjbaur.de', port=443): Max retries exceeded with url: /api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=20.200000%2C43.600000%2C30.100000%2C48",
+   "err": "HTTPSConnectionPool(host='panoramax-ulm.jjbaur.de', port=443): Max retries exceeded with url: /api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=10.050000%2C46.600000%2C13.020000%2C47",
    "first": "",
    "url": "https://panoramax-ulm.jjbaur.de"
   },
