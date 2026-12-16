@@ -1382,7 +1382,7 @@ const I18N = {
       imagePage: (site, mly) => site === "mapillary.com" ? `image=* contiene una foto di Mapillary: per Mapillary c'è il tag mapillary=*${mly ? `, si potrebbe usare mapillary=${mly}` : ""}`
         : `image=* è una pagina web (${site}), non il file di un'immagine. Una foto si può anche caricare su Wikimedia Commons o Panoramax e collegare con wikimedia_commons=* o panoramax=*`,
       // hint_pa (fetch_trees.py): foto di Panoramax annotate sul nodo (pano_a), niente panoramax=*; links: HTML dei link
-      panoAnnot: (links, n, id) => `Su Panoramax ${n > 1 ? `${n} foto hanno` : "una foto ha"} un riquadro collegato a questo albero (${links}), ma il nodo non ha panoramax=*: si potrebbe aggiungere panoramax=${id}`,
+      panoAnnot: (links, n, id, spring) => `Su Panoramax ${n > 1 ? `${n} foto hanno` : "una foto ha"} un riquadro collegato a questo albero (${links}), ma il nodo non ha panoramax=*: si potrebbe aggiungere panoramax=${id}${spring ? ", scattata in primavera" : ""}`,
       feetInchSpace: (k, v, fix) => `${k}=${v}: la wiki indica di scrivere piedi e pollici senza spazi (${fix})`,
       leadDot: (k, v, fix) => `${k}=${v}: il numero inizia con il punto; con lo zero davanti (${fix}) è più leggibile`,
       // w: da dove viene la data, «ultima modifica: …» (lastEdit) o «check_date:height=…»; list: le misure con la loro data
@@ -2346,7 +2346,7 @@ const I18N = {
       commonsImage: f => `image=* points to a Wikimedia Commons file: it could be replaced with wikimedia_commons=${f}`,
       imagePage: (site, mly) => site === "mapillary.com" ? `image=* contains a Mapillary photo: Mapillary has its own tag, mapillary=*${mly ? `; mapillary=${mly} could be used` : ""}`
         : `image=* is a web page (${site}), not an image file. A photo can also be uploaded to Wikimedia Commons or Panoramax and linked with wikimedia_commons=* or panoramax=*`,
-      panoAnnot: (links, n, id) => `On Panoramax ${n > 1 ? `${n} photos have` : "a photo has"} a box linked to this tree (${links}), but the node has no panoramax=*: panoramax=${id} could be added`,      feetInchSpace: (k, v, fix) => `${k}=${v}: the wiki writes feet and inches without spaces (${fix})`,
+      panoAnnot: (links, n, id, spring) => `On Panoramax ${n > 1 ? `${n} photos have` : "a photo has"} a box linked to this tree (${links}), but the node has no panoramax=*: panoramax=${id} could be added${spring ? ", taken in spring" : ""}`,      feetInchSpace: (k, v, fix) => `${k}=${v}: the wiki writes feet and inches without spaces (${fix})`,
       leadDot: (k, v, fix) => `${k}=${v}: the number starts with the point; with a zero in front (${fix}) it is easier to read`,
       oldMeasures: (n, list) => `${n > 1 ? "Measurements" : "Measurement"} unchanged for more than 10 years: ${list}. After surveying again on the ground, even with the same values, the date of the survey can be written in check_date=* (whole tree) or in check_date:height=*, check_date:circumference=* and the like (one measurement)`,
       heightRange: v => `height=${v} is a range: height=* is a single measurement, a range of heights can be written in height:range=*`,
@@ -10920,10 +10920,12 @@ function hints(p, pos) {
   if (cf) out.push(H.commonsImage(cf));
   // image=* è una pagina web (hint_ip, hint_mly: fetch_trees.py)
   if (p.hint_ip) out.push(H.imagePage(p.hint_ip, p.hint_mly));
-  // foto di Panoramax annotate sul nodo e niente panoramax=* (hint_pa: la foto da proporre; pano_a: tutte, fetch_trees.py)
+  // foto di Panoramax annotate sul nodo e niente panoramax=* (hint_pa: la foto da proporre, scattata in primavera fuori
+  // dai tropici; pano_a: tutte, fetch_trees.py)
   { const ids = String(p.pano_a || "").split(";").filter(x => /^[0-9a-f-]{36}$/.test(x));
+    const spring = Math.abs(Number(pos?.[1]) || 0) >= GAL_TROPIC;
     if (p.hint_pa && !p.panoramax && ids.length)
-      out.push({ html: H.panoAnnot(ids.map(id => link(`https://api.panoramax.xyz/#focus=pic&pic=${id}`, id.slice(0, 8) + "…")).join(", "), ids.length, esc(p.hint_pa)) }); }
+      out.push({ html: H.panoAnnot(ids.map(id => link(`https://api.panoramax.xyz/#focus=pic&pic=${id}`, id.slice(0, 8) + "…")).join(", "), ids.length, esc(p.hint_pa), spring) }); }
   // note=* (hint_nt: righe "chiave=valore", fetch_trees.py): anche sui ceppi; la scheda mostra solo il valore
   for (const kv of String(p.hint_nt || "").split("\n").filter(Boolean)) out.push(H.note(kv.slice(kv.indexOf("=") + 1)));
   if (p.stump) return out;

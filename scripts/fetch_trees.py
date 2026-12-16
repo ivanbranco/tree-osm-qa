@@ -1380,8 +1380,8 @@ def hint_props(t, osm_id=None, pos=None):
     wikidata_other_node;
     hint_wd_img, hint_wd_win, hint_wd_sph: l'elemento di wikidata=* è un albero e non ha l'immagine (P18), la veduta
     invernale (P5252) o l'immagine sferica (P4640), e l'albero ha una foto adatta (wikidata_photo_hints);
-    hint_pa: senza panoramax=*, ma con foto di Panoramax annotate sul nodo (PANO_NODE) -> la foto da proporre per
-    panoramax (pano_pick); le altre sono in pano_a."""
+    hint_pa: senza panoramax=*, ma con foto di Panoramax annotate sul nodo (PANO_NODE) e scattate in primavera
+    (pano_spring) -> la foto da proporre per panoramax (pano_pick); tutte le annotate sono in pano_a."""
     out = {}
     if infra := species_infra(str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()):
         only_genus = len(name_words(infra[0])) == 1
@@ -1461,8 +1461,9 @@ def hint_props(t, osm_id=None, pos=None):
         out["hint_wd_nb"] = ";".join(nb)
     # l'elemento di wikidata=* non ha P18, P5252 o P4640 e l'albero ha una foto adatta: la modifica è su Wikidata
     out.update(wikidata_photo_hints(t, osm_id, pos))
-    # foto di Panoramax annotate sul nodo, e il nodo non ha panoramax=*: la correzione lo aggiunge con una di quelle
-    if "panoramax" not in t and (ann := panoramax_photo_ids(t, osm_id)):
+    # foto di Panoramax annotate sul nodo, e il nodo non ha panoramax=*: la correzione lo aggiunge con una di quelle,
+    # solo se è scattata in primavera (pano_spring: panoramax=* ha di solito una foto, che rappresenti bene l'albero)
+    if "panoramax" not in t and (ann := pano_spring(panoramax_photo_ids(t, osm_id), pos)):
         out["hint_pa"] = pano_pick(ann)
     # elemento Wikidata della voce di species:wikipedia, se è una specie (un taxon non di rango genere o superiore)
     wq = wikipedia_qid(t) if t.get("species:wikipedia") else None
@@ -1993,6 +1994,16 @@ def pano_record(p):
     if str((p.get("pers:interior_orientation") or {}).get("field_of_view")) == "360":
         rec["s"] = 1
     return rec
+
+
+def pano_spring(ids, pos):
+    """Le foto di Panoramax di ids scattate in primavera (consiglio hint_pa): marzo–maggio a nord, settembre–novembre a
+    sud (trimestri meteorologici, come la riga «Foto in <stagione>» di Completezza); quelle senza giorno di scatto non
+    contano. Tra i tropici (|lat| < TROPIC_LAT), dove le stagioni non si contano, o senza posizione ([lon, lat]): tutte."""
+    if not pos or abs(pos[1]) < TROPIC_LAT:
+        return list(ids)
+    months = ("03", "04", "05") if pos[1] > 0 else ("09", "10", "11")
+    return [i for i in ids if panoramax_day(i)[5:7] in months]
 
 
 def pano_pick(ids):

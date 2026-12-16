@@ -42,6 +42,13 @@ FAR = [13.0, 43.0]          # un punto a più di 100 km
 PANO_360 = "00000000-0000-4000-8000-000000000360"
 PANO_WIN = "00000000-0000-4000-8000-000000000001"
 PANO_NC = "00000000-0000-4000-8000-000000000002"
+# foto di Panoramax finte (hint_pa): scattata in aprile, in maggio a 360°, in ottobre, senza giorno di scatto
+PANO_APR = "00000000-0000-4000-8000-000000000004"
+PANO_MAY360 = "00000000-0000-4000-8000-000000000005"
+PANO_OCT = "00000000-0000-4000-8000-000000000010"
+PANO_NODAY = "00000000-0000-4000-8000-000000000000"
+SOUTH = [-58.4, -34.6]      # un punto dell'emisfero sud (fuori dai tropici)
+TROPICS = [-47.9, -15.8]    # un punto tra i tropici
 COUNTRY = "IT"              # nazione della regione degli alberi finti, se il caso non ne indica un'altra
 REMOVED = "001/A001/RM/01"  # codice MASAF finto, rimosso dall'elenco
 LISTED = "002/A002/RM/02"   # codice MASAF finto, iscritto (albero singolo)
@@ -234,10 +241,14 @@ FIXTURES = {
     "COMMONS_CATS": {"Category:Big oak": {"n": 5, "wn": [["File:Big oak snow.jpg", "2021-02-01"]], "ws": [],
                                           "s": ["File:Big oak 360.jpg"], "d": "2026-12-11"}},
     "PANORAMAX": {PANO_360: {"d": "2022-12-10", "l": "CC-BY-SA-4.0", "s": 1},
-                  PANO_WIN: {"d": "2023-01-05", "l": "etalab-2.0"}, PANO_NC: {"d": "2023-01-05", "l": "CC-BY-NC-4.0"}},
+                  PANO_WIN: {"d": "2023-01-05", "l": "etalab-2.0"}, PANO_NC: {"d": "2023-01-05", "l": "CC-BY-NC-4.0"},
+                  PANO_APR: {"d": "2021-04-20", "l": "CC-BY-SA-4.0"}, PANO_MAY360: {"d": "2024-05-02", "l": "CC-BY-SA-4.0", "s": 1},
+                  PANO_OCT: {"d": "2022-10-15", "l": "CC-BY-SA-4.0"}, PANO_NODAY: {"d": "", "l": "CC-BY-SA-4.0"}},
     # foto di Panoramax annotate sui nodi (pano_region, pano_world): la foto a 360° sul nodo 9061; sul 9062 anche una
-    # non a 360°
-    "PANO_NODE": {9061: [PANO_360], 9062: [PANO_360, PANO_WIN]},
+    # non a 360° (tutte e due d'inverno); sul 9063 due primaverili (una a 360°) e una invernale; sul 9064 una
+    # d'ottobre e una senza giorno di scatto
+    "PANO_NODE": {9061: [PANO_360], 9062: [PANO_360, PANO_WIN], 9063: [PANO_WIN, PANO_MAY360, PANO_APR],
+                  9064: [PANO_OCT, PANO_NODAY]},
     "FOTOSHI": {"fotoshiOpen01": {"author": "A", "license": "CC BY 4.0", "c": "2020-06-01"},
                 "fotoshiNC0001": {"author": "B", "license": "CC BY-NC 4.0", "c": "2020-01-10"}},
     # elementi-albero con P11693 per nodo (wikidata_links_node) e QID di wikidata=* usati da più nodi della regione
@@ -1339,10 +1350,16 @@ HINT_CASES = [
     ("hint_wd_sph: Panoramax a 360° annotata sul nodo", {**OAK, "wikidata": "Q910041"}, 9061, "hint_wd_sph",
      f"Q910041|p|{PANO_360}"),
     ("hint_wd_sph: non con una foto annotata su un altro nodo", {**OAK, "wikidata": "Q910041"}, 9051, "hint_wd_sph", False),
-    # foto di Panoramax annotate sul nodo, senza panoramax=* (hint_pa): prima quelle non a 360°, poi la più recente
-    ("hint_pa: foto annotata e niente panoramax=*", OAK, 9061, "hint_pa", PANO_360),
-    ("hint_pa: prima la foto non a 360°", OAK, 9062, "hint_pa", PANO_WIN),
-    ("hint_pa: non con panoramax=*", {**OAK, "panoramax": PANO_WIN}, 9061, "hint_pa", False),
+    # foto di Panoramax annotate sul nodo, senza panoramax=* (hint_pa): solo le primaverili (tra i tropici tutte),
+    # prima quelle non a 360°, poi la più recente. Sesto elemento: posizione, se non è POS
+    ("hint_pa: foto primaverile annotata e niente panoramax=*", OAK, 9063, "hint_pa", PANO_APR),
+    ("hint_pa: non con le sole foto invernali", OAK, 9062, "hint_pa", False),
+    ("hint_pa: non con una foto d'ottobre a nord, né senza giorno di scatto", OAK, 9064, "hint_pa", False),
+    ("hint_pa: a sud la foto d'ottobre è primaverile", OAK, 9064, "hint_pa", PANO_OCT, SOUTH),
+    ("hint_pa: a sud non le foto di marzo–maggio", OAK, 9063, "hint_pa", False, SOUTH),
+    ("hint_pa: tra i tropici tutte le foto", OAK, 9061, "hint_pa", PANO_360, TROPICS),
+    ("hint_pa: tra i tropici prima la foto non a 360°", OAK, 9062, "hint_pa", PANO_WIN, TROPICS),
+    ("hint_pa: non con panoramax=*", {**OAK, "panoramax": PANO_APR}, 9063, "hint_pa", False),
     ("hint_pa: non senza foto annotate", OAK, 9051, "hint_pa", False),
     ("hint_wd_img: Fotoshi CC BY", {**OAK, "wikidata": "Q910041", "fotoshi:photo": "fotoshiOpen01"}, 9051, "hint_wd_img",
      "Q910041|f|fotoshiOpen01"),
@@ -1983,8 +2000,8 @@ def feature_failures():
     """Membri di un insieme omogeneo nelle feature (to_feature, minimal) e lettura delle relazioni (masaf_groups)."""
     out = []
     ft.IN_ITALY, ft.COUNTRY = True, "IT"
-    for name, tags, osm_id, key, want in HINT_CASES:
-        val = ft.hint_props(dict(tags), osm_id, POS).get(key)
+    for name, tags, osm_id, key, want, *pos in HINT_CASES:
+        val = ft.hint_props(dict(tags), osm_id, pos[0] if pos else POS).get(key)
         got = (val is not None) if isinstance(want, bool) else val
         if got != want:
             out.append(f"FALLITO: {name}\n  tag:     {tags}\n  atteso:  {key}={want}\n  uscito:  {key}={val}")
