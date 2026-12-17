@@ -1,5 +1,5 @@
 {
-"count": 1003,
+"count": 1004,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -4737,6 +4737,11 @@
 "leaf_cycle": null,
 "leaf_type": "broadleaved",
 "wikidata": "Q15573081"
+},
+"Terminalia catappa": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q271179"
 },
 "Tetradium daniellii": {
 "leaf_cycle": "evergreen",
