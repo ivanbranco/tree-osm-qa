@@ -4,12 +4,14 @@ Lo lancia ogni giorno l'Action «Update feed» (si può lanciare anche a mano: p
 Scrive data/feed_daily.json:
 
     {"updated": "AAAA-MM-GGThh:mm:ssZ",
-     "cs": {"<changeset>": [ora di chiusura ISO, utente, commento, [ovest, sud, est, nord]]},
+     "cs": {"<changeset>": [ora di chiusura ISO, utente, commento, [ovest, sud, est, nord](, 1)]},
      "obs": [[giorno di caricamento, scheda, regione, osservazioni]]}
 
-- "cs": i changeset dei tre feed RSS di OSMCha del sito (OSMCHA_FEEDS, gli stessi che il sito legge dal vivo), che
-  danno solo gli ultimi 50 changeset ciascuno (3-6 giorni): conservati qui per DAYS giorni, il sito li unisce a quelli
-  dal vivo. Un changeset già nel file non si riscrive.
+- "cs": i changeset dei quattro feed RSS di OSMCha del sito (OSMCHA_FEEDS e MAPCOMPLETE_FEED, gli stessi che il sito
+  legge dal vivo), che danno solo gli ultimi 50 changeset ciascuno (3-6 giorni): conservati qui per DAYS giorni, il
+  sito li unisce a quelli dal vivo. Un changeset già nel file non si riscrive. Il quinto valore, 1, c'è solo nei
+  changeset fatti con MapComplete (tema trees) e non con DendrOSM: un changeset anche in un feed di DendrOSM conta
+  come DendrOSM (e perde l'1 se era già nel file).
 - "obs": le osservazioni di iNaturalist da collegare caricate negli ultimi DAYS giorni, delle specie di INAT_TAXA, con
   gli stessi filtri della mappa (senza il campo «OpenStreetMap (OSM)», posizione pubblica, accuratezza nota fino a
   20 m, non segnate «DendrOSM unmatchable», autore che permette i campi a tutti: vedi fetch_inat_todo.py), contate per
@@ -38,13 +40,16 @@ OSMCHA_FEEDS = [f"https://osmcha.org/api/v1/aoi/{u}/changesets/feed/" for u in
                 ("02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7",    # hashtag
                  "25c888a4-2b02-4df2-8f43-1f6258e39dc1",    # fonte con l'indirizzo del sito
                  "4639f48a-f2c9-447c-876d-c29dfee976b9")]   # fonte con «DendrOSM»
+# MapComplete con il tema trees (host https://mapcomplete.org/trees.html), letto dopo i tre di DendrOSM
+MAPCOMPLETE_FEED = "https://osmcha.org/api/v1/aoi/64d398b6-1cc1-4019-b24d-afd7e6ef0375/changesets/feed/"
 GEORSS = "{http://www.georss.org/georss}polygon"
 
 
 def osmcha(cs):
     """Aggiunge a cs i changeset dei feed di OSMCha; restituisce quanti sono nuovi. Un feed che non risponde si salta."""
     new = 0
-    for url in OSMCHA_FEEDS:
+    for url in OSMCHA_FEEDS + [MAPCOMPLETE_FEED]:
+        mc = url == MAPCOMPLETE_FEED
         try:
             r = requests.get(url, headers=fi.HEADERS, timeout=60)
             r.raise_for_status()
@@ -54,7 +59,11 @@ def osmcha(cs):
             continue
         for it in items:
             m = re.fullmatch(r"Changeset (\d+) by (.+)", (it.findtext("title") or "").strip())
-            if not m or m.group(1) in cs:
+            if not m:
+                continue
+            if m.group(1) in cs:
+                if not mc and len(cs[m.group(1)]) > 4:   # già nel file come MapComplete, ora anche in un feed di DendrOSM
+                    cs[m.group(1)] = cs[m.group(1)][:4]
                 continue
             try:
                 when = datetime.datetime.strptime((it.findtext("pubDate") or "").strip(), "%a, %d %b %Y %H:%M:%S %z")
@@ -64,7 +73,7 @@ def osmcha(cs):
             lats, lons = v[0::2], v[1::2]
             box = [round(min(lons), 5), round(min(lats), 5), round(max(lons), 5), round(max(lats), 5)] if lons else []
             comment = (it.findtext("description") or "").split("<br>")[0].strip()
-            cs[m.group(1)] = [when.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), m.group(2), comment, box]
+            cs[m.group(1)] = [when.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), m.group(2), comment, box] + ([1] if mc else [])
             new += 1
     return new
 

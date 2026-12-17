@@ -293,11 +293,12 @@
   .fd-it:focus-visible{outline:2px solid #1a5fb4;outline-offset:-2px}
   .fd-k{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.03em}
   .fd-k svg{width:12px;height:12px}
+  .fd-k .fd-logo{width:13px;height:13px;flex:none}
+  .fd-logo.fd-who{width:16px;height:16px;margin-left:4px;vertical-align:-3px}
   .fd-e{color:#777;font-size:12px}
   .fd-it a{color:inherit;font-weight:600;text-decoration:none}
   .fd-it a:hover{text-decoration:underline}
   .fd-img{display:block;width:100%;max-height:100px;object-fit:cover;border-radius:3px;margin-top:3px}
-  .fd-b{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;background:#2e9e45;color:#fff;font-size:10px;font-weight:600;line-height:15px;vertical-align:1px}
   .fd-ph{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:3px}
   .fd-ph img,.fd-ph span{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;background:#eee}
   .fd-ph img:hover{outline:2px solid #c2571a;outline-offset:-2px}
@@ -1058,9 +1059,9 @@ const I18N = {
     recentIssues: n => `Modificati negli ultimi ${n} giorni`,
     feed: "Feed",
     fd: { title: f => `Feed: ${f}`, f: { all: "tutto", post: "post", cs: "modifiche", tree: "alberi con errori", photo: "foto", obs: "osservazioni" },
-      btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche fatte con DendrOSM", tree: "Alberi modificati con errori", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
+      btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche fatte con DendrOSM e con MapComplete (tema trees)", tree: "Alberi modificati con errori", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
       kind: { post: "Post", cs: "Modifiche", tree: "Alberi", photo: "Foto", obs: "iNaturalist" },
-      dosTitle: "Modifiche fatte con DendrOSM", inRegions: s => `in ${s}`,
+      dosTitle: "Modifiche fatte con DendrOSM", mcTitle: "Modifiche fatte con MapComplete (tema trees)", inRegions: s => `in ${s}`,
       errTrees: n => n === 1 ? "1 albero modificato con errori" : `${fmtN(n)} alberi modificati con errori`,
       moreErr: n => n === 1 ? "e 1 altro" : `e altri ${fmtN(n)}`,
       regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`, allPhotos: "Mostra tutte le foto", fsPhoto: "Albero non su OSM, fotografato su Fotoshi",
@@ -2073,9 +2074,9 @@ const I18N = {
     recentIssues: n => `Edited in the last ${n} days`,
     feed: "Feed",
     fd: { title: f => `Feed: ${f}`, f: { all: "all", post: "posts", cs: "edits", tree: "trees with errors", photo: "photos", obs: "observations" },
-      btn: { all: "All", post: "Posts on Mastodon", cs: "Edits made with DendrOSM", tree: "Edited trees with errors", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
+      btn: { all: "All", post: "Posts on Mastodon", cs: "Edits made with DendrOSM and with MapComplete (trees theme)", tree: "Edited trees with errors", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
       kind: { post: "Post", cs: "Edits", tree: "Trees", photo: "Photos", obs: "iNaturalist" },
-      dosTitle: "Edits made with DendrOSM", inRegions: s => `in ${s}`,
+      dosTitle: "Edits made with DendrOSM", mcTitle: "Edits made with MapComplete (trees theme)", inRegions: s => `in ${s}`,
       errTrees: n => n === 1 ? "1 edited tree with errors" : `${fmtN(n)} edited trees with errors`,
       moreErr: n => n === 1 ? "and 1 more" : `and ${fmtN(n)} more`,
       regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`, allPhotos: "Show all photos", fsPhoto: "Tree not on OSM, photographed on Fotoshi",
@@ -7307,7 +7308,8 @@ map.on("load", async () => {
   // Tipi (FEED_TYPES): post di Mastodon scritti o rilanciati da @DendrOSM, senza le risposte (dal vivo; per i rilanci la
   // data è quella del rilancio; nel filtro dei post tutti, senza limite di giorni: postsAll); changeset
   // con #dendrosm o con la fonte del sito o «DendrOSM» in source (dal vivo, dai feed RSS di tre filtri salvati su OSMCha, ognuno con gli
-  // ultimi 50; solo senza regione caricata, perché coprono pochi giorni), raggruppati per utente e giorno; alberi
+  // ultimi 50; solo senza regione caricata, perché coprono pochi giorni) e quelli di MapComplete con il tema trees (un
+  // quarto filtro: FEED_MAPCOMPLETE), raggruppati per utente e giorno; alberi
   // modificati con almeno un errore, uno per riga, con utente e changeset di DendrOSM o no (dai file di save_feed in
   // fetch_trees.py, scritti a ogni aggiornamento di una regione: data/feed.json per tutte le regioni, data/feed/<regione>.json con
   // gli id degli alberi per quella caricata; le modifiche di DendrOSM già nei changeset di OSMCha contano anche lì
@@ -7322,6 +7324,11 @@ map.on("load", async () => {
     const FEED_OSMCHA = ["02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7", "25c888a4-2b02-4df2-8f43-1f6258e39dc1",
       "4639f48a-f2c9-447c-876d-c29dfee976b9"]   // hashtag, fonte con l'indirizzo del sito, fonte con «DendrOSM»
       .map(id => `https://osmcha.org/api/v1/aoi/${id}/changesets/feed/`);
+    // changeset di MapComplete con il tema trees (host https://mapcomplete.org/trees.html): letto dopo i tre di DendrOSM,
+    // così un changeset che è in tutti e due conta come DendrOSM. Logo: copia di File:MapComplete.svg di Wikimedia
+    // Commons (pubblico dominio)
+    const FEED_MAPCOMPLETE = "https://osmcha.org/api/v1/aoi/64d398b6-1cc1-4019-b24d-afd7e6ef0375/changesets/feed/";
+    const MC_LOGO = BASE + "mapcomplete.svg";
     const FEED_MASTODON = "https://en.osm.town", FEED_ACCOUNT = "DendrOSM";
     const FEED_TYPES = ["all", "post", "cs", "tree", "photo", "obs"];
     const FEED_COL = { post: "#6364ff", cs: "#1a5fb4", tree: "#c62828", photo: "#c2571a", obs: "#74ac00" };
@@ -7366,17 +7373,19 @@ map.on("load", async () => {
     };
     const loadCs = async () => {
       const seen = new Map();
-      const texts = await Promise.allSettled(FEED_OSMCHA.map(u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })));
+      const urls = [...FEED_OSMCHA, FEED_MAPCOMPLETE];
+      const texts = await Promise.allSettled(urls.map(u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })));
       if (texts.every(t => t.status !== "fulfilled")) throw new Error("osmcha");
-      for (const t of texts) {
+      for (const [k, t] of texts.entries()) {
         if (t.status !== "fulfilled") continue;
+        const mc = urls[k] === FEED_MAPCOMPLETE;   // mc: fatto con MapComplete (e non anche con DendrOSM)
         for (const it of new DOMParser().parseFromString(t.value, "application/xml").querySelectorAll("item")) {
           const m = /^Changeset (\d+) by (.+)$/.exec(it.querySelector("title")?.textContent || "");
           const time = Date.parse(it.querySelector("pubDate")?.textContent || "");
           if (!m || seen.has(m[1]) || !time) continue;
           const v = (it.getElementsByTagName("georss:polygon")[0]?.textContent || "").trim().split(/\s+/).map(Number), c = [];
           for (let i = 0; i + 1 < v.length; i += 2) c.push([v[i + 1], v[i]]);
-          seen.set(m[1], { id: m[1], user: m[2], time, date: localDay(time), c,
+          seen.set(m[1], { id: m[1], user: m[2], time, date: localDay(time), c, mc,
             comment: (it.querySelector("description")?.textContent || "").split("<br>")[0].trim() });
         }
       }
@@ -7504,7 +7513,7 @@ map.on("load", async () => {
     // in «Tutto» gli alberi con errori uno per riga (con la regione caricata, o di data/feed.json) diventano una riga per
     // giorno, utente, regione e DendrOSM o no (treeKey), al posto del primo albero del gruppo, se sono almeno 2: un solo
     // changeset con molti alberi non riempie la lista. Le righe per giorno e regione (regioni non ancora aggiornate) restano
-    const treeKey = i => [i.date, i.user || "", i.slug || "", i.dos ? 1 : 0].join("|");
+    const treeKey = i => [i.date, i.user || "", i.slug || "", i.dos || 0].join("|");
     const groupTrees = list => {
       const by = new Map();
       for (const i of list) if (i.type === "tree" && (i.f || i.codes)) {
@@ -7533,10 +7542,13 @@ map.on("load", async () => {
       // osservazioni di iNaturalist da collegare per giorno, specie e regione
       const D = want.includes("cs") || (want.includes("obs") && !current) ? live("daily", loadDaily).data || {} : {};
       if (want.includes("cs")) {
-        const groups = new Map(), lv = live("cs", loadCs).data || [], seen = new Set(lv.map(c => c.id));
-        const arch = Object.entries(D.cs || {}).filter(([id]) => !seen.has(id)).map(([id, [t, user, comment, b]]) => {
+        const groups = new Map(), seen = new Set();
+        // dal vivo; uno che il file dà come DendrOSM resta DendrOSM anche se ora è solo nel feed di MapComplete (i
+        // feed di DendrOSM danno meno giorni)
+        const lv = (live("cs", loadCs).data || []).map(c => (seen.add(c.id), c.mc && D.cs?.[c.id] && !D.cs[c.id][4] ? { ...c, mc: false } : c));
+        const arch = Object.entries(D.cs || {}).filter(([id]) => !seen.has(id)).map(([id, [t, user, comment, b, mc]]) => {
           const time = Date.parse(t);
-          return { id, user, time, date: localDay(time), comment, c: b && b.length ? [[b[0], b[1]], [b[2], b[3]]] : [] };
+          return { id, user, time, date: localDay(time), comment, mc: !!mc, c: b && b.length ? [[b[0], b[1]], [b[2], b[3]]] : [] };
         });
         for (const c of [...lv, ...arch]) {
           if (c.date < cut) continue;
@@ -7546,8 +7558,16 @@ map.on("load", async () => {
           csById.set(c.id, groups.get(k));
         }
         // time: l'ora del changeset più recente del gruppo, per mettere in cima, nello stesso giorno, chi ha
-        // modificato per ultimo (i changeset arrivano nell'ordine dei feed di OSMCha, non per ora)
-        for (const g of groups.values()) g.list.sort((a, b) => b.time - a.time), g.time = g.list[0].time, out.push(g);
+        // modificato per ultimo (i changeset arrivano nell'ordine dei feed di OSMCha, non per ora). mc: tutti fatti con
+        // MapComplete (logo al posto della matita, senza commento); un giorno con anche DendrOSM resta una riga
+        // normale, con il commento dell'ultimo changeset di DendrOSM (top)
+        for (const g of groups.values()) {
+          g.list.sort((a, b) => b.time - a.time);
+          g.time = g.list[0].time;
+          g.mc = g.list.every(c => c.mc);
+          g.top = g.list.find(c => !c.mc) || g.list[0];
+          out.push(g);
+        }
       }
       const F = want.includes("tree") || want.includes("photo") ? live("file", loadFile).data || {} : {};
       if (want.includes("tree") && current) {
@@ -7556,7 +7576,7 @@ map.on("load", async () => {
       } else if (want.includes("tree")) {
         // tutte le regioni: gli alberi con errori di data/feed.json ("t"), uno per riga; le regioni non ancora
         // aggiornate con "t" una riga per giorno con il numero di alberi con errori e il riquadro dei loro gruppi. Gli
-        // alberi dei changeset di DendrOSM già tra le modifiche di OSMCha si contano anche lì (tutte le regioni, anche
+        // alberi dei changeset di DendrOSM e di MapComplete (dos 1 o 2) già tra le modifiche di OSMCha si contano anche lì (tutte le regioni, anche
         // con una nazione aperta: le modifiche non sono di una nazione)
         const groups = new Map();
         for (const [slug, v] of Object.entries(F)) {
@@ -7680,13 +7700,18 @@ map.on("load", async () => {
       : x.kind === "f" ? `https://cdn.fotoshi.com/thumbnails/${x.pid}.jpeg`
       : `https://inaturalist-open-data.s3.amazonaws.com/photos/${String(x.pid).replace(".", "/square.")}`;
     const userLink = u => `<a href="https://www.openstreetmap.org/user/${encodeURIComponent(u)}/history" target="_blank" rel="noopener">${esc(u)}</a>`;
-    const who = i => i.user ? `${userLink(i.user)}${i.dos ? `<span class="fd-b" title="${esc(L.fd.dosTitle)}">DendrOSM</span>` : ""} · ` : "";
+    // utente di una riga degli alberi e lo strumento del changeset (dos, da save_feed): 1 il logo di DendrOSM, 2 quello
+    // di MapComplete (scelta D del 17/12/2026: loghi a 16 px, la forma si riconosce)
+    const mcLogo = cls => `<img class="fd-logo${cls}" src="${MC_LOGO}" alt="MapComplete" title="${esc(L.fd.mcTitle)}">`;
+    const who = i => i.user ? `${userLink(i.user)}${i.dos === 1 ? `<img class="fd-logo fd-who" src="${BASE}favicon.svg" alt="DendrOSM" title="${esc(L.fd.dosTitle)}">`
+      : i.dos === 2 ? mcLogo(" fd-who") : ""} · ` : "";
     const errLine = n => n ? `<div class="fd-e" style="color:#b00020">⚠ ${esc(L.fd.withErr(n))}</div>` : "";
     const slugOf = t => Object.keys(INAT_TAXA).find(k => INAT_TAXA[k] === t);
-    const row = (type, html, act) => {
+    // ico: un'icona diversa da quella del tipo (il logo di MapComplete nelle modifiche fatte solo con MapComplete)
+    const row = (type, html, act, ico) => {
       const d = document.createElement("div");
       d.className = "fd-it"; d.style.setProperty("--c", FEED_COL[type]);
-      d.innerHTML = `<div class="fd-k">${icon(type)}${esc(L.fd.kind[type])}</div>${html}`;
+      d.innerHTML = `<div class="fd-k">${ico || icon(type)}${esc(L.fd.kind[type])}</div>${html}`;
       if (!act) { d.classList.add("fd-st"); return d; }   // senza azione (foto): la riga non si tocca
       d.tabIndex = 0;
       d.onclick = e => { if (!e.target.closest("a")) act(); };
@@ -7699,10 +7724,12 @@ map.on("load", async () => {
           return row("post", `<div>${i.own ? "" : `<b>@${esc(i.user)}</b> `}${esc(i.text.length > 110 ? i.text.slice(0, 109).trimEnd() + "…" : i.text)}</div>`
             + (i.img ? `<img class="fd-img" src="${esc(i.img)}" alt="" loading="lazy">` : ""), () => window.open(i.url, "_blank", "noopener"));
         case "cs": {
-          const c = i.list[0].comment;
+          // solo MapComplete: il logo al posto della matita e niente commento (è sempre lo stesso)
+          const c = i.top.comment;
           return row("cs", `<div>${userLink(i.user)}: ${esc(L.fd.changesets(i.list.length))}${i.trees ? " · " + esc(L.fd.trees(i.trees)) : ""}</div>`
-            + `<div class="fd-e">${esc(c ? (c.length > 80 ? c.slice(0, 79).trimEnd() + "…" : c) : L.fd.noComment)}</div>${errLine(i.err)}`,
-            () => window.open(`https://www.openstreetmap.org/changeset/${i.list[0].id}`, "_blank", "noopener"));   // quello del commento
+            + (i.mc ? "" : `<div class="fd-e">${esc(c ? (c.length > 80 ? c.slice(0, 79).trimEnd() + "…" : c) : L.fd.noComment)}</div>`) + errLine(i.err),
+            () => window.open(`https://www.openstreetmap.org/changeset/${i.top.id}`, "_blank", "noopener"),   // quello del commento
+            i.mc ? mcLogo("") : "");
         }
         case "tree": {
           // un albero con errori per riga: il primo errore (con la regione caricata il testo della scheda, senza il
