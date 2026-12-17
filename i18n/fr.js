@@ -986,7 +986,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "fd/btn/post": "Posts on Mastodon",
     // TODO translate
-    "fd/btn/cs": "Edits made with DendrOSM",
+    "fd/btn/cs": "Edits made with DendrOSM and with MapComplete (trees theme)",
     // TODO translate
     "fd/btn/tree": "Edited trees with errors",
     // TODO translate
@@ -1280,4 +1280,8 @@ window.DENDROSM_I18N = {
     // ---- Added in English on 2026-12-17 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
     "fd/fsPhoto": "Tree not on OSM, photographed on Fotoshi",
+
+    // ---- Added in English on 2026-12-17 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "fd/mcTitle": "Edits made with MapComplete (trees theme)",
 };
