@@ -3,7 +3,7 @@
   "at_mathias_house": {
    "err": "",
    "first": "",
-   "ok": "2026-12-16",
+   "ok": "2026-12-17",
    "url": "https://panoramax.basi.re"
   },
   "bikespace": {
@@ -33,7 +33,7 @@
   "grabier": {
    "err": "",
    "first": "",
-   "ok": "2026-12-16",
+   "ok": "2026-12-17",
    "url": "https://panoramax.grabier.fr"
   },
   "hillview": {
@@ -68,7 +68,7 @@
   "mapcomplete": {
    "err": "",
    "first": "",
-   "ok": "2026-12-16",
+   "ok": "2026-12-17",
    "url": "https://panoramax.mapcomplete.org"
   },
   "multimob": {
@@ -80,7 +80,7 @@
   "multimodall": {
    "err": "",
    "first": "",
-   "ok": "2026-12-16",
+   "ok": "2026-12-17",
    "url": "https://panoramax.multimodall.com"
   },
   "nl-test": {
@@ -110,7 +110,7 @@
   "osm-fr": {
    "err": "",
    "first": "",
-   "ok": "2026-12-16",
+   "ok": "2026-12-17",
    "url": "https://panoramax.openstreetmap.fr"
   },
   "osm-fulda": {
@@ -128,7 +128,7 @@
   "osm-lens": {
    "err": "",
    "first": "",
-   "ok": "2026-12-16",
+   "ok": "2026-12-17",
    "url": "https://osm-lens.vee.network"
   },
   "osm-tw": {
@@ -150,7 +150,8 @@
    "url": "https://pano.locus.sbs"
   },
   "seespider": {
-   "err": "403 Client Error: Forbidden for url: https://seespider.net/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=6.600000%2C44.000000%2C9.300000%2C46.500000",
+   "down": "2026-12-17",
+   "err": "403 Client Error: Forbidden for url: https://seespider.net/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=4.200000%2C42.900000%2C7.800000%2C45.200000",
    "first": "",
    "ok": "2026-12-16",
    "url": "https://seespider.net"
@@ -162,7 +163,8 @@
    "url": "https://panoramax.serenedeluge.se"
   },
   "ulm": {
-   "err": "HTTPSConnectionPool(host='panoramax-ulm.jjbaur.de', port=443): Max retries exceeded with url: /api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=6.600000%2C44.000000%2C9.300000%2C46.5",
+   "down": "2026-12-17",
+   "err": "HTTPSConnectionPool(host='panoramax-ulm.jjbaur.de', port=443): Max retries exceeded with url: /api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=4.200000%2C42.900000%2C7.800000%2C45.2",
    "first": "",
    "url": "https://panoramax-ulm.jjbaur.de"
   },
