@@ -27,7 +27,7 @@
   "gastein": {
    "err": "",
    "first": "",
-   "ok": "2026-12-16",
+   "ok": "2026-12-17",
    "url": "https://gastein.panoramax.at"
   },
   "grabier": {
@@ -151,7 +151,7 @@
   },
   "seespider": {
    "down": "2026-12-17",
-   "err": "403 Client Error: Forbidden for url: https://seespider.net/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=4.200000%2C42.900000%2C7.800000%2C45.200000",
+   "err": "403 Client Error: Forbidden for url: https://seespider.net/api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=7.520000%2C53.350000%2C11.670000%2C55.100000",
    "first": "",
    "ok": "2026-12-16",
    "url": "https://seespider.net"
@@ -164,7 +164,7 @@
   },
   "ulm": {
    "down": "2026-12-17",
-   "err": "HTTPSConnectionPool(host='panoramax-ulm.jjbaur.de', port=443): Max retries exceeded with url: /api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=4.200000%2C42.900000%2C7.800000%2C45.2",
+   "err": "HTTPSConnectionPool(host='panoramax-ulm.jjbaur.de', port=443): Max retries exceeded with url: /api/search?filter=%22semantics.osm%22+IS+NOT+NULL&limit=10000&bbox=7.520000%2C53.350000%2C11.670000%2C55.",
    "first": "",
    "url": "https://panoramax-ulm.jjbaur.de"
   },
@@ -181,9 +181,9 @@
    "url": "https://panoramax.vee.network"
   },
   "veloroute_hamburg": {
-   "err": "HTTPSConnectionPool(host='panoramax.veloroute.hamburg', port=443): Read timed out. (read timeout=240)",
+   "err": "",
    "first": "",
-   "ok": "2026-12-15",
+   "ok": "2026-12-17",
    "url": "https://panoramax.veloroute.hamburg"
   },
   "wales": {
