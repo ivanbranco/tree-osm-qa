@@ -5,9 +5,11 @@ Fotoshi pubblica un elenco con chiave (FOTOSHI_DENDROSM_URL, token nel segreto F
 data/fotoshi-candidates/<regione>.geojson.gz, il livello dei candidati nella mappa. Si tolgono i candidati che un
 albero OSM collega già (tag di Fotoshi in data/fotoshi-references/, scritti da fetch_trees.py a ogni aggiornamento
 di una regione) e si aggiungono la foto e il suo credito (autore e licenza, da photo_metadata dello stesso elenco,
-tenuti nella cache di fetch_trees.py). fetch_snapshot serve anche a fetch_trees.py, per le foto degli alberi OSM.
+tenuti nella cache di fetch_trees.py). I candidati con la foto scattata negli ultimi 30 giorni vanno anche in
+data/feed.json ("fc"), per le foto del Feed. fetch_snapshot serve anche a fetch_trees.py, per le foto degli alberi OSM.
 Se qualcosa non va, il passo dell'Action fallisce e restano i file di prima.
 """
+import datetime
 import gzip
 import hashlib
 import json
@@ -146,6 +148,35 @@ def add_photos(outputs, credits):
                                               "fs_license": credit.get("license", "")})
 
 
+def feed_rows(features, credits, cut, limit):
+    """Righe "fc" di data/feed.json per una regione (vedi FEED_FILE in fetch_trees.py): i candidati con la foto (solo
+    quelle mostrate, con l'autore: add_photos) scattata dal giorno cut in poi, [giorno di scatto, id del luogo, lon,
+    lat, id della foto], le più recenti per prime, al massimo limit. Senza giorno di scatto noto il candidato non c'è."""
+    rows = []
+    for feature in features:
+        pid = feature["properties"].get("photo")
+        day = (credits.get(pid) or {}).get("c") or "" if pid else ""
+        if day and day >= cut:
+            lon, lat = feature["geometry"]["coordinates"]
+            rows.append([day, feature["id"], round(lon, 6), round(lat, 6), pid])
+    return sorted(rows, reverse=True)[:limit]
+
+
+def save_feed(outputs, ft):
+    """Scrive in data/feed.json le righe "fc" delle regioni dell'elenco (feed_rows); quelle senza candidati recenti
+    perdono le loro. Le altre righe del file le scrive fetch_trees.py a ogni aggiornamento della regione."""
+    cut = (ft.utc_today() - datetime.timedelta(days=ft.FEED_DAYS)).isoformat()
+    feed = ft.load_json(ft.FEED_FILE)
+    for slug, features in outputs.items():
+        if rows := feed_rows(features, ft.FOTOSHI, cut, ft.FEED_PHOTOS_MAX):
+            feed.setdefault(slug, {})["fc"] = rows
+        elif slug in feed:
+            feed[slug].pop("fc", None)
+            if not feed[slug]:
+                del feed[slug]
+    ft.write_records(feed, ft.FEED_FILE)
+
+
 def encode(features):
     return gzip.compress((json.dumps({"type": "FeatureCollection", "features": features},
                                      separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8"), mtime=0)
@@ -205,6 +236,7 @@ def main():
     for path in CANDIDATE_DIR.glob("*.geojson.gz"):   # regioni tolte da data/index.json
         if path.name.removesuffix(".geojson.gz") not in outputs:
             path.unlink()
+    save_feed(outputs, ft)   # foto dei candidati nel Feed del sito, con la cornice tratteggiata
     print(f"Candidati Fotoshi: {sum(map(len, outputs.values()))} in {sum(1 for v in outputs.values() if v)} regioni")
 
 

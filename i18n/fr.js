@@ -1268,4 +1268,16 @@ window.DENDROSM_I18N = {
     "issue/den_genus": (v, g) => `denotation=${v}: name of a genus (genus=${g})`,
     // TODO translate
     "issue/den_species": (v, s) => `denotation=${v}: name of a species (species=${s})`,
+
+    // ---- Added in English on 2026-12-17 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "updatedRegion": (d, region, world) => `Data updated on ${d} (${region}; rest of the world on ${world})`,
+
+    // ---- Added in English on 2026-12-17 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "requestMapUpdate": "Request an update of the map",
+
+    // ---- Added in English on 2026-12-17 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "fd/fsPhoto": "Tree not on OSM, photographed on Fotoshi",
 };

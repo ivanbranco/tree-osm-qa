@@ -1966,7 +1966,8 @@ def update_commons360_cache(elements):
 #   volta ogni PANO_WORLD_DAYS giorni; le foto degli alberi della mappa restano in data/panoramax_osm.json.
 # Un riquadro che arriva a PANO_OSM_LIMIT foto (il tetto di una risposta) si divide in quattro (pano_search).
 # data/panoramax_osm.json: {"instances": {nome: {"url", "first": giorno in cui è comparsa nell'elenco del catalogo,
-# "ok": giorno dell'ultima risposta, "err": errore dell'ultima richiesta o ""}}, "world": {"d": giorno dell'ultimo
+# "ok": giorno dell'ultima risposta, "err": errore dell'ultima richiesta o "", "down": giorno del primo errore di fila,
+# solo finché l'istanza non risponde}}, "world": {"d": giorno dell'ultimo
 # scaricamento per la mappa dei monumentali, "photos": {uuid: [id dei nodi]}}}. Giorno di scatto, 360° e licenza di
 # ogni foto trovata vanno in data/panoramax.json, come per panoramax=*.
 PANO_OSM_FILE = DATA / "panoramax_osm.json"
@@ -2088,7 +2089,7 @@ def pano_search(name, url, box, trees, got, depth=0):
 
 def pano_ask(names, trees):
     """Chiede le foto annotate a ogni istanza di names ({nome: (url, [riquadri (ovest, sud, est, nord)])}): ({uuid:
-    [nodi]}, istanze che non hanno risposto). Aggiorna "ok" ed "err" in PANO_OSM."""
+    [nodi]}, istanze che non hanno risposto). Aggiorna "ok", "err" e "down" in PANO_OSM."""
     today, got, failed = utc_today().isoformat(), {}, []
     inst = PANO_OSM.setdefault("instances", {})
     for name, (url, boxes) in sorted(names.items()):
@@ -2097,8 +2098,10 @@ def pano_ask(names, trees):
             for box in boxes:
                 pano_search(name, url, box, trees, got)
             rec.update({"ok": today, "err": ""})
+            rec.pop("down", None)
         except Exception as e:
             rec["err"] = str(e)[:200]
+            rec.setdefault("down", today)   # primo errore di fila: resta finché l'istanza non risponde
             failed.append(name)
     return got, failed
 
@@ -7010,7 +7013,9 @@ def write_records(rec, path=None):
 #   iNaturalist (foto = "<id>.<estensione>", poi l'id dell'osservazione; da ref:inaturalist.org e, solo piante, dal
 #   campo «OpenStreetMap (OSM)»; giorno = giorno dell'osservazione); "t": gli alberi modificati con almeno un
 #   errore, uno per riga (la voce «Alberi» del feed senza regione), [giorno, utente, 1 o 0, id del nodo, lon, lat,
-#   "codice|codice", species, name, 1 se ceppo o 0], i FEED_ERRORS_MAX più recenti; solo righe degli ultimi FEED_DAYS giorni;
+#   "codice|codice", species, name, 1 se ceppo o 0], i FEED_ERRORS_MAX più recenti; "fc": i candidati di Fotoshi (alberi
+#   non su OSM) con la foto scattata negli ultimi FEED_DAYS giorni, [giorno di scatto, id del luogo, lon, lat, id della
+#   foto], scritti da update_fotoshi_candidates.py (qui si tengono); solo righe degli ultimi FEED_DAYS giorni;
 # - FEED_DIR/<regione>.json (data/feed/), con la regione aperta, per raggruppare i suoi alberi:
 #   {"d": giorno, "e": [[giorno, utente, 1 o 0, [changeset], [id dei nodi: il primo, poi le differenze]]]}.
 # Giorni in UTC, come "ts" degli alberi.
@@ -7136,10 +7141,11 @@ def save_feed(slug, els, feats):
     photos = sorted(photos, key=lambda p: (p[0], p[1]), reverse=True)[:FEED_PHOTOS_MAX]
     feed = load_json(FEED_FILE)
     for v in feed.values():   # le righe vecchie delle altre regioni, che il sito non mostra più
-        for k in ("e", "p", "t"):
+        for k in ("e", "p", "t", "fc"):
             if k in v:
                 v[k] = [x for x in v[k] if x[0] >= cut]
-    feed[slug] = {"d": today.isoformat(), "e": rows, "p": photos, "t": errs}
+    fc = (feed.get(slug) or {}).get("fc")   # candidati di Fotoshi: li scrive update_fotoshi_candidates.py
+    feed[slug] = {"d": today.isoformat(), "e": rows, "p": photos, "t": errs, **({"fc": fc} if fc else {})}
     write_records(feed, FEED_FILE)
     FEED_DIR.mkdir(parents=True, exist_ok=True)
     (FEED_DIR / f"{slug}.json").write_text(json.dumps({"d": today.isoformat(), "e": full}, separators=(",", ":"),

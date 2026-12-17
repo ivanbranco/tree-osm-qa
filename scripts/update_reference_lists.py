@@ -5,7 +5,9 @@
   delle colonne genus:xx per genere)
 - Taginfo, valori di denotation e di access sui nodi -> scripts/denotation_values.json e scripts/access_values.json
   (numero di usi di ogni valore)
+- data dell'ultimo lancio riuscito -> scripts/reference_lists_updated.json (la legge status.py)
 Contenuto della wiki sotto licenza CC BY-SA 2.0; dati di Taginfo © contributori di OpenStreetMap (ODbL)."""
+import datetime
 import json
 import re
 import sys
@@ -15,6 +17,7 @@ from pathlib import Path
 import requests
 
 HERE = Path(__file__).resolve().parent
+UPDATED = HERE / "reference_lists_updated.json"
 SPECIES_URL = "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species"
 GENUS_URL = "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Genus,_Leaf_cycle,_Leaf_type"
 HEADERS = {"User-Agent": "tree-osm-qa/1.0 (https://github.com/ivanbranco/tree-osm-qa)"}
@@ -164,6 +167,8 @@ def main():
     save(HERE / "genus_list.json", build_genera(fetch(GENUS_URL)), 100, "generi")
     save(HERE / "denotation_values.json", build_values("denotation"), 20, "valori di denotation")
     save(HERE / "access_values.json", build_values("access"), 20, "valori di access")
+    # data dell'ultimo lancio riuscito (anche se le liste non sono cambiate): status.py segnala le liste vecchie
+    UPDATED.write_text(json.dumps({"updated": datetime.date.today().isoformat()}) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

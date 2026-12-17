@@ -2383,7 +2383,8 @@ def neighbour_cases(build, has):
 def fotoshi_failures():
     """Candidati di Fotoshi (update_fotoshi_candidates.py): i riferimenti degli alberi OSM al posto dei file in
     data/fotoshi-references. Il candidato Aaa1 è collegato da fotoshi:place, Bbb2 dalla foto (in una regione vicina),
-    Ccc3 resta con la foto e il credito, Ddd4 resta senza foto (credito non letto)."""
+    Ccc3 resta con la foto e il credito, Ddd4 resta senza foto (credito non letto); nel Feed (feed_rows) va solo Ccc3,
+    se la foto è recente."""
     def cand(fid, photo):
         url = f"https://osm.fotoshi.com/#map=19/42/12&photo=fotoshi/{photo}&fotoshi_place={fid}"
         return {"type": "Feature", "id": fid, "geometry": {"type": "Point", "coordinates": [12.0, 42.0]},
@@ -2403,6 +2404,12 @@ def fotoshi_failures():
         want = {"r-uno": [("Ccc3", "PhotoCccc333", "@autore")], "r-due": [("Ddd4", None, None)]}
         if got != want:
             failures.append(f"FALLITO: candidati Fotoshi\n  atteso:  {want}\n  uscito:  {got}")
+        # righe "fc" del Feed: solo la foto mostrata (con l'autore) con il giorno di scatto dal taglio in poi
+        for day, want in (("2026-12-10", [["2026-12-10", "Ccc3", 12.0, 42.0, "PhotoCccc333"]]), ("2026-10-01", []), ("", [])):
+            got = ufc.feed_rows(out["r-uno"] + out["r-due"], {"PhotoCccc333": {"c": day}, "PhotoDddd444": {"c": "2026-12-10"}},
+                                "2026-11-17", 200)
+            if got != want:
+                failures.append(f"FALLITO: candidati Fotoshi nel Feed, scatto {day or '(ignoto)'}\n  atteso:  {want}\n  uscito:  {got}")
         for name, bad in (("una regione mancante", {**snapshot, "regions": {"r-uno": []}}),
                           ("un link fuori da osm.fotoshi.com", {**snapshot, "regions": {"r-uno": [], "r-due": [
                               {**cand("Ddd4", "PhotoDddd444"), "properties": {"review_url": "https://example.org/#fotoshi_place=Ddd4"}}]}})):

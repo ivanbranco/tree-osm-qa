@@ -301,6 +301,8 @@
   .fd-ph{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:3px}
   .fd-ph img,.fd-ph span{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;background:#eee}
   .fd-ph img:hover{outline:2px solid #c2571a;outline-offset:-2px}
+  .fd-ph img.fs{outline:3px dashed #f05b24;outline-offset:-3px}   /* candidato di Fotoshi: l'anello della mappa */
+  .fd-ph img.fs:hover{outline-style:solid}
   .fd-ph span{display:flex;align-items:center;justify-content:center;color:#555;font-size:12px}
   .fd-obs{display:flex;gap:5px;align-items:center}
   .fd-obs img{flex:none;width:26px;height:26px;object-fit:cover;border-radius:3px;background:#eee}
@@ -931,7 +933,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 83 };
+const LANG_DONE = { fr: 82 };
 const LANG_MIN = 70, LANGS_HIDDEN = [];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -1060,7 +1062,7 @@ const I18N = {
       dosTitle: "Modifiche fatte con DendrOSM", inRegions: s => `in ${s}`,
       errTrees: n => n === 1 ? "1 albero modificato con errori" : `${fmtN(n)} alberi modificati con errori`,
       moreErr: n => n === 1 ? "e 1 altro" : `e altri ${fmtN(n)}`,
-      regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`, allPhotos: "Mostra tutte le foto",
+      regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`, allPhotos: "Mostra tutte le foto", fsPhoto: "Albero non su OSM, fotografato su Fotoshi",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Oggi", yesterday: "Ieri", everywhere: "Tutte le regioni", lastDays: n => `ultimi ${n} giorni`, allPosts: "tutti i post",
       noPosts: "Nessun post.", olderPosts: "Mostra i post più vecchi", newPosts: "Nuovi post",
@@ -1232,9 +1234,12 @@ const I18N = {
     sizeM: v => `${v} m`, sizeNone: "Nessuna misura nella vista",
     sizeTip: (circ, n) => `Colore del cerchio: ${circ ? "circonferenza" : "altezza"} dell'albero, dal più piccolo (verde) al più grande (rosso) fra i ${n} alberi con questa misura nella vista. Cerchi grigi più piccoli: alberi senza misura o con una misura segnalata come errore. Bordo azzurro: albero sacro.`,
     updated: d => `Dati aggiornati al ${d}`,
+    // mappa dei monumentali con la zona inquadrata in una regione aggiornata dopo il resto del mondo
+    updatedRegion: (d, region, world) => `Dati aggiornati al ${d} (${region}; resto del mondo al ${world})`,
     // dati di una regione aggiornati più di OLD_DAYS giorni fa (issue #59)
     oldData: n => `${n} giorni fa`,
     requestUpdate: "Chiedi un aggiornamento della regione",
+    requestMapUpdate: "Chiedi un aggiornamento della mappa",
     // età da start_date nella scheda (issue #61)
     age: n => n < 1 ? "meno di un anno" : n === 1 ? "1 anno" : `${n.toLocaleString(LOC)} anni`,
     ageRange: (a, b) => `${a.toLocaleString(LOC)}–${b.toLocaleString(LOC)} anni`,
@@ -2072,7 +2077,7 @@ const I18N = {
       dosTitle: "Edits made with DendrOSM", inRegions: s => `in ${s}`,
       errTrees: n => n === 1 ? "1 edited tree with errors" : `${fmtN(n)} edited trees with errors`,
       moreErr: n => n === 1 ? "and 1 more" : `and ${fmtN(n)} more`,
-      regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`, allPhotos: "Show all photos",
+      regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`, allPhotos: "Show all photos", fsPhoto: "Tree not on OSM, photographed on Fotoshi",
       src: { post: "Mastodon", cs: "OSMCha", obs: "iNaturalist" },
       today: "Today", yesterday: "Yesterday", everywhere: "All regions", lastDays: n => `last ${n} days`, allPosts: "all posts",
       noPosts: "No posts.", olderPosts: "Show older posts", newPosts: "New posts",
@@ -2231,8 +2236,10 @@ const I18N = {
     sizeM: v => `${v} m`, sizeNone: "No measurements in view",
     sizeTip: (circ, n) => `Circle colour: ${circ ? "circumference" : "height"} of the tree, from the smallest (green) to the largest (red) among the ${n} trees with this measurement in view. Smaller grey circles: trees without the measurement or with a measurement flagged as an error. Light blue border: sacred tree.`,
     updated: d => `Data updated on ${d}`,
+    updatedRegion: (d, region, world) => `Data updated on ${d} (${region}; rest of the world on ${world})`,
     oldData: n => `${n} days ago`,
     requestUpdate: "Request an update of the region",
+    requestMapUpdate: "Request an update of the map",
     age: n => n < 1 ? "less than a year" : n === 1 ? "1 year" : `${n.toLocaleString(LOC)} years`,
     ageRange: (a, b) => `${a.toLocaleString(LOC)}–${b.toLocaleString(LOC)} years`,
     worldTitle: { monumental: "Map of monumental trees" },
@@ -4931,6 +4938,7 @@ map.on("load", async () => {
   // la X dei ceppi. Disegnati sopra gli alberi, vincono il clic. Non sono alberi OSM: restano fuori da ALL, dai
   // conteggi degli errori, dalle statistiche e dalle schede; nel menu errori hanno la loro voce ("fotoshi").
   let CANDS = [];   // candidati della regione caricata
+  let candsReady = Promise.resolve();   // finisce quando CANDS ha i candidati della regione caricata (loadRegion)
   if (!WORLD && !INAT_SP) {
     const c = document.createElement("canvas"); c.width = c.height = 64;
     const g = c.getContext("2d");
@@ -6196,6 +6204,41 @@ map.on("load", async () => {
     }
   }
 
+  // Mappa dei monumentali aggiornata anche per regioni (fetch_world.py --regions): "regions_updated" dell'indice =
+  // { slug: { updated, bbox } }, più recenti di "updated" (l'aggiornamento completo). Da FULL_Z, se il centro della mappa
+  // cade nel confine di una di quelle regioni, «Dati aggiornati al …» dà la data della regione e, tra parentesi, quella
+  // del resto del mondo. Confini (regions_boundaries.geojson) e nomi (regions.json) si caricano solo la prima volta che
+  // il centro entra nel riquadro di una di quelle regioni.
+  let wdR = null, wdGeo = null, wdNames = {}, wdLoading = false;
+  const wdDay = d => new Date(d).toLocaleDateString(LOC);
+  const worldDateText = () => {
+    const base = wdR && dataDate(wdR);
+    if (!base) return;
+    const c = map.getCenter(), pt = [c.lng, c.lat];
+    let hit = null;
+    if (map.getZoom() >= FULL_Z) for (const [s, v] of Object.entries(wdR.regions_updated || {})) {
+      const [w, so, e, n] = v.bbox || [];
+      if (!(v.updated > base) || !(pt[0] >= w && pt[0] <= e && pt[1] >= so && pt[1] <= n)) continue;
+      if (!wdGeo) { loadWdGeo(); break; }
+      if (wdGeo[s] && inGeometry(pt, wdGeo[s])) { hit = [s, v.updated]; break; }
+    }
+    // avviso e richiesta di aggiornamento sulla data mostrata: quella della regione, se la vista ci ricade
+    const name = hit && (wdNames[hit[0]] || hit[0]);
+    info.innerHTML = esc(hit ? L.updatedRegion(wdDay(hit[1]), name, wdDay(base)) : L.updated(wdDay(base)))
+      + (hit ? worldOldNote(hit[1], hit[0], name) : worldOldNote(base, null));
+  };
+  const loadWdGeo = () => {
+    if (wdLoading) return;
+    wdLoading = true;
+    Promise.all([getJSON(BASE + "data/regions_boundaries.geojson").catch(() => null), getJSON(BASE + "scripts/regions.json").catch(() => [])])
+      .then(([fc, list]) => {
+        wdGeo = Object.fromEntries(((fc || {}).features || []).map(f => [f.properties.key, f.geometry]));
+        wdNames = Object.fromEntries((list || []).map(x => [x.slug, pickLang(x, "name")]));
+        worldDateText();
+      });
+  };
+  if (WORLD) map.on("moveend", worldDateText);
+
   // Regioni: ogni regione è un file data/regions/<slug>.geojson.gz elencato in data/index.json.
   // Si sceglie toccando i confini sulla mappa o dal menu; all'avvio nessuna regione è caricata.
   const regSel = document.getElementById("region"), info = document.getElementById("updated");
@@ -6257,7 +6300,7 @@ map.on("load", async () => {
     // aspettano gli alberi; una regione senza file (aggiunta dopo l'ultimo elenco di Fotoshi) resta senza
     if (map.getLayer("fotoshi")) {
       setCands([]);
-      getGz(`${BASE}data/fotoshi-candidates/${encodeURIComponent(slug)}.geojson.gz`)
+      candsReady = getGz(`${BASE}data/fotoshi-candidates/${encodeURIComponent(slug)}.geojson.gz`)
         .then(fc => { if (seq === loadSeq) setCands(fc.features || []); }).catch(() => {});
     }
     zoomBack = null;                                  // il ritorno del tasto Z vale solo nella regione in cui si è zoomato
@@ -6309,6 +6352,7 @@ map.on("load", async () => {
     taxSel.value = ""; taxSig = "";                   // l'elenco genus/specie dipende dalla regione
     const rDate = dataDate(r);
     info.innerHTML = rDate ? esc(L.updated(new Date(rDate).toLocaleDateString(LOC))) + (WORLD ? "" : oldNote(regionName(slug), rDate)) : "";
+    if (WORLD) { wdR = r; worldDateText(); }          // con le regioni aggiornate dopo, la data della zona inquadrata
     map.getSource("trees").setData(EMPTY);            // gli alberi della regione precedente
     if (min) { partial = true; apply(); fitTo(min.features); show(min, "trees-min"); }
     else map.getSource("trees-min").setData(EMPTY);
@@ -7532,6 +7576,13 @@ map.on("load", async () => {
             if (!days.has(date)) days.set(date, []);
             days.get(date).push({ slug, id, c: [lon, lat], kind, pid, obs });
           }
+          // candidati di Fotoshi (alberi non su OSM, da update_fotoshi_candidates.py): stessa riga del giorno di scatto,
+          // con la cornice tratteggiata dell'anello della mappa; aprono il riquadro del candidato
+          for (const [date, fid, lon, lat, pid] of v.fc || []) {
+            if (date < cut) continue;
+            if (!days.has(date)) days.set(date, []);
+            days.get(date).push({ slug, fid, c: [lon, lat], kind: "f", pid });
+          }
         }
         for (const [date, list] of days) out.push({ type: "photo", date, list });
       }
@@ -7595,6 +7646,20 @@ map.on("load", async () => {
       const f = ALL.find(f => f.properties.id === id);
       if (f) openCardCentered(f.properties, f.geometry.coordinates);
       else map.easeTo({ center: c, zoom: Math.max(map.getZoom(), 18) });
+    };
+    // il riquadro del candidato di Fotoshi fid della regione slug, come al clic sul suo anello (se non c'è più, solo
+    // la mappa sul punto)
+    const openCand = async (slug, fid, c) => {
+      closeCard();
+      if (current !== slug) { setHash(slug); loadRegion(slug, false); }
+      map.jumpTo({ center: c, zoom: Math.max(map.getZoom(), 19) });
+      await candsReady;
+      if (current !== slug) return;
+      const f = CANDS.find(f => f.id === fid);
+      if (!f || !/^https:\/\/osm\.fotoshi\.com\//.test(f.properties.review_url || "")) return;   // solo il loro editor
+      closeCard();
+      cardPopup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false })
+        .setLngLat(f.geometry.coordinates).setHTML(fotoshiCard(f.properties)).addTo(map);
     };
     // miniatura di una foto di data/feed.json (fonti come in save_feed: Commons, Panoramax, Fotoshi, iNaturalist)
     const thumb = x => x.kind === "c" ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(x.pid)}?width=120`
@@ -7662,8 +7727,10 @@ map.on("load", async () => {
           const g = d.querySelector(".fd-ph"), more = i.list.length - FEED_PHOTOS_ROW;
           const add = xs => g.append(...xs.map(x => {
             const im = Object.assign(document.createElement("img"), { src: thumb(x), alt: "", loading: "lazy", referrerPolicy: "no-referrer", tabIndex: 0 });
-            im.onclick = () => openTree(x.slug, x.id, x.c);
-            im.onkeydown = e => { if (e.key === "Enter") openTree(x.slug, x.id, x.c); };
+            const open = () => x.fid ? openCand(x.slug, x.fid, x.c) : openTree(x.slug, x.id, x.c);
+            if (x.fid) { im.className = "fs"; im.title = L.fd.fsPhoto; }
+            im.onclick = open;
+            im.onkeydown = e => { if (e.key === "Enter") open(); };
             return im;
           }));
           if (more <= 0 || photoOpen.has(current + "|" + i.date)) add(i.list);
@@ -7732,7 +7799,7 @@ map.on("load", async () => {
       // con una nazione aperta alberi, foto e osservazioni sono solo delle sue regioni (items): il nome della nazione
       // (non per post e modifiche, che sono di tutte) e le regioni contate solo tra le sue
       const own = Object.keys(idx).filter(s => !openGroup || groupOf(s) === openGroup);
-      const inFile = !current && src.file?.data ? Object.keys(src.file.data).filter(s => idx[s] && own.includes(s)).length : -1;
+      const inFile = !current && src.file?.data ? Object.keys(src.file.data).filter(s => idx[s] && own.includes(s) && src.file.data[s].d).length : -1;
       note.textContent = [current ? regionName(current) : openGroup && !["post", "cs"].includes(filter) ? groupName(openGroup) : L.fd.everywhere, filter === "post" ? L.fd.allPosts : L.fd.lastDays(FEED_DAYS),
         current && dataDate(idx[current]) ? L.fd.treesAt(new Date(dataDate(idx[current])).toLocaleDateString(LOC)) : "",
         inFile >= 0 && inFile < own.length && ["all", "tree", "photo"].includes(filter) ? L.fd.regionsIn(fmtN(inFile), fmtN(own.length)) : "",
@@ -8745,22 +8812,36 @@ const OLD_DAYS = 7;
 // «vecchia» anche appena scaricata); "updated" per gli indici senza osm_base (e per la mappa mondiale)
 const dataDate = r => r && (r.osm_base || r.updated);
 const UPDATE_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M12.5 1.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const oldNote = (name, updated) => {
+// Mappa dei monumentali: avviso dopo WORLD_OLD_DAYS giorni (l'aggiornamento completo è lungo e si lancia a mano) e
+// richiesta con .github/ISSUE_TEMPLATE/monumental-map.yml (campi area, regions, notes)
+const WORLD_OLD_DAYS = 14;
+const WORLD_ISSUE_URL = "https://github.com/ivanbranco/tree-osm-qa/issues/new?template=monumental-map.yml";
+// data locale AAAA-MM-GG per le note delle issue
+const isoDay = u => `${u.getFullYear()}-${String(u.getMonth() + 1).padStart(2, "0")}-${String(u.getDate()).padStart(2, "0")}`;
+// avviso ⚠ (se i dati hanno almeno minDays giorni) e iconcina che apre la issue url; title = testo dell'iconcina
+const staleNote = (updated, minDays, url, title) => {
   // giorni di calendario (ora locale, come la data mostrata), non periodi di 24 ore: aggiornata il 12 alle 14:30,
   // il 19 sono 7 giorni a qualunque ora. Date.UTC delle date locali evita gli sbalzi del cambio dell'ora legale
   const u = new Date(updated), now = new Date();
   const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
     - Date.UTC(u.getFullYear(), u.getMonth(), u.getDate())) / 86400000);
-  const old = days >= OLD_DAYS;
+  const old = days >= minDays;
   // l'iconcina c'è sempre (anche per chiedere un aggiornamento dopo una sessione di mappatura): tenue se i dati sono
   // recenti, evidenziata con l'avviso se sono vecchi. Nelle note della issue la data dei dati attuali
-  const url = `${ISSUE_URL}&kind=${encodeURIComponent("Update of an existing region")}&region=${encodeURIComponent(name)}`
-    + `&title=${encodeURIComponent("Region: " + name)}`
-    + `&notes=${encodeURIComponent("Current data: " + `${u.getFullYear()}-${String(u.getMonth() + 1).padStart(2, "0")}-${String(u.getDate()).padStart(2, "0")}`)}`;
+  url += `&notes=${encodeURIComponent("Current data: " + isoDay(u))}`;
   return (old ? ` · <span class="old">⚠ ${esc(L.oldData(days))}</span>` : "")
     + ` <a class="req-upd${old ? "" : " fresh"}" href="${esc(url)}" target="_blank" rel="noopener"`
-    + ` title="${esc(L.requestUpdate)}" aria-label="${esc(L.requestUpdate)}">${UPDATE_ICON}</a>`;
+    + ` title="${esc(title)}" aria-label="${esc(title)}">${UPDATE_ICON}</a>`;
 };
+const oldNote = (name, updated) => staleNote(updated, OLD_DAYS,
+  `${ISSUE_URL}&kind=${encodeURIComponent("Update of an existing region")}&region=${encodeURIComponent(name)}`
+  + `&title=${encodeURIComponent("Region: " + name)}`, L.requestUpdate);
+// mappa dei monumentali: slug = regione aggiornata a parte di cui si mostra la data (solo lei nella richiesta),
+// null = tutto il mondo; nome = il suo nome, per il titolo della issue
+const worldOldNote = (updated, slug, name) => staleNote(updated, WORLD_OLD_DAYS, WORLD_ISSUE_URL
+  + `&area=${encodeURIComponent(slug ? "Only some regions" : "Whole world")}`
+  + (slug ? `&regions=${encodeURIComponent(slug)}` : "")
+  + `&title=${encodeURIComponent("Monumental map: " + (slug ? name : "whole world"))}`, L.requestMapUpdate);
 // tipi di albero sacro: nome e voce di Wikipedia in inglese (in italiano non ci sono). Per i rag tree non c'è una
 // voce propria (Wikidata Q107257053): la più vicina è quella sui clootie well. Goshinboku: religion=shinto
 const SACRED_NAME = { zapis: "zapis", rag_tree: "rag tree", goshinboku: "goshinboku" };

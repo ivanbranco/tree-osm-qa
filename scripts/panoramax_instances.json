@@ -5,7 +5,7 @@
   "foxel": {"url": "https://panoramax.foxel.org", "area": "Rheinisch-Bergischer Kreis, Oberbergischer Kreis, Rhein-Sieg-Kreis", "regions": ["renania-settentrionale-vestfalia"]},
   "gastein": {"url": "https://gastein.panoramax.at", "area": "Gastein valley, Salzburg, Austria", "regions": ["salisburgo"]},
   "grabier": {"url": "https://panoramax.grabier.fr", "area": "France", "regions": ["France"]},
-  "hillview": {"url": "https://p1.geovisio.hillview.cz", "area": "Worldwide", "regions": ["*"]},
+  "hillview": {"url": "https://p1.geovisio.hillview.cz", "area": "Worldwide", "regions": ["*"], "skip": true},
   "ign": {"url": "https://panoramax.ign.fr", "area": "France", "regions": ["France"], "skip": true},
   "kasik-gis": {"url": "https://pano.kasik-gis.eu", "area": "Czechia", "regions": ["cechia"]},
   "koen": {"url": "https://panoramax.koenhabets.nl", "area": "Netherlands, Sierra Leone", "regions": []},

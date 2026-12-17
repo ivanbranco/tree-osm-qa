@@ -6,7 +6,9 @@ data/world/<mappa>.geojson.gz e data/world/index.json (stessa forma di data/inde
 Ogni albero che cade in una regione del tool QA con dati riceve la proprietà "qa" (lo slug della regione): la
 scheda della mappa mondiale mostra allora, se l'albero ha errori, il solo link «vedi nel tool QA».
 
-Uso: python scripts/fetch_world.py [monumental]   (senza argomenti: tutte le mappe di MAPS)
+Uso: python scripts/fetch_world.py [monumental] [--regions slug …]   (senza argomenti: tutte le mappe di MAPS)
+Con --regions (slug delle regioni del tool QA, separati da spazi o virgole) si scaricano solo gli alberi di quelle
+regioni e si sostituiscono nel file esistente: vedi update_map.
 I link (image, website, url) non si ricontrollano qui: il check broken_link usa solo la cache dei link del tool QA."""
 import datetime
 import gzip
@@ -33,7 +35,7 @@ BOUNDARIES = ft.DATA / "regions_boundaries.geojson"
 # multipli (natural_monument;landmark, una manciata di nodi su Taginfo a novembre 2026) arrivano da "multi", una
 # query mondiale a parte che esclude il valore esatto. monument=tree vale come denotation=natural_monument (issue #95,
 # is_natural_monument di fetch_trees.py): nei riquadri anche il valore esatto monument=tree, nella query "multi" i valori
-# multipli (monument=tree;…).
+# multipli (monument=tree;…). In "multi" {area} è vuoto per il mondo, il riquadro "(sud,ovest,nord,est)" per le regioni.
 MAPS = {
     "monumental": {
         "name": "Alberi monumentali",
@@ -42,8 +44,8 @@ MAPS = {
  node["monument"="tree"]({bbox}););
 out body qt;""",
         "multi": """[out:json][timeout:300];
-(node["denotation"~"(^|;)natural_monument(;|$)"]["denotation"!="natural_monument"];
- node["monument"~"(^|;)tree(;|$)"]["monument"!="tree"];);
+(node["denotation"~"(^|;)natural_monument(;|$)"]["denotation"!="natural_monument"]{area};
+ node["monument"~"(^|;)tree(;|$)"]["monument"!="tree"]{area};);
 out body qt;""",
     },
 }
@@ -513,7 +515,7 @@ def plan_tiles(key):
 
 def fetch_tile(key, query, b, depth, max_depth):
     """Elementi di un riquadro; se non risponde lo divide in 4 (fino a max_depth). None se una parte manca."""
-    bbox = ",".join(f"{round(x, 6):g}" for x in b)
+    bbox = bbox_str(b)
     data = ft.run_overpass(query.replace("{bbox}", bbox), f"{key} {bbox}", depth < max_depth,
                            http_timeout=TILE_HTTP_TIMEOUT)
     if data is not None:
@@ -531,10 +533,15 @@ def fetch_tile(key, query, b, depth, max_depth):
     return out
 
 
-def fetch_map(key, spec):
+def bbox_str(b):
+    return ",".join(f"{round(x, 6):g}" for x in b)
+
+
+def fetch_map(key, spec, boxes=None):
     """{"elements": [...]} degli alberi (natural=tree) di tutti i riquadri e della query "multi", senza doppioni sui
-    bordi; None se un riquadro non risponde. Se non risponde "multi" si continua con un avviso."""
-    tiles = plan_tiles(key)
+    bordi; None se un riquadro non risponde. Se non risponde "multi" si continua con un avviso. boxes: riquadri
+    (sud, ovest, nord, est) delle regioni da aggiornare al posto del mondo intero."""
+    tiles = [(b, 0) for b in boxes] if boxes else plan_tiles(key)
     print(f"{key}: {len(tiles)} riquadri", flush=True)
     merged = {}
     for i, (b, depth) in enumerate(tiles, 1):
@@ -545,8 +552,10 @@ def fetch_map(key, spec):
             merged[(el["type"], el["id"])] = el
         print(f" riquadro {i}/{len(tiles)}: {len(part)} elementi", flush=True)
         time.sleep(3)
-    if spec.get("multi"):
-        data = ft.run_overpass(spec["multi"], f"{key} valori multipli", False, http_timeout=TILE_HTTP_TIMEOUT)
+    areas = ([f"({bbox_str(b)})" for b in boxes] if boxes else [""]) if spec.get("multi") else []
+    for area in areas:
+        data = ft.run_overpass(spec["multi"].replace("{area}", area), f"{key} valori multipli {area}".rstrip(), False,
+                               http_timeout=TILE_HTTP_TIMEOUT)
         if data is None:
             ft.warn(f"{key}: Overpass non risponde, mancano gli alberi con denotation a valori multipli")
         for el in data["elements"] if data else []:
@@ -842,29 +851,72 @@ def photo_seasons(features, trees, static, cats_of, cache, get, ids):
     print(f"stagioni delle foto: {n} alberi fuori dai tropici con foto datate, su {len(trees)} con foto", flush=True)
 
 
-def update_map(key, index):
+# Aggiornamento di alcune regioni (--regions, campo «regions» dell'Action): si scaricano solo i riquadri di quelle
+# regioni del tool QA e nel file esistente si sostituiscono gli alberi della query che cadono nei loro confini (e quelli
+# con lo stesso id, spostati); gli alberi delle altre regioni restano com'erano, senza le proprietà calcolate qui sotto
+# sull'insieme (DERIVED), che si ricalcolano. Il resto (monumentali impliciti, sfoltimento per zoom, numero di foto,
+# MASAF, Wikidata, conteggi) si rifà come nell'aggiornamento completo. Non si rifà la ricerca delle foto annotate di
+# Panoramax (pano_world, per tutti gli alberi della mappa): restano quelle salvate. I check fra alberi lontani
+# (stessa foto o stesso riferimento su due alberi, shared_far_checks) vedono solo gli alberi scaricati.
+# Nell'indice "updated" resta la data dell'ultimo aggiornamento completo; "regions_updated" = {slug: {"updated": data,
+# "bbox": [ovest, sud, est, nord]}} le regioni aggiornate dopo (la pagina mostra la data della zona inquadrata); un
+# aggiornamento completo lo svuota.
+DERIVED = ("qa", "mz", "mzc", "mzh", "cv", "hv", "phn", "phf", "pqt") + SEASON_KEYS
+
+
+def update_map(key, index, slugs=()):
     spec = MAPS[key]
-    print(f"== {spec['name']}", flush=True)
-    data = fetch_map(key, spec)
+    print(f"== {spec['name']}" + (f" ({', '.join(slugs)})" if slugs else ""), flush=True)
+    regions = qa_regions()
+    path = WORLD_DIR / f"{key}.geojson.gz"
+    old, boxes = None, None
+    if slugs:
+        if not path.exists():
+            ft.warn(f"{key}: manca {path}, serve prima un aggiornamento completo")
+            return False
+        old = json.loads(gzip.decompress(path.read_bytes()))
+        sel = [r for r in regions if r[0] in slugs]
+        boxes = [(s, w, n, e) for _, (w, s, e, n), _ in sel]
+    data = fetch_map(key, spec, boxes)
     if not data:
         ft.warn(f"{key}: Overpass non ha risposto, mantengo i dati precedenti")
         return False
     nodes = sum(1 for el in data["elements"] if el.get("type") == "node")
-    prev = index.get(key, {}).get("count")
+    if slugs:   # confronto con gli alberi della query che il file aveva nelle stesse regioni
+        inside = lambda x, y: region_of(x, y, sel) is not None
+        prev = sum(1 for f in old["features"] if not f["properties"].get("imp") and not group_only(f["properties"])
+                   and inside(*f["geometry"]["coordinates"]))
+        nodes = sum(1 for el in data["elements"] if el.get("type") == "node" and inside(el["lon"], el["lat"]))
+    else:
+        prev = index.get(key, {}).get("count")
     if prev and nodes < prev * ft.MIN_KEEP_RATIO:
         ft.warn(f"{key}: solo {nodes} alberi contro {prev} dell'ultimo aggiornamento: mantengo i dati precedenti")
         return False
     ft.update_wikidata_cache(data["elements"])   # check su Wikidata, foto e voci di Wikipedia nella scheda
     ft.update_fotoshi_cache(data["elements"])
     ft.update_panoramax_cache(data["elements"])   # foto a 360° di Panoramax e di Commons, che la scheda mostra
-    ft.pano_world(data["elements"])               # foto di Panoramax annotate sugli alberi (al massimo una volta a settimana)
+    if not slugs:   # foto di Panoramax annotate sugli alberi (al massimo una volta a settimana)
+        ft.pano_world(data["elements"])
     ft.update_commons360_cache(data["elements"])  # solo se non ce ne sono altre (issue #138)
     ft.update_gphotos_cache(data["elements"])   # foto di Google Foto in image=*, per la scheda
     ft.update_inat_cache(data["elements"])      # osservazioni e foto di iNaturalist, per la scheda
     # accesso dell'area (riga «Accesso» della scheda) dal calcolo locale con --access, di tutte le regioni insieme
     ft.AREA_ACCESS = {k: v for rec in ft.load_json(ft.AREA_ACCESS_FILE).values() for k, v in ft.load_area_access(rec).items()}
     fc = ft.build(data)
-    regions = qa_regions()
+    if slugs:   # gli alberi della query delle altre regioni, dal file di prima
+        new_ids = {f["properties"]["id"] for f in fc["features"]}
+        kept = []
+        for f in old["features"]:
+            p = f["properties"]
+            if p.get("imp") or group_only(p) or p["id"] in new_ids or inside(*f["geometry"]["coordinates"]):
+                continue
+            for k in DERIVED:
+                p.pop(k, None)
+            kept.append(f)
+        print(f"{key}: {len(fc['features'])} alberi scaricati, {len(kept)} tenuti dal file di prima", flush=True)
+        fc["features"] = sorted(fc["features"] + kept, key=lambda f: f["properties"]["id"])
+        for k, v in old.items():   # membri aggiuntivi (rows, xmas) se il file li aveva
+            fc.setdefault(k, v)
     for f in fc["features"]:
         slug = region_of(*f["geometry"]["coordinates"], regions)
         if slug:
@@ -901,9 +953,16 @@ def update_map(key, index):
         ft.write_gz(WORLD_DIR / "wikidata.geojson.gz", json.dumps(wd, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
     errors = sum(1 for f in fc["features"] if f["properties"]["issues"] != "|")
     old_wd = index.get(key, {}).get("wikidata")
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    done = {}
+    if slugs:   # vedi DERIVED: "updated" resta quello dell'aggiornamento completo
+        done = dict(index.get(key, {}).get("regions_updated") or {})
+        done.update({slug: {"updated": now, "bbox": [round(x, 4) for x in b]} for slug, b, _ in sel})
     index[key] = {"name": spec["name"], "count": len(fc["features"]), "errors": errors,
-                  "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                  "updated": index.get(key, {}).get("updated", now) if slugs else now,
                   "sha1": hashlib.sha1(raw).hexdigest()}
+    if done:
+        index[key]["regions_updated"] = dict(sorted(done.items()))
     index[key]["implicit"] = len(implicit)
     index[key]["masaf_size"] = n_ms
     if masaf is not None:
@@ -919,6 +978,14 @@ def update_map(key, index):
 
 
 def main(argv):
+    slugs = []
+    if "--regions" in argv:   # tutto quello che segue: slug separati da spazi o virgole
+        i = argv.index("--regions")
+        slugs = list(dict.fromkeys(s for a in argv[i + 1:] for s in re.split(r"[\s,]+", a) if s))
+        argv = argv[:i]
+        known = {r[0] for r in qa_regions()}
+        if bad := [s for s in slugs if s not in known]:
+            sys.exit(f"Regioni sconosciute o senza dati nel tool QA: {', '.join(bad)}")
     keys = [a for a in argv if a] or list(MAPS)
     unknown = [k for k in keys if k not in MAPS]
     if unknown:
@@ -926,7 +993,7 @@ def main(argv):
     index = ft.load_json(WORLD_INDEX, "regions")
     ok = True
     for key in keys:
-        ok &= update_map(key, index)
+        ok &= update_map(key, index, slugs)
         WORLD_DIR.mkdir(parents=True, exist_ok=True)
         WORLD_INDEX.write_text(json.dumps({"regions": index}, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                encoding="utf-8")

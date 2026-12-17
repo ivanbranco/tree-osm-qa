@@ -17,6 +17,7 @@ specie che ha, alla versione di seedthree/species.json), letto da seedthree/vend
 - regioni con i dati vecchi;
 - calcoli locali con QLever (Più isolato, Dentro un edificio, Accesso dell'area) mai fatti, vecchi o fatti su un
   planet di QLever più vecchio di quello di adesso;
+- liste di riferimento (Action «Update reference lists») aggiornate da molto;
 - plugin Every Door non allineato alle liste di riferimento.
 
 Per ogni gruppo: ✓ se è a posto, altrimenti cosa manca e il comando da lanciare.
@@ -374,8 +375,8 @@ PANO_DAYS = 7    # giorni: un'istanza che non risponde da più tempo si segnala
 def panoramax():
     """Istanze di Panoramax per le foto annotate sugli alberi (pano_region e pano_world di fetch_trees.py): istanze
     dell'elenco del catalogo senza le regioni di riferimento in scripts/panoramax_instances.json, regioni della
-    tabella che non esistono, istanze che non hanno mai risposto o non rispondono da più di PANO_DAYS giorni (non quelle
-    con "skip", che non si chiedono)."""
+    tabella che non esistono, istanze che non hanno mai risposto o non rispondono da più di PANO_DAYS giorni, contati dal
+    primo errore di fila (non quelle con "skip", che non si chiedono)."""
     load = lambda p: json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     inst = load(ROOT / "data" / "panoramax_osm.json").get("instances") or {}
     table = load(ROOT / "scripts" / "panoramax_instances.json")
@@ -391,14 +392,33 @@ def panoramax():
         lines.append("regioni sconosciute in scripts/panoramax_instances.json: " + "; ".join(bad))
         fixes.append("correggerle (slug di regions.json o i suoi gruppi)")
     asked = lambda n: not (table.get(n) or {}).get("skip")
-    err = lambda n, r: f"{n} ({r.get('url')}: {r.get('err', '')[:80]})"
-    if never := [err(n, r) for n, r in sorted(inst.items()) if asked(n) and r.get("err") and not r.get("ok")]:
-        lines.append("istanze che non hanno mai risposto: " + "; ".join(never))
-    if down := [err(n, r) for n, r in sorted(inst.items()) if asked(n) and r.get("err") and r.get("ok") and days(r["ok"]) > PANO_DAYS]:
+    # "down" = giorno del primo errore di fila (fetch_trees.py); nei dati scritti prima che ci fosse, ripiego su "ok"
+    since = lambda r: r.get("down") or r.get("ok") or ""
+    err = lambda n, r: (f"{n}, dal {since(r)} ({days(since(r))} giorni)" if since(r) else f"{n}, da una data sconosciuta") \
+        + f" ({r.get('url')}: {r.get('err', '')[:80]})"
+    late = lambda r: not since(r) or days(since(r)) > PANO_DAYS
+    bad_inst = [(n, r) for n, r in sorted(inst.items()) if asked(n) and r.get("err") and late(r)]
+    if never := [err(n, r) for n, r in bad_inst if not r.get("ok")]:
+        lines.append(f"istanze che non hanno mai risposto: " + "; ".join(never))
+    if down := [err(n, r) for n, r in bad_inst if r.get("ok")]:
         lines.append(f"istanze che non rispondono da più di {PANO_DAYS} giorni: " + "; ".join(down))
     if never or down:
         fixes.append("un'istanza spenta da tempo si può segnare con \"skip\": true")
     group("Istanze di Panoramax", lines, "; ".join(fixes) or None)
+
+
+# ---------------------------------------------------------------- liste di riferimento
+def reference_lists():
+    """Liste di riferimento (wiki OSM e Taginfo, update_reference_lists.py) aggiornate più di OLD_DAYS giorni fa: la
+    data dell'ultimo lancio riuscito è in scripts/reference_lists_updated.json."""
+    p = ROOT / "scripts/reference_lists_updated.json"
+    d = (json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}).get("updated")
+    if not d:
+        lines = ["data dell'ultimo aggiornamento non registrata (scripts/reference_lists_updated.json manca)"]
+    else:
+        lines = [f"aggiornate più di {OLD_DAYS} giorni fa ({d}, {days(d)} g)"] if days(d) > OLD_DAYS else []
+    group("Liste di riferimento (wiki OSM, Taginfo)", lines,
+          "Action «Update reference lists» (poi python.exe -I everydoor\\build_plugin.py se cambiano)" if lines else None)
 
 
 # ---------------------------------------------------------------- Every Door
@@ -429,7 +449,7 @@ def main():
                 print(" ".join(dict.fromkeys(never + behind + old)))
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
-    for f in (inat, pages, year_events, seedthree, translations, regions, qlever_local, panoramax, everydoor):
+    for f in (inat, pages, year_events, seedthree, translations, regions, qlever_local, panoramax, reference_lists, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri
