@@ -431,6 +431,7 @@
   .ph-thumb img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
   .ph-thumb span{position:absolute;right:-8px;bottom:-8px;background:#fff;color:#222;font:600 11px/16px system-ui,sans-serif;border-radius:8px;padding:0 4px;min-width:8px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.35)}
   .ph-thumb:hover{outline:2px solid #ffd54a}
+  .ph-thumb.hl{border-color:#e6007e;box-shadow:0 0 0 2px #e6007e,0 1px 5px rgba(0,0,0,.5)}
   body.world .maplibregl-popup{z-index:2000}   /* la scheda sopra le miniature */
   body.world #map{z-index:0}   /* le miniature (z-index fino a 999) restano sotto il pannello */
   #count{color:#555;margin-top:6px;font-size:12px}
@@ -4972,6 +4973,7 @@ map.on("load", async () => {
   };
 
   let phRender = () => {};                            // vista Foto: vedi sotto, dopo openCard
+  let phHlMark = () => {};                            // vista Foto: bordo fucsia delle miniature evidenziate
   let sizeRender = () => {}, sizeSig = "";            // viste Circonferenza e Altezza: vedi sotto, dopo phRender
   const apply = () => {
     const f = ["all"];
@@ -5388,6 +5390,7 @@ map.on("load", async () => {
       map.setLayoutProperty(l.id, "visibility", item ? "visible" : "none");
     }
     if (map.getLayer("masaf-hl")) map.setLayoutProperty("masaf-hl", "visibility", hl === "masaf" ? "visible" : "none");
+    if (WORLD) map.once("idle", () => phHlMark());   // miniature della vista Foto, dopo il disegno dei livelli hl
     hlChip.hidden = !hl;
     hlChip.innerHTML = hl ? `<span>${esc(hl === "masaf" ? L.cp.hlMasaf : item.hlText || L.cp.hl(item.label.toLowerCase()))}</span><b>×</b>` : "";
     compEl.querySelectorAll(".cp-row").forEach(r => {
@@ -6022,7 +6025,7 @@ map.on("load", async () => {
     }
     const z = Math.floor(map.getZoom()), b = map.getBounds(), tx = taxSel.value;
     const key = [z, b.toArray().flat().map(v => v.toFixed(4)), ALL.length, tx].join("|");
-    if (key === phKey) return;                        // update arriva anche a ogni idle: niente da rifare
+    if (key === phKey) return phHlMark();             // update arriva anche a ogni idle: niente da rifare
     phKey = key;
     const n = 512 * 2 ** z / PH_CELL, best = new Map();
     const w = b.getWest(), e = b.getEast(), s = b.getSouth(), nn = b.getNorth();
@@ -6064,6 +6067,16 @@ map.on("load", async () => {
       phMarkers.set(p.id, new maplibregl.Marker({ element: el }).setLngLat(pos).addTo(map));
     }
     for (const [id, m] of phMarkers) if (!keep.has(id)) { m.remove(); phMarkers.delete(id); }
+    phHlMark();
+  };
+  // Evidenziazione della scheda Completezza (hl): la miniatura copre il cerchio fucsia dell'albero, quindi le miniature
+  // degli alberi evidenziati hanno il bordo fucsia. Gli alberi sono quelli dei livelli hl disegnati nella finestra
+  // (stessi criteri e filtri); senza evidenziazione nessun livello è visibile e i bordi tornano bianchi
+  phHlMark = () => {
+    if (!phMarkers.size) return;
+    const ids = HL_LAYERS.map(l => l.id).filter(id => map.getLayoutProperty(id, "visibility") === "visible");
+    const on = new Set(ids.length ? map.queryRenderedFeatures({ layers: ids }).map(f => f.properties.id) : []);
+    for (const [id, m] of phMarkers) m.getElement().classList.toggle("hl", on.has(id));
   };
   // Viste Circonferenza e Altezza (issue #49): a ogni spostamento le misure (cv o hv) degli alberi disegnati nella
   // finestra (eachInView: zoom, scelta per zona e filtri dei menu), in ordine; i colori si fissano agli 11 decili, così
