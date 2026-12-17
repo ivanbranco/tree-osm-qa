@@ -3,13 +3,15 @@
 
     python.exe -I scripts\\status.py
 
-Non scrive niente nel repository: confronta i file tra loro. Rete: il catalogo di SeedThree su GitHub (le specie che
-ha, alla versione di seedthree/species.json), letto da seedthree/vendor/ quando c'è, il planet di QLever e i tag dei
-changeset del feed dall'API di OSM. Gruppi:
+Non scrive niente nel repository: confronta i file tra loro. Rete: la release «data» (gli archivi dei dati), il
+catalogo di SeedThree su GitHub (le specie che ha, alla versione di seedthree/species.json), letto da seedthree/vendor/
+quando c'è, il planet di QLever e i tag dei changeset del feed dall'API di OSM. Gruppi:
 
+- dati sul PC: parti di data/ più vecchie della release «data» (scripts/data_release.py download), file cambiati sul PC;
 - iNaturalist: specie di INAT_TAXA (index.html) senza data/inat/<scheda>.json, regioni mai contate, conteggi vecchi,
   colori delle regioni da ricalcolare (dati della regione cambiati dopo il calcolo: fetch_inat_todo.py --classes),
-  data/inat/all/ diverso dai file delle specie (fetch_inat_todo.py --all);
+  data/inat/all/ diverso dai file delle specie (fetch_inat_todo.py --all); i conteggi li fa l'Action «Update
+  iNaturalist counts», i colori anche «Update tree data»;
 - schede delle specie: nel modello vecchio (scripts/species_template.html è cambiato) o generate da molto;
 - frasi sugli anni: date di «Più vecchio» (regioni e schede) senza una voce in scripts/year_events.json, schede da
   rifare per le voci aggiunte dopo;
@@ -37,6 +39,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 OLD_DAYS = 30          # giorni: oltre, conteggi, regioni e schede sono «vecchi»
+INAT_HOURS = 4         # ore di conteggi di un lancio di «Update iNaturalist counts» (INAT_MINUTES in update-inat.yml)
+# colori delle regioni e file di tutte le specie: li rifà «Update tree data» dopo ogni aggiornamento di regioni
+INAT_CLASSES_FIX = ("lo fa «Update tree data» dopo il prossimo aggiornamento; subito: Action «Update iNaturalist "
+                    "counts» con la spunta «only_classes»")
 TODAY = datetime.date.today()
 problems = 0
 
@@ -63,6 +69,27 @@ def group(title, lines, fix=None):
 def short(items, n=8):
     items = list(items)
     return ", ".join(items[:n]) + (f" e altre {len(items) - n}" if len(items) > n else "")
+
+
+# ---------------------------------------------------------------- dati sul PC
+def local_data():
+    """data/ del PC confrontata con la release «data» (scripts/data_release.py): i controlli qui sotto leggono i dati
+    del PC, che con una parte più vecchia della release darebbero risultati vecchi."""
+    import data_release as d
+    state = d.local_state()
+    if state is None:
+        group("Dati sul PC (release «data»)", ["release non letta (GitHub non risponde?): i controlli usano i dati del PC"])
+        return
+    if state == "missing":
+        group("Dati sul PC (release «data»)", ["la release «data» non c'è ancora"],
+              "la crea l'Action «Publish site» al primo push con scripts/data_release.py")
+        return
+    old_parts, changed = state
+    group("Dati sul PC (release «data»)", [f"{p}: {why}" for p, why in old_parts],
+          "Strumenti.bat, voce «Scarica i dati», o: python.exe -I scripts\\data_release.py download" if old_parts else None)
+    if changed:
+        print(f"  ({len(changed)} file di data/ cambiati sul PC dopo il download, es. {short(changed, 3)}: "
+              "il download li rimette come nella release)")
 
 
 # ---------------------------------------------------------------- iNaturalist
@@ -99,9 +126,8 @@ def inat():
         lines.append(f"{page}: {len(rs)} regioni contate più di {OLD_DAYS} giorni fa")
     fix = None
     if missing or partial or old:
-        todo = missing + [p for p in f.INAT_SPECIES if p in partial or p in old]
-        fix = ("Action «Update iNaturalist counts», poche specie alla volta, per esempio species: "
-               + " ".join(todo[:4]) + (" (regions vuoto = tutte)" if todo else ""))
+        fix = ("Action «Update iNaturalist counts» con i campi vuoti: conta queste, una specie dopo l'altra, per al "
+               f"massimo {INAT_HOURS} ore (se non bastano, si rilancia)")
     group("iNaturalist: conteggi delle specie", lines, fix)
     # colori delle regioni nella vista d'insieme («best»): da ricalcolare se i dati della regione sono cambiati
     idx = json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"]
@@ -115,7 +141,7 @@ def inat():
     regs = sorted(set().union(*colors.values())) if colors else []
     group("iNaturalist: colori delle regioni", [f"{len(regs)} regioni con i colori da ricalcolare ({short(regs, 6)}), "
                                                 f"in {len(colors)} specie"] if regs else [],
-          "python.exe -I scripts\\fetch_inat_todo.py --classes (senza rete)" if regs else None)
+          INAT_CLASSES_FIX if regs else None)
     # file di ?inat=all (data/inat/all/, write_all): le specie e la somma per regione come nei file delle specie
     files = {p: json.loads((ROOT / "data/inat" / f"{p}.json").read_text(encoding="utf-8"))
              for p in f.INAT_SPECIES if (ROOT / "data/inat" / f"{p}.json").exists()}
@@ -127,7 +153,7 @@ def inat():
             tot[r] = tot.get(r, 0) + n
     off = files and (sorted(s.get("pages") or []) != sorted(files) or (s.get("regions") or {}) != tot)
     group("iNaturalist: file di tutte le specie", ["data/inat/all/ non corrisponde ai file delle specie"] if off else [],
-          "python.exe -I scripts\\fetch_inat_todo.py --all (senza rete)" if off else None)
+          INAT_CLASSES_FIX if off else None)
 
 
 # ---------------------------------------------------------------- schede delle specie
@@ -349,13 +375,13 @@ def qlever_planet():
 def qlever_todo(planet=None):
     """([(etichetta, opzione di fetch_trees.py, regioni mai calcolate, regioni calcolate più di OLD_DAYS giorni fa,
     regioni calcolate su un planet più vecchio di quello di QLever)], data del planet di QLever) per i tre calcoli che
-    le Action non possono fare (QLever risponde 403): «Più isolato» (data/records.json), «Dentro un edificio»
-    (data/buildings.json), «Accesso dell'area» (data/access_areas.json). Se il planet di QLever non si legge vale il più
+    le Action non possono fare (QLever risponde 403), in qlever/: «Più isolato» (isolated.json), «Dentro un edificio»
+    (buildings.json), «Accesso dell'area» (access_areas.json). Se il planet di QLever non si legge vale il più
     recente tra quelli dei calcoli ("p")."""
     have = sorted(json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"])
-    load = lambda name: json.loads(p.read_text(encoding="utf-8")) if (p := ROOT / "data" / name).exists() else {}
-    rec, bld, acc = load("records.json"), load("buildings.json"), load("access_areas.json")
-    calcs = (("Più isolato", "--isolated", lambda s: (rec.get(s) or {}).get("isolated") or {}),
+    load = lambda name: json.loads(p.read_text(encoding="utf-8")) if (p := ROOT / "qlever" / name).exists() else {}
+    rec, bld, acc = load("isolated.json"), load("buildings.json"), load("access_areas.json")
+    calcs = (("Più isolato", "--isolated", lambda s: rec.get(s) or {}),
              ("Dentro un edificio", "--buildings", lambda s: bld.get(s) or {}),
              ("Accesso dell'area", "--access", lambda s: acc.get(s) or {}))
     if planet is None:
@@ -380,7 +406,8 @@ def qlever_local():
                 f"{len(old)} calcolate più di {OLD_DAYS} giorni fa" if old else "") if x))
             redo = list(dict.fromkeys(never + behind + old))
             fixes.append(f"python scripts\\fetch_trees.py {opt} {'all' if len(redo) > 10 else ' '.join(redo)}")
-    group("Calcoli locali con QLever", lines, "; ".join(fixes) + " (poi commit, e arrivano con l'aggiornamento delle regioni)" if fixes else None)
+    group("Calcoli locali con QLever", lines, "; ".join(fixes) + " (poi commit di qlever/: «Più isolato» arriva con la "
+          "pubblicazione dopo il push, gli altri con l'aggiornamento delle regioni)" if fixes else None)
 
 
 # ---------------------------------------------------------------- Panoramax
@@ -464,7 +491,8 @@ def main():
                 print(" ".join(dict.fromkeys(never + behind + old)))
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
-    for f in (inat, pages, year_events, seedthree, translations, regions, edited, qlever_local, panoramax, reference_lists, everydoor):
+    for f in (local_data, inat, pages, year_events, seedthree, translations, regions, edited, qlever_local, panoramax,
+              reference_lists, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri

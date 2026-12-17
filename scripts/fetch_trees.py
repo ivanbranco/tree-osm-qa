@@ -14,7 +14,8 @@ import requests
 from update_fotoshi_candidates import fetch_snapshot as fetch_fotoshi_snapshot, save_osm_references
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE.parent / "data"
+DATA = HERE.parent / "data"     # nella release «data», non nella storia delle versioni (data_release.py)
+QLEVER_DIR = HERE.parent / "qlever"   # calcoli locali con QLever (--isolated, --buildings, --access): nella storia
 OUT_DIR = DATA / "regions"
 INDEX = DATA / "index.json"
 REGIONS = json.loads((HERE / "regions.json").read_text(encoding="utf-8"))
@@ -6710,7 +6711,9 @@ def region_records(feats):
 # «Più isolato» (isolated): gli alberi più lontani dal più vicino tra gli altri alberi (natural=tree), i boschi
 # (natural=wood, landuse=forest) e i filari (natural=tree_row) di tutto il mondo, non solo della regione. Non si
 # calcola dal file della regione ma con QLever (OSM di tutto il pianeta, aggiornato con i suoi tempi), in locale con
-# «--isolated» (vedi QLEVER_OFF); il sito non lo ricalcola: lo prende sempre da data/records.json. Due passaggi:
+# «--isolated» (vedi QLEVER_OFF), che lo scrive in ISOLATED_FILE (nella storia delle versioni: si pubblica con il
+# commit) e nel data/records.json del PC; data_release.py lo copia in data/records.json a ogni download, l'aggiornamento
+# della regione lo tiene (save_records). Il sito non lo ricalcola: lo prende sempre da data/records.json. Due passaggi:
 # 1) candidati: i 500 alberi della regione (la sua relazione OSM) più lontani dall'albero più vicino;
 # 2) a gruppi di ISO_BATCH candidati, i boschi e i filari entro la distanza dall'albero più vicino del primo del
 #    gruppo (un bosco più lontano non cambia il risultato), al massimo ISO_CAP_KM.
@@ -6725,6 +6728,7 @@ def region_records(feats):
 # Se QLever non risponde restano i valori del calcolo precedente; l'aggiornamento della regione li lascia com'erano.
 # (variabile d'ambiente QLEVER_URL per un'altra istanza di QLever con lo stesso schema, vedi ql_in_rel)
 QLEVER_URL = os.environ.get("QLEVER_URL") or "https://qlever.dev/api/osm-planet"
+ISOLATED_FILE = QLEVER_DIR / "isolated.json"   # {"<regione>": «Più isolato» come in data/records.json}
 ISO_CANDS = (500, 2000, 8000)   # candidati chiesti: se non bastano, il passo dopo
 ISO_BATCH = 50
 ISO_CAP_KM = 50
@@ -6975,9 +6979,9 @@ def region_isolated(region, feats, prev=None):
 
 def save_records(slug, feats, isolated=None):
     """Scrive i primati della regione in RECORDS_FILE; isolated = «Più isolato» (region_isolated): se è None resta
-    quello già nel file."""
+    quello già nel file o, se lì manca (regione nuova), quello di ISOLATED_FILE."""
     rec = load_json(RECORDS_FILE)
-    prev = (rec.get(slug) or {}).get("isolated")
+    prev = (rec.get(slug) or {}).get("isolated") or load_json(ISOLATED_FILE).get(slug)
     rec[slug] = region_records(feats)
     if isolated or prev:
         rec[slug]["isolated"] = isolated or prev
@@ -6986,22 +6990,28 @@ def save_records(slug, feats, isolated=None):
 
 def isolated_main(names):
     """«python scripts/fetch_trees.py --isolated <regioni>»: solo «Più isolato», dai file delle regioni già scaricati
-    (data/regions), scritto in RECORDS_FILE senza toccare gli altri primati. Serve perché QLever rifiuta le richieste
-    delle Action (vedi QLEVER_OFF): si lancia dal proprio PC e si pubblica il file. Regioni come per main: nomi,
-    gruppi, "all"; "oldest" = la regione con «Più isolato» calcolato meno di recente (prima quelle che non l'hanno);
-    "behind" = quelle calcolate su un planet di QLever più vecchio di quello di adesso."""
-    rec = load_json(RECORDS_FILE)
-    todo = local_regions(names, lambda r: (rec.get(r["slug"]) or {}).get("isolated") or {}, "«Più isolato»")
+    (data/regions), scritto in ISOLATED_FILE (da committare: arriva sul sito con la pubblicazione dopo il push) e in
+    RECORDS_FILE del PC (per le anteprime) senza toccare gli altri primati. Serve perché QLever rifiuta le richieste
+    delle Action (vedi QLEVER_OFF). Regioni come per main: nomi, gruppi, "all"; "oldest" = la regione con «Più
+    isolato» calcolato meno di recente (prima quelle che non l'hanno); "behind" = quelle calcolate su un planet di
+    QLever più vecchio di quello di adesso."""
+    done = load_json(ISOLATED_FILE)
+    todo = local_regions(names, lambda r: done.get(r["slug"]) or {}, "«Più isolato»")
     for i, region in enumerate(todo, 1):
         feats = json.loads(gzip.decompress((OUT_DIR / f"{region['slug']}.geojson.gz").read_bytes()))["features"]
         t = time.time()
-        iso = region_isolated(region, feats, (rec.get(region["slug"]) or {}).get("isolated"))
+        iso = region_isolated(region, feats, done.get(region["slug"]))
         if QLEVER_OFF:
             sys.exit(f"QLever rifiuta le richieste: {QLEVER_OFF}")
         if iso:
+            done = load_json(ISOLATED_FILE)
+            done[region["slug"]] = iso
+            QLEVER_DIR.mkdir(exist_ok=True)
+            write_records(done, ISOLATED_FILE)
             rec = load_json(RECORDS_FILE)
-            rec.setdefault(region["slug"], {})["isolated"] = iso
-            write_records(rec)
+            if region["slug"] in rec:
+                rec[region["slug"]]["isolated"] = iso
+                write_records(rec)
         print(f"{region['slug']} ({i}/{len(todo)}): {'fatto' if iso else 'non calcolato'} in {time.time() - t:.0f} s"
               + (f", il primo a {iso['t'][0]['iso']} km" if iso else ""), flush=True)
 
@@ -7226,7 +7236,7 @@ def save_feed(slug, els, feats):
 # spostato di più di IN_BUILDING_MOVED dal calcolo non si segnala più finché non si ricalcola.
 # Soglia: nel test su Vienna (28/11/2026) 287 alberi dentro un edificio, 76 a meno di 1 m dal muro (nodi appoggiati
 # al muro), 211 oltre.
-BUILDINGS_FILE = DATA / "buildings.json"
+BUILDINGS_FILE = QLEVER_DIR / "buildings.json"   # nella storia delle versioni: le Action lo leggono dal repository
 # La query (ql_area_query, la stessa struttura per «Accesso dell'area») parte dagli edifici che toccano la relazione
 # della regione e solo dopo cerca gli alberi dentro di loro, come l'esempio «Trees inside buildings in Vienna» di
 # QLever. L'ordine inverso (prima gli alberi della regione, poi gli edifici che li toccano) filtrava gli edifici solo
@@ -7380,7 +7390,7 @@ def buildings_main(names):
 # ar_v in to_feature), uno con access=* in contrasto con l'area è segnalato (access_conflict). Senza le posizioni: un
 # albero spostato fuori dall'area la tiene fino al calcolo successivo.
 # Prova su Vienna (01/12/2026): 4911 alberi in 642 aree, una volta tolti parcheggi e strade circa 4500.
-AREA_ACCESS_FILE = DATA / "access_areas.json"
+AREA_ACCESS_FILE = QLEVER_DIR / "access_areas.json"   # nella storia delle versioni, come BUILDINGS_FILE
 AREA_ACCESS_SKIP_AMENITY = ("parking", "parking_space", "bicycle_parking", "motorcycle_parking")
 AREA_ACCESS = {}          # id del nodo -> (area, chiave, valore), per la regione che si sta aggiornando (update_region)
 

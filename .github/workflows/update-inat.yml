@@ -1,46 +1,103 @@
 name: Update iNaturalist counts
 
-# Osservazioni di iNaturalist da collegare, contate per regione (scripts/fetch_inat_todo.py): solo a mano
+# Osservazioni di iNaturalist da collegare, contate per regione (scripts/fetch_inat_todo.py): solo a mano. Con i campi
+# vuoti conta le specie e le regioni da contare secondo scripts/status.py (mai contate, o contate più di 30 giorni fa),
+# una specie dopo l'altra, finché non passano INAT_MINUTES minuti: le altre restano per il lancio dopo. Alla fine
+# colori delle regioni, file di tutte le specie e stelle blu (--classes), poi i dati vanno nella release «data» e il
+# sito si ripubblica.
 on:
   workflow_dispatch:
     inputs:
       species:
-        description: "Species pages (e.g. magnolia-grandiflora), separated by spaces or commas; empty = all (hundreds of requests per species: with all regions, a few species at a time)"
+        description: "Species pages (e.g. magnolia-grandiflora), separated by spaces or commas; empty = those to count (never counted, or counted more than 30 days ago), for at most 4 hours; all = every species"
         required: false
         default: ""
       regions:
-        description: "Regions or groups (e.g. piemonte, italia), separated by spaces or commas; empty = all"
+        description: "Regions or groups (e.g. piemonte, italia), separated by spaces or commas; empty = all. With regions and no species: every species in those regions"
         required: false
         default: ""
+      only_classes:
+        description: "Count nothing: only recompute the colours of the regions, the files of all the species and the blue stars"
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: write   # per caricare i dati nella release «data»
+
+concurrency:
+  group: data      # la coda delle Action che cambiano i dati (vedi update.yml)
+  queue: max
+
+env:
+  INAT_MINUTES: 240   # minuti di conteggi al massimo, con i campi vuoti (INAT_HOURS in scripts/status.py)
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 330
+    outputs:
+      changed: ${{ steps.upload.outputs.changed }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install requests
+      # tutte le parti: i conteggi usano i confini delle regioni, i colori e le stelle gli alberi delle regioni
+      - name: Get the current data from the release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py download
+      # se iNaturalist non risponde o il tempo finisce, le specie già contate restano (si salvano una per una)
       - name: Count the iNaturalist observations to link in each region
+        if: ${{ !inputs.only_classes }}
+        timeout-minutes: 270
+        continue-on-error: true
         env:
           PYTHONUNBUFFERED: "1"
           SPECIES: ${{ inputs.species }}
           REGIONS: ${{ inputs.regions }}
-        run: python scripts/fetch_inat_todo.py --species "$SPECIES" --regions "$REGIONS"
-      - name: Commit
         run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add data/inat
-          git diff --cached --quiet && exit 0
-          git commit -m "Update iNaturalist counts"
-          # se main cambia tra pull e push (un'altra Action, un push a mano) il push è rifiutato: si riprova
-          for i in 1 2 3 4 5; do
-            git pull --rebase && git push && exit 0
-            sleep $((i * 10))
-          done
-          exit 1
+          if [ "$SPECIES" = all ]; then SPECIES=""; EXPLICIT=1; fi
+          if [ -n "$SPECIES$REGIONS$EXPLICIT" ]; then
+            python scripts/fetch_inat_todo.py --no-stars --species "$SPECIES" --regions "$REGIONS"
+            exit $?
+          fi
+          # una riga per specie: "<scheda> <regioni…>" (solo la scheda = tutte le regioni)
+          python scripts/status.py --todo inat > "$RUNNER_TEMP/inat-todo.txt"
+          n=$(grep -c . "$RUNNER_TEMP/inat-todo.txt" || true)
+          if [ "$n" = 0 ]; then echo "Nothing to count: every species is up to date"; exit 0; fi
+          start=$(date +%s); k=0
+          while read -r line; do
+            [ -z "$line" ] && continue
+            if [ $(( $(date +%s) - start )) -ge $(( INAT_MINUTES * 60 )) ]; then
+              echo "::notice::Stopped after $INAT_MINUTES minutes: $(( n - k )) species of $n still to count, run it again"
+              break
+            fi
+            k=$(( k + 1 ))
+            echo "== Species $k of $n: $line"
+            python scripts/fetch_inat_todo.py --no-stars $line < /dev/null || {
+              echo "::warning::Stopped at species $k of $n (iNaturalist does not answer?)"; break; }
+          done < "$RUNNER_TEMP/inat-todo.txt"
+      - name: "iNaturalist: colours of the regions, files of all the species and blue stars"
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/fetch_inat_todo.py --classes
+      - name: Save the data in the release
+        id: upload
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py upload
+
+  publish:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml

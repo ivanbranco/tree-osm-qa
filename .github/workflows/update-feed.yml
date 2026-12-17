@@ -10,35 +10,45 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write   # per caricare i dati nella release «data»
 
 concurrency:
-  group: update-feed
-  cancel-in-progress: false
+  group: data      # la coda delle Action che cambiano i dati (vedi update.yml)
+  queue: max
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.upload.outputs.changed }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install requests
+      - name: Get the current data from the release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py download --parts other   # solo il resto di data/, senza regioni né iNat
       - name: Read the OSMCha feeds and the new iNaturalist observations
         env:
           PYTHONUNBUFFERED: "1"
         run: python scripts/fetch_feed.py
-      - name: Commit
-        run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add data/feed_daily.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Update feed"
-          # se main cambia tra pull e push (un'altra Action, un push a mano) il push è rifiutato: si riprova
-          for i in 1 2 3 4 5; do
-            git pull --rebase && git push && exit 0
-            sleep $((i * 10))
-          done
-          exit 1
+      - name: Save the data in the release
+        id: upload
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py upload
+
+  publish:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml

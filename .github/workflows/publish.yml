@@ -1,0 +1,81 @@
+name: Publish site
+
+# Il sito su GitHub Pages: i file del repository più i dati della release «data» (scripts/data_release.py), che non
+# sono nella storia delle versioni (docs/dati.md). Parte a ogni push su main, alla fine delle Action che cambiano i
+# dati (la chiamano loro, se hanno caricato qualcosa) e a mano. Pubblica solo se in Settings → Pages la fonte è
+# «GitHub Actions»; la prima volta crea la release «data» con i dati ancora nella storia delle versioni.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write   # solo per creare la release «data» la prima volta (seed)
+  pages: write
+  id-token: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      deploy: ${{ steps.pages.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main   # sempre l'ultima versione, anche quando la chiama un'altra Action
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Create the data release if it is missing
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py seed
+      - name: Is GitHub Pages published by the Actions?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$type" = workflow ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Not published: in Settings → Pages set Source to «GitHub Actions», then run «Publish site» (the source is now: ${type:-unknown})"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.deploy == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # una pubblicazione per volta, in coda (nessuna cancellata): ognuna prende main e la release com'erano alla sua
+    # partenza, quindi l'ultima a finire pubblica la versione più recente
+    concurrency:
+      group: publish-site
+      queue: max
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Get the data from the release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py download
+      - name: Check the data and the size of the site
+        run: python scripts/data_release.py check
+      # tutto il repository con data/, senza .git, .github e i file nascosti (come fa da sé l'Action)
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5

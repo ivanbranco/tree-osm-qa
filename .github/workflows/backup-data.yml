@@ -1,0 +1,76 @@
+name: Back up data
+
+# Copie di riserva dei dati della release «data» (scripts/data_release.py backup): ogni domenica i conteggi di
+# iNaturalist e il resto di data/ (senza i file delle regioni, che si riscaricano da OSM) in
+# backup-<AAAA-MM-GG>.tar.gz, nella stessa release; si tengono le ultime quattro. La prima domenica del mese copia anche
+# data/history.json (lo storico di «Andamenti», che non si può rifare) in backup/history.json, nella storia delle
+# versioni: è anche il commit che tiene accese le Action automatiche (GitHub le spegne dopo 60 giorni senza attività
+# nel repository). A mano, con un giorno: rimette quella copia nella release e ripubblica il sito.
+on:
+  schedule:
+    - cron: "41 2 * * 0"
+  workflow_dispatch:
+    inputs:
+      restore:
+        description: "Put back the copy of this day (YYYY-MM-DD, see the backup files in the release «Data»): it replaces the iNaturalist counts and the rest of data/, not the region files. Empty = make a copy now"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # copie nella release «data» e backup/history.json
+
+concurrency:
+  group: data      # la coda delle Action che cambiano i dati (vedi update.yml)
+  queue: max
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.restore.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Make a copy of the data
+        if: ${{ !inputs.restore }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py backup
+      - name: Keep the history of the errors in the repository (first Sunday of the month)
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          [ "$(date -u +%-d)" -le 7 ] || exit 0
+          mkdir -p backup
+          cp data/history.json backup/history.json
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add backup/history.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Back up the history of the errors"
+          # se main cambia tra pull e push (un'altra Action, un push a mano) il push è rifiutato: si riprova
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash && git push && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
+      - name: Put back the copy of ${{ inputs.restore }}
+        id: restore
+        if: ${{ inputs.restore }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+          DAY: ${{ inputs.restore }}
+        run: python scripts/data_release.py restore "$DAY"
+
+  publish:
+    needs: backup
+    if: ${{ !cancelled() && needs.backup.outputs.changed == 'true' }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml

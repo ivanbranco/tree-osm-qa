@@ -2,7 +2,8 @@ name: Update tree data
 
 on:
   # every night, after «Update feed» (04:17): only the regions edited since their last update ("edited", with
-  # overpass.ch and the elevations); with no edited region nothing is downloaded or committed
+  # overpass.ch and the elevations); with no edited region nothing is downloaded from OSM and the data release does
+  # not change. The data are saved in the release «data» and the site is published by «Publish site» (docs/dati.md)
   schedule:
     - cron: "23 5 * * *"
   workflow_dispatch:
@@ -225,11 +226,13 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: write   # per caricare i dati nella release «data»
 
+# tutte le Action che cambiano i dati sono in un'unica coda (gruppo "data"): una per volta, nessuna cancellata, perché
+# ognuna scarica i dati dalla release, li cambia e li ricarica
 concurrency:
-  group: update-trees
-  cancel-in-progress: false
+  group: data
+  queue: max
 
 jobs:
   test:   # i casi di prova dei check: se falliscono, il job "update" non parte e non si pubblica niente
@@ -238,12 +241,23 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    outputs:
+      changed: ${{ steps.upload.outputs.changed }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install requests
+      - name: Get the current data from the release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python scripts/data_release.py download
+          # copia dei candidati di Fotoshi: se il loro aggiornamento non riesce, si rimettono questi
+          rm -rf "$RUNNER_TEMP/fotoshi-candidates"
+          if [ -d data/fotoshi-candidates ]; then cp -a data/fotoshi-candidates "$RUNNER_TEMP/fotoshi-candidates"; fi
       - name: Download the data
         id: download
         env:   # passate come variabili d'ambiente, non inserite nel comando
@@ -278,23 +292,34 @@ jobs:
         if: ${{ !cancelled() && steps.download.outputs.regions != '0' }}
         continue-on-error: true
         run: python scripts/seedthree_report.py variants
-      - name: Commit
+      # iNaturalist (?inat=): colori delle regioni aggiornate, file di tutte le specie e stelle blu, che dipendono dagli
+      # alberi delle regioni (fetch_inat_todo.py --classes: per i colori niente rete, per le stelle poche richieste)
+      - name: "iNaturalist: colours of the updated regions and blue stars"
+        if: ${{ !cancelled() && steps.download.outcome != 'skipped' && steps.download.outputs.regions != '0' }}
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/fetch_inat_todo.py --classes
+      - name: Keep the previous Fotoshi candidates
+        if: ${{ !cancelled() && steps.fotoshi.outcome == 'failure' }}
+        run: |
+          rm -rf data/fotoshi-candidates
+          if [ -d "$RUNNER_TEMP/fotoshi-candidates" ]; then cp -a "$RUNNER_TEMP/fotoshi-candidates" data/fotoshi-candidates; fi
+      # se lo scaricamento si ferma a metà per un errore, si carica quello che è già stato aggiornato (come prima il
+      # commit); se il job supera le 6 ore GitHub lo annulla e non si carica niente
+      - name: Save the data in the release
+        id: upload
         if: ${{ !cancelled() }}
         env:
-          FOTOSHI_REFRESH_OUTCOME: ${{ steps.fotoshi.outcome }}
-        run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          if [ "$FOTOSHI_REFRESH_OUTCOME" = failure ]; then
-            git add data ':(exclude)data/fotoshi-candidates/**'
-          else
-            git add data
-          fi
-          git diff --cached --quiet && exit 0
-          git commit -m "Update tree data"
-          # se main cambia tra pull e push (un'altra Action, un push a mano) il push è rifiutato: si riprova
-          for i in 1 2 3 4 5; do
-            git pull --rebase && git push && exit 0
-            sleep $((i * 10))
-          done
-          exit 1
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py upload
+
+  publish:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml

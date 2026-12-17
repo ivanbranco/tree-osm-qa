@@ -14,3 +14,6 @@ seedthree/vendor/
 # Risultati di QLever e query di Overpass lanciate a mano (campioni delle specie, conteggi): non vanno pubblicati
 *.tsv
 *.overpassql
+# Dati del sito: sono nella release «data», non nella storia delle versioni (scripts/data_release.py, docs/dati.md).
+# Sul PC si scaricano con: python.exe -I scripts\data_release.py download
+/data/
