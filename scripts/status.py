@@ -472,6 +472,20 @@ def reference_lists():
           "Action «Update reference lists» (poi python.exe -I everydoor\\build_plugin.py se cambiano)" if lines else None)
 
 
+# ---------------------------------------------------------------- elenco completo delle specie
+def species_all():
+    """Elenco «raw» delle specie (species/all.html): data/species_all.json manca o è più vecchio di 40 giorni (lo
+    rifà una volta al mese «Update raw species list», dopo «Update reference lists»). Legge la copia di data/ sul PC."""
+    p = ROOT / "data/species_all.json"
+    d = (json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}).get("date")
+    if not d:
+        lines = ["data/species_all.json manca (o non ha la data): la pagina species/all.html è vuota"]
+    else:
+        lines = [f"fatto più di 40 giorni fa ({d}, {days(d)} g)"] if days(d) > 40 else []
+    group("Elenco completo delle specie (species/all.html)", lines,
+          "Action «Update raw species list» (poi data_release.py download --parts other)" if lines else None)
+
+
 # ---------------------------------------------------------------- Every Door
 def everydoor():
     sys.path.insert(0, str(ROOT / "everydoor"))
@@ -501,7 +515,7 @@ def main():
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
     for f in (local_data, inat, pages, year_events, seedthree, translations, regions, edited, qlever_local, panoramax,
-              reference_lists, everydoor):
+              reference_lists, species_all, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri

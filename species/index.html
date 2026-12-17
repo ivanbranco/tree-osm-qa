@@ -97,7 +97,8 @@ const I18N = {
     error: "L'elenco delle specie non è disponibile.",
     req: "Richiedi una nuova specie", reqQ: q => `Richiedi «${q}»`, reqSub: "Apre una issue su GitHub",
     rec: "Record delle specie", recSub: n => `Altezza, circonferenza e chioma a confronto per ${n} specie`,
-    foot: "Dati OpenStreetMap (ODbL). Foto da Wikimedia Commons: autore e licenza sono sotto ogni foto."
+    foot: "Dati OpenStreetMap (ODbL). Foto da Wikimedia Commons: autore e licenza sono sotto ogni foto.",
+    all: a => `L'elenco completo delle specie sulla mappa è ${a("qui")}.`
   },
   en: {
     other: "Italiano", crumb: "Species", title: "Species", docTitle: "Tree species · DendrOSM",
@@ -108,7 +109,8 @@ const I18N = {
     error: "The list of species is not available.",
     req: "Request a new species", reqQ: q => `Request “${q}”`, reqSub: "Opens an issue on GitHub",
     rec: "Species records", recSub: n => `Height, circumference and crown compared across ${n} species`,
-    foot: "OpenStreetMap data (ODbL). Photos from Wikimedia Commons: author and licence are under each photo."
+    foot: "OpenStreetMap data (ODbL). Photos from Wikimedia Commons: author and licence are under each photo.",
+    all: a => `A raw list of all species on the map is ${a("here")}.`
   }
 };
 // per default dalla specie con più alberi
@@ -206,7 +208,8 @@ function render() {
     b.textContent = b.dataset.k === "n" ? T.byCount : T.byName;
     b.setAttribute("aria-pressed", b.dataset.k === sortBy);
   }
-  document.getElementById("foot").textContent = T.foot;
+  // in fondo il link all'elenco completo delle specie (species/all.html)
+  document.getElementById("foot").innerHTML = `${esc(T.foot)} ${T.all(s => `<a href="all.html">${esc(s)}</a>`)}`;
   draw();
 }
 document.getElementById("lang").addEventListener("click", () => {

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- elenco «raw» di tutte le specie e i generi scritti sugli alberi delle regioni, per genere. Pagina scritta a mano:
+     legge data/species_all.json, che scrive scripts/build_species_all.py (Action «Update raw species list», una volta
+     al mese). Collegata dal piè di pagina dell'elenco delle schede (species/index.html) -->
+<title>All tree species · DendrOSM</title>
+<meta name="description" content="Every species and genus name written on the trees of the DendrOSM regions on OpenStreetMap, by genus, with the number of trees.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
+<style>
+  /* stessi colori e intestazione dell'elenco delle schede (species/index.html) */
+  :root{--green:#1b6b2c;--ink:#1d2a20;--muted:#5d6b61;--line:#dfe5e0;--bg:#f6f8f6;--card:#fff;--warn:#b3261e;--hint:#5d6b61}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+  a{color:#1a5fb4}
+  header.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  header.top .brand{font-weight:700;color:var(--green);text-decoration:none;display:flex;align-items:center;gap:6px}
+  header.top .crumb{color:var(--muted);margin-left:-4px}
+  header.top .crumb a{color:inherit;text-decoration:none}
+  header.top .crumb a:hover{text-decoration:underline}
+  header.top .sp{flex:1}
+  #lang{border:1px solid var(--line);background:#fff;border-radius:4px;padding:3px 8px;cursor:pointer;font:inherit;font-size:13px}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+  h1{margin:0;font-size:28px;font-weight:650;letter-spacing:-.01em}
+  .lead{color:var(--muted);margin:4px 0 10px;font-size:14px;max-width:80ch}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-bottom:18px}
+  /* albero: un genere per blocco, le righe sotto con le linee come │ ├ └ */
+  .genus{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px 10px;margin-bottom:10px}
+  .genus>.head{font-size:17px;font-weight:650}
+  .genus>.head .nm{font-style:italic}
+  ul.tree{list-style:none;margin:2px 0 0;padding:0 0 0 6px}
+  ul.tree ul.tree{padding-left:22px}
+  ul.tree li{position:relative;padding-left:18px;border-left:1px solid #b9c4bb}
+  ul.tree li:last-child{border-left-color:transparent}
+  ul.tree li::before{content:"";position:absolute;left:-1px;top:0;width:13px;height:.8em;border-left:1px solid #b9c4bb;border-bottom:1px solid #b9c4bb}
+  ul.tree li.cvi{padding-left:34px}
+  ul.tree li.cvi::before{width:29px}
+  .nm{font-style:italic}
+  .row.sp>.nm{font-weight:600}
+  .row.var .nm{font-style:normal;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:#33413a}
+  .row.cv .nm{font-style:normal}
+  .row.gonly>.nm{font-style:normal;color:var(--muted)}
+  .com{color:var(--muted)}
+  .num{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mk{display:inline-block;min-width:1.1em;text-align:center;cursor:default}
+  .mk.w{color:var(--warn)}
+  .mk.i{color:var(--hint)}
+  .mk.ok{color:var(--green);font-weight:700}
+  a.leaf{text-decoration:none}
+  .none{color:var(--muted);font-style:italic}
+  h2{font-size:18px;margin:26px 0 6px}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><img src="../favicon.svg" width="22" height="22" alt="">DendrOSM</a>
+  <span class="crumb">›</span><span class="crumb"><a id="crumb1" href="index.html"></a></span>
+  <span class="crumb">›</span><span class="crumb" id="crumb2"></span>
+  <span class="sp"></span>
+  <button id="lang" type="button"></button>
+</header>
+<main>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="legend" id="legend"></div>
+  <div id="list"></div>
+</main>
+<footer id="foot"></footer>
+<script>
+"use strict";
+const hp = new URLSearchParams(location.hash.slice(1));
+const storedLang = () => { try { return localStorage.getItem("lang"); } catch (e) { return null; } };
+// stessa scelta della mappa e delle schede: #lang=, poi la lingua salvata, poi quella del browser
+let LANG = [hp.get("lang"), storedLang(), (navigator.language || "").slice(0, 2).toLowerCase() === "it" ? "it" : "en"]
+  .find(l => l === "it" || l === "en");
+const I18N = {
+  it: {
+    other: "English", crumb1: "Specie", crumb2: "Elenco completo", title: "Tutte le specie", docTitle: "Tutte le specie · DendrOSM",
+    lead: (t, r, d) => `Tutti i nomi scritti in species=* sugli alberi delle ${r} regioni del sito e, per gli alberi senza species, in genus=*: ${t} alberi, per genere. Anche i valori di taxon=*, sotto il nome che il consiglio della mappa propone. Sotto ogni specie le altre scritture e i sinonimi dello stesso nome e, più a destra, le sottospecie, le varietà e le cultivar dei tag taxon:subspecies, taxon:variety e taxon:cultivar. Aggiornato il ${d}, una volta al mese.`,
+    trees: n => `${n} alber${n === "1" ? "o" : "i"}`, regions: n => `${n} region${n === "1" ? "e" : "i"}`,
+    wiki: "Nella lista della wiki", page: "Scheda della specie", warn: "Errore sul nome, come sulla mappa", hint: "Consiglio sul nome, come sulla mappa",
+    fix: "Correzione proposta", hintFix: "Proposta",
+    // nomi degli errori come nel menu errori della mappa (L.issueOpts di index.html); i consigli con un nome breve
+    codes: {
+      species: "Species di una sola parola", genus: "Genus non valido",
+      species_lowercase: "Species con iniziale minuscola", genus_lowercase: "Genus con iniziale minuscola",
+      species_typo: "Species forse scritta male", species_epithet_case: "Species con maiuscole sbagliate",
+      species_common_name: "Species non scientifica (nome comune?)", species_hybrid_end: "Segno di ibrido in fondo a species",
+      species_unidentified: "Species non identificata (sp., spp.)", species_parentheses: "Parentesi in species",
+      species_genus_abbr: "Species con il genere abbreviato", species_author: "Species con l'autore del nome",
+      species_truncated: "Species interrotta a 30 caratteri", not_a_tree: "Pianta che non è un albero (Agave, Rosa)",
+      underscore: "Trattino basso (_) in species o genus", multiple_values: "Più valori (;) in species o genus",
+      tag_in_value: "Tag scritto nel valore (=)", not_latin: "Species o genus in alfabeto non latino",
+      stump_taxon: "Ceppo in species o genus (Souche)", genus_family: "Famiglia o ordine in genus",
+      placeholder_value: "Species o genus senza un nome (-, ., Unknown)", genus_common_name: "Genus non scientifico (nome comune)",
+      genus_typo: "Genus forse scritto male",
+      cv: "Sottospecie, varietà o cultivar dentro species", hx: "Ibrido della lista scritto senza ×",
+      sy: "Sinonimo di una sottospecie", nl: "Non è nella lista delle specie della wiki", x: "Segno di ibrido scritto con la lettera x",
+      tx: "taxon=* con il nome di una specie o di un genere: va in species=* o genus=* (la correzione toglie taxon)",
+      tx0: "taxon=* non dice il rango del nome: per una specie o un genere ci sono species=* e genus=*"
+    },
+    gonly: "solo genere", otherTitle: "Altri valori", otherLead: "Valori che non cominciano con un genere e per cui il tool non propone un nome scientifico.",
+    error: "L'elenco non è disponibile.",
+    foot: "Dati OpenStreetMap (ODbL)."
+  },
+  en: {
+    other: "Italiano", crumb1: "Species", crumb2: "Full list", title: "All species", docTitle: "All tree species · DendrOSM",
+    lead: (t, r, d) => `Every name written in species=* on the trees of the ${r} regions of the site and, for trees without species, in genus=*: ${t} trees, by genus. Also the values of taxon=*, under the name proposed by the hint of the map. Under each species, the other spellings and the synonyms of the same name and, further right, the subspecies, varieties and cultivars in taxon:subspecies, taxon:variety and taxon:cultivar. Updated on ${d}, once a month.`,
+    trees: n => `${n} tree${n === "1" ? "" : "s"}`, regions: n => `${n} region${n === "1" ? "" : "s"}`,
+    wiki: "In the wiki list", page: "Species page", warn: "Error on the name, as on the map", hint: "Hint on the name, as on the map",
+    fix: "Proposed correction", hintFix: "Proposal",
+    // names of the errors as in the error menu of the map (L.issueOpts of index.html); the hints with a short name
+    codes: {
+      species: "Single-word species", genus: "Invalid genus",
+      species_lowercase: "Species starting lowercase", genus_lowercase: "Genus starting lowercase",
+      species_typo: "Possibly misspelled species", species_epithet_case: "Species with wrong capitalisation",
+      species_common_name: "Non-scientific species (common name?)", species_hybrid_end: "Hybrid sign at the end of species",
+      species_unidentified: "Unidentified species (sp., spp.)", species_parentheses: "Parentheses in species",
+      species_genus_abbr: "Species with the genus abbreviated", species_author: "Species with the author name",
+      species_truncated: "Species cut off at 30 characters", not_a_tree: "Plant that is not a tree (Agave, Rosa)",
+      underscore: "Underscore (_) in species or genus", multiple_values: "Multiple values (;) in species or genus",
+      tag_in_value: "Tag written in the value (=)", not_latin: "Species or genus in a non-Latin script",
+      stump_taxon: "Stump in species or genus (Souche)", genus_family: "Family or order in genus",
+      placeholder_value: "Species or genus without a name (-, ., Unknown)", genus_common_name: "Non-scientific genus (common name)",
+      genus_typo: "Genus possibly misspelled",
+      cv: "Subspecies, variety or cultivar inside species", hx: "Hybrid of the list written without ×",
+      sy: "Synonym of a subspecies", nl: "Not in the wiki list of species", x: "Hybrid sign written with the letter x",
+      tx: "taxon=* with the name of a species or a genus: it goes in species=* or genus=* (the fix removes taxon)",
+      tx0: "taxon=* does not say the rank of the name: for a species or a genus there are species=* and genus=*"
+    },
+    gonly: "genus only", otherTitle: "Other values", otherLead: "Values that do not start with a genus and for which the tool proposes no scientific name.",
+    error: "The list is not available.",
+    foot: "OpenStreetMap data (ODbL)."
+  }
+};
+let T, LOC, DATA = null, FAILED = false;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const fmt = v => Number(v).toLocaleString(LOC);
+const nums = (n, r) => `<span class="num">${T.trees(fmt(n))} · ${T.regions(fmt(r))}</span>`;
+// segno con la spiegazione al passaggio del mouse: i nomi degli errori o dei consigli (k) e la correzione proposta (f)
+function mark(m, k, f) {
+  if (m !== "w" && m !== "i") return "";
+  const lines = (k || []).map(c => T.codes[c] || c);
+  if (!lines.length) lines.push(m === "w" ? T.warn : T.hint);
+  if (f) lines.push(`${m === "w" ? T.fix : T.hintFix}: ${f}`);
+  return `<span class="mk ${m}" tabindex="0" title="${esc(lines.join("\n"))}">${m === "w" ? "⚠" : "ⓘ"}</span>`;
+}
+const wiki = w => w ? `<span class="mk ok" title="${esc(T.wiki)}">✓</span>` : "";
+
+// sotto-voci: altre scritture [valore, alberi, regioni, segno?, codici?, correzione?] e forme [nome, alberi, regioni, rango]
+const variants = v => (v || []).map(([s, n, r, m, k, f]) => `<li><span class="row var"><span class="nm">${esc(s)}</span> ${mark(m, k, f)} ${nums(n, r)}</span></li>`).join("");
+// sottospecie, varietà e cultivar dopo le scritture, con la linea più lunga (|--> nello schema di Ivan)
+// forme dei tag taxon:subspecies ("s"), taxon:variety ("v") e taxon:cultivar ("c"): rango in tondo, epiteto in corsivo,
+// cultivar tra virgolette
+const infraName = (s, k) => k === "s" ? `subsp. <i>${esc(s)}</i>` : k === "v" ? `var. <i>${esc(s)}</i>` : `'${esc(s)}'`;
+const cultivars = c => (c || []).map(([s, n, r, k]) => `<li class="cvi"><span class="row cv"><span class="nm">${infraName(s, k)}</span> ${nums(n, r)}</span></li>`).join("");
+const sub = (v, c) => v && v.length || c && c.length ? `<ul class="tree">${variants(v)}${cultivars(c)}</ul>` : "";
+
+function rowHtml(r) {
+  if (r.t === "g")
+    return `<li><span class="row gonly"><span class="nm">${esc(T.gonly)}</span> ${mark(r.m, r.k, r.f)} ${nums(r.n, r.r)}</span>${sub(r.v, r.c)}</li>`;
+  if (r.t === "x")
+    return `<li><span class="row x"><span class="nm">${esc(r.s)}</span> ${mark(r.m, r.k, r.f)} ${nums(r.n, r.r)}</span></li>`;
+  const com = LANG === "it" ? r.it || r.en : r.en || r.it;
+  const leaf = r.p ? `<a class="mk leaf" href="${esc(r.p)}.html" title="${esc(T.page)}">🍃</a>` : "";
+  // con la scheda solo 🍃: una specie con la scheda è anche nella lista della wiki (scelta di Ivan, 17/12/2026)
+  return `<li><span class="row sp"><span class="nm">${esc(r.s)}</span> ${leaf || wiki(r.w)}${mark(r.m, r.k, r.f)}`
+    + `${com ? ` <span class="com">${esc(com)}</span>` : ""} ${nums(r.n, r.r)}</span>${sub(r.v, r.c)}</li>`;
+}
+
+function draw() {
+  const el = document.getElementById("list");
+  if (!DATA) { el.innerHTML = FAILED ? `<p class="none">${T.error}</p>` : ""; return; }
+  document.getElementById("lead").textContent = T.lead(fmt(DATA.trees), fmt(DATA.regions),
+    new Date(DATA.date + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }));
+  el.innerHTML = DATA.genera.map(g => `<section class="genus"><div class="head"><span class="nm">${esc(g.g)}</span> ${wiki(g.w)} ${nums(g.n, g.r)}</div>
+    <ul class="tree">${g.rows.map(rowHtml).join("")}</ul></section>`).join("")
+    + (DATA.other && DATA.other.length ? `<h2>${T.otherTitle}</h2><p class="lead">${T.otherLead}</p>
+    <section class="genus"><ul class="tree">${variants(DATA.other)}</ul></section>` : "");
+}
+
+function render() {
+  T = I18N[LANG]; LOC = LANG === "it" ? "it-IT" : "en-GB";
+  document.documentElement.lang = LANG;
+  document.title = T.docTitle;
+  document.getElementById("lang").textContent = T.other;
+  document.getElementById("crumb1").textContent = T.crumb1;
+  document.getElementById("crumb2").textContent = T.crumb2;
+  document.getElementById("title").textContent = T.title;
+  document.getElementById("legend").innerHTML = [`<span class="mk ok">✓</span> ${T.wiki}`, `🍃 ${T.page}`,
+    `<span class="mk w">⚠</span> ${T.warn}`, `<span class="mk i">ⓘ</span> ${T.hint}`].map(s => `<span>${s}</span>`).join("");
+  document.getElementById("foot").textContent = T.foot;
+  draw();
+}
+document.getElementById("lang").addEventListener("click", () => {
+  LANG = LANG === "it" ? "en" : "it";
+  try { localStorage.setItem("lang", LANG); } catch (e) {}
+  render();
+});
+render();
+fetch("../data/species_all.json").then(r => r.json()).then(d => { DATA = d; }).catch(() => { FAILED = true; }).finally(draw);
+</script>
+</body>
+</html>
