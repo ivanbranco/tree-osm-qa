@@ -7786,11 +7786,16 @@ map.on("load", async () => {
             im.onkeydown = e => { if (e.key === "Enter") open(); };
             return im;
           }));
-          if (more <= 0 || photoOpen.has(current + "|" + i.date)) add(i.list);
+          // le foto di Fotoshi (cornice arancio) in fondo, ma tra le prime visibili: le prime caselle per le altre,
+          // poi quelle di Fotoshi (al massimo tutte le caselle), poi nel «+N» le altre rimaste e le Fotoshi in più
+          const K = more <= 0 ? i.list.length : FEED_PHOTOS_ROW - 1;
+          const fs = i.list.filter(x => x.fid), os = i.list.filter(x => !x.fid), nf = Math.min(fs.length, K);
+          const list = [...os.slice(0, K - nf), ...fs.slice(0, nf), ...os.slice(K - nf), ...fs.slice(nf)];
+          if (more <= 0 || photoOpen.has(current + "|" + i.date)) add(list);
           else {
-            add(i.list.slice(0, FEED_PHOTOS_ROW - 1));
+            add(list.slice(0, K));
             const s = Object.assign(document.createElement("span"), { textContent: "+" + fmtN(more + 1), tabIndex: 0, title: L.fd.allPhotos });
-            s.onclick = () => { photoOpen.add(current + "|" + i.date); s.remove(); add(i.list.slice(FEED_PHOTOS_ROW - 1)); };
+            s.onclick = () => { photoOpen.add(current + "|" + i.date); s.remove(); add(list.slice(K)); };
             s.onkeydown = e => { if (e.key === "Enter") { s.onclick(); g.children[FEED_PHOTOS_ROW - 1]?.focus(); } };
             g.append(s);
           }
