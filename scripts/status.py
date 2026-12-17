@@ -3,8 +3,9 @@
 
     python.exe -I scripts\\status.py
 
-Non scrive niente nel repository: confronta i file tra loro. L'unica rete è il catalogo di SeedThree su GitHub (le
-specie che ha, alla versione di seedthree/species.json), letto da seedthree/vendor/ quando c'è. Gruppi:
+Non scrive niente nel repository: confronta i file tra loro. Rete: il catalogo di SeedThree su GitHub (le specie che
+ha, alla versione di seedthree/species.json), letto da seedthree/vendor/ quando c'è, il planet di QLever e i tag dei
+changeset del feed dall'API di OSM. Gruppi:
 
 - iNaturalist: specie di INAT_TAXA (index.html) senza data/inat/<scheda>.json, regioni mai contate, conteggi vecchi,
   colori delle regioni da ricalcolare (dati della regione cambiati dopo il calcolo: fetch_inat_todo.py --classes),
@@ -15,6 +16,8 @@ specie che ha, alla versione di seedthree/species.json), letto da seedthree/vend
 - SeedThree: specie del catalogo con una scheda ma senza disegno (seedthree/species.json), disegni non cotti;
 - traduzioni (i18n/): frasi mancanti, da tradurre, da ricontrollare, non più usate (come scripts/i18n_missing.py);
 - regioni con i dati vecchi;
+- regioni modificate dopo l'ultimo aggiornamento: changeset di DendrOSM (slug in source=*) e foto aggiunte con
+  MapComplete (scripts/edited_regions.py; le aggiorna ogni notte «Update tree data» con "edited");
 - calcoli locali con QLever (Più isolato, Dentro un edificio, Accesso dell'area) mai fatti, vecchi o fatti su un
   planet di QLever più vecchio di quello di adesso;
 - liste di riferimento (Action «Update reference lists») aggiornate da molto;
@@ -180,7 +183,7 @@ def pages():
     if old_data or no_page or old_fields:
         fix = 'python.exe -I scripts\\build_species.py "Nome specie" … (con --keep-isolated se basta il modello)'
     elif old_tpl:
-        fix = "rimettere le schede nel modello senza rete (chiedere a Claude: page_data di build_species.py)"
+        fix = "rimettere le schede nel modello senza rete, con i dati già dentro (page_data di build_species.py)"
     group("Schede delle specie", lines, fix)
 
 
@@ -218,7 +221,7 @@ def year_events():
         lines.append(f"{len(rebuild)} schede da rifare per le frasi aggiunte dopo: {short(rebuild)}")
     fix = None
     if reg or sp:
-        fix = "aggiungere le voci a scripts/year_events.json (chiedere a Claude)"
+        fix = "aggiungere le voci a scripts/year_events.json"
     if rebuild:
         fix = ((fix + "; poi " if fix else "") + "python.exe -I scripts\\build_species.py --keep-isolated "
                + " ".join(f'"{n}"' for n in rebuild))
@@ -316,6 +319,18 @@ def regions():
                  key=lambda x: -x[1])
     lines = [f"{len(old)} regioni aggiornate più di {OLD_DAYS} giorni fa: " + short(f"{s} ({n} g)" for s, n in old)] if old else []
     group("Dati delle regioni", lines, "Action «Update tree data», campo regions: " + " ".join(s for s, _ in old[:10]) if old else None)
+
+
+# ---------------------------------------------------------------- regioni modificate
+def edited():
+    """Regioni con changeset di DendrOSM o foto di MapComplete dopo l'ultimo aggiornamento (scripts/edited_regions.py):
+    le aggiorna ogni notte «Update tree data» con "edited", qui per vedere cosa aspetta il prossimo giro."""
+    import edited_regions as er
+    todo = er.edited_regions()
+    group("Regioni modificate dopo l'aggiornamento (DendrOSM, foto MapComplete)",
+          [er.describe(s, v) for s, v in todo.items()],
+          "lo fa la notte «Update tree data» (edited); subito: Action «Update tree data», campo regions: "
+          + " ".join(todo) if todo else None)
 
 
 # ---------------------------------------------------------------- calcoli locali con QLever
@@ -449,7 +464,7 @@ def main():
                 print(" ".join(dict.fromkeys(never + behind + old)))
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
-    for f in (inat, pages, year_events, seedthree, translations, regions, qlever_local, panoramax, reference_lists, everydoor):
+    for f in (inat, pages, year_events, seedthree, translations, regions, edited, qlever_local, panoramax, reference_lists, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri

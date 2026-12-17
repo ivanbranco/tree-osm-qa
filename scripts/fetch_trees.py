@@ -2208,7 +2208,8 @@ def update_panoramax_cache(elements):
 # sono state scattate d'inverno e quali sono sferiche (come in update_commons360_cache). Resta in
 # data/commons_cats.json ({"Category:…": {"n": foto contate (al massimo CAT_FILES_MAX), "wn": [[file, giorno]] scattate
 # da dicembre a febbraio, "ws": da giugno ad agosto (l'inverno a sud dell'equatore), "s": [file sferici] (al massimo
-# CAT_KEEP per lista, senza i file sferici in "wn" e "ws"), "d": giorno della lettura}}). Si rilegge dopo
+# CAT_KEEP per lista, senza i file sferici in "wn" e "ws"), "q": giorno di scatto più recente per trimestre
+# (photo_quarters), "d": giorno della lettura}}). Si rilegge dopo
 # CAT_RECHECK_DAYS giorni; al massimo CAT_RUN_MAX categorie per aggiornamento, prima quelle mai lette
 COMMONS_CATS_FILE = DATA / "commons_cats.json"
 COMMONS_CATS = load_json(COMMONS_CATS_FILE)
@@ -2276,15 +2277,25 @@ def read_commons_cat(cat):
     sphere = {f for f, x in photos.items() if x.get("wide") and x.get("pano")} | (equirect_files(wide) if wide else set())
     month = lambda x: int(x["day"][5:7]) if x.get("day") else 0
     flat = sorted((x["day"], f) for f, x in photos.items() if f not in sphere and x.get("day"))
+    # "q": giorno di scatto più recente in ogni trimestre meteorologico (season_slot), anche delle foto sferiche, "" se
+    # nessuna: riga «Foto in <stagione>» di Completezza (photo_quarters)
+    q = [""] * 4
+    for x in photos.values():
+        if x.get("day"):
+            s = season_slot(x["day"])
+            q[s] = max(q[s], x["day"])
     return {"n": len(photos), "wn": [[f, d] for d, f in flat if month(photos[f]) in (12, 1, 2)][-CAT_KEEP:],
-            "ws": [[f, d] for d, f in flat if month(photos[f]) in (6, 7, 8)][-CAT_KEEP:], "s": sorted(sphere)[:CAT_KEEP]}
+            "ws": [[f, d] for d, f in flat if month(photos[f]) in (6, 7, 8)][-CAT_KEEP:], "s": sorted(sphere)[:CAT_KEEP],
+            "q": q}
 
 
 def update_commons_cats(elements):
     """Legge le categorie di Commons degli alberi (tree_commons_cats) mai lette o lette da CAT_RECHECK_DAYS giorni, al
-    massimo CAT_RUN_MAX; aggiorna e salva data/commons_cats.json."""
+    massimo CAT_RUN_MAX; aggiorna e salva data/commons_cats.json. Le voci scritte prima di "q" (17/12/2026) si
+    rileggono subito dopo quelle mai lette."""
     today = datetime.date.today()
-    age = lambda c: (today - datetime.date.fromisoformat(COMMONS_CATS[c]["d"])).days if c in COMMONS_CATS else 10 ** 6
+    age = lambda c: (10 ** 6 if c not in COMMONS_CATS else 10 ** 6 - 1 if "q" not in COMMONS_CATS[c]
+                     else (today - datetime.date.fromisoformat(COMMONS_CATS[c]["d"])).days)
     cats = sorted({c for el in elements for c in tree_commons_cats(el.get("tags", {}))}, key=lambda c: -age(c))
     todo = [c for c in cats if age(c) >= CAT_RECHECK_DAYS]
     done = 0
@@ -2855,6 +2866,49 @@ def winter_day(day, lat):
     if not day or abs(lat) < TROPIC_LAT:
         return False
     return int(day[5:7]) in ((6, 7, 8) if lat < 0 else (12, 1, 2))
+
+
+# Riga «Foto in <stagione>» della scheda Completezza (nel tool QA solo in modalità Expert; la mappa dei monumentali la
+# calcola in fetch_world.py, photo_seasons, con le stesse chiavi): "pq0"…"pq3" = giorno di scatto più recente delle
+# foto dell'albero in ogni trimestre meteorologico (0 dicembre–febbraio, 1 marzo–maggio, 2 giugno–agosto, 3
+# settembre–novembre; il nome della stagione lo dà la pagina secondo l'emisfero). Solo fuori dai tropici: la pagina
+# esclude gli alberi tra i tropici dalla posizione. Senza richieste nuove: contano solo le foto con il giorno di scatto
+# già noto, cioè i file di Commons dei tag e le foto (P18) di wikidata=* che hanno la voce "geo:" con "t" in
+# url_status.json, le categorie di Commons ("q" di commons_cats.json), Panoramax, Fotoshi e le osservazioni di
+# iNaturalist con una foto (quelle che inat_props considera: del tag, o collegate e piante)
+SEASON_KEYS = ("pq0", "pq1", "pq2", "pq3")
+
+
+def season_slot(day):
+    """Trimestre meteorologico (0–3, vedi SEASON_KEYS) del giorno AAAA-MM-GG."""
+    return int(day[5:7]) % 12 // 3
+
+
+def photo_quarters(t, osm_id, lat):
+    """{"pq0": giorno, …} dell'albero (vedi SEASON_KEYS), solo i trimestri con una foto; {} tra i tropici."""
+    if abs(lat) < TROPIC_LAT:
+        return {}
+    files = commons_photo_files(t) + [f for _, f in wikidata_photos(t)]
+    if wd := wikidata_image(t):
+        files.append("File:" + wd.replace("_", " "))
+    days = [(URL_STATUS.get("geo:" + f) or {}).get("t") or "" for f in dict.fromkeys(files)]
+    for c in tree_commons_cats(t):
+        days += (COMMONS_CATS.get(c) or {}).get("q") or []
+    days += [panoramax_day(i) for i in panoramax_photo_ids(t, osm_id)]
+    if v := fotoshi_tag(t)[1]:
+        days.append(str((FOTOSHI.get(v) or {}).get("c") or ""))
+    tag, obs = inat_ids(t), INAT.get("obs", {})
+    linked = [str(i) for i in INAT.get("osm", {}).get(str(osm_id), [])] if osm_id is not None else []
+    for i in dict.fromkeys(tag + linked):
+        o = obs.get(i, {})
+        if (o.get("o") or o.get("n")) and (i in tag or o.get("k") == "Plantae"):
+            days.append(str(o.get("od") or ""))
+    out = {}
+    for d in days:
+        if re.fullmatch(r"\d{4}-\d\d-\d\d", str(d)[:10]):
+            k = SEASON_KEYS[season_slot(d[:10])]
+            out[k] = max(out.get(k, ""), d[:10])
+    return out
 
 
 def wikidata_photo_hints(t, osm_id, pos):
@@ -5852,6 +5906,7 @@ def to_feature(el, fast=True):
     if (fs := FOTOSHI.get(fotoshi_tag(t)[1])) and fs.get("author"):   # crediti della foto
         p["fs_author"], p["fs_license"] = fs["author"], fs.get("license", "")
     p.update(inat_props(t, el["id"]))   # osservazioni e foto di iNaturalist (inaturalist.json)
+    p.update(photo_quarters(t, el["id"], el["lat"]))   # giorni delle foto per stagione (Completezza, Expert)
     iss, props = checks(t, [el["lon"], el["lat"]], el["id"])
     # nome comune della specie e voci di Wikipedia, per la scheda; se species:wikidata è sbagliato il nome comune
     # viene dalla lista wiki
@@ -7664,10 +7719,23 @@ def all_but_recent(regions_index):
     return out
 
 
+def edited(by_slug):
+    """Per "edited" (l'Action ogni notte): le regioni con changeset di DendrOSM o foto di MapComplete dopo il loro
+    ultimo aggiornamento (scripts/edited_regions.py), dalla regione con più changeset; nessun tetto."""
+    import edited_regions as er
+    todo = er.edited_regions()
+    for s, v in todo.items():
+        print("edited: " + er.describe(s, v), flush=True)
+    if not todo:
+        print("edited: nessuna regione modificata dopo l'aggiornamento", flush=True)
+    return [by_slug[s] for s in todo if s in by_slug]
+
+
 def main(argv):
     # regioni separate da spazi o virgole; "all" = tutte; il nome di un gruppo (es. "italia") = tutte le sue regioni;
     # "oldest" = il paese o la regione senza gruppo scaricati meno di recente; "three-oldest" / "ten-oldest" = le tre / dieci regioni scaricate meno di recente;
-    # "all-but-recent" = tutte tranne quelle scaricate negli ultimi 7 giorni. Tutti questi saltano le regioni mai
+    # "all-but-recent" = tutte tranne quelle scaricate negli ultimi 7 giorni; "edited" = quelle con changeset di
+    # DendrOSM o foto di MapComplete dopo l'ultimo aggiornamento. Tutti questi saltano le regioni mai
     # scaricate: una regione nuova si scarica solo scrivendo il suo slug
     names = [x.lower() for a in argv for x in re.split(r"[\s,]+", a) if x] or ["all"]
     by_slug = {r["slug"]: r for r in REGIONS}
@@ -7680,13 +7748,14 @@ def main(argv):
         todo = downloaded(regions_index)
     else:
         unknown = [x for x in names if x not in by_slug and x not in groups and x not in OLDEST
-                   and x != "all-but-recent"]
+                   and x not in ("all-but-recent", "edited")]
         if unknown:
             sys.exit(f"Regione sconosciuta: {', '.join(unknown)}. "
-                     f"Disponibili: all, all-but-recent, {', '.join([*OLDEST, *groups, *by_slug])}")
+                     f"Disponibili: all, all-but-recent, edited, {', '.join([*OLDEST, *groups, *by_slug])}")
         todo = list({r["slug"]: r for x in names                                         # senza doppioni
                      for r in (oldest(groups, regions_index, OLDEST[x]) if x in OLDEST
                                else all_but_recent(regions_index) if x == "all-but-recent"
+                               else edited(by_slug) if x == "edited"
                                else downloaded(regions_index, groups[x]) if x in groups
                                else [by_slug[x]])}.values())
     ok = True

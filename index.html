@@ -1157,7 +1157,7 @@ const I18N = {
       // voce «Specie o genere»: taxa nell'ordine delle parti della barra (verde species, giallo solo genus)
       taxa: ["specie", "solo genere", ""], taxTitle: ["", "Evidenzia sulla mappa gli alberi con il solo genere", ""],
       hlGenus: "Evidenziati: solo genere",
-      // voce «Foto in <stagione>» (mappa dei monumentali): seasons per trimestre meteorologico (dicembre–febbraio…)
+      // voce «Foto in <stagione>» (mappa dei monumentali; tool QA in modalità Expert): seasons per trimestre meteorologico (dicembre–febbraio…)
       // nell'emisfero nord; seasonParts nell'ordine delle parti della barra (verde, giallo)
       seasons: ["inverno", "primavera", "estate", "autunno"], season: s => `Foto in ${s}`,
       seasonParts: ["ultimi 5 anni", "più vecchie", ""], seasonTitle: ["", "Evidenzia sulla mappa gli alberi con foto di questa stagione solo di più di 5 anni fa", ""],
@@ -1184,7 +1184,7 @@ const I18N = {
         circumference: k => `${k("circumference")}: circonferenza del tronco in metri, misurata a 1,30 m da terra con un metro a nastro (es. circumference=2.4). Conta anche un albero con ${k("diameter")}.`,
         diameter_crown: k => `${k("diameter_crown")}: diametro della chioma in metri (es. diameter_crown=8). Si misura a terra, da un bordo all'altro della chioma passando per il tronco.`,
         photo: k => `Una foto dell'albero: ${k("wikimedia_commons")} (File:… o Category:…), ${k("panoramax")}, fotoshi:photo=* (o image:fotoshi=* o fotoshi=*) o ${k("image")}. Conta anche la foto (P18) dell'elemento Wikidata di ${k("wikidata")}, e una foto di iNaturalist di un'osservazione in ref:inaturalist.org=* o collegata all'albero su iNaturalist. I colori della barra dicono la licenza della foto migliore dell'albero: verde una licenza aperta (Commons, Panoramax, Fotoshi, iNaturalist con CC0, CC BY o CC BY-SA), giallo una licenza sconosciuta (${k("image")} con l'indirizzo di un altro sito), arancione una licenza non aperta (iNaturalist con CC BY-NC o simili). La scheda e la galleria mostrano solo le foto con licenza aperta. Toccando la parte gialla o arancione, o la voce sotto la barra, si evidenziano quegli alberi.`,
-        season: () => `Alberi con almeno una foto scattata nella stagione in corso, di qualsiasi anno: le stesse foto della voce «Foto» (anche i file delle categorie di Commons), ma solo quelle con il giorno di scatto (la data di scatto dei file di Commons, non quella di caricamento; il giorno dell'osservazione per iNaturalist). Le stagioni sono quelle meteorologiche (inverno da dicembre a febbraio…), spostate di sei mesi a sud dell'equatore; il nome nella riga è quello dell'emisfero del centro della mappa. Non contano gli alberi tra i tropici, dove le stagioni non si distinguono così. I colori della barra: verde una foto degli ultimi 5 anni, giallo solo foto più vecchie. Toccando la parte gialla, o «più vecchie» sotto la barra, si evidenziano quegli alberi. Le date si aggiornano con la mappa dei monumentali.` } },
+        season: () => `Alberi con almeno una foto scattata nella stagione in corso, di qualsiasi anno: le stesse foto della voce «Foto» (anche i file delle categorie di Commons), ma solo quelle con il giorno di scatto (la data di scatto dei file di Commons, non quella di caricamento; il giorno dell'osservazione per iNaturalist). Le stagioni sono quelle meteorologiche (inverno da dicembre a febbraio…), spostate di sei mesi a sud dell'equatore; il nome nella riga è quello dell'emisfero del centro della mappa. Non contano gli alberi tra i tropici, dove le stagioni non si distinguono così. I colori della barra: verde una foto degli ultimi 5 anni, giallo solo foto più vecchie. Toccando la parte gialla, o «più vecchie» sotto la barra, si evidenziano quegli alberi. ${WORLD ? "Le date si aggiornano con la mappa dei monumentali." : "Le date si aggiornano con la regione; le categorie di Commons contano dopo che sono state rilette. Questa riga si vede solo in modalità Expert."}` } },
     // scheda Alberi da record (issue #15). how: come si calcola ogni primato (al passaggio del mouse sul nome)
     rec: "Alberi da record",
     rc: { names: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", elevation: "Quota più alta", isolated: "Più isolato" },
@@ -2188,7 +2188,7 @@ const I18N = {
         circumference: k => `${k("circumference")}: trunk circumference in metres, measured 1.30 m above the ground with a tape measure (e.g. circumference=2.4). A tree with ${k("diameter")} counts too.`,
         diameter_crown: k => `${k("diameter_crown")}: crown diameter in metres (e.g. diameter_crown=8). It is measured on the ground, from one edge of the crown to the other through the trunk.`,
         photo: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, fotoshi:photo=* (or image:fotoshi=* or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist. The colours of the bar tell the licence of the tree's best photo: green an open licence (Commons, Panoramax, Fotoshi, iNaturalist with CC0, CC BY or CC BY-SA), yellow an unknown licence (${k("image")} with the address of another site), orange a non-open licence (iNaturalist with CC BY-NC or similar). The tree card and the gallery show only photos with an open licence. Tapping the yellow or orange part, or its entry below the bar, highlights those trees.`,
-        season: () => `Trees with at least one photo taken in the current season, of any year: the same photos as the «Photo» row (Commons category files included), but only those with the day they were taken (the date taken of Commons files, not the upload date; the observation day for iNaturalist). Seasons are the meteorological ones (winter from December to February…), shifted by six months south of the equator; the name in the row is the one of the hemisphere of the map centre. Trees between the tropics do not count, as seasons are not told apart that way there. The colours of the bar: green a photo from the last 5 years, yellow only older photos. Tapping the yellow part, or «older» below the bar, highlights those trees. Dates are updated with the monumental trees map.` } },
+        season: () => `Trees with at least one photo taken in the current season, of any year: the same photos as the «Photo» row (Commons category files included), but only those with the day they were taken (the date taken of Commons files, not the upload date; the observation day for iNaturalist). Seasons are the meteorological ones (winter from December to February…), shifted by six months south of the equator; the name in the row is the one of the hemisphere of the map centre. Trees between the tropics do not count, as seasons are not told apart that way there. The colours of the bar: green a photo from the last 5 years, yellow only older photos. Tapping the yellow part, or «older» below the bar, highlights those trees. ${WORLD ? "Dates are updated with the monumental trees map." : "Dates are updated with the region; Commons categories count once they have been read again. This row appears only in Expert mode."}` } },
     rec: "Record trees",
     rc: { names: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", elevation: "Highest elevation", isolated: "Most isolated" },
       how: { height: "The highest value of height=*.",
@@ -5305,16 +5305,21 @@ map.on("load", async () => {
     // access=* dell'albero o, se manca, quello dell'area che lo contiene (ar_v), come la riga «Accesso» della scheda
     access: { has: p => accValue(p) !== "", miss: ["==", ACC_E, ""], hlText: L.cp.hlAccess },
   };
-  // Voce «Foto in <stagione>» (solo mappa dei monumentali): pq0…pq3 = giorno di scatto più recente delle foto
-  // dell'albero in ogni trimestre meteorologico (0 dicembre–febbraio…), pqt = albero tra i tropici (photo_seasons di
-  // fetch_world.py). SEASON_Q = trimestre di oggi; verde una foto da SEASON_CUT (5 anni fa) in poi, giallo più vecchia.
-  // Il nome della stagione (seasonName) è quello dell'emisfero del centro della mappa
+  // Voce «Foto in <stagione>» (mappa dei monumentali; nel tool QA solo in modalità Expert, hintsOn): pq0…pq3 = giorno
+  // di scatto più recente delle foto dell'albero in ogni trimestre meteorologico (0 dicembre–febbraio…), da
+  // photo_seasons di fetch_world.py e photo_quarters di fetch_trees.py. Tra i tropici la voce non conta: nei
+  // monumentali pqt = 1 su quegli alberi, nel tool QA si guarda la latitudine (among) e, per l'evidenziazione, la
+  // fascia TROPICS_GEO ("within"). SEASON_Q = trimestre di oggi; verde una foto da SEASON_CUT (5 anni fa) in poi,
+  // giallo più vecchia. Il nome della stagione (seasonName) è quello dell'emisfero del centro della mappa
   const SEASON_Q = Math.floor((new Date().getMonth() + 1) % 12 / 3);
   const SEASON_K = "pq" + SEASON_Q;
   const SEASON_CUT = (d => (d.setFullYear(d.getFullYear() - 5), d.toISOString().slice(0, 10)))(new Date());
   const seasonName = () => L.cp.seasons[map.getCenter().lat < 0 ? (SEASON_Q + 2) % 4 : SEASON_Q];
-  if (WORLD) COMP.season = { has: hasTag(SEASON_K), among: p => !p.pqt, miss: ["all", noTag("pqt"), noTag(SEASON_K)],
-    hlText: L.cp.hlSeason(seasonName()) };
+  const TROPICS_GEO = { type: "Polygon", coordinates: [[[-180, -GAL_TROPIC], [180, -GAL_TROPIC], [180, GAL_TROPIC], [-180, GAL_TROPIC], [-180, -GAL_TROPIC]]] };
+  COMP.season = WORLD ? { has: hasTag(SEASON_K), among: p => !p.pqt, miss: ["all", noTag("pqt"), noTag(SEASON_K)] }
+    : { has: hasTag(SEASON_K), among: (p, ft) => Math.abs(ft.geometry.coordinates[1]) >= GAL_TROPIC,
+      miss: ["all", ["!", ["within", TROPICS_GEO]], noTag(SEASON_K)] };
+  COMP.season.hlText = L.cp.hlSeason(seasonName());
   for (const k in COMP) COMP[k].label = k === "photo" ? L.cp.photo : k === "sex" ? L.cp.sex : k === "species" ? L.cp.taxon
     : k === "season" ? L.cp.season(seasonName()) : L.rows[k];
   // evidenziazione «più di 10 anni» delle voci di AGE_KEYS (hl = "old:" + chiave, issue #94): alberi con il dato e la
@@ -5334,7 +5339,7 @@ map.on("load", async () => {
   // evidenziazione degli alberi con il solo genere (parte gialla della voce «Specie o genere»)
   OLD_HL.genusOnly = { label: COMP.species.label, miss: ["all", noTag("species"), ["!", noTag("genus")]], hlText: L.cp.hlGenus };
   // evidenziazione degli alberi con foto della stagione solo di più di 5 anni fa (parte gialla di «Foto in <stagione>»)
-  if (WORLD) OLD_HL.seasonOld = { label: COMP.season.label, miss: ["all", hasT(SEASON_K), ["<", ["to-string", ["get", SEASON_K]], SEASON_CUT]],
+  OLD_HL.seasonOld = { label: COMP.season.label, miss: ["all", hasT(SEASON_K), ["<", ["to-string", ["get", SEASON_K]], SEASON_CUT]],
     hlText: L.cp.hlSeasonOld(seasonName()) };
   // barre divise in tre (split di compRow): nomi delle parti, chiavi di evidenziazione e suggerimenti di giallo e arancione
   const SPLIT = k => k === "photo" ? { names: L.cp.lics, hl: [null, "lic1", "lic0"], titles: L.cp.licTitle }
@@ -5345,7 +5350,7 @@ map.on("load", async () => {
   // gruppi di voci: nel tool QA i dati di base e, a parte, misure e foto; nella mappa dei monumentali le voci
   // facoltative sono il diametro della chioma e l'accesso. In fondo, in entrambe, le piante dioiche (gruppo nascosto se non ce ne sono)
   const COMP_GROUPS = (WORLD ? [[L.cp.inView, "", ["species", "height", "circumference", "photo", "season"]], [L.cp.optional, "", ["diameter_crown", "access"]]]
-    : [[L.cp.basic, L.cp.basicSub, ["species", "leaf_type", "leaf_cycle"]], [L.cp.extra, L.cp.extraSub, ["height", "circumference", "diameter_crown", "photo"]]])
+    : [[L.cp.basic, L.cp.basicSub, ["species", "leaf_type", "leaf_cycle"]], [L.cp.extra, L.cp.extraSub, ["height", "circumference", "diameter_crown", "photo", "season"]]])
     .concat([[L.cp.dio, "", ["sex"]]]);
   const COMP_KEYS = COMP_GROUPS.flatMap(g => g[2]);
   // Evidenziazione: chiome fucsia sopra gli alberi a cui manca il dato scelto (hl = chiave di COMP), con gli stessi
@@ -5451,6 +5456,7 @@ map.on("load", async () => {
   const wikiKey = k => link("https://wiki.openstreetmap.org/wiki/Key:" + k, k + "=*");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   let compBuilt = false, compMsg, compNote, compRows, compPriv;
+  let seasonData = {};   // ci sono le date delle foto per stagione? (riga «Foto in <stagione>», renderComp) per ALL
   // il riquadro MASAF si vede solo quando il centro della mappa è in Italia: confine nazionale ("g:Italia") di
   // regions_boundaries.geojson, che la mappa dei monumentali carica solo qui, alla prima apertura della scheda.
   // italy: undefined = confine in arrivo (riquadro nascosto), null = non caricato (riquadro sempre visibile)
@@ -5524,10 +5530,10 @@ map.on("load", async () => {
     // (photoLic: 2 aperta, 1 sconosciuta, 0 non aperta)
     const ag = { ...(WORLD ? {} : Object.fromEntries(AGE_KEYS.map(k => [k, [0, 0, 0, 0]]))), photo: [0, 0, 0, 0], access: [0, 0, 0, 0], species: [0, 0, 0, 0], season: [0, 0, 0, 0] };
     let tot = 0, nPriv = 0;       // nPriv: alberi ad accesso privato tolti dal lucchetto (privEx)
-    eachInView(p => {
+    eachInView((p, ft) => {
       if (privEx && accClass(accValue(p)) === 2) { nPriv++; return; }
       tot++;
-      for (const k of COMP_KEYS) { const c = COMP[k]; if (c.among && !c.among(p)) continue; den[k]++;
+      for (const k of COMP_KEYS) { const c = COMP[k]; if (c.among && !c.among(p, ft)) continue; den[k]++;
         if (!c.has(p)) continue;
         cnt[k]++;
         const a = ag[k];
@@ -5548,10 +5554,15 @@ map.on("load", async () => {
     compNote.textContent = note; compNote.hidden = !note;
     if (!msg) {
       for (const k of COMP_KEYS) { COMP[k].row.hidden = !den[k]; setCompRow(COMP[k].row, cnt[k], den[k], ag[k]); }
-      if (COMP.season) {
-        // dati scritti prima delle stagioni (nessun albero con pqt): riga nascosta. Il nome della stagione segue
-        // l'emisfero del centro della mappa
-        COMP.season.row.hidden ||= !ALL.some(f => f.properties.pqt);
+      {
+        // dati scritti prima delle stagioni (monumentali: nessun albero con pqt; tool QA: nessun albero con pq0…pq3,
+        // regione non ancora aggiornata): riga nascosta. Nel tool QA anche fuori dalla modalità Expert (classe
+        // «expert» del body, expertToggle); se era evidenziata, l'evidenziazione si spegne. Il nome della stagione
+        // segue l'emisfero del centro della mappa
+        if (seasonData.all !== ALL) seasonData = { all: ALL, ok: ALL.some(WORLD ? f => f.properties.pqt
+          : f => { const p = f.properties; return p.pq0 || p.pq1 || p.pq2 || p.pq3; }) };
+        COMP.season.row.hidden ||= !seasonData.ok || (!WORLD && (INAT_SP || !document.body.classList.contains("expert")));
+        if (COMP.season.row.hidden && (hl === "season" || hl === "seasonOld")) { hl = null; applyHl(); }
         const s = seasonName(), label = L.cp.season(s);
         if (label !== COMP.season.label) {
           COMP.season.label = OLD_HL.seasonOld.label = label;
@@ -5950,7 +5961,9 @@ map.on("load", async () => {
   });
   // anche tre tocchi sull'icona della mappa (expertToggle, vicino al menu delle modalità)
   if (!WORLD && !INAT_SP) expertToggle = () => {
-    hintsOn = !hintsOn; document.body.classList.toggle("expert", hintsOn); updateHintMarks(); return hintsOn; };
+    hintsOn = !hintsOn; document.body.classList.toggle("expert", hintsOn); updateHintMarks();
+    renderComp();   // riga «Foto in <stagione>» di Completezza, solo in Expert
+    return hintsOn; };
   // anche i tronchi (singoli e multipli) aprono la scheda: da zoom 16 sono disegnati sopra la chioma
   const TREE_CLICK = [...CROWN_IDS, ...TIERS.map(t => "crown-palm" + t.suf), ...TIERS.map(t => "trunk" + t.suf), ...TIERS.map(t => "stem" + t.suf),
     ...(WORLD ? TIERS.map(t => "size-dot" + t.suf) : []), "stumps", "crown-issues", "crown-issues-mid"];

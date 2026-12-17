@@ -1,14 +1,19 @@
 name: Update tree data
 
 on:
+  # every night, after «Update feed» (04:17): only the regions edited since their last update ("edited", with
+  # overpass.ch and the elevations); with no edited region nothing is downloaded or committed
+  schedule:
+    - cron: "23 5 * * *"
   workflow_dispatch:
     inputs:
       region:
-        description: "Region to update (all = every region; oldest = the country or region downloaded least recently; three-oldest = the three regions downloaded least recently; ten-oldest = the ten regions downloaded least recently; all-but-recent = every region except those downloaded in the last 7 days; italia, polonia, regno-unito, francia, spagna, irlanda, austria, germania, svizzera, stati-uniti, russia, australia = all the regions of that country; all these skip the regions never downloaded, which are downloaded only by choosing their own slug)"
+        description: "Region to update (all = every region; edited = the regions with DendrOSM changesets or MapComplete photos after their last update, as every night; oldest = the country or region downloaded least recently; three-oldest = the three regions downloaded least recently; ten-oldest = the ten regions downloaded least recently; all-but-recent = every region except those downloaded in the last 7 days; italia, polonia, regno-unito, francia, spagna, irlanda, austria, germania, svizzera, stati-uniti, russia, australia = all the regions of that country; all these skip the regions never downloaded, which are downloaded only by choosing their own slug)"
         type: choice
         default: all
         options:
           - all
+          - edited
           - oldest
           - three-oldest
           - ten-oldest
@@ -243,22 +248,24 @@ jobs:
         id: download
         env:   # passate come variabili d'ambiente, non inserite nel comando
           REGIONS: ${{ github.event.inputs.regions }}
-          REGION: ${{ github.event.inputs.region || 'all' }}
+          # di notte (schedule) non ci sono input: "edited", overpass.ch e le quote, come i valori di default
+          REGION: ${{ github.event_name == 'schedule' && 'edited' || github.event.inputs.region || 'all' }}
           PYTHONUNBUFFERED: "1"   # i messaggi dello script compaiono subito nel log
           # server Overpass con chiave scelto nel menu "overpass"; senza chiave si usano solo i server pubblici
           FAIRWAYMAPPER_KEY: ${{ inputs.overpass == 'fairwaymapper' && secrets.FAIRWAYMAPPER_KEY || '' }}
-          OVERPASS_CH_OVERPASS: ${{ inputs.overpass == 'overpass.ch' && '1' || '0' }}
+          OVERPASS_CH_OVERPASS: ${{ (inputs.overpass || 'overpass.ch') == 'overpass.ch' && '1' || '0' }}
           # la chiave di overpass.ch serve per Overpass (se scelto) e per le quote degli alberi (se c'è la spunta
           # "elevation": gli alberi senza quota di tutte le regioni dell'aggiornamento)
-          OVERPASS_CH_KEY: ${{ (inputs.overpass == 'overpass.ch' || inputs.elevation) && secrets.OVERPASS_CH_KEY || '' }}
-          ELEVATION: ${{ inputs.elevation && '1' || '0' }}
+          OVERPASS_CH_KEY: ${{ ((inputs.overpass || 'overpass.ch') == 'overpass.ch' || github.event_name == 'schedule' || inputs.elevation) && secrets.OVERPASS_CH_KEY || '' }}
+          ELEVATION: ${{ (github.event_name == 'schedule' || inputs.elevation) && '1' || '0' }}
           INAT_FORCE: ${{ inputs.inat && '1' || '0' }}
           FOTOSHI_DENDROSM_URL: ${{ vars.FOTOSHI_DENDROSM_URL }}
           FOTOSHI_DENDROSM_TOKEN: ${{ secrets.FOTOSHI_DENDROSM_TOKEN }}
         run: python scripts/fetch_trees.py "${REGIONS:-$REGION}"
       - name: Refresh Fotoshi tree candidates
         id: fotoshi
-        if: ${{ success() && vars.FOTOSHI_DENDROSM_URL != '' }}
+        # saltato se non si è scaricata nessuna regione (la notte senza regioni modificate)
+        if: ${{ success() && vars.FOTOSHI_DENDROSM_URL != '' && steps.download.outputs.regions != '0' }}
         continue-on-error: true
         run: python scripts/update_fotoshi_candidates.py
         env:

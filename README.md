@@ -46,7 +46,7 @@ A new region can be requested from the menu ("+ Request a new region…") or by 
 * [Detailed drawings](docs/seedthree.md): the SeedThree tree models in the comparison windows, and how their images are made
 * [Translating DendrOSM](docs/translating.md): how to translate the site into another language and send the translation
 
-The site is static (GitHub Pages, MapLibre GL JS); data is downloaded from Overpass by GitHub Actions, which are started manually (only the small daily update of the Feed tab runs by itself). The checks have automatic tests (`python scripts/test_checks.py`), run at every push that changes `scripts/` and before every data update.
+The site is static (GitHub Pages, MapLibre GL JS); data is downloaded from Overpass by GitHub Actions, which are started manually, except the small daily update of the Feed tab and the nightly update of the regions edited since their last update. The checks have automatic tests (`python scripts/test_checks.py`), run at every push that changes `scripts/` and before every data update.
 
 ## License and attribution
 
