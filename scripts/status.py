@@ -8,6 +8,7 @@ catalogo di SeedThree su GitHub (le specie che ha, alla versione di seedthree/sp
 quando c'è, il planet di QLever e i tag dei changeset del feed dall'API di OSM. Gruppi:
 
 - dati sul PC: parti di data/ più vecchie della release «data» (scripts/data_release.py download), file cambiati sul PC;
+  le regioni vecchie solo come informazione (i controlli non le leggono);
 - iNaturalist: specie di INAT_TAXA (index.html) senza data/inat/<scheda>.json, regioni mai contate, conteggi vecchi,
   colori delle regioni da ricalcolare (dati della regione cambiati dopo il calcolo: fetch_inat_todo.py --classes),
   data/inat/all/ diverso dai file delle specie (fetch_inat_todo.py --all); i conteggi li fa l'Action «Update
@@ -85,8 +86,16 @@ def local_data():
               "la crea l'Action «Publish site» al primo push con scripts/data_release.py")
         return
     old_parts, changed = state
-    group("Dati sul PC (release «data»)", [f"{p}: {why}" for p, why in old_parts],
-          "Strumenti.bat, voce «Scarica i dati», o: python.exe -I scripts\\data_release.py download" if old_parts else None)
+    # i controlli qui sotto leggono solo le parti piccole (inat, other); le regioni (~360 MB, cambiano quasi ogni
+    # notte) servono solo a schede, calcoli QLever e SeedThree: vecchie non sono un problema, solo un'informazione
+    small = [(p, why) for p, why in old_parts if p != "regions"]
+    group("Dati sul PC (release «data»)", [f"{p}: {why}" for p, why in small],
+          "Strumenti.bat, voce 1 (le scarica da sola) o 4, o: python.exe -I scripts\\data_release.py download "
+          "--parts inat,other" if small else None)
+    for p, why in old_parts:
+        if p == "regions":
+            print(f"  (regioni: {why}; aggiornate servono solo per schede delle specie, calcoli QLever e SeedThree: "
+                  "le scaricano le voci 4, 5 e 6 se rispondi s)")
     if changed:
         print(f"  ({len(changed)} file di data/ cambiati sul PC dopo il download, es. {short(changed, 3)}: "
               "il download li rimette come nella release)")

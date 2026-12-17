@@ -17,8 +17,13 @@ intera di ogni parte. Copie di riserva: backup-<AAAA-MM-GG>.tar.gz (inat e other
 OSM), le ultime BACKUPS.
 
 Comandi. Sul PC solo download (senza chiave: la release è pubblica):
-    python.exe -I scripts\\data_release.py download [--parts regions,inat,other]
-                scarica in data/ le parti che nella release sono cambiate (default tutte)
+    python.exe -I scripts\\data_release.py download [--parts regions,inat,other] [--yes]
+                scarica in data/ le parti che nella release sono cambiate (default tutte); sul PC una parte più grande
+                di ASK_MB (le regioni, ~360 MB) solo dopo una conferma, o con --yes
+
+Sul PC data/ non deve stare sempre allineata alla release: i dati servono solo per alcuni lavori (stato dei lavori,
+schede delle specie, calcoli QLever, disegni SeedThree, anteprime) e vanno bene anche di qualche giorno prima. Le
+regioni cambiano quasi ogni notte e sono un archivio solo: con una connessione a consumo si scaricano quando servono.
 Nelle Action (con GITHUB_TOKEN):
     upload      ricarica nella release le parti scaricate da download e poi cambiate
     seed        («Publish site») crea la release, o le parti che le mancano, con i dati che sono in data/: serve una
@@ -66,6 +71,7 @@ PARTS = {"regions": ".tar", "inat": ".tar.gz", "other": ".tar.gz"}   # anche l'o
 BACKUP_PARTS = ("inat", "other")
 BACKUPS = 4                                  # copie di riserva tenute
 MIN_KEEP = 0.5                               # upload rifiuta una parte rimasta con meno della metà dei file
+ASK_MB = 50                                  # sul PC le parti più grandi (le regioni) si scaricano dopo una conferma
 SITE_WARN, SITE_MAX = 900 * 2**20, 1024 * 2**20   # GitHub Pages: sito pubblicato fino a 1 GB
 
 
@@ -340,7 +346,30 @@ def merge_isolated():
 
 
 # ---------------------------------------------------------------- comandi
-def download(parts):
+def confirm(part, cur, old, have):
+    """Sul PC, prima di scaricare una parte grande: perché va scaricata, quanto pesa, e la domanda. True = sì."""
+    if old.get("asset") == cur["name"]:
+        n = sum(1 for k in have.keys() | old["files"].keys() if have.get(k) != old["files"].get(k))
+        why = f"{n} file cambiati sul PC: per rimetterli come nella release si riscarica tutta la parte"
+    else:
+        why = (f"nella release la versione del {when(cur['name'])}"
+               + (f", sul PC quella del {when(old['asset'])}" if old.get("asset") else ", sul PC mai scaricata"))
+    print(f"{part}: {why} ({mb(cur['size'])})")
+    if part == "regions":
+        print("  Aggiornate servono solo per le schede delle specie, i calcoli QLever e i disegni SeedThree.")
+    try:
+        answer = input(f"  Scaricare {part} adesso ({mb(cur['size'])})? [s/N] ").strip().lower()
+    except EOFError:   # lanciato senza tastiera (per esempio da un altro programma): vale no
+        answer = ""
+        print()
+    if answer in ("s", "si", "sì", "y", "yes"):
+        return True
+    print(f"{part}: non scaricata, resta quella del PC")
+    return False
+
+
+def download(parts, ask=False):
+    """Scarica le parti cambiate nella release. ask (sul PC): le parti più grandi di ASK_MB solo dopo una conferma."""
     rel = release()
     if rel is None:
         sys.exit(f"La release «{TAG}» non c'è ancora: la crea l'Action «Publish site»")
@@ -359,6 +388,8 @@ def download(parts):
             old = mark["parts"].get(part) or {}
             if old.get("asset") == cur["name"] and old.get("files") == have:
                 print(f"{part}: già aggiornata ({when(cur['name'])})")
+                break
+            if ask and cur["size"] > ASK_MB * 2**20 and not confirm(part, cur, old, have):
                 break
             with tempfile.TemporaryDirectory() as tmp:
                 path = Path(tmp) / cur["name"]
@@ -517,7 +548,7 @@ def local_state():
         if cur is None:
             continue
         if had.get("asset") != cur["name"]:
-            old_parts.append((part, f"nella release la versione del {when(cur['name'])}"
+            old_parts.append((part, f"nella release la versione del {when(cur['name'])} ({mb(cur['size'])})"
                                     + (f", sul PC quella del {when(had['asset'])}" if had.get("asset") else ", mai scaricata")))
             continue
         have = hashes(part, files)
@@ -536,7 +567,7 @@ def main(argv):
             bad = [p for p in parts if p not in PARTS]
             if bad:
                 sys.exit(f"Parti sconosciute: {', '.join(bad)} (ci sono: {', '.join(PARTS)})")
-        download(parts)
+        download(parts, ask=not IN_ACTION and "--yes" not in rest)
     elif cmd == "upload":
         upload()
     elif cmd == "seed":
