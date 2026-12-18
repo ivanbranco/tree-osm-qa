@@ -24,6 +24,27 @@
   header.top .sp{flex:1}
   #lang{border:1px solid var(--line);background:#fff;border-radius:4px;padding:3px 8px;cursor:pointer;font:inherit;font-size:13px}
   main{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+  /* indice dei generi a sinistra, sempre a schermo (scelta di Ivan, 18/12/2026): lettere in alto, poi i generi con la
+     loro barra; il genere in vista è evidenziato. Più stretto sotto i 1000 px, sotto i 640 px non c'è */
+  .wrap{display:grid;grid-template-columns:200px minmax(0,1080px);justify-content:center;align-items:start}
+  .wrap>main{margin:0;max-width:none;min-width:0}
+  #gindex{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;border-right:1px solid var(--line);background:#fff;font-size:13px}
+  #gindex .letters{display:flex;flex-wrap:wrap;gap:1px;padding:8px 8px 6px;border-bottom:1px solid var(--line)}
+  #gindex .letters button{border:0;background:none;padding:1px 3px;min-width:18px;font:inherit;font-size:12px;color:#1a5fb4;cursor:pointer;border-radius:3px}
+  #gindex .letters button:hover{background:#eef3fb}
+  #gindex .letters button:disabled{color:#c3ccc5;cursor:default;background:none}
+  #gindex ol{list-style:none;margin:0;padding:4px 0 12px;overflow-y:auto;flex:1}
+  #gindex li a{display:block;padding:0 10px;line-height:1.55;color:var(--ink);text-decoration:none;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #gindex li a.nw{color:var(--muted)}
+  #gindex li a:hover{background:#eef3fb}
+  #gindex li a.on{background:#e3efe5;color:var(--green);font-weight:650}
+  #gindex li.oth a{font-style:normal;margin-bottom:4px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  #gindex[hidden]{display:none}
+  .wrap:has(#gindex[hidden]){display:block}
+  .wrap:has(#gindex[hidden])>main{margin:0 auto;max-width:1080px}
+  section.genus,#g-other{scroll-margin-top:10px}
+  @media (max-width:1000px){.wrap{grid-template-columns:150px minmax(0,1fr)}#gindex li a{padding:0 6px}}
+  @media (max-width:640px){.wrap{display:block}#gindex{display:none}}
   h1{margin:0;font-size:28px;font-weight:650;letter-spacing:-.01em}
   .lead{color:var(--muted);margin:4px 0 10px;font-size:14px;max-width:80ch}
   .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-bottom:18px}
@@ -66,12 +87,15 @@
   <span class="sp"></span>
   <button id="lang" type="button"></button>
 </header>
+<div class="wrap">
+<nav id="gindex" hidden><div class="letters" id="gletters"></div><ol id="glist"></ol></nav>
 <main>
   <h1 id="title"></h1>
   <p class="lead" id="lead"></p>
   <div class="legend" id="legend"></div>
   <div id="list"></div>
 </main>
+</div>
 <footer id="foot"></footer>
 <script>
 "use strict";
@@ -192,11 +216,75 @@ function draw() {
   if (!DATA) { el.innerHTML = FAILED ? `<p class="none">${T.error}</p>` : ""; return; }
   document.getElementById("lead").innerHTML = esc(T.lead(fmt(DATA.trees), fmt(DATA.regions),
     new Date(DATA.date + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }))) + reqLink();
-  el.innerHTML = DATA.genera.map(g => `<section class="genus"><div class="head"><span class="nm">${esc(g.g)}</span> ${wiki(g.w)} ${nums(g.n, g.r)}</div>
+  el.innerHTML = DATA.genera.map((g, i) => `<section class="genus" id="g${i}"><div class="head"><span class="nm">${esc(g.g)}</span> ${wiki(g.w)} ${nums(g.n, g.r)}</div>
     <ul class="tree">${g.rows.map(rowHtml).join("")}</ul></section>`).join("")
-    + (DATA.other && DATA.other.length ? `<h2>${T.otherTitle}</h2><p class="lead">${T.otherLead}</p>
+    + (DATA.other && DATA.other.length ? `<h2 id="g-other">${T.otherTitle}</h2><p class="lead">${T.otherLead}</p>
     <section class="genus"><ul class="tree">${variants(DATA.other)}</ul></section>` : "");
+  drawIndex();
 }
+
+// Indice dei generi a sinistra: un clic porta al genere (senza cambiare l'indirizzo, che tiene #lang=); le lettere al
+// primo genere con quell'iniziale; il genere in vista è evidenziato e l'indice lo segue
+// iniziale senza accenti: «Érable» va con la E (i generi accentati sono in fondo, il tasto porta al primo della lettera)
+const initial = name => (name.replace(/^[×\s]+/, "")[0] || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+let TARGETS = [], ACTIVE = -1;
+function drawIndex() {
+  const nav = document.getElementById("gindex"), list = document.getElementById("glist");
+  const items = DATA.genera.map((g, i) => ({ id: `g${i}`, label: g.g, known: g.w, letter: initial(g.g) }));
+  if (DATA.other && DATA.other.length) items.push({ id: "g-other", label: T.otherTitle, other: true });
+  // «Altri valori» in cima all'indice (scelta di Ivan, 18/12/2026), anche se nella pagina è in fondo: data-i resta
+  // l'ordine della pagina, che serve a trovare il genere in vista
+  const li = (it, i) => `<li${it.other ? ' class="oth"' : ""}><a href="#" data-i="${i}" data-t="${it.id}"`
+    + `${it.other || it.known ? "" : ' class="nw"'} title="${esc(it.label)}">${esc(it.label)}</a></li>`;
+  list.innerHTML = items.map((it, i) => it.other ? li(it, i) : "").join("") + items.map((it, i) => it.other ? "" : li(it, i)).join("");
+  // lettere: dalla A alla Z, più le iniziali fuori dall'alfabeto latino se ci sono; spente quelle senza generi
+  const first = {};
+  items.forEach((it, i) => { if (!it.other && !(it.letter in first)) first[it.letter] = i; });
+  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", ...Object.keys(first).filter(l => !/^[A-Z]$/.test(l))];
+  document.getElementById("gletters").innerHTML = letters.map(l => `<button type="button" data-t="${l in first ? items[first[l]].id : ""}"`
+    + `${l in first ? "" : " disabled"}>${esc(l)}</button>`).join("");
+  TARGETS = items.map(it => document.getElementById(it.id));
+  ACTIVE = -1;
+  nav.hidden = false;
+  markActive();
+}
+function goTo(id) {
+  const t = id && document.getElementById(id);
+  if (t) t.scrollIntoView({ block: "start" });
+}
+document.getElementById("gindex").addEventListener("click", e => {
+  const b = e.target.closest("[data-t]");
+  if (!b) return;
+  e.preventDefault();
+  goTo(b.dataset.t);
+});
+// il genere in vista: l'ultimo il cui inizio è sopra un terzo della finestra (ricerca binaria, sono quasi mille)
+function markActive() {
+  if (!TARGETS.length) return;
+  const line = innerHeight / 3;
+  let lo = 0, hi = TARGETS.length - 1, cur = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (TARGETS[mid].getBoundingClientRect().top <= line) { cur = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  if (cur === ACTIVE) return;
+  const list = document.getElementById("glist");
+  list.querySelector("a.on")?.classList.remove("on");
+  ACTIVE = cur;
+  if (cur < 0) return;
+  const a = list.querySelector(`a[data-i="${cur}"]`);
+  a.classList.add("on");
+  // l'indice scorre da solo solo se la voce non si vede
+  const lt = a.offsetTop - list.offsetTop, h = list.clientHeight;
+  if (lt < list.scrollTop || lt + a.offsetHeight > list.scrollTop + h) list.scrollTop = lt - h / 3;
+}
+let rafPending = false;
+addEventListener("scroll", () => {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => { rafPending = false; markActive(); });
+}, { passive: true });
+addEventListener("resize", markActive);
 
 function render() {
   T = I18N[LANG]; LOC = LANG === "it" ? "it-IT" : "en-GB";
