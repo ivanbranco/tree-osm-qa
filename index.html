@@ -6378,7 +6378,7 @@ map.on("load", async () => {
     if (seq !== loadSeq) return;                      // nel frattempo è stata scelta un'altra regione
     taxSel.value = ""; taxSig = "";                   // l'elenco genus/specie dipende dalla regione
     const rDate = dataDate(r);
-    info.innerHTML = rDate ? esc(L.updated(new Date(rDate).toLocaleDateString(LOC))) + (WORLD ? "" : oldNote(regionName(slug), rDate)) : "";
+    info.innerHTML = rDate ? esc(L.updated(new Date(rDate).toLocaleDateString(LOC))) + (WORLD ? "" : oldNote(slug, regionName(slug), rDate)) : "";
     if (WORLD) { wdR = r; worldDateText(); }          // con le regioni aggiornate dopo, la data della zona inquadrata
     map.getSource("trees").setData(EMPTY);            // gli alberi della regione precedente
     if (min) { partial = true; apply(); fitTo(min.features); show(min, "trees-min"); }
@@ -6769,7 +6769,7 @@ map.on("load", async () => {
     const accCls = acc => acc <= INAT_CLS[3].max ? 3 : acc <= INAT_CLS[2].max ? 2 : 1;
     const CLS_COL = ["match", ["get", "near"], 1, INAT_CLS[1].col, 2, INAT_CLS[2].col, 3, INAT_CLS[3].col, INAT_CLS[0].col];
     // richiesta di nuovi conteggi (Action «Update iNaturalist counts»): issue già compilata con specie e data attuale
-    const INAT_REQ = "https://github.com/ivanbranco/tree-osm-qa/issues/new?template=inat-counts.yml";
+    // («iNaturalist counts» di update.yml, updateUrl più giù)
     // con ?inat=all ogni osservazione si confronta con la sua specie (o.sp; isSpOf più su)
     const isSp = p => sp.taxa.some(t => isSpOf(t, p));
     // specie dell'elenco di un'osservazione: il suo taxon o un antenato (sottospecie, varietà…)
@@ -7236,8 +7236,8 @@ map.on("load", async () => {
       const topHtml = top.length ? `<h4>${esc(L.inat.topTitle)}</h4><ol>${top.map(([s, n]) =>
         `<li><a href="#" data-region="${esc(s)}">${esc(regionName(s))}</a> <span class="note">${fmtN(n)}</span></li>`).join("")}</ol>
         <div class="note">${esc(L.inat.countsDate(new Date(inatTodo.updated + "T00:00:00").toLocaleDateString(LOC)))}${countsAge()}
-        <a class="req-upd" href="${esc(INAT_REQ + `&species=${encodeURIComponent(sp.all ? "all" : sp.name)}&title=${encodeURIComponent("iNaturalist counts: " + sp.name)}`
-          + `&notes=${encodeURIComponent("Current counts: " + inatTodo.updated)}`)}" target="_blank" rel="noopener">${UPDATE_ICON}${esc(L.inat.requestUpdate)}</a></div>` : "";
+        <a class="req-upd" href="${esc(updateUrl("iNaturalist counts", "iNaturalist counts: " + sp.name,
+          { species: sp.all ? "all" : sp.name, notes: "Current counts: " + inatTodo.updated }))}" target="_blank" rel="noopener">${UPDATE_ICON}${esc(L.inat.requestUpdate)}</a></div>` : "";
       el.innerHTML = (allObs ? `<p class="note"><b>${esc(L.inat.allOn)}</b></p>` : "")
         + `<div class="note">${L.inat.intro(esc(sp.name), esc(INAT_FIELD), INAT_ACC)}</div>
         <div class="inat-leg">${dot("#2e7d32")}${esc(sp.all ? L.inat.legTreeAll : L.inat.legTree(sp.name))}<br>${esc(L.inat.legNear)}:<br>${[3, 2, 1].map(c => `<span class="inat-acc">${dot(INAT_CLS[c].col)}${esc(c === 1 ? L.inat.legAccOver(INAT_CLS[2].max) : L.inat.legAcc(INAT_CLS[c].max))}</span><br>`).join("")}${dot(INAT_CLS[0].col)}${esc(L.inat.legFar)}<br><span class="inat-star" style="color:${INAT_STAR}">★</span>${esc(L.inat.legRef)}${allObs ? `<br>${dot(INAT_HID)}${esc(L.inat.legHid)}` : ""}</div>`
@@ -7962,7 +7962,7 @@ map.on("load", async () => {
   function showRequest(lngLat, title) {
     if (requestPopup) requestPopup.remove();
     requestPopup = new maplibregl.Popup({ maxWidth: "260px", focusAfterOpen: false }).setLngLat(lngLat)
-      .setHTML(`<div class="card">${title ? `<h3>${esc(title)}</h3>` : ""}${esc(L.reqAsk)}<br>${L.reqContact(t => link(ISSUE_URL, t), t => link(CONTACT_URL, t))}</div>`).addTo(map);
+      .setHTML(`<div class="card">${title ? `<h3>${esc(title)}</h3>` : ""}${esc(L.reqAsk)}<br>${L.reqContact(t => link(ISSUE_URL + (title ? `&region=${encodeURIComponent(title)}&title=${encodeURIComponent("Region: " + title)}` : ""), t), t => link(CONTACT_URL, t))}</div>`).addTo(map);
   }
   map.on("click", async e => {
     // clic già gestito da una regione o zona (aprendo gli Stati Uniti la mappa si sposta e qui il punto cadrebbe altrove)
@@ -8860,10 +8860,17 @@ const countryName = cc => { try { return new Intl.DisplayNames([LANG], { type: "
 const langName = c => { try { return new Intl.DisplayNames([LANG], { type: "language" }).of(c) || c; } catch (e) { return c; } };
 const CONTACT_URL ="https://www.openstreetmap.org/messages/new/ivanbranco";   // richieste di nuove regioni
 const ISSUE_URL = "https://github.com/ivanbranco/tree-osm-qa/issues/new?template=region.yml";   // idem, come issue
+// Richieste di aggiornamento dei dati (regione, mappa dei monumentali, conteggi iNat; anche le schede e l'elenco
+// completo delle specie in species/): un modello solo, .github/ISSUE_TEMPLATE/update.yml, con il menu «what» (i testi
+// delle voci vanno scritti uguali) e i campi regions, species, notes. update(cosa, titolo, campi) = indirizzo compilato
+const UPDATE_URL = "https://github.com/ivanbranco/tree-osm-qa/issues/new?template=update.yml";
+const updateUrl = (what, title, fields = {}) => UPDATE_URL + `&what=${encodeURIComponent(what)}`
+  + `&title=${encodeURIComponent(title)}`
+  + Object.entries(fields).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join("");
 const SPECIES_LIST_URL = "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species";   // consiglio hint_nl
 // Dati di una regione aggiornati almeno OLD_DAYS giorni fa (issue #59): dopo «Dati aggiornati al …» un avviso in
-// arancione con i giorni e un'iconcina che apre la issue di richiesta già compilata (tipo «Update of an existing
-// region» e nome della regione: i campi kind e region di .github/ISSUE_TEMPLATE/region.yml)
+// arancione con i giorni e un'iconcina che apre la issue di richiesta già compilata («Region data» e slug della
+// regione, da incollare nel campo regions dell'Action: i campi what e regions di .github/ISSUE_TEMPLATE/update.yml)
 const OLD_DAYS = 7;
 // data dei dati di una regione: lo stato di OSM dell'ultimo scaricamento riuscito (osm_base, scritto anche quando i
 // dati non cambiano), non "updated" (ultima volta che il file è cambiato: una regione che non cambia resterebbe
@@ -8871,9 +8878,8 @@ const OLD_DAYS = 7;
 const dataDate = r => r && (r.osm_base || r.updated);
 const UPDATE_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M12.5 1.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // Mappa dei monumentali: avviso dopo WORLD_OLD_DAYS giorni (l'aggiornamento completo è lungo e si lancia a mano) e
-// richiesta con .github/ISSUE_TEMPLATE/monumental-map.yml (campi area, regions, notes)
+// richiesta con «Monumental map» di update.yml (regions vuoto = tutto il mondo)
 const WORLD_OLD_DAYS = 14;
-const WORLD_ISSUE_URL = "https://github.com/ivanbranco/tree-osm-qa/issues/new?template=monumental-map.yml";
 // data locale AAAA-MM-GG per le note delle issue
 const isoDay = u => `${u.getFullYear()}-${String(u.getMonth() + 1).padStart(2, "0")}-${String(u.getDate()).padStart(2, "0")}`;
 // avviso ⚠ (se i dati hanno almeno minDays giorni) e iconcina che apre la issue url; title = testo dell'iconcina
@@ -8891,15 +8897,13 @@ const staleNote = (updated, minDays, url, title) => {
     + ` <a class="req-upd${old ? "" : " fresh"}" href="${esc(url)}" target="_blank" rel="noopener"`
     + ` title="${esc(title)}" aria-label="${esc(title)}">${UPDATE_ICON}</a>`;
 };
-const oldNote = (name, updated) => staleNote(updated, OLD_DAYS,
-  `${ISSUE_URL}&kind=${encodeURIComponent("Update of an existing region")}&region=${encodeURIComponent(name)}`
-  + `&title=${encodeURIComponent("Region: " + name)}`, L.requestUpdate);
+const oldNote = (slug, name, updated) => staleNote(updated, OLD_DAYS,
+  updateUrl("Region data", "Region data: " + name, { regions: slug }), L.requestUpdate);
 // mappa dei monumentali: slug = regione aggiornata a parte di cui si mostra la data (solo lei nella richiesta),
 // null = tutto il mondo; nome = il suo nome, per il titolo della issue
-const worldOldNote = (updated, slug, name) => staleNote(updated, WORLD_OLD_DAYS, WORLD_ISSUE_URL
-  + `&area=${encodeURIComponent(slug ? "Only some regions" : "Whole world")}`
-  + (slug ? `&regions=${encodeURIComponent(slug)}` : "")
-  + `&title=${encodeURIComponent("Monumental map: " + (slug ? name : "whole world"))}`, L.requestMapUpdate);
+const worldOldNote = (updated, slug, name) => staleNote(updated, WORLD_OLD_DAYS,
+  updateUrl("Monumental map", "Monumental map: " + (slug ? name : "whole world"), slug ? { regions: slug } : {}),
+  L.requestMapUpdate);
 // tipi di albero sacro: nome e voce di Wikipedia in inglese (in italiano non ci sono). Per i rag tree non c'è una
 // voce propria (Wikidata Q107257053): la più vicina è quella sui clootie well. Goshinboku: religion=shinto
 const SACRED_NAME = { zapis: "zapis", rag_tree: "rag tree", goshinboku: "goshinboku" };

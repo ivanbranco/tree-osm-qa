@@ -1,0 +1,39 @@
+name: Request a data update
+description: Request an update of the data of the site (a region, the monumental map, the iNaturalist counts, a species page, the full list of species).
+title: "Update: "
+labels: ["request region/update"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The ⟳ buttons of the site open this form already filled in. Only the fields of what you choose are needed.
+  - type: dropdown
+    id: what
+    attributes:
+      label: What to update
+      options:
+        - Region data
+        - Monumental map
+        - iNaturalist counts
+        - Species page
+        - Full list of species
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: regions
+    attributes:
+      label: Regions
+      description: For «Region data» and «Monumental map»: the regions of the QA tool, separated by spaces. For the monumental map, empty = the whole world.
+      placeholder: e.g. piemonte liguria
+  - type: input
+    id: species
+    attributes:
+      label: Species
+      description: For «iNaturalist counts» and «Species page»: scientific name (species=*).
+      placeholder: e.g. Ginkgo biloba
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything else useful (optional).

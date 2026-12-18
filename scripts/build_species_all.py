@@ -28,6 +28,7 @@ import collections
 import datetime
 import gzip
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -243,7 +244,7 @@ def classify_taxon(value, pos):
     # sua specie, un genere seguito da altro sotto il genere), con la proposta solo se la mappa la dà
     _, kind, name, _ = classify_species(value, pos)
     if kind == "x":
-        infra = ft.species_infra(value)
+        infra = infra_of(value)
         kind, name = ("s", infra[0]) if infra and len(ft.name_words(infra[0])) > 1 else ("g", name)
     # solo sotto un genere noto: taxon=* ha anche nomi comuni e cultivar («Goldrenette», «Giant Sequoia»), che non
     # devono diventare generi
@@ -252,12 +253,22 @@ def classify_taxon(value, pos):
     return "i", kind, name, info
 
 
+def infra_of(name):
+    """ft.species_infra, anche con il rango e il nome dopo scritti con la maiuscola («Olea europaea Var. Sylvestris»): qui serve
+    solo a mettere il nome sotto la sua specie, non a proporre una correzione."""
+    if ft.split_author(name)[1]:      # con l'autore (la correzione dell'epiteto lo lascia): senza
+        name = ft.split_author(name)[0]
+    return ft.species_infra(name) or ft.species_infra(
+        re.sub(r"(?<=\s)(var|subsp|ssp)(\.?\s+)(\w[\w-]*)", lambda m: m.group(1).lower() + m.group(2) + m.group(3).lower(),
+               name, flags=re.I))
+
+
 def species_key(name):
     """Chiave della riga di una specie: il nome della lista o il nome normalizzato; per un nome con sottospecie,
     varietà o cultivar la specie senza (se è nella lista)."""
     if c := canon_species(name):
         return ft.norm_species(c), c
-    infra = ft.species_infra(name)
+    infra = infra_of(name)
     if infra and (c := canon_species(infra[0])):
         return ft.norm_species(c), c
     return ft.norm_species(name), None
@@ -288,7 +299,7 @@ def main():
                 where[(tag, value)] = ("g", gk)
             elif kind == "x":
                 # in ordine dopo la specie di cui è una forma (sottospecie, varietà, cultivar), se è nella lista
-                infra = ft.species_infra(value)
+                infra = infra_of(value)
                 base = species_key(infra[0]) if infra and len(ft.name_words(infra[0])) > 1 else None
                 order = [base[1] if base and base[1] else value, value]
                 xrows[name.casefold()].append((value, c, mark, order, info))

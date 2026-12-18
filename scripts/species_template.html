@@ -135,6 +135,9 @@
   .sexes .n{margin-top:6px;font-size:12.5px;color:var(--muted)}
   @media (max-width:600px){.sexes{grid-template-columns:1fr}}
   footer{max-width:1080px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
+  /* iconcina che chiede l'aggiornamento della scheda, come quella dei dati della regione sulla mappa */
+  footer .req-upd{color:#1a5fb4;display:inline-flex;vertical-align:-2px;padding:1px;border-radius:3px}
+  footer .req-upd:hover{background:#eef3fb}
   .maplibregl-popup-content{font:13px/1.4 system-ui,sans-serif}
   .look{position:relative}
   .kind{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;margin-top:4px}
@@ -257,7 +260,8 @@ const I18N = {
     sexTitle: "Maschio e femmina", sexLead: "Specie dioica: ogni albero è maschio o femmina. Su OpenStreetMap si indica con sex=male o sex=female.",
     sexName: { male: "Maschio", female: "Femmina" },
     sexN: (n, v) => `${n} ${n === 1 ? "albero" : "alberi"} con sex=${v} nelle regioni di DendrOSM`,
-    foot: d => `Dati OpenStreetMap (ODbL), aggiornati al ${d}. Record e medie sulla wiki: pagina <a href="${WIKI}" target="_blank" rel="noopener">«Tree species records»</a>.`
+    reqUpd: "Chiedi un aggiornamento della scheda",
+    foot: (d, req) => `Dati OpenStreetMap (ODbL), aggiornati al ${d}${req}. Record e medie sulla wiki: pagina <a href="${WIKI}" target="_blank" rel="noopener">«Tree species records»</a>.`
   },
   en: {
     other: "Italiano", crumb: "Species", back: "Back to the tree on the map",
@@ -330,7 +334,8 @@ const I18N = {
     sexTitle: "Male and female", sexLead: "Dioecious species: each tree is male or female. On OpenStreetMap it is tagged with sex=male or sex=female.",
     sexName: { male: "Male", female: "Female" },
     sexN: (n, v) => `${n} ${n === 1 ? "tree" : "trees"} with sex=${v} in the DendrOSM regions`,
-    foot: d => `OpenStreetMap data (ODbL), updated on ${d}. Records and averages on the wiki: page <a href="${WIKI}" target="_blank" rel="noopener">"Tree species records"</a>.`
+    reqUpd: "Request an update of the page",
+    foot: (d, req) => `OpenStreetMap data (ODbL), updated on ${d}${req}. Records and averages on the wiki: page <a href="${WIKI}" target="_blank" rel="noopener">"Tree species records"</a>.`
   }
 };
 let T, LOC;
@@ -863,6 +868,15 @@ function sexes() {
 }
 
 // ---------- pagina ----------
+// Richiesta di aggiornamento della scheda (si rigenera a mano con build_species.py): «Species page» del modello
+// unico delle richieste, .github/ISSUE_TEMPLATE/update.yml (come i tasti della mappa, updateUrl in index.html)
+const UPDATE_URL = "https://github.com/ivanbranco/tree-osm-qa/issues/new?template=update.yml";
+const UPDATE_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M12.5 1.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function reqLink() {
+  const url = `${UPDATE_URL}&what=${encodeURIComponent("Species page")}&title=${encodeURIComponent("Species page: " + D.name)}`
+    + `&species=${encodeURIComponent(D.name)}&notes=${encodeURIComponent("Current data: " + String(D.updated).slice(0, 10))}`;
+  return ` <a class="req-upd" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(T.reqUpd)}" aria-label="${esc(T.reqUpd)}">${UPDATE_ICON}</a>`;
+}
 // ---------- su iNaturalist (solo le schede con data/inat/<scheda>.json) ----------
 // Quante osservazioni della specie su iNaturalist hanno la posizione pubblica e un'accuratezza nota fino a 20 m (le stesse
 // della mappa index.html?inat=<scheda>) e quante di queste hanno il campo «OpenStreetMap (OSM)». I numeri vengono dai
@@ -896,7 +910,7 @@ function render() {
   const view = map ? { c: map.getCenter(), z: map.getZoom() } : null;
   if (map) { map.remove(); map = null; BOUNDS = null; }
   document.getElementById("main").innerHTML = hero() + looks() + sexes() + records() + sizes() + elevation() + mapSection() + inatSection();
-  document.getElementById("foot").innerHTML = T.foot(new Date(D.updated).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }));
+  document.getElementById("foot").innerHTML = T.foot(new Date(D.updated).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }), reqLink());
   initMap(); bindMap(); bindLooks(); bindEvents(); fillCredit(); typUpgrade(); fillInat();
   if (view) map.once("load", () => map.jumpTo({ center: view.c, zoom: view.z }));
 }

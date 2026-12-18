@@ -1,17 +1,8 @@
-name: Request a region
-description: Request a new region, or an update of an existing one.
+name: Request a new region
+description: Request a new region on the map. To update an existing one, use «Request a data update».
 title: "Region: "
 labels: ["request region/update"]
 body:
-  - type: dropdown
-    id: kind
-    attributes:
-      label: Request
-      options:
-        - New region
-        - Update of an existing region
-    validations:
-      required: true
   - type: input
     id: region
     attributes:

@@ -53,6 +53,9 @@
   .none{color:var(--muted);font-style:italic}
   h2{font-size:18px;margin:26px 0 6px}
   footer{max-width:1080px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
+  /* iconcina dopo «Aggiornato il …»: chiede l'aggiornamento, come quella dei dati della regione sulla mappa */
+  .req-upd{color:#1a5fb4;display:inline-flex;vertical-align:-2px;padding:1px;border-radius:3px}
+  .req-upd:hover{background:#eef3fb}
 </style>
 </head>
 <body>
@@ -81,6 +84,7 @@ const I18N = {
   it: {
     other: "English", crumb1: "Specie", crumb2: "Elenco completo", title: "Tutte le specie", docTitle: "Tutte le specie · DendrOSM",
     lead: (t, r, d) => `Tutti i nomi scritti in species=* sugli alberi delle ${r} regioni del sito e, per gli alberi senza species, in genus=*: ${t} alberi, per genere. Anche i valori di taxon=*, sotto il nome che il consiglio della mappa propone. Sotto ogni specie le altre scritture e i sinonimi dello stesso nome e, più a destra, le sottospecie, le varietà e le cultivar dei tag taxon:subspecies, taxon:variety e taxon:cultivar. Aggiornato il ${d}, una volta al mese.`,
+    reqUpd: "Chiedi un aggiornamento dell'elenco",
     trees: n => `${n} alber${n === "1" ? "o" : "i"}`, regions: n => `${n} region${n === "1" ? "e" : "i"}`,
     wiki: "Nella lista della wiki", page: "Scheda della specie", warn: "Errore sul nome, come sulla mappa", hint: "Consiglio sul nome, come sulla mappa",
     fix: "Correzione proposta", hintFix: "Proposta",
@@ -110,6 +114,7 @@ const I18N = {
   en: {
     other: "Italiano", crumb1: "Species", crumb2: "Full list", title: "All species", docTitle: "All tree species · DendrOSM",
     lead: (t, r, d) => `Every name written in species=* on the trees of the ${r} regions of the site and, for trees without species, in genus=*: ${t} trees, by genus. Also the values of taxon=*, under the name proposed by the hint of the map. Under each species, the other spellings and the synonyms of the same name and, further right, the subspecies, varieties and cultivars in taxon:subspecies, taxon:variety and taxon:cultivar. Updated on ${d}, once a month.`,
+    reqUpd: "Request an update of the list",
     trees: n => `${n} tree${n === "1" ? "" : "s"}`, regions: n => `${n} region${n === "1" ? "" : "s"}`,
     wiki: "In the wiki list", page: "Species page", warn: "Error on the name, as on the map", hint: "Hint on the name, as on the map",
     fix: "Proposed correction", hintFix: "Proposal",
@@ -172,11 +177,21 @@ function rowHtml(r) {
     + `${com ? ` <span class="com">${esc(com)}</span>` : ""} ${nums(r.n, r.r)}</span>${sub(r.v, r.c)}</li>`;
 }
 
+// Richiesta di aggiornamento dell'elenco (Action «Update raw species list»): «Full list of species» del modello unico
+// delle richieste, .github/ISSUE_TEMPLATE/update.yml (come i tasti della mappa, updateUrl in index.html)
+const UPDATE_URL = "https://github.com/ivanbranco/tree-osm-qa/issues/new?template=update.yml";
+const UPDATE_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M12.5 1.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function reqLink() {
+  const url = `${UPDATE_URL}&what=${encodeURIComponent("Full list of species")}&title=${encodeURIComponent("Full list of species")}`
+    + `&notes=${encodeURIComponent("Current data: " + DATA.date)}`;
+  return ` <a class="req-upd" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(T.reqUpd)}" aria-label="${esc(T.reqUpd)}">${UPDATE_ICON}</a>`;
+}
+
 function draw() {
   const el = document.getElementById("list");
   if (!DATA) { el.innerHTML = FAILED ? `<p class="none">${T.error}</p>` : ""; return; }
-  document.getElementById("lead").textContent = T.lead(fmt(DATA.trees), fmt(DATA.regions),
-    new Date(DATA.date + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }));
+  document.getElementById("lead").innerHTML = esc(T.lead(fmt(DATA.trees), fmt(DATA.regions),
+    new Date(DATA.date + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }))) + reqLink();
   el.innerHTML = DATA.genera.map(g => `<section class="genus"><div class="head"><span class="nm">${esc(g.g)}</span> ${wiki(g.w)} ${nums(g.n, g.r)}</div>
     <ul class="tree">${g.rows.map(rowHtml).join("")}</ul></section>`).join("")
     + (DATA.other && DATA.other.length ? `<h2>${T.otherTitle}</h2><p class="lead">${T.otherLead}</p>
