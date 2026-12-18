@@ -37,8 +37,8 @@ NAMES = json.loads(_names.read_text(encoding="utf-8")) if _names.exists() else {
 EXTRA_WORDS = {}
 for _alt, _name in json.loads((ROOT / "scripts/whitelist.json").read_text(encoding="utf-8")).get("synonyms", {}).items():
     if isinstance(_name, str) and not _alt.startswith("_"):
-        # il nome della lista può avere una sottospecie ("Betula pendula subsp. mandshurica"): conta la specie
-        EXTRA_WORDS.setdefault(_name.split(" subsp. ")[0].strip(), []).append(_alt)
+        # il nome della lista può avere una sottospecie ("Betula pendula subsp. mandshurica") o una varietà: conta la specie
+        EXTRA_WORDS.setdefault(re.split(r" (?:subsp|var)\. ", _name)[0].strip(), []).append(_alt)
 # Versione «major.minor» come testo (in plugin.yaml tra virgolette): Every Door (lib/models/version.dart) la divide
 # al punto e confronta (major, minor) come interi, quindi "8.10" viene dopo "8.9"; un numero senza virgolette 8.10
 # sarebbe letto 8.1. Ogni versione major.minor viene dopo qualunque intero (le versioni fino alla 8 erano intere).

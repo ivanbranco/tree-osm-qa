@@ -376,13 +376,14 @@ TYPO_WHITELIST = {" ".join(w for w in norm_species(k).split() if w != "×") for 
 # Wikidata, stime di leaf_type e leaf_cycle)
 # Il nome della lista può avere una sottospecie ("Betula platyphylla": "Betula pendula subsp. mandshurica"): il nome
 # alternativo vale come la specie (SYNONYMS: "Betula pendula", anche se è a sua volta nella lista wiki) e il consiglio
-# hint_sy propone species e taxon:subspecies (SYNONYM_SSP: il nome intero della sottospecie)
+# hint_sy propone species e taxon:subspecies (SYNONYM_SSP: il nome intero della sottospecie). Lo stesso per una varietà
+# ("Abarema jupunba": "Jupunba trapezifolia var. micradenia"): species e taxon:variety
 def syn_base(v):
-    """Nome della lista di un sinonimo di whitelist.json, senza l'eventuale sottospecie."""
-    return v.split(" subsp. ")[0].strip()
+    """Nome della lista di un sinonimo di whitelist.json, senza l'eventuale sottospecie o varietà."""
+    return re.split(r" (?:subsp|var)\. ", v)[0].strip()
 
 
-SYNONYM_SSP = {norm_species(k): v for k, v in _WL.get("synonyms", {}).items() if " subsp. " in v}
+SYNONYM_SSP = {norm_species(k): v for k, v in _WL.get("synonyms", {}).items() if re.search(r" (?:subsp|var)\. ", v)}
 SYNONYMS = {norm_species(k): syn_base(v) for k, v in _WL.get("synonyms", {}).items()}
 for _alt, _name in SYNONYMS.items():
     if norm_species(_name) in SPECIES_REF:
@@ -1347,8 +1348,9 @@ def hint_props(t, osm_id=None, pos=None):
     species, species:la resta);
     hint_hx: species è un ibrido della lista scritto senza il segno × (HYBRID_ALIAS) -> il nome della lista (la
     correzione con JOSM lo scrive in species);
-    hint_sy: species è un sinonimo di whitelist.json che indica una sottospecie (SYNONYM_SSP) -> il nome intero della
-    sottospecie: la correzione con JOSM scrive in species la specie e in taxon:subspecies la sottospecie;
+    hint_sy: species è un sinonimo di whitelist.json che indica una sottospecie o una varietà (SYNONYM_SSP) -> il nome
+    intero: la correzione con JOSM scrive in species la specie e in taxon:subspecies la sottospecie (in taxon:variety
+    la varietà);
     hint_nl: 1 se species ha la forma di una specie ma non è nella lista wiki (not_in_list): la scheda invita ad
     aggiungerla alla lista o, se è un sinonimo, a segnalarla con una issue. Non sui ceppi; to_feature lo toglie se c'è
     un errore sul nome (SPECIES_NAME_ISSUES);
@@ -1484,7 +1486,7 @@ def hint_props(t, osm_id=None, pos=None):
     # ibrido della lista scritto senza × (HYBRID_ALIAS): la forma della lista
     if sp and ";" not in sp and (hx := HYBRID_ALIAS.get(norm_species(sp))) and sp != hx:
         out["hint_hx"] = hx
-    # sinonimo di una sottospecie (SYNONYM_SSP): species della lista e taxon:subspecies
+    # sinonimo di una sottospecie o di una varietà (SYNONYM_SSP): species della lista e taxon:subspecies o taxon:variety
     if sp and ";" not in sp and (sy := SYNONYM_SSP.get(norm_species(sp))):
         out["hint_sy"] = sy
     if sp and t.get("natural") != "tree_stump" and not_in_list(sp):
@@ -4601,11 +4603,14 @@ def taxon_precise(t, tx=None):
     genus (o il genere di species) dicono già un'altra cosa: la proposta non sarebbe certa. Per taxon=* species con
     solo l'epiteto dello stesso nome non è un'altra cosa (epithet_only: la correzione con JOSM lo sostituisce). Con tx,
     lo stesso per quel valore al posto di taxon=* (name:botanical, botanical_precise). L'autore del nome in taxon=* non
-    conta (taxon=Quercus robur L. -> species=Quercus robur, without_author)."""
+    conta (taxon=Quercus robur L. -> species=Quercus robur, without_author). Una specie non identificata vale come il
+    suo genere (taxon=Abies sp., Abies spp., Abies spec. -> genus=Abies, species_unidentified)."""
     own = tx is None
     tx = without_author(str(t.get("taxon") or "").strip()) if tx is None else tx.strip()
     if not tx or ";" in tx or "=" in tx:
         return None
+    if gu := species_unidentified(tx):
+        tx = gu
     sp, g = str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()
     if own and sp and epithet_only(sp, tx):
         sp = ""

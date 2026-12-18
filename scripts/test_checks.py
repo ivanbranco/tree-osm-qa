@@ -108,9 +108,11 @@ FIXTURES = {
     "TYPO_WHITELIST": {"quercus robar"},
     "HERITAGE_NOT_NATURAL": {"Q43874039"},       # monumento archeologico
     "SYNONYMS": {"quercus pedunculata": "Quercus robur", "quercus pedunculiflora": "Quercus robur",
-                 "sorbus intermedia": "Hedlundia intermedia"},
-    # sinonimo di una sottospecie (whitelist.json: "Quercus pedunculiflora": "Quercus robur subsp. pedunculiflora")
-    "SYNONYM_SSP": {"quercus pedunculiflora": "Quercus robur subsp. pedunculiflora"},
+                 "sorbus intermedia": "Hedlundia intermedia", "abarema jupunba": "Jupunba trapezifolia"},
+    # sinonimo di una sottospecie (whitelist.json: "Quercus pedunculiflora": "Quercus robur subsp. pedunculiflora") e
+    # di una varietà (fuori dalla lista wiki)
+    "SYNONYM_SSP": {"quercus pedunculiflora": "Quercus robur subsp. pedunculiflora",
+                    "abarema jupunba": "Jupunba trapezifolia var. micradenia"},
     "GROUP_NAME": {"quercus pedunculata": "Quercus robur", "quercus robur": "Quercus robur",
                    "platanus × acerifolia": "Platanus × acerifolia", "platanus acerifolia": "Platanus × acerifolia"},
     "SMALL_MON_WHITELIST": {4242},
@@ -1428,7 +1430,12 @@ HINT_CASES = [
      "species|Quercus petraea|b"),
     ("hint_tx: genere ed epiteto, con il segno di ibrido", {"natural": "tree", "taxon": "Quercus × petraea"}, None,
      "hint_tx", "species|Quercus × petraea|b"),
-    ("hint_tx: non per genere e sp", {"natural": "tree", "taxon": "Quercus sp"}, None, "hint_tx", False),
+    ("hint_tx: genere e sp -> genere", {"natural": "tree", "taxon": "Quercus sp"}, None, "hint_tx", "genus|Quercus"),
+    ("hint_tx: genere e spp. -> genere", {"natural": "tree", "taxon": "Quercus spp."}, None, "hint_tx", "genus|Quercus"),
+    ("hint_tx: genere e spec. -> genere", {"natural": "tree", "taxon": "Pinus spec."}, None, "hint_tx", "genus|Pinus"),
+    ("hint_tx: genere e sp., non con un genus diverso", {"natural": "tree", "taxon": "Quercus sp.", "genus": "Pinus"},
+     None, "hint_tx", False),
+    ("hint_tx: non per un genere sconosciuto e sp.", {"natural": "tree", "taxon": "Fakegenus sp."}, None, "hint_tx", False),
     ("hint_tx: non per un genere sconosciuto", {"natural": "tree", "taxon": "Fakegenus alba"}, None, "hint_tx", False),
     ("hint_tx: non per due parole in maiuscolo", {"natural": "tree", "taxon": "Quercus Petraea"}, None, "hint_tx", False),
     ("hint_tx: genere ed epiteto, non con un genus diverso", {"natural": "tree", "taxon": "Quercus petraea", "genus": "Pinus"},
@@ -1615,6 +1622,11 @@ HINT_CASES = [
     ("hint_sy: non con più valori", {"natural": "tree", "species": "Quercus pedunculiflora;Quercus robur"}, None,
      "hint_sy", False),
     ("hint_sy: non è fuori dalla lista", {"natural": "tree", "species": "Quercus pedunculiflora"}, None, "hint_nl", False),
+    # sinonimo di una varietà: la varietà intera, la correzione scrive species e taxon:variety
+    ("hint_sy: sinonimo di una varietà", {"natural": "tree", "species": "Abarema jupunba"}, None, "hint_sy",
+     "Jupunba trapezifolia var. micradenia"),
+    ("hint_sy: sinonimo di una varietà, non fuori dalla lista", {"natural": "tree", "species": "Abarema jupunba"}, None,
+     "hint_nl", False),
     # specie con la forma di una specie, non nella lista wiki (hint_nl)
     ("hint_nl: specie non nella lista", {"natural": "tree", "species": "Pinus halepensis"}, None, "hint_nl", True),
     ("hint_nl: anche con il segno ×", {"natural": "tree", "species": "Tilia × euchlora"}, None, "hint_nl", True),

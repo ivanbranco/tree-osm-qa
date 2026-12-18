@@ -190,6 +190,12 @@ def classify_species(value, pos):
         # «quercus robur»): sotto-voce di quella specie
         if canon_species(value):
             return "w", "s", value, info
+        # solo il genere in minuscolo, fuori dalla lista («araucaria imbricata»: la mappa non propone la correzione):
+        # sotto-voce della stessa specie con la maiuscola, se lì finirebbe come sotto-voce o riga della specie
+        if codes == ["species_lowercase"] and value[:1].islower() and known_genus(first_word(value)):
+            up = classify_species(value[:1].upper() + value[1:], pos)
+            if up[1] == "s":
+                return "w", "s", up[2], info
         fw = first_word(value)
         return ("w", "x", genus_name(fw), info) if fw and known_genus(fw) else ("w", "o", "", info)
     hints = ft.hint_props(t, None, pos)
@@ -200,7 +206,8 @@ def classify_species(value, pos):
     if hints.get("hint_hx"):
         info = {"k": ["hx"], "p": f"species={hints['hint_hx']}"}
     elif hints.get("hint_sy"):
-        info = {"k": ["sy"], "p": f"species={ft.syn_base(hints['hint_sy'])} + taxon:subspecies={hints['hint_sy']}"}
+        key = "taxon:variety" if " var. " in hints["hint_sy"] else "taxon:subspecies"
+        info = {"k": ["sy"], "p": f"species={ft.syn_base(hints['hint_sy'])} + {key}={hints['hint_sy']}"}
     elif x_sign(value):
         info = {"k": ["x"], "p": f"species={with_times(value)}"}
     if hints.get("hint_nl"):
