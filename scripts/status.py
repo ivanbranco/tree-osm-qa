@@ -22,7 +22,7 @@ quando c'è, il planet di QLever e i tag dei changeset del feed dall'API di OSM.
 - regioni modificate dopo l'ultimo aggiornamento: changeset di DendrOSM (slug in source=*) e foto aggiunte con
   MapComplete (scripts/edited_regions.py; le aggiorna ogni notte «Update tree data» con "edited");
 - calcoli locali con QLever (Più isolato, Dentro un edificio, Accesso dell'area) mai fatti, vecchi o fatti su un
-  planet di QLever più vecchio di quello di adesso;
+  planet di QLever più vecchio di quello di adesso, file di qlever/ diversi da quelli allegati alla release «data»;
 - liste di riferimento (Action «Update reference lists») aggiornate da molto;
 - plugin Every Door non allineato alle liste di riferimento.
 
@@ -415,8 +415,19 @@ def qlever_local():
                 f"{len(old)} calcolate più di {OLD_DAYS} giorni fa" if old else "") if x))
             redo = list(dict.fromkeys(never + behind + old))
             fixes.append(f"python scripts\\fetch_trees.py {opt} {'all' if len(redo) > 10 else ' '.join(redo)}")
-    group("Calcoli locali con QLever", lines, "; ".join(fixes) + " (poi commit di qlever/: «Più isolato» arriva con la "
-          "pubblicazione dopo il push, gli altri con l'aggiornamento delle regioni)" if fixes else None)
+    import data_release as d
+    state = d.qlever_state()
+    if state is None:
+        lines.append("release «data» non raggiungibile: non so se i file di qlever/ sono allegati")
+    lines += [f"qlever/{name}: {why}" for name, why in state or []]
+    if fixes:
+        fixes[-1] += " (poi allegare i file cambiati alla release «data»)"
+    if state:
+        fixes.append(f"allegare {', '.join(n for n, _ in state)} alla release «data» (pagina della release su GitHub, "
+                     "Edit: togliere i vecchi, trascinare i nuovi da qlever/)")
+    if fixes:
+        fixes[-1] += ": «Più isolato» arriva con la pubblicazione successiva, gli altri con l'aggiornamento delle regioni"
+    group("Calcoli locali con QLever", lines, "; ".join(fixes) or None)
 
 
 # ---------------------------------------------------------------- Panoramax

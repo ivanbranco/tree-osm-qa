@@ -15,7 +15,8 @@ from update_fotoshi_candidates import fetch_snapshot as fetch_fotoshi_snapshot, 
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data"     # nella release «data», non nella storia delle versioni (data_release.py)
-QLEVER_DIR = HERE.parent / "qlever"   # calcoli locali con QLever (--isolated, --buildings, --access): nella storia
+QLEVER_DIR = HERE.parent / "qlever"   # calcoli locali con QLever (--isolated, --buildings, --access): fuori dalla
+# storia delle versioni, allegati a mano alla release «data»; nelle Action li copia lì data_release.py download
 OUT_DIR = DATA / "regions"
 INDEX = DATA / "index.json"
 REGIONS = json.loads((HERE / "regions.json").read_text(encoding="utf-8"))
@@ -508,9 +509,11 @@ SINGLE_SPECIES = _WL.get("single_species_genera", {})
 NOT_TREES = {**{s: (q, "plant") for s, q in _WL.get("not_trees", {}).items()},
              **{s: (q, "shrub") for s, q in _WL.get("shrubs", {}).items()}}
 # generi senza nessuna specie che sia un albero: genere minuscolo -> (nome, natural); natural=plant per
-# not_tree_genera di whitelist.json (Agave), natural=shrub per shrub_genera (generi di soli arbusti: Rosa)
+# not_tree_genera di whitelist.json (Agave), natural=shrub per shrub_genera (generi di soli arbusti: Rosa),
+# "plant_or_shrub" per plant_or_shrub_genera (erbacee e arbusti, nessun albero: Acanthus), senza un valore da proporre
 NOT_TREE_GENERA = {**{g.casefold(): (g, "plant") for g in _WL.get("not_tree_genera", [])},
-                   **{g.casefold(): (g, "shrub") for g in _WL.get("shrub_genera", [])}}
+                   **{g.casefold(): (g, "shrub") for g in _WL.get("shrub_genera", [])},
+                   **{g.casefold(): (g, "plant_or_shrub") for g in _WL.get("plant_or_shrub_genera", [])}}
 # generi per cui leaf_type_mismatch accetta più leaf_type (whitelist.json, "leaf_types"): genere minuscolo -> valori
 LEAF_TYPE_GENERA = {k.casefold(): set(v) for k, v in _WL.get("leaf_types", {}).items()}
 # alberi monumentali piccoli davvero (id dei nodi), da non segnalare con small_monument
@@ -4910,7 +4913,8 @@ def not_a_tree(t):
     """Pianta di NOT_TREES (non un albero, es. Agave americana) indicata da species=* (genere ed epiteto, anche con
     autore o cultivar) o da species:wikidata=*, su un natural=tree: (nome della specie, natural da usare); oppure un
     genere di NOT_TREE_GENERA (nessuna specie è un albero, es. Agave) indicato da genus=* o dalla prima parola di
-    species=*: (nome del genere, natural); altrimenti None. natural è "plant" o "shrub" (un arbusto)."""
+    species=*: (nome del genere, natural); altrimenti None. natural è "plant", "shrub" (un arbusto) o "plant_or_shrub"
+    (un genere con erbacee e arbusti, es. Acanthus: plant o shrub secondo la specie, nessuna correzione)."""
     if t.get("natural") != "tree":
         return None
     b, qs = binomial(t.get("species") or ""), qids(t, "species:wikidata")
@@ -6711,8 +6715,8 @@ def region_records(feats):
 # «Più isolato» (isolated): gli alberi più lontani dal più vicino tra gli altri alberi (natural=tree), i boschi
 # (natural=wood, landuse=forest) e i filari (natural=tree_row) di tutto il mondo, non solo della regione. Non si
 # calcola dal file della regione ma con QLever (OSM di tutto il pianeta, aggiornato con i suoi tempi), in locale con
-# «--isolated» (vedi QLEVER_OFF), che lo scrive in ISOLATED_FILE (nella storia delle versioni: si pubblica con il
-# commit) e nel data/records.json del PC; data_release.py lo copia in data/records.json a ogni download, l'aggiornamento
+# «--isolated» (vedi QLEVER_OFF), che lo scrive in ISOLATED_FILE (da allegare a mano alla release «data», vedi
+# QLEVER_DIR) e nel data/records.json del PC; data_release.py lo copia in data/records.json a ogni download, l'aggiornamento
 # della regione lo tiene (save_records). Il sito non lo ricalcola: lo prende sempre da data/records.json. Due passaggi:
 # 1) candidati: i 500 alberi della regione (la sua relazione OSM) più lontani dall'albero più vicino;
 # 2) a gruppi di ISO_BATCH candidati, i boschi e i filari entro la distanza dall'albero più vicino del primo del
@@ -6990,8 +6994,8 @@ def save_records(slug, feats, isolated=None):
 
 def isolated_main(names):
     """«python scripts/fetch_trees.py --isolated <regioni>»: solo «Più isolato», dai file delle regioni già scaricati
-    (data/regions), scritto in ISOLATED_FILE (da committare: arriva sul sito con la pubblicazione dopo il push) e in
-    RECORDS_FILE del PC (per le anteprime) senza toccare gli altri primati. Serve perché QLever rifiuta le richieste
+    (data/regions), scritto in ISOLATED_FILE (da allegare alla release «data»: arriva sul sito con la pubblicazione
+    successiva) e in RECORDS_FILE del PC (per le anteprime) senza toccare gli altri primati. Serve perché QLever rifiuta le richieste
     delle Action (vedi QLEVER_OFF). Regioni come per main: nomi, gruppi, "all"; "oldest" = la regione con «Più
     isolato» calcolato meno di recente (prima quelle che non l'hanno); "behind" = quelle calcolate su un planet di
     QLever più vecchio di quello di adesso."""
@@ -7236,7 +7240,7 @@ def save_feed(slug, els, feats):
 # spostato di più di IN_BUILDING_MOVED dal calcolo non si segnala più finché non si ricalcola.
 # Soglia: nel test su Vienna (28/11/2026) 287 alberi dentro un edificio, 76 a meno di 1 m dal muro (nodi appoggiati
 # al muro), 211 oltre.
-BUILDINGS_FILE = QLEVER_DIR / "buildings.json"   # nella storia delle versioni: le Action lo leggono dal repository
+BUILDINGS_FILE = QLEVER_DIR / "buildings.json"   # le Action lo leggono dalla release «data» (vedi QLEVER_DIR)
 # La query (ql_area_query, la stessa struttura per «Accesso dell'area») parte dagli edifici che toccano la relazione
 # della regione e solo dopo cerca gli alberi dentro di loro, come l'esempio «Trees inside buildings in Vienna» di
 # QLever. L'ordine inverso (prima gli alberi della regione, poi gli edifici che li toccano) filtrava gli edifici solo
@@ -7390,7 +7394,7 @@ def buildings_main(names):
 # ar_v in to_feature), uno con access=* in contrasto con l'area è segnalato (access_conflict). Senza le posizioni: un
 # albero spostato fuori dall'area la tiene fino al calcolo successivo.
 # Prova su Vienna (01/12/2026): 4911 alberi in 642 aree, una volta tolti parcheggi e strade circa 4500.
-AREA_ACCESS_FILE = QLEVER_DIR / "access_areas.json"   # nella storia delle versioni, come BUILDINGS_FILE
+AREA_ACCESS_FILE = QLEVER_DIR / "access_areas.json"   # dalla release «data», come BUILDINGS_FILE
 AREA_ACCESS_SKIP_AMENITY = ("parking", "parking_space", "bicycle_parking", "motorcycle_parking")
 AREA_ACCESS = {}          # id del nodo -> (area, chiave, valore), per la regione che si sta aggiornando (update_region)
 
@@ -7768,6 +7772,11 @@ def main(argv):
                                else edited(by_slug) if x == "edited"
                                else downloaded(regions_index, groups[x]) if x in groups
                                else [by_slug[x]])}.values())
+    # nelle Action i calcoli QLever arrivano dalla release (data_release.py download): senza, le regioni aggiornate
+    # perderebbero «Dentro un edificio» e «Accesso dell'area»
+    missing = [f.name for f in (BUILDINGS_FILE, AREA_ACCESS_FILE) if not f.exists()]
+    if todo and missing and os.environ.get("GITHUB_ACTIONS"):
+        sys.exit(f"Mancano i calcoli QLever {', '.join(missing)}: vanno allegati alla release «data»")
     ok = True
     # query fisse di Wikidata in parallelo al download della prima regione (MASAF solo se c'è una regione italiana;
     # negli altri casi update_wikidata_cache la fa se trova ref:masaf)

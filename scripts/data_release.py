@@ -37,8 +37,13 @@ download e upload ricordano in data/.release.json quale archivio c'è in data/ p
 ogni file: upload ricarica solo le parti con file cambiati, aggiunti o tolti; download controlla anche le impronte,
 così un file cambiato sul PC (per esempio per un'anteprima) torna com'è nella release.
 
-Dopo ogni download, «Più isolato» calcolato sul PC (qlever/isolated.json, nella storia delle versioni: QLever rifiuta
-le Action) si copia in data/records.json: il sito lo mostra dalla prima pubblicazione dopo il push.
+Calcoli QLever (qlever/isolated.json, buildings.json, access_areas.json): QLever rifiuta le Action, quindi si fanno sul
+PC (fetch_trees.py --isolated, --buildings, --access). Dal 18/12/2026 non sono più nella storia delle versioni: si
+allegano a mano alla release «data» (pagina della release su GitHub, Edit, si tolgono i vecchi e si trascinano i nuovi,
+con lo stesso nome: GitHub rifiuta un file con il nome di uno già allegato). download li copia in qlever/: nelle
+Action sempre, sul PC solo quelli che mancano (quelli del PC sono i calcoli più recenti). Poi «Più isolato» si copia
+in data/records.json: il sito lo mostra dalla prima pubblicazione dopo il caricamento; gli altri due arrivano con
+l'aggiornamento delle regioni.
 """
 import datetime
 import hashlib
@@ -58,7 +63,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 MARK = DATA / ".release.json"               # cosa c'è in data/ (file nascosto: non va né nella release né nel sito)
-ISOLATED = ROOT / "qlever" / "isolated.json"
+QLEVER = ROOT / "qlever"                    # calcoli QLever fatti sul PC, allegati a mano alla release
+QLEVER_FILES = ("isolated.json", "buildings.json", "access_areas.json")
+ISOLATED = QLEVER / "isolated.json"
 RECORDS = DATA / "records.json"
 REPO = os.environ.get("GITHUB_REPOSITORY") or "ivanbranco/tree-osm-qa"
 TAG = "data"
@@ -323,7 +330,68 @@ def put(rel, part, mark, files=None):
     print(f"{part}: caricato {name} ({mb(size)}, {len(mark['parts'][part]['files'])} file)")
 
 
-# ---------------------------------------------------------------- «Più isolato» calcolato sul PC
+# ---------------------------------------------------------------- calcoli QLever fatti sul PC
+def qlever_asset(all_assets, name):
+    """L'allegato della release con il file QLever name (None se non c'è). Se ce n'è più d'uno (uno allegato con un
+    nome che comincia allo stesso modo, per esempio «isolated.1.json»), quello caricato più di recente."""
+    stem = name[:-len(".json")]
+    mine = [a for a in all_assets if a.get("state", "uploaded") == "uploaded" and a["name"].endswith(".json")
+            and (a["name"] == name or a["name"].startswith(stem + "."))]
+    return max(mine, key=lambda a: a.get("created_at") or "") if mine else None
+
+
+def fetch_qlever(all_assets):
+    """Copia in qlever/ i calcoli QLever allegati alla release: nelle Action sempre (sostituiscono quelli del
+    repository, se ci sono ancora), sul PC solo quelli che mancano."""
+    for name in QLEVER_FILES:
+        dest = QLEVER / name
+        if not IN_ACTION and dest.exists():
+            continue
+        a = qlever_asset(all_assets, name)
+        if a is None:
+            if IN_ACTION:
+                print(f"::warning::{name} non è allegato alla release «{TAG}»"
+                      + ("" if dest.exists() else ": i suoi dati mancano finché non si allega"))
+            continue
+        QLEVER.mkdir(exist_ok=True)
+        tmp = dest.with_name(name + ".tmp")
+        fetch(a, tmp)
+        try:
+            json.loads(tmp.read_text(encoding="utf-8"))
+        except ValueError:
+            tmp.unlink()
+            print(f"::warning::{a['name']} nella release non è un JSON valido: non lo uso" if IN_ACTION
+                  else f"{a['name']} nella release non è un JSON valido: non lo uso")
+            continue
+        os.replace(tmp, dest)
+        print(f"Calcoli QLever: {a['name']} della release in qlever/{name}")
+
+
+def qlever_state():
+    """Per status.py: [(file, motivo)] dei calcoli QLever del PC diversi da quelli allegati alla release (da
+    caricare a mano); None se la release non si legge. Confronto con l'impronta sha256 dell'allegato, se GitHub la
+    dà, altrimenti con la dimensione."""
+    try:
+        rel = release()
+        all_assets = assets(rel) if rel else []
+    except (RuntimeError, OSError):
+        return None
+    out = []
+    for name in QLEVER_FILES:
+        p = QLEVER / name
+        if not p.exists():
+            continue
+        a = qlever_asset(all_assets, name)
+        if a is None:
+            out.append((name, "non è allegato alla release"))
+        elif (a.get("digest") or "").startswith("sha256:"):
+            if a["digest"][7:] != digest(p):
+                out.append((name, f"diverso da quello allegato il {a.get('created_at', '?')[:10]}"))
+        elif a["size"] != p.stat().st_size:
+            out.append((name, f"diverso da quello allegato il {a.get('created_at', '?')[:10]}"))
+    return out
+
+
 def merge_isolated():
     """Copia qlever/isolated.json in data/records.json (stesso formato di write_records di fetch_trees.py: una
     regione per riga). True se records.json è cambiato."""
@@ -406,6 +474,7 @@ def download(parts, ask=False):
         else:
             sys.exit(f"{part}: archivio non scaricato")
         save_mark(mark)
+    fetch_qlever(assets(rel))   # riletti: un archivio può essere cambiato nel frattempo, gli allegati QLever no
     if merge_isolated():
         print("Più isolato: copiato da qlever/isolated.json in data/records.json")
     # records.json con «Più isolato» copiato è il punto di partenza: upload non lo ricarica solo per questo

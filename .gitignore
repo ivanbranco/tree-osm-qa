@@ -17,3 +17,5 @@ seedthree/vendor/
 # Dati del sito: sono nella release «data», non nella storia delle versioni (scripts/data_release.py, docs/dati.md).
 # Sul PC si scaricano con: python.exe -I scripts\data_release.py download
 /data/
+# Calcoli QLever fatti sul PC (fetch_trees.py --isolated, --buildings, --access): si allegano a mano alla release «data»
+/qlever/

@@ -554,6 +554,7 @@ window.DENDROSM_I18N = {
         : `${kv} signifie « souche » : une souche se cartographie avec natural=tree_stump à la place de natural=tree`,
       species_truncated: sp => `species=${sp} s'interrompt après 30 caractères`,
       stump_crown: v => `diameter_crown=${v} sur une souche`,
+      // TODO check "issue/not_a_tree": the English text changed and is now: (sp, nat) => nat === "shrub" ? `${sp} is a shrub, not a tree: use natural=shrub instead of natural=tree` : nat === "plant_or_shrub" ? `${sp} is not a tree: use natural=plant or natural=shrub (depending on the species) instead of natural=tree` : `${sp} is not a tree: use natural=plant instead of natural=tree`
       not_a_tree: (sp, nat) => nat === "shrub" ? `${sp} est un arbuste, pas un arbre : utiliser natural=shrub à la place de natural=tree`
         : `${sp} n'est pas un arbre : utiliser natural=plant à la place de natural=tree`,
       // TODO check "issue/species_lang_genus": the English text changed and is now: (k, v, g, add) => `${k}=${v} is the name of ${add ? "a genus" : `the genus ${g}`}: use ${k.replace("species:", "genus:")}=${genName(v)}` + (add ? ` and genus=${g}` : "")

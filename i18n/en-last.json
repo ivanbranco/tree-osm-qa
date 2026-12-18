@@ -1069,7 +1069,7 @@
  "issue/stump_taxon": "(kv, stump) => stump ? `${kv} means \"stump\", it does not indicate a species or a genus`\n        : `${kv} means \"stump\": a stump is mapped with natural=tree_stump instead of natural=tree`",
  "issue/species_truncated": "sp => `species=${sp} stops after 30 characters`",
  "issue/stump_crown": "v => `diameter_crown=${v} on a stump`",
- "issue/not_a_tree": "(sp, nat) => nat === \"shrub\" ? `${sp} is a shrub, not a tree: use natural=shrub instead of natural=tree`\n        : `${sp} is not a tree: use natural=plant instead of natural=tree`",
+ "issue/not_a_tree": "(sp, nat) => nat === \"shrub\" ? `${sp} is a shrub, not a tree: use natural=shrub instead of natural=tree`\n        : nat === \"plant_or_shrub\" ? `${sp} is not a tree: use natural=plant or natural=shrub (depending on the species) instead of natural=tree`\n        : `${sp} is not a tree: use natural=plant instead of natural=tree`",
  "issue/species_lang_genus": "(k, v, g, add) => `${k}=${v} is the name of ${add ? \"a genus\" : `the genus ${g}`}: use ${k.replace(\"species:\", \"genus:\")}=${genName(v)}` + (add ? ` and genus=${g}` : \"\")",
  "issue/species_lang_gx": "(k, v, g, g2) => `${k}=${v} is the name of the genus ${g}, but genus=${g2} is present`",
  "issue/species_lang_gdup": "(k, v, g, gk, add) => `${k}=${v} is the name of ${add ? \"a genus\" : `the genus ${g}`}, already in ${gk}: remove ${k}` + (add ? ` and add genus=${g}` : \"\")",
