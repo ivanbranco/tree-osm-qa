@@ -142,6 +142,15 @@ The page `species/all.html`, linked at the bottom of the list of the species pag
 * The common names (Italian or English, as the page) are those of `data/species-names/`, from the `species:wikidata` of the list or, for the other species, the most common QID of their trees
 * On screens wider than 640 px an index on the left stays in view while scrolling: the letters A–Z, then "Other values" and every genus (in grey those that are not in the wiki lists); a click jumps to it, and the genus in view is highlighted
 
+## Worldwide OpenStreetMap numbers
+
+`data/osm_world.json` holds the worldwide numbers of the trees on OpenStreetMap, for the Dashboard (a page in preparation, [issue #129](https://github.com/ivanbranco/tree-osm-qa/issues/129)). It is written by `scripts/fetch_osm_world.py`, run by the "Update OSM numbers" Action (`.github/workflows/update-osm-numbers.yml`) on the 1st of every month and by hand; a second run in the same month replaces the values of that month.
+
+* `series` – curves from the [Taginfo](https://taginfo.openstreetmap.org/) chronologies (daily changes since 2007, nodes only), one point every `step` days counting back from `end` (the last day of the Taginfo data): `trees` (`natural=tree`), `monument` (`denotation=natural_monument`) and the keys `species`, `genus`, `species:wikidata`, `circumference`, `leaf_type`, `leaf_cycle`, `diameter_crown`. For the keys they count all the nodes with the key, not only the trees, so they are an estimate, slightly higher than the number of trees (up to +1.6% for `species:wikidata` in December 2026). There is no curve for `height` and `start_date`, where about half of the nodes with the key are not trees
+* `snapshots` – one per month: `trees` (nodes with `natural=tree`), `monument_trees` (trees with `denotation=natural_monument`), `monument_nodes` (all the nodes with it) and, under `keys`, the trees with each key (Taginfo combinations, exact) and `species|genus`, the trees with `species` or `genus`, a union that Taginfo does not count, from [overpass.ch](https://overpass.ch/) (`OVERPASS_CH_KEY` secret; empty if overpass.ch does not answer). The past cannot be computed again: the file is in the weekly backup ("Back up data")
+
+If Taginfo does not answer, the file stays as it was.
+
 ## World map of monumental trees
 
 [`monumental-trees/`](https://ivanbranco.github.io/tree-osm-qa/monumental-trees/) is a map to share without the QA part, with all the monumental trees (`denotation=natural_monument`, or `monument=tree`, which counts the same) in the world and not only those in the tool's regions.
@@ -248,6 +257,7 @@ Median error of the estimate (same measure as for the general bands), with the s
 * **Regions** with old data
 * **Reference lists** (wiki species and genus lists, Taginfo values) last updated by "Update reference lists" more than 30 days ago, or with no recorded date
 * **Every Door plugin** no longer matching the reference lists or the common names
+* **Worldwide OpenStreetMap numbers** (`data/osm_world.json`) missing or older than 40 days, or a last month without "species or genus"
 
 ## Structure
 
@@ -278,6 +288,7 @@ Median error of the estimate (same measure as for the general bands), with the s
 * `.github/workflows/update-species-list.yml` – "Update reference lists" Action: species, genera and `denotation` values (manual only); on the 1st of every month it also runs by itself, only for the [check of the SeedThree species](seedthree.md#checks-in-the-actions), which a manual run does only with the "Also check the SeedThree species" box ticked
 * `.github/workflows/update-world.yml` – "Update monumental map" Action (manual only)
 * `scripts/build_species_all.py` and `.github/workflows/update-species-all.yml` – "Update raw species list" Action: the [raw list of species](#raw-list-of-species) (`data/species_all.json`), after "Update reference lists" and by hand
+* `scripts/fetch_osm_world.py` and `.github/workflows/update-osm-numbers.yml` – "Update OSM numbers" Action: the [worldwide OpenStreetMap numbers](#worldwide-openstreetmap-numbers) (`data/osm_world.json`), on the 1st of every month and by hand
 * `seedthree/bake.mjs` – makes the images of the [detailed drawings](seedthree.md) (`seedthree/img/`) from the SeedThree models of the species in `seedthree/species.json`, for the trees of `data/regions` and `data/world`; run locally (`npm run bake`), not by an Action. `scripts/seedthree_report.py` writes the lines on the detailed drawings in the summaries of "Update tree data" (`variants`) and "Update reference lists" (`species`), without changing any file
 * `everydoor/build_plugin.py` – builds the [Every Door plugin](everydoor.md) `everydoor/dendrosm.edp` from the reference lists; `everydoor/fetch_names.py` downloads the common names of the species from Wikidata into `everydoor/names.json`; `everydoor/version.json` holds the plugin version, raised by the build when the content changes
 * `index.html` – the site

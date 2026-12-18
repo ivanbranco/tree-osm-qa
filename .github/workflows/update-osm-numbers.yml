@@ -1,0 +1,55 @@
+name: Update OSM numbers
+
+# numeri mondiali di OpenStreetMap per la Dashboard (data/osm_world.json, scripts/fetch_osm_world.py): curve di
+# Taginfo, valori esatti del mese (combinazioni di Taginfo) e alberi con species o genus (overpass.ch). Il 1° di ogni
+# mese, o a mano (rilanciata nello stesso mese sostituisce i valori del mese)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 6 1 * *"
+
+permissions:
+  contents: write   # per caricare i dati nella release «data»
+
+# nella coda delle Action che cambiano i dati (vedi update.yml); anche perché overpass.ch va usato con una richiesta
+# alla volta, come in «Update tree data»
+concurrency:
+  group: data
+  queue: max
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.upload.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Get the current data from the release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py download --parts other
+      - name: Count the trees on Taginfo and overpass.ch
+        env:
+          OVERPASS_CH_KEY: ${{ secrets.OVERPASS_CH_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/fetch_osm_world.py
+      - name: Save the data in the release
+        id: upload
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py upload
+
+  publish:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml

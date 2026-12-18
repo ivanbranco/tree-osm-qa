@@ -6747,9 +6747,25 @@ map.on("load", async () => {
     const fd = fmtDay;
     const color = trees ? "#1b6b2c" : INAT_SP ? "#74ac00" : "#b00020";   // iNat: il verde di iNaturalist
     // regioni entrate dopo la prima data (solo nelle somme): un segno verticale nel giorno della loro prima riga
+    const firstDay = s => (src[s] || [])[0]?.[0];
     const joins = new Map();
     if (slugs.length > 1 && !world)
-      slugs.forEach(s => { const d = (src[s] || [])[0]?.[0]; if (d && d > d0) joins.set(d, [...(joins.get(d) || []), regionName(s)]); });
+      slugs.forEach(s => { const d = firstDay(s); if (d && d > d0) joins.set(d, [...(joins.get(d) || []), s]); });
+    // nomi nel tooltip: se quel giorno entrano tutte le regioni di una nazione (tutte quelle di regions.json, anche
+    // senza dati) si scrive solo la nazione («entra Germania»). Prima le nazioni intere e le regioni che non fanno
+    // parte di una nazione, in ordine alfabetico; poi le regioni delle nazioni entrate solo in parte, nazione per nazione
+    const joinNames = (d, ss) => {
+      const byName = (a, b) => a.localeCompare(b, LOC), top = [], parts = new Map();
+      for (const s of ss) {
+        const g = groupOf(s);
+        if (!g) { top.push(regionName(s)); continue; }
+        const all = meta.filter(m => m.group === g);
+        if (all.length > 1 && all.every(m => firstDay(m.slug) === d)) { if (!parts.has(g)) top.push(groupName(g)); parts.set(g, null); }
+        else if (parts.get(g) !== null) parts.set(g, [...(parts.get(g) || []), regionName(s)]);
+      }
+      const rest = [...parts].filter(([, ns]) => ns).map(([g, ns]) => [groupName(g), ns.sort(byName)]).sort((a, b) => byName(a[0], b[0]));
+      return [...top.sort(byName), ...rest.flatMap(([, ns]) => ns)];
+    };
     const ns = "http://www.w3.org/2000/svg", el = (n, a, txt) => {
       const x = document.createElementNS(ns, n);
       for (const k in a) x.setAttribute(k, a[k]);
@@ -6764,11 +6780,11 @@ map.on("load", async () => {
     svg.append(el("text", { x: L0, y: H - 4, "font-size": 9, fill: "#777" }, fd(d0)),
       el("text", { x: W - R0, y: H - 4, "text-anchor": "end", "font-size": 9, fill: "#777" }, fd(dates[dates.length - 1])));
     const day = d => new Date(d + "T00:00:00").toLocaleDateString(LOC);
-    for (const [d, names] of [...joins].sort()) {   // sotto la linea; una linea larga e trasparente porta il tooltip
+    for (const [d, ss] of [...joins].sort()) {   // sotto la linea; una linea larga e trasparente porta il tooltip
       const g = el("g", {});
       g.append(el("line", { x1: X(d), x2: X(d), y1: T0, y2: H - B0, stroke: "#999", "stroke-width": 1, "stroke-dasharray": "2 2" }),
         el("line", { x1: X(d), x2: X(d), y1: T0, y2: H - B0, stroke: "transparent", "stroke-width": 6 }),
-        el("title", {}, L.chartJoin(day(d), names)));
+        el("title", {}, L.chartJoin(day(d), joinNames(d, ss))));
       svg.append(g);
     }
     svg.append(el("polyline", { points: vis.map(x => `${X(x.d)},${Y(val(x))}`).join(" "), fill: "none",

@@ -65,7 +65,7 @@ The "Trends" tab: two charts over time, for the loaded region, for the open coun
 * **Error trend**: the share of trees with at least one error. When a check is added the share goes up even if the data has not changed
 * **Tree trend**: the number of trees (stumps included), useful for example to spot imports. For a country or for all regions, the chart starts from the first date whose number of trees is at least 5% of the highest one: the earlier dates, with few regions, would be drawn at zero
 
-The values come from `data/history.json`; for a country or for all regions, at each date the last known value of each region is summed. The vertical axis narrows around the values (for example from 0.1% to 0.3% if the share is 0.2%). For a country or for all regions, a dashed vertical line marks the dates on which regions were added (their names are in the tooltip of the line): from that date their trees are added to the sum. The box appears only with at least two dates
+The values come from `data/history.json`; for a country or for all regions, at each date the last known value of each region is summed. The vertical axis narrows around the values (for example from 0.1% to 0.3% if the share is 0.2%). For a country or for all regions, a dashed vertical line marks the dates on which regions were added (their names are in the tooltip of the line; when all the regions of a country were added on the same day, the tooltip names just the country): from that date their trees are added to the sum. The box appears only with at least two dates
 
 ### Trends in the iNaturalist observations map
 
