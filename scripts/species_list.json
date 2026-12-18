@@ -1,5 +1,5 @@
 {
-"count": 1004,
+"count": 1029,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -443,6 +443,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q158742"
 },
+"Aesculus assamica": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q310750"
+},
 "Aesculus californica": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -493,10 +498,20 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q1132580"
 },
+"Aesculus × arnoldiana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q21369549"
+},
 "Aesculus × carnea": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q163779"
+},
+"Aesculus × hybrida": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q15546565"
 },
 "Aesculus × mutabilis": {
 "leaf_cycle": "deciduous",
@@ -2978,10 +2993,40 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q1331298"
 },
+"Paulownia catalpifolia": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q11120070"
+},
+"Paulownia elongata": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q7155341"
+},
+"Paulownia fargesii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q11055390"
+},
+"Paulownia fortunei": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q10771199"
+},
+"Paulownia kawakamii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q615001"
+},
 "Paulownia tomentosa": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q157393"
+},
+"Paulownia × taiwaniana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q133503987"
 },
 "Persea americana": {
 "leaf_cycle": "evergreen",
@@ -3388,6 +3433,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q149319"
 },
+"Populus fremontii": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q3838136"
+},
 "Populus lasiocarpa": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3397,6 +3447,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q1869852"
+},
+"Populus mexicana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q10296280"
 },
 "Populus nigra": {
 "leaf_cycle": "deciduous",
@@ -3428,6 +3483,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q10351624"
 },
+"Populus yunnanensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1031773"
+},
 "Populus × berolinensis": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -3442,6 +3502,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q149553"
+},
+"Populus × ontariensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q124000615"
 },
 "Prunus amygdalus": {
 "leaf_cycle": "deciduous",
@@ -4768,10 +4833,20 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q163981"
 },
+"Tilia amurensis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2978582"
+},
 "Tilia chinensis": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q4392776"
+},
+"Tilia chingiana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q7802146"
 },
 "Tilia cordata": {
 "leaf_cycle": "deciduous",
@@ -4788,10 +4863,25 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q142912"
 },
+"Tilia japonica": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q161442"
+},
+"Tilia kiusiana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q17579311"
+},
 "Tilia mandshurica": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q857321"
+},
+"Tilia maximowicziana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q4262401"
 },
 "Tilia miqueliana": {
 "leaf_cycle": "deciduous",
@@ -4803,6 +4893,16 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q1944479"
 },
+"Tilia oliveri": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q2020692"
+},
+"Tilia paucicostata": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q11036852"
+},
 "Tilia platyphyllos": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -4812,6 +4912,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q161382"
+},
+"Tilia tuan": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1506949"
 },
 "Tilia × euchlora": {
 "leaf_cycle": "deciduous",
@@ -4827,6 +4932,21 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q136820544"
+},
+"Tilia × flavescens": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q21370861"
+},
+"Tilia × orbicularis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q3528421"
+},
+"Tilia × viridis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q142786356"
 },
 "Tipuana tipu": {
 "leaf_cycle": "deciduous",
@@ -4932,6 +5052,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q1079824"
+},
+"Ulmus rubra": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q1534893"
 },
 "Ulmus × hollandica": {
 "leaf_cycle": "deciduous",
