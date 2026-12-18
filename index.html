@@ -131,11 +131,12 @@
      passare dal grafico degli errori a quello degli alberi: fuori dal <summary> (un pulsante lì dentro non si usa bene
      con la tastiera), in alto a destra sulla riga del titolo; con la scheda chiusa il browser li nasconde da solo */
   #rank-box,#chart-box{position:relative}
-  #rank-mode,#chart-mode{position:absolute;top:9px;right:12px}
+  #rank-mode,#chart-mode,#chart-dash{position:absolute;top:9px;right:12px}
+  #chart-dash{right:38px}   /* icona della Dashboard, a sinistra di quella errori/alberi */
   #rank-box[open]>summary{padding-right:52px}   /* solo da aperta: da chiusa il titolo resta centrato */
-  #chart-box[open]>summary{padding-right:28px}
-  #chart-mode{display:flex;padding:1px 3px;border:1px solid #ccc;border-radius:3px;background:#fff;color:#555;cursor:pointer}
-  #chart-mode:hover{color:#1a5fb4;border-color:#1a5fb4}
+  #chart-box[open]>summary{padding-right:54px}
+  #chart-mode,#chart-dash{display:flex;padding:1px 3px;border:1px solid #ccc;border-radius:3px;background:#fff;color:#555;cursor:pointer}
+  #chart-mode:hover,#chart-dash:hover{color:#1a5fb4;border-color:#1a5fb4}
   /* Completezza (tool QA, issue #116): lucchetto che esclude dai conteggi gli alberi ad accesso privato; acceso è verde */
   #comp-box{position:relative}
   #comp-priv{position:absolute;top:9px;right:12px;display:flex;padding:1px 3px;border:1px solid #ccc;border-radius:3px;background:#fff;color:#555;cursor:pointer}
@@ -755,6 +756,9 @@
   <details id="chart-box" class="box" hidden>
     <!-- titolo dallo script: «Andamenti» da chiusa, «Andamento errori» o «Andamento alberi» da aperta (renderChart) -->
     <summary><span id="chart-name" data-i18n="trends">Andamenti</span></summary>
+    <!-- il grafico mostra solo l'ultimo mese: l'icona (grafico con la freccia di uscita, scelta di Ivan) apre la Dashboard (dashboard/), con tutta la storia; l'indirizzo
+         lo scrive renderChart (la zona aperta, o il tab iNaturalist nella mappa iNat) -->
+    <a id="chart-dash" href="dashboard/" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.5 2.25H3.25a1.5 1.5 0 0 0-1.5 1.5v9a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M4.5 11.5l2.3-2.6 1.8 1.4 2.6-3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 1.75h3.75V5.5M14.25 1.75L10.6 5.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <button id="chart-mode" type="button"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="chart-title"></div>
     <div id="chart"></div>
@@ -1152,6 +1156,8 @@ const I18N = {
     chartTreesTip: (d, c) => `${d}: ${c} alberi`,
     chartToTrees: "Mostra il numero di alberi", chartToErrors: "Mostra gli errori",
     chartJoin: (d, names) => `${d}: ${names.length > 1 ? "entrano" : "entra"} ${names.join(", ")}`,
+    chartMonth: "Ultimo mese; tutta la storia è nella", chartDash: "Dashboard",
+    chartDashTitle: "Apri la Dashboard: tutta la storia e altri grafici",
     // Andamento della mappa iNat (?inat=): osservazioni collegate a OSM con il campo «OpenStreetMap (OSM)»
     inatChart: "Osservazioni collegate", inatChartTrees: "Alberi collegati", inatChartObjs: "Oggetti OSM collegati",
     inatChartWorld: "Nel mondo",
@@ -2183,6 +2189,8 @@ const I18N = {
     chartTreesTip: (d, c) => `${d}: ${c} trees`,
     chartToTrees: "Show the number of trees", chartToErrors: "Show the errors",
     chartJoin: (d, names) => `${d}: ${names.join(", ")} ${names.length > 1 ? "join" : "joins"}`,
+    chartMonth: "Last month; the whole history is in the", chartDash: "Dashboard",
+    chartDashTitle: "Open the Dashboard: the whole history and more charts",
     inatChart: "Linked observations", inatChartTrees: "Linked trees", inatChartObjs: "Linked OSM objects",
     inatChartWorld: "Worldwide",
     inatChartNote: "iNaturalist observations (all species) linked to trees with the «OpenStreetMap (OSM)» field, at each update.",
@@ -6701,9 +6709,21 @@ map.on("load", async () => {
       few = pts.length < 2 && !!(current || openGroup);
       world = true; title = L.inatChartWorld; pts = sum([IH.world || []].filter(r => r.length));
     }
-    const dates = pts.map(x => x.d);
     chartBox.hidden = pts.length < 2;
     if (chartBox.hidden) return;
+    // solo l'ultimo mese (scelta di Ivan, 18/12/2026): le date degli ultimi 30 giorni prima dell'ultima; tutta la storia
+    // è nella Dashboard. Se nel mese c'è una data sola restano le ultime due
+    {
+      const cut = new Date(Date.parse(pts[pts.length - 1].d + "T00:00:00Z") - 30 * 864e5).toISOString().slice(0, 10);
+      const k = pts.findIndex(x => x.d >= cut);
+      pts = pts.slice(Math.min(k, pts.length - 2));
+    }
+    const dates = pts.map(x => x.d);
+    // icona della Dashboard: la zona aperta (g:<nazione> o r:<regione>, come l'indirizzo della Dashboard) o iNaturalist
+    const dash = document.getElementById("chart-dash");
+    dash.href = "dashboard/" + (INAT_SP ? "#tab=inat" : current ? `#tab=reg&zone=r:${encodeURIComponent(current)}`
+      : openGroup ? `#tab=reg&zone=g:${encodeURIComponent(openGroup)}` : "#tab=reg");
+    dash.title = L.chartDashTitle; dash.setAttribute("aria-label", L.chartDashTitle);
     const trees = chartMode === "t";
     chartName.textContent = !chartBox.open ? L.trends : INAT_SP ? (!trees ? L.inatChart : world ? L.inatChartObjs : L.inatChartTrees)
       : trees ? L.chartTrees : L.chart;
@@ -6721,6 +6741,7 @@ map.on("load", async () => {
         note.append(" " + L.inatChartSeed, a, ".");
       }
     }
+    note.append(" " + L.chartMonth + " ", Object.assign(document.createElement("a"), { href: dash.href, target: "_blank", rel: "noopener", textContent: L.chartDash }), ".");
     document.getElementById("chart-title").textContent = title;
     // valore disegnato: quota di alberi con errori (%) o numero di alberi; iNat: osservazioni o alberi collegati
     const val = x => INAT_SP ? (trees ? x.e : x.c) : trees ? x.c : x.p;

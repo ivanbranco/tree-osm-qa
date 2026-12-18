@@ -60,7 +60,7 @@ The "Error ranking" tab: countries in order of share of trees with at least one 
 
 ## Trends
 
-The "Trends" tab: two charts over time, for the loaded region, for the open country or for all regions (the subtitle says which). The title of the closed tab is "Trends"; when it is opened it becomes "Error trend", and the ⇄ icon next to the title, visible only when the tab is open, switches to "Tree trend" and back. Reopening the tab always starts from "Error trend".
+The "Trends" tab: two charts over time, for the loaded region, for the open country or for all regions (the subtitle says which). The title of the closed tab is "Trends"; when it is opened it becomes "Error trend", and the ⇄ icon next to the title, visible only when the tab is open, switches to "Tree trend" and back. Reopening the tab always starts from "Error trend". The charts show only the last month (the dates of the 30 days before the last one; at least the last two dates); the whole history, with more charts, is in the [Dashboard](dashboard.md), opened in a new tab by the icon left of ⇄ (a chart with an arrow pointing out) (or by the link in the note) with the same area already chosen.
 
 * **Error trend**: the share of trees with at least one error. When a check is added the share goes up even if the data has not changed
 * **Tree trend**: the number of trees (stumps included), useful for example to spot imports. For a country or for all regions, the chart starts from the first date whose number of trees is at least 5% of the highest one: the earlier dates, with few regions, would be drawn at zero
@@ -74,7 +74,7 @@ In the [iNaturalist observations map](mappa.md#inaturalist-observations-to-link)
 * **Linked observations**: the number of observations (all species, also lichens, insects or birds seen on the tree)
 * **Linked trees** (with the ⇄ icon): the trees with at least one linked observation
 
-With a region or a country open, the chart covers its trees (the sum is made as above). With no region open, or for an area with fewer than two dates so far, it shows the worldwide total ("Worldwide"): all observations with the field and the OSM objects they link to ("Linked OSM objects"), also outside the regions and objects that are not trees. The worldwide dates up to 17/12/2026 come from the [log of sylvain-m](https://sylvain-m.github.io/divers/osm/inaturalist/inat_2_osm_history.html), which counts the same observations; the regions have dates only from the first update after 18/12/2026, so the sums for a country are complete only once all its regions have been updated. The values come from `data/inat_history.json`
+With a region or a country open, the chart covers its trees (the sum is made as above). With no region open, or for an area with fewer than two dates so far, it shows the worldwide total ("Worldwide"): all observations with the field and the OSM objects they link to ("Linked OSM objects"), also outside the regions and objects that are not trees. The worldwide dates up to 17/12/2026 come from the [log of sylvain-m](https://sylvain-m.github.io/divers/osm/inaturalist/inat_2_osm_history.html), which counts the same observations; the regions have dates only from the first update after 18/12/2026, so the sums for a country are complete only once all its regions have been updated. The values come from `data/inat_history.json`. Here too the chart shows only the last month, and the same icon opens the iNaturalist part of the [Dashboard](dashboard.md), with the whole worldwide history
 
 ## Feed
 

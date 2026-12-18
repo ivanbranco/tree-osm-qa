@@ -1,0 +1,38 @@
+# Dashboard
+
+[`dashboard/`](https://ivanbranco.github.io/tree-osm-qa/dashboard/) is a page of charts over time ([issue #129](https://github.com/ivanbranco/tree-osm-qa/issues/129)), in three parts shown one at a time: OpenStreetMap, Regions and iNaturalist. It is opened from the icon of the Trends tab (a chart with an arrow pointing out), which shows only the last month ([Trends](pannello.md#trends)). It is in Italian and English, with the same language choice as the map and the species pages (`#lang=` in the address, then the saved language, then the browser's).
+
+Every chart has two icons:
+
+* the **clock** changes the period: All time → Last year → Last month. Periods equal to "All time" are skipped (a chart that starts less than a year ago has no "Last year"). The period is written at the start of the text under the chart, and every chart starts again from "All time" when the page is opened
+* the **table** shows the numbers of the chart: one row per year, per month or per day, depending on the period, plus the last day; exact values (dots) have their own columns
+
+Hovering over a chart (or touching it) shows the values of that day; dashed vertical lines are the days when regions entered the history, and their tooltip names them ("Germany joins" when all the regions of a country join on the same day).
+
+## OpenStreetMap
+
+Worldwide numbers, from `data/osm_world.json` ([Worldwide OpenStreetMap numbers](dati.md#worldwide-openstreetmap-numbers)).
+
+* **Trees on OpenStreetMap**: nodes with `natural=tree`, from the Taginfo chronology
+* **Monumental trees**: the line is an estimate (all the nodes with `denotation=natural_monument`, about 2% more than the trees); the dots are the exact values, one a month. This count is slightly different from the one of the monumental trees map, which also counts `monument=tree`
+* **OSM trees in the DendrOSM regions**: trees of the regions (stumps included, from `data/history.json`) out of all the trees on OpenStreetMap
+* **Trees with species, genus and species Wikidata**, **Trees with leaf type and leaf cycle**, **Trees with height, circumference and crown diameter**: share of trees with each key. The lines are estimates from the Taginfo chronologies, which count all the nodes with the key; the dots are the exact values, one a month. "Species or genus" (a union, counted with overpass.ch) and height (whose chronology counts too many nodes that are not trees) only have the dots. The percentages start when the trees on OSM were at least 5% of today. Only the tags written on OSM count: Completeness also counts leaf type and cycle derived from the species, and the trunk diameter instead of the circumference
+
+## Regions
+
+From `data/history.json`, the same data as the Trends tab. The **Area** menu chooses all the regions, a country or one region of a country.
+
+* **Trees** and **Trees with errors** (share): sum of the chosen regions, starting from the first date with at least 5% of the highest value, like the Trends tab
+* **Where most mapping happens**: the countries (or the regions of the chosen country) with most trees added in the period, as a net change. Touching a bar opens that area
+* **Comparison between areas**: one dot per area, number of trees (log scale) against the share of trees with errors. Touching a dot opens that area
+* **Share of trees with errors, by country** and **Trees with errors, by country** (by region if a country is chosen): small charts, one per area, sorted from the highest value of the last day. Next to the name is the value of the last day; below it, the change in the period, with a red ▲ if the errors rise, a green ▼ if they fall and = if the change rounds to zero. The share charts all have the same scale; the number charts each have their own, to show whether it goes up or down. The chosen area has a pink background. Each area starts on the day of its last region (a country that entered the history in pieces would otherwise seem to grow); areas with fewer than 10,000 trees are only in the table. Lines are carried to the last day with the value of the area's last update, which the tooltip names
+
+## iNaturalist
+
+**Observations linked to OpenStreetMap**: worldwide, observations with the "OpenStreetMap (OSM)" field (also of non-plants) and the linked OSM objects, from `data/inat_history.json`. Dates up to 17/12/2026 come from [sylvain-m's log](https://sylvain-m.github.io/divers/osm/inaturalist/inat_2_osm_history.html) (`scripts/inat_linked_seed.json`).
+
+## Files
+
+The page reads only small files: `data/osm_world.json`, `data/history.json`, `data/inat_history.json`, `scripts/inat_linked_seed.json` and `scripts/regions.json`. It never loads the region files. If `data/osm_world.json` is missing, the OpenStreetMap part says so and the other two still work.
+
+The address keeps the open part and the area: `dashboard/#tab=reg&zone=g:Germania` (a country, with its Italian name in `scripts/regions.json`) or `#tab=reg&zone=r:baviera` (a region slug).

@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Dashboard (issue #129): grafici nel tempo in tre parti, una alla volta. Legge solo file piccoli già pubblicati:
+     data/osm_world.json (numeri mondiali di OSM, Taginfo e overpass.ch, una volta al mese: scripts/fetch_osm_world.py,
+     Action «Update dashboard»), data/history.json (storia delle regioni, come Andamenti), data/inat_history.json e
+     scripts/inat_linked_seed.json (osservazioni iNat collegate), scripts/regions.json (nomi e nazioni). Mai le regioni.
+     Progetto e scelte: docs/dashboard.md -->
+<title>Dashboard · DendrOSM</title>
+<meta name="description" content="Trees of OpenStreetMap, the DendrOSM regions and iNaturalist observations over time.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DendrOSM">
+<meta property="og:title" content="Dashboard · DendrOSM">
+<meta property="og:description" content="Trees of OpenStreetMap, the DendrOSM regions and iNaturalist observations over time.">
+<meta property="og:url" content="https://ivanbranco.github.io/tree-osm-qa/dashboard/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
+<style>
+  /* stessi colori e intestazione delle pagine delle specie */
+  :root{--green:#1b6b2c;--ink:#1d2a20;--muted:#5d6b61;--line:#dfe5e0;--bg:#f6f8f6;--card:#fff;--grid:#e9ede9;--axis:#c3ccc5}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+  a{color:#1a5fb4}
+  button{font:inherit}
+  header.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  header.top .brand{font-weight:700;color:var(--green);text-decoration:none;display:flex;align-items:center;gap:6px}
+  header.top .crumb{color:var(--muted);margin-left:-4px}
+  header.top .sp{flex:1}
+  #lang{border:1px solid var(--line);background:#fff;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:13px}
+  main{max-width:1140px;margin:0 auto;padding:18px 16px 40px}
+  h1{margin:0;font-size:28px;font-weight:650;letter-spacing:-.01em}
+  .lead{color:var(--muted);margin:4px 0 0;font-size:14px;max-width:80ch}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .tabs button{border:0;background:none;padding:9px 14px;font-size:15px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--green)}
+  .tabhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 12px}
+  .tabhead p{margin:0;color:var(--muted);font-size:13.5px}
+  .big{margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .grid>.wide{grid-column:1/-1}
+  /* riquadro di un grafico */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px 10px;min-width:0}
+  .card-h{display:flex;align-items:flex-start;gap:8px}
+  .card-h h3{margin:0;font-size:16px;font-weight:600;flex:1;line-height:1.35;min-width:0}
+  .icons{display:flex;gap:2px;align-items:center;flex:none;margin:-3px -6px 0 0}
+  .ib{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:none;border-radius:6px;padding:4px 6px;cursor:pointer;color:var(--muted);font-size:12.5px;line-height:1.2}
+  .ib:hover{background:#eef3ef;color:var(--ink)}
+  .ib[aria-pressed="true"]{color:var(--green);background:#eef5ef}
+  .ib svg{display:block;flex:none}
+  .sub{color:var(--muted);font-size:12.5px;line-height:1.45;margin:6px 0 0}
+  .chart{margin-top:4px;position:relative}
+  .chart svg{display:block;touch-action:pan-y}
+  .gl{stroke:var(--grid);stroke-width:1}
+  .bl{stroke:var(--axis);stroke-width:1}
+  .jn{stroke:#8d988f;stroke-width:1;stroke-dasharray:3 3}
+  .xh{stroke:#8d988f;stroke-width:1}
+  .ax{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+  .el{font-size:12px;fill:var(--ink);font-weight:600}
+  .axt{font-size:12px;fill:var(--muted)}
+  .halo{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .bt{font-size:13px;fill:var(--ink)}
+  .bv{font-size:12px;fill:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .hlrow{fill:#1b6b2c0d}
+  .legend{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .legend>span{display:inline-flex;align-items:center;gap:6px}
+  .lk{display:inline-block;width:14px;height:2px;border-radius:1px}
+  .ld{display:inline-block;width:9px;height:9px;border-radius:50%}
+  .ljn{display:inline-block;width:0;height:12px;border-left:1px dashed #8d988f}
+  .tbl{margin-top:8px;max-height:260px;overflow:auto;border-top:1px solid var(--line)}
+  .tbl table{border-collapse:collapse;width:100%;font-size:12.5px}
+  .tbl th,.tbl td{padding:4px 8px;border-bottom:1px solid #eef1ee;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tbl th:first-child,.tbl td:first-child{text-align:left}
+  .tbl th{position:sticky;top:0;background:#fafbfa;color:var(--muted);font-weight:600}
+  .empty{color:var(--muted);font-style:italic;font-size:13.5px;margin:20px 0}
+  #tip{position:fixed;z-index:40;pointer-events:none;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:7px 10px;border-radius:6px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px #0002;font-size:12.5px;line-height:1.45}
+  #tip .th{color:var(--muted);font-size:12px;margin-bottom:2px}
+  #tip .tr{display:flex;align-items:center;gap:7px}
+  #tip .tv{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+  #tip .tl{color:var(--muted)}
+  #tip .tn{color:var(--muted);font-size:12px;margin-top:3px;white-space:pre-line}
+  .lvl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .lvl .ctl-l{font-size:13px;color:var(--muted)}
+  select{font:inherit;font-size:13.5px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
+  /* confronto nel tempo tra le zone: piccoli grafici */
+  .sm{display:grid}
+  .smc{min-width:0;padding:4px 6px 2px;border-radius:6px}
+  .smc.hl{background:#fdf0e8}
+  .smh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12.5px;line-height:1.3}
+  .smn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .smv{font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+  .smd{font-size:11.5px;color:var(--muted);line-height:1.3;font-variant-numeric:tabular-nums}
+  .smc svg{display:block;margin-top:2px}
+  .smd .up,.smd .dn,.smd .dz{font-size:10px;display:inline-block;width:10px;text-align:center}
+  .smd .up{color:#b00020}
+  .smd .dn{color:#1b6b2c}
+  .smd .dz{color:var(--muted);font-weight:600}
+  footer{max-width:1140px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
+  @media (max-width:899px){ .grid{grid-template-columns:1fr} }
+  @media (max-width:600px){
+    h1{font-size:24px}
+    main{padding:14px 10px 30px}
+    .card{padding:10px 10px 8px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><img src="../favicon.svg" width="22" height="22" alt="">DendrOSM</a>
+  <span class="crumb">›</span><span class="crumb" id="crumb">Dashboard</span>
+  <span class="sp"></span>
+  <button id="lang" type="button"></button>
+</header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+"use strict";
+// ======================================================================= lingua (come le pagine delle specie)
+const hp0 = new URLSearchParams(location.hash.slice(1));
+const storedLang = () => { try { return localStorage.getItem("lang"); } catch (e) { return null; } };
+// #lang=, poi la lingua salvata, poi quella del browser
+let LANG = [hp0.get("lang"), storedLang(), (navigator.language || "").slice(0, 2).toLowerCase() === "it" ? "it" : "en"]
+  .find(l => l === "it" || l === "en");
+const HASH_LANG = hp0.has("lang");     // la lingua resta nell'indirizzo solo se c'era
+let T, LOC;
+
+// articolo davanti a un giorno: «dal 7 nov», «dall'8 nov», «l'11 dic» (8 e 11 cominciano con una vocale)
+const ART = { il: ["il ", "l'"], dal: ["dal ", "dall'"], al: ["al ", "all'"], del: ["del ", "dell'"] };
+const art = (k, i, txt) => ART[k][[8, 11].includes(dOf(i).getUTCDate()) ? 1 : 0] + txt;
+// lo stesso davanti a un numero in cifre: «l'8%», «l'11%», «l'1,5%», ma «il 18%»
+const ilN = t => (/^(8|11(?!\d)|1(?![\d.,]))/.test(t) ? "l'" : "il ") + t;
+const andList = (xs, and) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${and} ${xs[xs.length - 1]}`;
+
+const I18N = {
+  it: {
+    other: "English", docTitle: "Dashboard · DendrOSM",
+    lead: "Gli alberi di OpenStreetMap, le regioni di DendrOSM e le osservazioni di iNaturalist nel tempo.",
+    tabs: { osm: "OpenStreetMap", reg: "Regioni", inat: "iNaturalist" },
+    tabLead: { osm: "Per tutto il mondo, dai dati di Taginfo.", inat: "Le osservazioni di iNaturalist collegate agli oggetti di OpenStreetMap." },
+    dataOf: d => `Dati ${art("del", d, fmtDate(d))}`,
+    from: (i, txt = fmtDM(i)) => art("dal", i, txt), to: (i, txt = fmtDM(i)) => art("al", i, txt),
+    on: (i, txt = fmtDM(i)) => art("il", i, txt), of: (i, txt = fmtDate(i)) => art("del", i, txt),
+    range: (a, b) => cap(art("dal", a, dOf(a).getUTCFullYear() === dOf(b).getUTCFullYear() ? fmtDM(a) : fmtDate(a))) + " " + art("al", b, fmtDate(b)),
+    zone: "Zona", allRegions: "Tutte le regioni", wholeCountry: "Tutta la nazione", ariaCountry: "Nazione", ariaRegion: "Regione",
+    periods: { all: "Sempre", year: "Ultimo anno", month: "Ultimo mese" },
+    clock: (cur, next) => `Periodo: ${cur}. Tocca per «${next}»`,
+    tableTitle: "Mostra i numeri in una tabella", tableAria: "Tabella",
+    empty: "Nessun dato in questo periodo.", noZones: "Nessuna zona da confrontare.", loading: "Carico i dati…",
+    failed: "Non riesco a leggere i dati. Riprova più tardi.", osmMissing: "I numeri mondiali di OpenStreetMap non ci sono ancora.",
+    mln: "mln", k: "mila",
+    withErr: "con errori", errOf: n => `alberi con errori su ${n}`, trees: "alberi", tapOpen: "Tocca per aprire",
+    lastUpd: d => `Ultimo aggiornamento: ${d}`,
+    joinOne: (n, g) => `Entra ${n}${g ? ` (${g})` : ""}`, joinMany: ns => `Entrano ${andList(ns, "e")}`, joinHead: "Entrano:",
+    // tab OpenStreetMap
+    treesT: "Alberi su OpenStreetMap", treesS: "Alberi",
+    treesSub: d => `Nodi con natural=tree. Fonte: Taginfo, dati ${art("del", d, fmtDate(d))}.`,
+    monT: "Alberi monumentali", monLine: "Stima: nodi con denotation=natural_monument", monDot: "Alberi monumentali, valore esatto",
+    monSub: (pct, d) => `Alberi (natural=tree) con denotation=natural_monument. La linea è una stima: conta tutti i nodi con denotation=natural_monument (${art("al", d, fmtDM(d))}: +${pct} rispetto agli alberi). I punti sono i valori esatti, salvati una volta al mese. Fonte: Taginfo.`,
+    estNote: "linea: stima · punti: valori esatti, uno al mese",
+    coverT: "Alberi di OSM nelle regioni di DendrOSM", coverS: "Nelle regioni",
+    coverSub: "Alberi delle regioni di DendrOSM (ceppi compresi) su tutti i natural=tree di OSM.", joined: "regioni aggiunte",
+    exact: n => `${n}, valore esatto`,
+    keySub: (ex, d, note) => `Le linee sono una stima: contano tutti i nodi con la chiave (${art("al", d, fmtDM(d))}: al massimo +${ex}% rispetto agli alberi che la hanno). I punti sono i valori esatti, salvati una volta al mese. ${note} Le percentuali partono da quando gli alberi su OSM erano almeno il 5% di oggi.`,
+    spT: "Alberi con specie, genere e Wikidata della specie", sp: "Specie", ge: "Genere", wd: "Wikidata della specie", wdShort: "Wikidata", spge: "Specie o genere",
+    spNote: "«Specie o genere» ha solo i valori esatti (da overpass.ch): Taginfo non conta le unioni.",
+    leafT: "Alberi con tipo e ciclo della foglia", lt: "Tipo di foglia", lc: "Ciclo fogliare",
+    leafNote: "Conta solo il tag scritto su OSM: Completeness conta anche il tipo e il ciclo ricavati dalla specie.",
+    sizeT: "Alberi con altezza, circonferenza e diametro della chioma", ci: "Circonferenza", dc: "Diametro della chioma", dcShort: "Chioma", he: "Altezza",
+    sizeNote: "L'altezza ha solo i valori esatti: la storia di Taginfo conta tutti i nodi con height=*, e quasi la metà non sono alberi. Completeness conta anche il diametro del tronco al posto della circonferenza.",
+    // tab Regioni
+    countries: "nazioni", regions: "regioni", country: "nazione", region: "regione",
+    rtreesT: "Alberi", rtreesSub: n => `${n}. Ceppi compresi.`, joinedSum: "regioni aggiunte: da quel giorno i loro alberi entrano nella somma",
+    rerrT: "Alberi con errori", rerrS: "Con errori",
+    rerrSub: n => `${n}. Quota di alberi con almeno un errore: quando si aggiunge un check sale anche se i dati non cambiano.`,
+    whereT: "Dove si mappa di più", whereEmpty: "Nessuna zona con più alberi in questo periodo.",
+    whereTip1: (a, b) => `alberi in più ${art("dal", a, fmtDM(a))} ${art("al", b, fmtDM(b))}`,
+    whereTipN: (b, a0, a1) => `alberi in più fino ${art("al", b, fmtDM(b))}; le sue regioni partono tra ${art("il", a0, fmtDM(a0))} e ${art("il", a1, fmtDM(a1))}`,
+    whereCols: ["Zona", "Saldo", "Dal"],
+    whereSub: (what, late, a) => `Le ${what} con più alberi aggiunti (saldo tra aggiunti e tolti).` + (late ? ` Le regioni entrate nella storia dopo ${art("il", a, fmtDM(a))} contano dal loro primo valore.` : ""),
+    cmpT: "Confronto tra le zone", yAxis: "↑ Quota di alberi con errori", xAxis: "Numero di alberi (scala logaritmica) →",
+    cmpCols: ["Zona", "Alberi", "Con errori", "Quota"],
+    cmpSub: (one, hl) => `Un punto per ${one}${hl ? ", in arancio quella scelta" : ""}. Tocca un punto per aprire la zona.`,
+    cshareT: one => `Quota di alberi con errori, per ${one}`, ccountT: one => `Alberi con errori, per ${one}`,
+    points: v => `${v} punti`,
+    sameScale: top => `Stessa scala per tutti: da 0 a ${top}`, ownScale: "Ogni grafico ha la sua scala",
+    smCols: ["Zona", "Alberi", "Dal", "All'inizio", "Alla fine", "Variazione"],
+    up: "in aumento", down: "in calo",
+    smShareSub: one => `Un grafico per ${one}, dalla quota più alta: accanto al nome la quota dell'ultimo giorno, sotto la variazione nel periodo (▲ rosso: errori in aumento, ▼ verde: in calo). Tutti con la stessa scala, così si confrontano le altezze.`,
+    smCountSub: one => `Un grafico per ${one}, da quella con più alberi con errori: accanto al nome il numero dell'ultimo giorno, sotto la variazione nel periodo (▲ rosso: errori in aumento, ▼ verde: in calo). Ognuno con la sua scala, così si vede se sale o scende.`,
+    smHl: n => `${n}, la zona scelta, è nel riquadro rosato.`, smOnce: "Un albero con più errori conta una volta.",
+    smPieces: what => `Le ${what} entrate nella storia a pezzi partono dal giorno della loro ultima regione.`,
+    smSmall: n => n === 1 ? "La zona con meno di 10.000 alberi è solo nella tabella." : `Le ${n} zone con meno di 10.000 alberi sono solo nella tabella.`,
+    smCheck: "Un check nuovo fa salire tutte le zone lo stesso giorno.",
+    // tab iNaturalist
+    inatT: "Osservazioni collegate a OpenStreetMap", inatObs: "Osservazioni", inatObj: "Oggetti OSM collegati",
+    inatSub: "Nel mondo. Osservazioni di iNaturalist con il campo «OpenStreetMap (OSM)», anche non di piante.",
+    inatSeed: d => ` Date fino ${art("al", d, fmtDate(d))}: `, inatSeedBy: "registro di sylvain-m",
+    dateCol: "Data",
+    foot: 'Fonti: <a href="https://taginfo.openstreetmap.org/">Taginfo</a>, <a href="https://overpass.ch/">overpass.ch</a>, <a href="https://www.inaturalist.org/">iNaturalist</a> e i dati delle regioni di DendrOSM. <a href="https://github.com/ivanbranco/tree-osm-qa/blob/main/docs/dashboard.md">Come sono fatti i grafici</a> (in inglese).',
+  },
+  en: {
+    other: "Italiano", docTitle: "Dashboard · DendrOSM",
+    lead: "Trees of OpenStreetMap, the DendrOSM regions and iNaturalist observations over time.",
+    tabs: { osm: "OpenStreetMap", reg: "Regions", inat: "iNaturalist" },
+    tabLead: { osm: "Worldwide, from Taginfo data.", inat: "iNaturalist observations linked to OpenStreetMap objects." },
+    dataOf: d => `Data of ${fmtDate(d)}`,
+    from: (i, txt = fmtDM(i)) => "from " + txt, to: (i, txt = fmtDM(i)) => "to " + txt,
+    on: (i, txt = fmtDM(i)) => "on " + txt, of: (i, txt = fmtDate(i)) => "of " + txt,
+    range: (a, b) => `From ${dOf(a).getUTCFullYear() === dOf(b).getUTCFullYear() ? fmtDM(a) : fmtDate(a)} to ${fmtDate(b)}`,
+    zone: "Area", allRegions: "All regions", wholeCountry: "Whole country", ariaCountry: "Country", ariaRegion: "Region",
+    periods: { all: "All time", year: "Last year", month: "Last month" },
+    clock: (cur, next) => `Period: ${cur}. Tap for "${next}"`,
+    tableTitle: "Show the numbers in a table", tableAria: "Table",
+    empty: "No data in this period.", noZones: "No areas to compare.", loading: "Loading the data…",
+    failed: "Could not read the data. Please try again later.", osmMissing: "The worldwide OpenStreetMap numbers are not there yet.",
+    mln: "M", k: "k",
+    withErr: "with errors", errOf: n => `trees with errors out of ${n}`, trees: "trees", tapOpen: "Tap to open",
+    lastUpd: d => `Last update: ${d}`,
+    joinOne: (n, g) => `${n}${g ? ` (${g})` : ""} joins`, joinMany: ns => `${andList(ns, "and")} join`, joinHead: "Joining:",
+    treesT: "Trees on OpenStreetMap", treesS: "Trees",
+    treesSub: d => `Nodes with natural=tree. Source: Taginfo, data of ${fmtDate(d)}.`,
+    monT: "Monumental trees", monLine: "Estimate: nodes with denotation=natural_monument", monDot: "Monumental trees, exact value",
+    monSub: (pct, d) => `Trees (natural=tree) with denotation=natural_monument. The line is an estimate: it counts all the nodes with denotation=natural_monument (on ${fmtDM(d)}: +${pct} compared with the trees). The dots are the exact values, saved once a month. Source: Taginfo.`,
+    estNote: "line: estimate · dots: exact values, one a month",
+    coverT: "OSM trees in the DendrOSM regions", coverS: "In the regions",
+    coverSub: "Trees of the DendrOSM regions (stumps included) out of all the natural=tree on OSM.", joined: "regions added",
+    exact: n => `${n}, exact value`,
+    keySub: (ex, d, note) => `The lines are an estimate: they count all the nodes with the key (on ${fmtDM(d)}: at most +${ex}% compared with the trees that have it). The dots are the exact values, saved once a month. ${note} The percentages start when the trees on OSM were at least 5% of today.`,
+    spT: "Trees with species, genus and species Wikidata", sp: "Species", ge: "Genus", wd: "Species Wikidata", wdShort: "Wikidata", spge: "Species or genus",
+    spNote: '"Species or genus" only has the exact values (from overpass.ch): Taginfo does not count unions.',
+    leafT: "Trees with leaf type and leaf cycle", lt: "Leaf type", lc: "Leaf cycle",
+    leafNote: "Only the tag written on OSM counts: Completeness also counts the type and the cycle derived from the species.",
+    sizeT: "Trees with height, circumference and crown diameter", ci: "Circumference", dc: "Crown diameter", dcShort: "Crown", he: "Height",
+    sizeNote: "Height only has the exact values: the Taginfo history counts all the nodes with height=*, and almost half of them are not trees. Completeness also counts the trunk diameter instead of the circumference.",
+    countries: "countries", regions: "regions", country: "country", region: "region",
+    rtreesT: "Trees", rtreesSub: n => `${n}. Stumps included.`, joinedSum: "regions added: from that day their trees are in the sum",
+    rerrT: "Trees with errors", rerrS: "With errors",
+    rerrSub: n => `${n}. Share of trees with at least one error: when a check is added it rises even if the data does not change.`,
+    whereT: "Where most mapping happens", whereEmpty: "No area with more trees in this period.",
+    whereTip1: (a, b) => `more trees from ${fmtDM(a)} to ${fmtDM(b)}`,
+    whereTipN: (b, a0, a1) => `more trees up to ${fmtDM(b)}; its regions start between ${fmtDM(a0)} and ${fmtDM(a1)}`,
+    whereCols: ["Area", "Net change", "From"],
+    whereSub: (what, late, a) => `The ${what} with most trees added (added minus removed).` + (late ? ` Regions that entered the history after ${fmtDM(a)} count from their first value.` : ""),
+    cmpT: "Comparison between areas", yAxis: "↑ Share of trees with errors", xAxis: "Number of trees (log scale) →",
+    cmpCols: ["Area", "Trees", "With errors", "Share"],
+    cmpSub: (one, hl) => `One dot per ${one}${hl ? ", the chosen one in orange" : ""}. Tap a dot to open the area.`,
+    cshareT: one => `Share of trees with errors, by ${one}`, ccountT: one => `Trees with errors, by ${one}`,
+    points: v => `${v} points`,
+    sameScale: top => `Same scale for all: from 0 to ${top}`, ownScale: "Each chart has its own scale",
+    smCols: ["Area", "Trees", "From", "At the start", "At the end", "Change"],
+    up: "rising", down: "falling",
+    smShareSub: one => `One chart per ${one}, from the highest share: next to the name the share of the last day, below it the change in the period (red ▲: errors rising, green ▼: falling). All with the same scale, so the heights can be compared.`,
+    smCountSub: one => `One chart per ${one}, from the one with most trees with errors: next to the name the number of the last day, below it the change in the period (red ▲: errors rising, green ▼: falling). Each with its own scale, so you can see whether it goes up or down.`,
+    smHl: n => `${n}, the chosen area, is in the pink box.`, smOnce: "A tree with more than one error counts once.",
+    smPieces: what => `The ${what} that entered the history in pieces start on the day of their last region.`,
+    smSmall: n => n === 1 ? "The area with fewer than 10,000 trees is only in the table." : `The ${n} areas with fewer than 10,000 trees are only in the table.`,
+    smCheck: "A new check makes all the areas rise on the same day.",
+    inatT: "Observations linked to OpenStreetMap", inatObs: "Observations", inatObj: "Linked OSM objects",
+    inatSub: 'Worldwide. iNaturalist observations with the "OpenStreetMap (OSM)" field, also of non-plants.',
+    inatSeed: d => ` Dates up to ${fmtDate(d)}: `, inatSeedBy: "sylvain-m's log",
+    dateCol: "Date",
+    foot: 'Sources: <a href="https://taginfo.openstreetmap.org/">Taginfo</a>, <a href="https://overpass.ch/">overpass.ch</a>, <a href="https://www.inaturalist.org/">iNaturalist</a> and the data of the DendrOSM regions. <a href="https://github.com/ivanbranco/tree-osm-qa/blob/main/docs/dashboard.md">How the charts are made</a>.',
+  },
+};
+
+// ======================================================================= utilità
+const DAY = 864e5, EPOCH = Date.UTC(2007, 9, 7);
+const idx = s => Math.round((Date.parse(s + "T00:00:00Z") - EPOCH) / DAY);
+const idxUTC = (y, m, d) => Math.round((Date.UTC(y, m, d) - EPOCH) / DAY);
+const dOf = i => new Date(EPOCH + i * DAY);
+let TODAY = 0;
+const DFc = {};
+const DF = o => DFc[LOC + JSON.stringify(o)] ||= new Intl.DateTimeFormat(LOC, { ...o, timeZone: "UTC" });
+const fmtDate = i => DF({ day: "numeric", month: "short", year: "numeric" }).format(dOf(i));
+const fmtDM = i => DF({ day: "numeric", month: "short" }).format(dOf(i));
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const NFc = {};
+const NF = d => NFc[LOC + d] ||= new Intl.NumberFormat(LOC, { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtInt = v => NF(0).format(Math.round(v));
+const fmtSigned = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmtInt(Math.abs(v));
+const fmtPct = (v, d) => NF(d ?? (Math.abs(v) < 0.1 ? 3 : 2)).format(v) + "%";
+const decs = x => { for (let d = 0; d <= 3; d++) if (Math.abs(Math.round(x * 10 ** d) - x * 10 ** d) < 1e-6) return d; return 3; };
+const sp = () => LANG === "it" ? " " : "";   // «35,46 mln», «35.46M»
+function fmtCompact(v, d) {
+  const a = Math.abs(v);
+  if (a >= 1e6) return NF(d ?? 2).format(v / 1e6) + sp() + T.mln;
+  if (a >= 1e4) return NF(0).format(v / 1e3) + sp() + T.k;
+  return fmtInt(v);
+}
+// etichette dell'asse verticale: tante cifre quante ne servono al passo
+function axisFmt(kind, step) {
+  if (kind === "pct") { const d = decs(step); return v => NF(d).format(v) + "%"; }
+  return v => {
+    const a = Math.abs(v);
+    if (a >= 1e6) { const d = decs(step / 1e6); return d > 2 ? fmtInt(v) : NF(d).format(v / 1e6) + sp() + T.mln; }
+    if (a >= 1e4 && step >= 100) { const d = decs(step / 1e3); return d > 1 ? fmtInt(v) : NF(d).format(v / 1e3) + sp() + T.k; }
+    return fmtInt(v);
+  };
+}
+// passo «tondo» (1, 2, 2,5, 5 × 10^k) con da n a n+2 intervalli: vince quello che spreca meno spazio sopra e sotto
+function niceTicks(lo, hi, n) {
+  if (!(hi > lo)) hi = lo + (Math.abs(lo) * 0.02 || 1);
+  let best = null;
+  for (const k of [n, n + 1, n + 2]) {
+    const raw = (hi - lo) / k, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag;
+    const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
+    const y0 = Math.floor(lo / step + 1e-9) * step, y1 = Math.ceil(hi / step - 1e-9) * step;
+    if (Math.round((y1 - y0) / step) > n + 2) continue;
+    if (!best || y1 - y0 < best.y1 - best.y0 - 1e-9) best = { step, y0, y1 };
+  }
+  const vals = [];
+  for (let v = best.y0; v <= best.y1 + best.step * 1e-6; v += best.step) vals.push(+v.toFixed(10));
+  return { ...best, vals };
+}
+const CTX = document.createElement("canvas").getContext("2d");
+function tw(text, px = 11, weight = 400) { CTX.font = `${weight} ${px}px system-ui, sans-serif`; return CTX.measureText(text).width; }
+const SVGNS = "http://www.w3.org/2000/svg";
+function S(tag, attrs, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function H(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids) if (c != null) e.append(c);
+  return e;
+}
+const C = { trees: "#1b6b2c", err: "#b00020", inat: "#74ac00", mon: "#a87b00", bar: "#2f7d40", hl: "#f47230",
+  s1: "#257de0", s2: "#f47230", s3: "#00b894", s4: "#f2a600", s5: "#ee7fac" };
+// primi cinque colori, in ordine (provati con lo script dei colori della skill dataviz: nessuna coppia vicina si
+// confonde); la zona scelta dei piccoli grafici in nero
+const INK = "#1d2a20", PAL5 = [C.s1, C.s2, C.s3, C.s4, C.s5];
+
+// ======================================================================= tooltip
+const TIP = document.getElementById("tip");
+function tipShow(ev, head, rows, note) {
+  TIP.replaceChildren();
+  if (head) TIP.append(H("div", { class: "th", text: head }));
+  for (const r of rows) {
+    const key = r.dot ? H("span", { class: "ld", style: `background:${r.color}` })
+      : r.color ? H("span", { class: "lk", style: `background:${r.color}` }) : null;
+    TIP.append(H("div", { class: "tr" }, key, H("span", { class: "tv", text: r.value }), r.label ? H("span", { class: "tl", text: r.label }) : null));
+  }
+  if (note) TIP.append(H("div", { class: "tn", text: note }));
+  TIP.hidden = false;
+  const w = TIP.offsetWidth, h = TIP.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = Math.max(8, ev.clientX - w - 14);
+  if (y + h > innerHeight - 8) y = Math.max(8, ev.clientY - h - 14);
+  TIP.style.left = x + "px"; TIP.style.top = y + "px";
+}
+const tipHide = () => { TIP.hidden = true; };
+addEventListener("scroll", tipHide, { passive: true });
+
+// ======================================================================= dati
+// REG: storia di ogni regione ([giorno, alberi, alberi con errori], una riga nei giorni in cui si aggiorna), nomi e
+// nazione; GROUPS: le nazioni divise in regioni (chiave: il nome italiano di regions.json); GROUP_SIZE: quante regioni
+// ha ogni nazione in regions.json, anche senza storia («Entra Germania» solo se sono entrate tutte)
+const REG = {}, GROUPS = {}, GROUP_SIZE = {};
+let SLUGS = [], INATW = [], SEED_END = null, OW = null, STATE = "loading";
+const regName = s => LANG === "it" ? REG[s].n : REG[s].ne;
+const grpName = g => LANG === "it" ? g : GROUPS[g].en;
+function setData(regions, hist, inat, seed) {
+  for (const r of regions) if (r.group) GROUP_SIZE[r.group] = (GROUP_SIZE[r.group] || 0) + 1;
+  const byS = Object.fromEntries(regions.map(r => [r.slug, r]));
+  for (const [s, rows] of Object.entries(hist)) {
+    const r = byS[s];
+    if (!r || !rows.length) continue;   // regioni tolte da regions.json
+    REG[s] = { n: r.name, ne: r.name_en || r.name, g: r.group || null, ge: r.group_en || r.group || null, pts: rows.map(([d, c, e]) => [idx(d), c, e]) };
+    TODAY = Math.max(TODAY, REG[s].pts[REG[s].pts.length - 1][0]);
+  }
+  SLUGS = Object.keys(REG);
+  for (const s of SLUGS) { const g = REG[s].g; if (g) (GROUPS[g] ||= { en: REG[s].ge, slugs: [] }).slugs.push(s); }
+  INATW = (inat && inat.world || []).map(([d, o, j]) => [idx(d), o, j]);
+  const sr = seed && seed.rows || [];
+  SEED_END = sr.length ? idx(sr[sr.length - 1][0]) : null;
+}
+// numeri mondiali (data/osm_world.json): curve di Taginfo, un punto ogni step giorni fino a end, e i valori esatti di
+// ogni mese (snapshots)
+function setOW(j) {
+  const end = idx(j.series.end), step = j.series.step, arr = {};
+  for (const [k, v] of Object.entries(j.series)) if (Array.isArray(v)) arr[k] = v.map((x, n) => [end - step * (v.length - 1 - n), x]);
+  OW = { until: end, arr, snaps: (j.snapshots || []).map(s => ({ ...s, i: idx(s.date) })) };
+}
+const tiPts = (k, from = -Infinity) => OW.arr[k].filter(p => p[0] >= from);
+// valore della curva in un giorno, tra due punti in linea retta (fuori dalla curva il primo o l'ultimo valore)
+function tiAt(k, i) {
+  const a = OW.arr[k];
+  if (i <= a[0][0]) return a[0][1];
+  if (i >= a[a.length - 1][0]) return a[a.length - 1][1];
+  let lo = 0, hi = a.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (a[m][0] <= i) lo = m; else hi = m; }
+  return a[lo][1] + (a[hi][1] - a[lo][1]) * (i - a[lo][0]) / (a[hi][0] - a[lo][0]);
+}
+let LEVEL = { g: null, r: null };
+const sortedSlugs = () => [...SLUGS].sort((a, b) => regName(a).localeCompare(regName(b), LOC));
+const levelSlugs = L => L.r ? [L.r] : L.g ? GROUPS[L.g].slugs : SLUGS;
+const levelName = L => L.r ? regName(L.r) : L.g ? grpName(L.g) : T.allRegions;
+// per ogni data la somma dell'ultimo valore noto di ogni regione (come Andamenti)
+function sumPts(slugs) {
+  const rows = slugs.map(s => REG[s].pts).filter(r => r.length);
+  const dates = [...new Set(rows.flatMap(r => r.map(p => p[0])))].sort((a, b) => a - b);
+  const ptr = rows.map(() => -1);
+  return dates.map(d => {
+    let c = 0, e = 0;
+    rows.forEach((r, k) => {
+      while (ptr[k] + 1 < r.length && r[ptr[k] + 1][0] <= d) ptr[k]++;
+      if (ptr[k] >= 0) { c += r[ptr[k]][1]; e += r[ptr[k]][2]; }
+    });
+    return [d, c, e];
+  });
+}
+// regioni entrate dopo la prima data della somma: una riga tratteggiata nel giorno della loro prima riga. Se quel
+// giorno entrano tutte le regioni di una nazione (tutte quelle di regions.json, anche senza storia) si scrive solo la
+// nazione: «Entra Germania» al posto delle sedici regioni tedesche
+function joinsOf(slugs) {
+  if (slugs.length < 2) return [];
+  const first = s => REG[s].pts[0]?.[0];
+  const f = Math.min(...slugs.map(s => first(s) ?? Infinity));
+  const m = new Map();
+  for (const s of slugs) { const d = first(s); if (d > f) m.set(d, [...(m.get(d) || []), s]); }
+  const whole = (g, d) => GROUPS[g].slugs.length > 1 && GROUPS[g].slugs.length === GROUP_SIZE[g] && GROUPS[g].slugs.every(s => first(s) === d);
+  // g: la nazione, solo per le regioni di una nazione entrata in parte
+  return [...m].sort((a, b) => a[0] - b[0]).map(([d, ss]) => {
+    const items = [], done = new Set();
+    for (const s of ss) {
+      const g = REG[s].g;
+      if (g && done.has(g)) continue;
+      if (g && whole(g, d)) { items.push({ s: null, g, whole: true }); done.add(g); } else items.push({ s, g });
+    }
+    return [d, items];
+  });
+}
+// «Entra Germania», «Entrano Austria, Giappone e Serbia», in ordine alfabetico. Le regioni di una nazione entrata solo
+// in parte vanno su una riga a parte, con la nazione davanti («Italia: Abruzzo, Basilicata…»)
+function joinText(items) {
+  const byName = (a, b) => a.localeCompare(b, LOC);
+  const name = x => x.whole ? grpName(x.g) : regName(x.s);
+  if (items.length === 1) return T.joinOne(name(items[0]), !items[0].whole && items[0].g ? grpName(items[0].g) : null);
+  const top = items.filter(x => x.whole || !x.g).map(name).sort(byName);
+  const parts = new Map();
+  for (const x of items) if (!x.whole && x.g) parts.set(x.g, [...(parts.get(x.g) || []), name(x)]);
+  if (!parts.size) return T.joinMany(top);
+  return [T.joinHead, ...(top.length ? [top.join(", ")] : []),
+    ...[...parts].map(([g, ns]) => [grpName(g), ns]).sort((a, b) => byName(a[0], b[0])).map(([g, ns]) => `${g}: ${ns.sort(byName).join(", ")}`)].join("\n");
+}
+// zone da confrontare: nazioni (o regioni che sono una nazione intera), oppure le regioni di una nazione
+function unitsFor(L) {
+  const countries = () => [
+    ...Object.keys(GROUPS).map(g => ({ key: "g:" + g, label: grpName(g), slugs: GROUPS[g].slugs, lv: { g, r: null } })),
+    ...SLUGS.filter(s => !REG[s].g).map(s => ({ key: "r:" + s, label: regName(s), slugs: [s], lv: { g: null, r: s } })),
+  ];
+  const regs = g => GROUPS[g].slugs.map(s => ({ key: "r:" + s, label: regName(s), slugs: [s], lv: { g, r: s } }));
+  if (!L.g && !L.r) return { units: countries(), hl: null, many: false };
+  if (L.g && !L.r) return { units: regs(L.g), hl: null, many: true };
+  if (L.g) return { units: regs(L.g), hl: "r:" + L.r, many: true };
+  return { units: countries(), hl: "r:" + L.r, many: false };
+}
+const lastOf = (pts, b) => { let v = null; for (const p of pts) { if (p[0] > b) break; v = p; } return v; };
+
+// ======================================================================= grafici
+const clip = (pts, a, b) => {
+  const out = []; let prev = null;
+  for (const p of pts) { if (p[0] < a) { prev = p; continue; } if (p[0] > b) break; out.push(p); }
+  if (prev && (!out.length || out[0][0] > a)) out.unshift([a, prev[1]]);
+  return out;
+};
+const valueAt = (vis, i) => {
+  let lo = 0, hi = vis.length - 1, r = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (vis[m][0] <= i) { r = m; lo = m + 1; } else hi = m - 1; }
+  return r < 0 ? null : vis[r][1];
+};
+// al massimo un punto per pixel
+function decimate(vis, a, b, w) {
+  if (vis.length <= w * 1.5) return vis;
+  const out = [vis[0]]; let last = -1;
+  for (const p of vis) { const px = Math.floor((p[0] - a) / (b - a || 1) * w); if (px === last) out[out.length - 1] = p; else { out.push(p); last = px; } }
+  return out;
+}
+function xTicks(a, b, w) {
+  const span = b - a, maxN = Math.max(2, Math.floor(w / 66)), out = [];
+  const d0 = dOf(a), d1 = dOf(b);
+  if (span > 3 * 366) {
+    const ya = d0.getUTCFullYear() + 1, yb = d1.getUTCFullYear();
+    const step = Math.max(1, Math.ceil((yb - ya + 1) / maxN));
+    for (let y = yb; y >= ya; y -= step) out.unshift({ i: idxUTC(y, 0, 1), label: String(y) });
+  } else if (span > 62) {
+    const ms = []; let y = d0.getUTCFullYear(), m = d0.getUTCMonth() + 1;
+    for (;;) { if (m > 11) { m = 0; y++; } const i = idxUTC(y, m, 1); if (i > b) break; ms.push({ i, y, m }); m++; }
+    const step = Math.max(1, Math.ceil(ms.length / maxN));
+    const pick = []; for (let k = ms.length - 1; k >= 0; k -= step) pick.unshift(ms[k]);
+    pick.forEach((t, k) => out.push({ i: t.i, label: (k === 0 || t.m === 0)
+      ? DF({ month: "short", year: "numeric" }).format(dOf(t.i)) : DF({ month: "short" }).format(dOf(t.i)) }));
+  } else {
+    const step = Math.max(1, Math.ceil(span / maxN));
+    for (let i = b; i >= a; i -= step) out.unshift({ i, label: fmtDM(i) });
+  }
+  return out.filter(t => t.i >= a && t.i <= b);
+}
+function xLabel(svg, x, y, text, L, W) {
+  const w = tw(text, 11);
+  let anchor = "middle";
+  if (x - w / 2 < L - 6) anchor = "start"; else if (x + w / 2 > W - 2) anchor = "end";
+  svg.append(S("text", { x, y, "text-anchor": anchor, class: "ax" }, text));
+}
+// etichette in colonna: ognuna il più vicino possibile alla sua altezza, a distanza minima gap, tra lo e hi
+function dodge(labs, gap, lo, hi) {
+  labs.sort((p, q) => p.y - q.y);
+  labs.forEach((l, k) => { l.ty = Math.max(l.y, k ? labs[k - 1].ty + gap : lo); });
+  for (let k = labs.length - 1; k >= 0; k--) labs[k].ty = Math.min(labs[k].ty, k === labs.length - 1 ? hi : labs[k + 1].ty - gap);
+}
+
+// linee nel tempo: o = {series:[{name,short,color,pts,noEnd}], dots:[{idx,v,color,label,end}], joins, win:[a,b],
+// height, axis:"count"|"pct", fmtVal, fmtEnd, end:"value"|"name"|null, area}. Etichette in fondo: per nome le linee
+// e i punti con end (la loro etichetta), per valore le linee che finiscono con un punto e i punti con end
+function lineChart(el, o) {
+  const W = Math.max(240, el.clientWidth), Hh = o.height;
+  const [a, b] = o.win;
+  const ser = o.series.map(s => ({ ...s, vis: clip(s.pts, a, b) })).filter(s => s.vis.length);
+  const dots = (o.dots || []).filter(d => d.idx >= a && d.idx <= b);
+  if (!ser.length && !dots.length) { el.replaceChildren(H("p", { class: "empty", text: T.empty })); return; }
+  let lo = Infinity, hi = -Infinity;
+  for (const s of ser) for (const p of s.vis) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; }
+  for (const d of dots) { lo = Math.min(lo, d.v); hi = Math.max(hi, d.v); }
+  const pad = hi > lo ? (hi - lo) * 0.05 : (Math.abs(hi) * 0.02 || 1);
+  const tk = niceTicks(Math.max(0, lo - pad), hi + pad, Hh < 190 ? 3 : 4);
+  const fa = axisFmt(o.axis, tk.step), yl = tk.vals.map(fa);
+  const L = Math.ceil(Math.max(...yl.map(t => tw(t, 11)))) + 10;
+  const ends = !o.end ? [] : [
+    ...ser.filter(s => o.end === "name" || !s.noEnd).map(s => { const p = s.vis[s.vis.length - 1]; return { i: p[0], v: p[1], t: o.end === "name" ? s.short || s.name : o.fmtEnd(p[1]) }; }),
+    ...dots.filter(d => d.end).map(d => ({ i: d.idx, v: d.v, t: o.end === "name" ? d.end : o.fmtEnd(d.v) }))];
+  const R = ends.length ? Math.ceil(Math.max(...ends.map(e => tw(e.t, 12, 600)))) + 16 : 10;
+  const T0 = 8, B = 22;
+  const X = i => L + (W - L - R) * (b === a ? 0.5 : (i - a) / (b - a));
+  const Y = v => T0 + (Hh - T0 - B) * (1 - (v - tk.y0) / (tk.y1 - tk.y0));
+  const svg = S("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: "img" });
+  tk.vals.forEach((v, k) => {
+    if (k) svg.append(S("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "gl" }));
+    svg.append(S("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", class: "ax" }, yl[k]));
+  });
+  svg.append(S("line", { x1: L, x2: W - R, y1: Hh - B, y2: Hh - B, class: "bl" }));
+  for (const t of xTicks(a, b, W - L - R)) {
+    svg.append(S("line", { x1: X(t.i), x2: X(t.i), y1: Hh - B, y2: Hh - B + 4, class: "bl" }));
+    xLabel(svg, X(t.i), Hh - 6, t.label, L, W);
+  }
+  const joins = (o.joins || []).filter(([i]) => i > a && i <= b);
+  for (const [i] of joins) svg.append(S("line", { x1: X(i), x2: X(i), y1: T0, y2: Hh - B, class: "jn" }));
+  for (const s of ser) {
+    const pts = decimate(s.vis, a, b, W - L - R);
+    const d = pts.map((p, k) => `${k ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+    // il velo sotto la linea solo se l'asse parte da zero (altrimenti farebbe sembrare grandi le differenze piccole)
+    if (o.area && ser.length === 1 && tk.y0 === 0)
+      svg.append(S("path", { d: `${d}L${X(pts[pts.length - 1][0]).toFixed(1)},${Hh - B}L${X(pts[0][0]).toFixed(1)},${Hh - B}Z`, fill: s.color, "fill-opacity": 0.1 }));
+    svg.append(S("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    if (!s.noEnd) { const p = s.vis[s.vis.length - 1]; svg.append(S("circle", { cx: X(p[0]), cy: Y(p[1]), r: 4, fill: s.color, stroke: "#fff", "stroke-width": 2 })); }
+  }
+  for (const d of dots) svg.append(S("circle", { cx: X(d.idx), cy: Y(d.v), r: 4.5, fill: d.color, stroke: "#fff", "stroke-width": 2 }));
+  // etichette spostate in su o in giù quanto basta per non toccarsi, con un trattino se spostate
+  if (ends.length) {
+    const labs = ends.map(e => ({ y: Y(e.v), x: X(e.i), t: e.t }));
+    dodge(labs, 14, T0 + 4, Hh - B - 4);
+    for (const l of labs) {
+      if (Math.abs(l.ty - l.y) > 3) svg.append(S("path", { d: `M${l.x + 5},${l.y}L${l.x + 8},${l.ty}`, stroke: "#9aa59c", "stroke-width": 1, fill: "none" }));
+      svg.append(S("text", { x: l.x + 10, y: l.ty + 4, class: "el" }, l.t));
+    }
+  }
+  // passaggio del mouse / tocco: linea verticale, punti e tooltip con tutte le serie
+  const cross = S("line", { y1: T0, y2: Hh - B, class: "xh", visibility: "hidden" });
+  const hd = ser.map(s => S("circle", { r: 4, fill: s.color, stroke: "#fff", "stroke-width": 2, visibility: "hidden" }));
+  const hit = S("rect", { x: L, y: 0, width: Math.max(1, W - L - R), height: Hh - B, fill: "transparent" });
+  svg.append(cross, ...hd, hit);
+  const snapIdx = [...new Set(ser.flatMap(s => s.vis.length < 400 ? s.vis.map(p => p[0]) : []))].sort((p, q) => p - q);
+  const tol = (b - a) / Math.max(1, W - L - R) * 7;
+  const move = ev => {
+    const r = svg.getBoundingClientRect();
+    let i = Math.round(a + (ev.clientX - r.left - L) / (W - L - R) * (b - a));
+    i = Math.max(a, Math.min(b, i));
+    if (snapIdx.length && ser.every(s => s.vis.length < 400)) i = snapIdx.reduce((p, q) => Math.abs(q - i) < Math.abs(p - i) ? q : p);
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
+    const rows = [];
+    ser.forEach((s, k) => {
+      const v = valueAt(s.vis, i);
+      if (v == null) { hd[k].setAttribute("visibility", "hidden"); return; }
+      hd[k].setAttribute("cx", X(i)); hd[k].setAttribute("cy", Y(v)); hd[k].setAttribute("visibility", "visible");
+      rows.push({ color: s.color, value: o.fmtVal(v), label: s.name });
+    });
+    for (const d of dots) if (Math.abs(d.idx - i) <= tol) rows.push({ color: d.color, dot: true, value: o.fmtVal(d.v), label: d.label });
+    const jn = joins.filter(([j]) => Math.abs(j - i) <= tol);
+    tipShow(ev, fmtDate(i), rows, jn.length ? joinText(jn.flatMap(x => x[1])) : null);
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerdown", move);
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hd.forEach(h => h.setAttribute("visibility", "hidden")); tipHide(); });
+  el.replaceChildren(svg);
+}
+
+// barre orizzontali: o = {rows:[{key,label,v,txt,hl,tip}], color, onPick, empty}
+function hbars(el, o) {
+  const W = Math.max(240, el.clientWidth), rowH = 26, bh = 14;
+  if (!o.rows.length) { el.replaceChildren(H("p", { class: "empty", text: o.empty || T.empty })); return; }
+  const lw = Math.min(W * 0.42, Math.max(...o.rows.map(r => tw(r.label, 13))) + 12);
+  const vw = Math.max(...o.rows.map(r => tw(r.txt, 12, 600))) + 10;
+  const x0 = lw, x1 = W - vw, max = Math.max(...o.rows.map(r => r.v)) || 1;
+  const Hh = o.rows.length * rowH + 2;
+  const svg = S("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}` });
+  o.rows.forEach((r, k) => {
+    const y = k * rowH + (rowH - bh) / 2, w = Math.max(1, (x1 - x0) * r.v / max);
+    const g = S("g", { style: o.onPick ? "cursor:pointer" : "" });
+    if (r.hl) g.append(S("rect", { x: 0, y: k * rowH, width: W, height: rowH, class: "hlrow" }));
+    let lab = r.label;
+    while (tw(lab, 13) > lw - 12 && lab.length > 3) lab = lab.slice(0, -2) + "…";
+    g.append(S("text", { x: lw - 8, y: y + bh / 2 + 4.5, "text-anchor": "end", class: "bt", "font-weight": r.hl ? 650 : 400 }, lab));
+    const rr = Math.min(4, w / 2);
+    g.append(S("path", { d: `M${x0},${y}H${x0 + w - rr}Q${x0 + w},${y} ${x0 + w},${y + rr}V${y + bh - rr}Q${x0 + w},${y + bh} ${x0 + w - rr},${y + bh}H${x0}Z`,
+      fill: r.hl ? C.hl : (o.color || C.bar) }));
+    g.append(S("text", { x: x0 + w + 6, y: y + bh / 2 + 4.5, class: "bv" }, r.txt));
+    const hit = S("rect", { x: 0, y: k * rowH, width: W, height: rowH, fill: "transparent" });
+    const show = ev => tipShow(ev, r.label, [{ value: r.txt, label: r.tip || "" }], o.onPick ? T.tapOpen : null);
+    hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show);
+    hit.addEventListener("pointerleave", tipHide);
+    if (o.onPick) hit.addEventListener("click", () => { tipHide(); o.onPick(r); });
+    g.append(hit);
+    svg.append(g);
+  });
+  el.replaceChildren(svg);
+}
+
+// punti: o = {pts:[{key,label,x,y,hl,lv}], height, onPick}; alberi in scala logaritmica, quota con errori
+function scatter(el, o) {
+  const W = Math.max(240, el.clientWidth), Hh = o.height;
+  const pts = o.pts.filter(p => p.x > 0);
+  if (!pts.length) { el.replaceChildren(H("p", { class: "empty", text: T.noZones })); return; }
+  const lx0 = Math.floor(Math.log10(Math.min(...pts.map(p => p.x)))), lx1 = Math.ceil(Math.log10(Math.max(...pts.map(p => p.x))) + 1e-9);
+  const tk = niceTicks(0, Math.max(...pts.map(p => p.y)) * 1.1 || 1, Hh < 190 ? 3 : 4);
+  const fa = axisFmt("pct", tk.step), yl = tk.vals.map(fa);
+  // margini più larghi in alto e in basso per i nomi degli assi
+  const L = Math.ceil(Math.max(...yl.map(t => tw(t, 11)))) + 10, R = 14, T0 = 28, B = 40;
+  const X = x => L + (W - L - R) * (Math.log10(x) - lx0) / Math.max(1, lx1 - lx0);
+  const Y = y => T0 + (Hh - T0 - B) * (1 - (y - tk.y0) / (tk.y1 - tk.y0));
+  const svg = S("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}` });
+  tk.vals.forEach((v, k) => {
+    if (k) svg.append(S("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "gl" }));
+    svg.append(S("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", class: "ax" }, yl[k]));
+  });
+  svg.append(S("line", { x1: L, x2: W - R, y1: Hh - B, y2: Hh - B, class: "bl" }));
+  for (let e = lx0; e <= lx1; e++) {
+    svg.append(S("line", { x1: X(10 ** e), x2: X(10 ** e), y1: Hh - B, y2: Hh - B + 4, class: "bl" }));
+    xLabel(svg, X(10 ** e), Hh - B + 16, fmtCompact(10 ** e, 0), L, W);
+  }
+  // nomi degli assi: quello verticale in alto a sinistra, quello orizzontale sotto i numeri, a destra
+  svg.append(S("text", { x: 0, y: 12, class: "axt" }, T.yAxis));
+  svg.append(S("text", { x: W - R, y: Hh - 3, "text-anchor": "end", class: "axt" }, T.xAxis));
+  const ord = [...pts].sort((p, q) => (p.hl ? 1 : 0) - (q.hl ? 1 : 0));
+  for (const p of ord)
+    svg.append(S("circle", { cx: X(p.x), cy: Y(p.y), r: p.hl ? 6 : 4.5, fill: p.hl ? C.hl : C.trees, "fill-opacity": p.hl ? 1 : 0.85, stroke: "#fff", "stroke-width": 2 }));
+  // nomi: la zona scelta e le tre con più alberi, sopra il punto (spostati dentro il grafico se escono dai bordi); un
+  // nome che ne toccherebbe un altro, o il nome dell'asse, non si scrive
+  const boxes = [[0, 0, tw(T.yAxis, 12)]];
+  const named = [...pts.filter(p => p.hl), ...[...pts].sort((p, q) => q.x - p.x).slice(0, 3).filter(p => !p.hl)];
+  for (const p of named) {
+    const w = tw(p.label, 12, 600);
+    const bx = Math.max(L, Math.min(W - R - w, X(p.x) - w / 2)), by = Y(p.y) - 22;
+    if (by < 0 || boxes.some(b => bx < b[0] + b[2] + 4 && bx + w + 4 > b[0] && by < b[1] + 14 && by + 14 > b[1])) continue;
+    boxes.push([bx, by, w]);
+    svg.append(S("text", { x: bx, y: by + 11, class: "el halo" }, p.label));   // bordo bianco: si legge anche sopra i punti
+  }
+  const ring = S("circle", { r: 8, fill: "none", stroke: INK, "stroke-width": 1.5, visibility: "hidden" });
+  const hit = S("rect", { x: 0, y: 0, width: W, height: Hh, fill: "transparent", style: "cursor:pointer" });
+  svg.append(ring, hit);
+  const near = ev => {
+    const r = svg.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    let best = null, bd = 24 * 24;
+    for (const p of pts) { const d = (X(p.x) - mx) ** 2 + (Y(p.y) - my) ** 2; if (d < bd) { bd = d; best = p; } }
+    return best;
+  };
+  const move = ev => {
+    const cur = near(ev);
+    if (!cur) { ring.setAttribute("visibility", "hidden"); tipHide(); hit.style.cursor = "default"; return; }
+    hit.style.cursor = "pointer";
+    ring.setAttribute("cx", X(cur.x)); ring.setAttribute("cy", Y(cur.y)); ring.setAttribute("visibility", "visible");
+    tipShow(ev, cur.label, [{ value: fmtPct(cur.y), label: T.withErr }, { value: fmtInt(cur.x), label: T.trees }], T.tapOpen);
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", () => { ring.setAttribute("visibility", "hidden"); tipHide(); });
+  hit.addEventListener("click", ev => { const p = near(ev); if (p) { tipHide(); o.onPick(p); } });
+  el.replaceChildren(svg);
+}
+
+// ======================================================================= confronto nel tempo tra le zone
+// piccoli grafici, uno per zona (scelti da Ivan il 18/12/2026 tra tre versioni)
+const MIN_TREES = 10000;
+const niceUp = v => { if (!(v > 0)) return 1; const m = 10 ** Math.floor(Math.log10(v));
+  for (const f of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10]) if (f * m >= v - 1e-9) return f * m; return 10 * m; };
+// scala comune: da 0 al valore più alto del periodo, arrotondato
+const sharedTop = (units, [a, b]) => niceUp(Math.max(0, ...units.flatMap(u => clip(u.ser, a, b).map(p => p[1]))));
+// righe del tooltip di una zona in un giorno (p = [giorno, alberi, con errori]): prima il valore del grafico
+function cmpTipRows(p, col, metric) {
+  if (!p) return [];
+  const sh = { value: fmtPct(p[1] ? 100 * p[2] / p[1] : 0), label: T.withErr }, ct = { value: fmtInt(p[2]), label: T.errOf(fmtInt(p[1])) };
+  return metric === "count" ? [{ ...ct, color: col }, sh] : [{ ...sh, color: col }, ct];
+}
+// dopo l'ultimo aggiornamento della zona il valore è quello di quel giorno: il tooltip lo dice
+const updNote = (u, i) => i > u.upd ? T.lastUpd(fmtDate(u.upd)) : null;
+// dal valore più alto dell'ultimo giorno, quello scritto accanto al nome (la quota nel grafico della quota, il numero
+// in quello del numero); a parità resta l'ordine per alberi. L'ultimo giorno è oggi in tutti i periodi, quindi
+// l'orologio non cambia l'ordine
+const lastVal = (u, b, metric) => { const p = lastOf(u.pts, b); return !p ? -1 : metric === "share" ? (p[1] ? 100 * p[2] / p[1] : 0) : p[2]; };
+const byLast = (us, b, metric) => us.sort((p, q) => lastVal(q, b, metric) - lastVal(p, b, metric));
+// variazione nel periodo sotto il nome: triangolo rosso in su se gli errori aumentano, verde in giù se calano (proposta
+// di Ivan, 18/12), poi il valore senza segno; il verso del triangolo dice la direzione anche senza i colori.
+// Arrotondata come il testo: una variazione che si scrive 0 non ha il triangolo
+function deltaKids(o, d) {
+  const r = o.metric === "share" ? Math.round(d * 100) / 100 : Math.round(d);
+  if (!r) return [H("span", { class: "dz", text: "=" }), " " + o.fmtMag(0)];
+  return [H("span", { class: r > 0 ? "up" : "dn", "aria-label": r > 0 ? T.up : T.down, text: r > 0 ? "▲" : "▼" }), " " + o.fmtMag(Math.abs(r))];
+}
+function cmpSmall(el, o) {
+  const W = Math.max(240, el.clientWidth), [a, b] = o.win, gap = 12;
+  const cols = Math.max(2, Math.floor((W + gap) / (150 + gap))), cw = (W - (cols - 1) * gap) / cols, sw = Math.max(60, Math.floor(cw - 12)), mh = 46;
+  const us = o.units.map(u => ({ ...u, vis: clip(u.ser, a, b) })).filter(u => u.vis.length);
+  if (!us.length) { el.replaceChildren(H("p", { class: "empty", text: T.empty })); return; }
+  byLast(us, b, o.metric);
+  const top = o.shared ? sharedTop(us, o.win) : null;
+  const grid = H("div", { class: "sm", style: `grid-template-columns:repeat(${cols},minmax(0,1fr));gap:8px ${gap}px` });
+  for (const u of us) {
+    const f = u.vis[0], l = u.vis[u.vis.length - 1], vs = u.vis.map(p => p[1]);
+    let lo = 0, hi = top;
+    if (top == null) {   // scala propria: almeno il 4% del valore, così una linea quasi piatta resta piatta
+      const mn = Math.min(...vs), mx = Math.max(...vs), span = Math.max(mx - mn, mx * 0.04, 1) * 1.15, c = (mn + mx) / 2;
+      lo = Math.max(0, c - span / 2); hi = lo + span;
+    }
+    const col = u.hl ? INK : C.err, T0 = 4, B = 4;   // la zona scelta in nero
+    const X = i => 1 + (sw - 2) * (b === a ? 0.5 : (i - a) / (b - a)), Y = v => T0 + (mh - T0 - B) * (1 - (v - lo) / (hi - lo || 1));
+    const svg = S("svg", { width: sw, height: mh, viewBox: `0 0 ${sw} ${mh}` });
+    svg.append(S("line", { x1: 0, x2: sw, y1: Y(lo), y2: Y(lo), class: top != null ? "bl" : "gl" }));
+    if (top != null) svg.append(S("line", { x1: 0, x2: sw, y1: Y(top), y2: Y(top), class: "gl" }));
+    svg.append(S("path", { d: u.vis.map((p, k) => `${k ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(""),
+      fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    svg.append(S("circle", { cx: X(l[0]), cy: Y(l[1]), r: 3.5, fill: col, stroke: "#fff", "stroke-width": 1.5 }));
+    const xh = S("line", { y1: 0, y2: mh, class: "xh", visibility: "hidden" });
+    const hd = S("circle", { r: 3.5, fill: col, stroke: "#fff", "stroke-width": 1.5, visibility: "hidden" });
+    const hit = S("rect", { x: 0, y: 0, width: sw, height: mh, fill: "transparent" });
+    svg.append(xh, hd, hit);
+    const hide = () => { xh.setAttribute("visibility", "hidden"); hd.setAttribute("visibility", "hidden"); tipHide(); };
+    const move = ev => {
+      const r = svg.getBoundingClientRect(), i = Math.max(a, Math.min(b, Math.round(a + (ev.clientX - r.left - 1) / (sw - 2) * (b - a))));
+      const v = valueAt(u.vis, i);
+      if (v == null) { hide(); return; }
+      xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("visibility", "visible");
+      hd.setAttribute("cx", X(i)); hd.setAttribute("cy", Y(v)); hd.setAttribute("visibility", "visible");
+      tipShow(ev, `${u.label}, ${fmtDate(i)}`, cmpTipRows(lastOf(u.pts, i), col, o.metric), updNote(u, i));
+    };
+    hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move); hit.addEventListener("pointerleave", hide);
+    grid.append(H("div", { class: "smc" + (u.hl ? " hl" : "") },
+      H("div", { class: "smh" }, H("span", { class: "smn", text: u.label, title: u.label }), H("span", { class: "smv", text: o.fmtEnd(l[1]) })),
+      H("div", { class: "smd" }, ...deltaKids(o, l[1] - f[1]), ` ${T.from(f[0])}`), svg));
+  }
+  el.replaceChildren(grid);
+}
+
+// ======================================================================= i grafici della Dashboard
+const periodsFor = span => ["all", ...(span[1] - span[0] > 365 ? ["year"] : []), ...(span[1] - span[0] > 30 ? ["month"] : [])];
+const winOf = (p, span) => p === "all" ? span : [Math.max(span[0], TODAY - (p === "year" ? 365 : 30)), Math.max(span[1], TODAY)];
+const endCnt = v => Math.abs(v) >= 1e6 ? fmtCompact(v, 2) : fmtInt(v), endPct = v => fmtPct(v, Math.abs(v) < 10 ? 2 : 1);
+
+function lineSpec(o) {
+  return { ...o, kind: "line",
+    span() {
+      let f = Infinity, l = -Infinity;
+      for (const s of o.series()) if (s.pts.length) { f = Math.min(f, s.pts[0][0]); l = Math.max(l, s.pts[s.pts.length - 1][0]); }
+      for (const d of o.dots ? o.dots() : []) { f = Math.min(f, d.idx); l = Math.max(l, d.idx); }
+      return f <= l ? [f, l] : null;
+    },
+    draw(el, win, h) {
+      lineChart(el, { series: o.series(), dots: o.dots ? o.dots() : [], joins: o.joins ? o.joins() : [], win, height: h,
+        axis: o.axis, fmtVal: o.axis === "pct" ? v => fmtPct(v) : fmtInt, fmtEnd: o.axis === "pct" ? endPct : endCnt,
+        end: o.end, area: o.axis !== "pct" });
+    },
+    // una riga per anno, per mese o per giorno secondo il periodo, più l'ultimo giorno; i valori esatti (punti) in
+    // colonne a parte, nei loro giorni
+    table(win) {
+      const ser = o.series().map(s => ({ ...s, vis: clip(s.pts, win[0], win[1]) }));
+      const dots = (o.dots ? o.dots() : []).filter(d => d.idx >= win[0] && d.idx <= win[1]);
+      const dcols = [...new Set(dots.map(d => d.label))];
+      const [a, b] = win, span = b - a;
+      let ids;
+      if (span > 2 * 366) { ids = []; for (let y = dOf(a).getUTCFullYear() + 1; y <= dOf(b).getUTCFullYear(); y++) ids.push(idxUTC(y, 0, 1)); }
+      else if (span > 62) { ids = []; let y = dOf(a).getUTCFullYear(), m = dOf(a).getUTCMonth() + 1; for (;;) { if (m > 11) { m = 0; y++; } const i = idxUTC(y, m, 1); if (i > b) break; ids.push(i); m++; } }
+      else ids = [...new Set(ser.flatMap(s => s.vis.length < 400 ? s.vis.map(p => p[0]) : []))];
+      const lastI = Math.max(...ser.map(s => s.vis.length ? s.vis[s.vis.length - 1][0] : -Infinity));
+      if (!ids.includes(lastI) && isFinite(lastI)) ids.push(lastI);
+      for (const d of dots) if (!ids.includes(d.idx)) ids.push(d.idx);
+      ids = ids.filter(i => i >= a && i <= b).sort((p, q) => q - p);
+      const f = o.axis === "pct" ? v => fmtPct(v) : fmtInt;
+      return { cols: [T.dateCol, ...ser.map(s => s.name), ...dcols], rows: ids.map(i => [fmtDate(i),
+        ...ser.map(s => { const v = valueAt(s.vis, i); return v == null || i > s.vis[s.vis.length - 1][0] ? "—" : f(v); }),
+        ...dcols.map(c => { const d = dots.find(x => x.label === c && x.idx === i); return d ? f(d.v) : "—"; })]) };
+    },
+  };
+}
+
+function buildSpecs() {
+  const L = LEVEL, slugs = levelSlugs(L), lname = levelName(L);
+  // come Andamenti: una somma parte dalla prima data con almeno il 5% degli alberi del valore più alto
+  const from5 = (pts, n) => {
+    if (n < 2) return pts;
+    const top = Math.max(...pts.map(p => p[1])), i = pts.findIndex(p => p[1] >= top * 0.05);
+    return pts.length - i >= 2 ? pts.slice(i) : pts;
+  };
+  const sumL = from5(sumPts(slugs), slugs.length), sumAll = from5(sumPts(SLUGS), SLUGS.length);
+  const U = unitsFor(L);
+  const what = U.many ? T.regions : T.countries, one = U.many ? T.region : T.country;
+  const unitVals = U.units.map(u => {
+    let c = 0, e = 0;
+    for (const s of u.slugs) { const p = REG[s].pts[REG[s].pts.length - 1]; if (p) { c += p[1]; e += p[2]; } }
+    return { ...u, x: c, e, y: c ? 100 * e / c : 0, hl: u.key === U.hl };
+  });
+  const regSpan = [Math.min(...SLUGS.map(s => REG[s].pts[0][0])), TODAY];
+  const osm = [];
+  if (OW) {
+    const SN = OW.snaps, last = SN[SN.length - 1];
+    // quota di una curva sugli alberi, nei giorni dei punti della curva (gli stessi per tutte)
+    const share = (k, from) => tiPts(k, from).map(([i, v]) => [i, 100 * v / tiAt("trees", i)]);
+    const shareFrom = () => { const t = OW.arr.trees, lim = t[t.length - 1][1] * 0.05; return (t.find(p => p[1] >= lim) || t[0])[0]; };
+    // quota di alberi con una chiave, per argomento: la linea è la stima dalla cronologia della chiave (tutti i nodi con
+    // la chiave), i punti i valori esatti di ogni mese (alberi con la chiave). Senza k ci sono solo i punti: «specie o
+    // genere» (un'unione, Taginfo non la conta) e l'altezza (la cronologia conta troppi nodi che non sono alberi)
+    const keySpec = (id, title, items, note, wide) => {
+      const it = items.map((x, n) => ({ ...x, color: PAL5[n] }));
+      return lineSpec({ id, part: "osm", title, axis: "pct", end: "name", wide,
+        series: () => { const f = shareFrom(); return it.filter(x => x.k).map(x => ({ name: x.name, short: x.short, color: x.color, pts: share(x.k, f), noEnd: true })); },
+        dots: () => it.flatMap(x => SN.filter(s => s.keys[x.k || x.tag] != null).map(s => ({ idx: s.i, v: 100 * s.keys[x.k || x.tag] / s.trees,
+          color: x.color, label: T.exact(x.name), end: !x.k && s === last ? x.short || x.name : null }))),
+        legend: () => [...it.map(x => [x.k ? "line" : "dot", x.color, x.tag.includes("|") ? x.name : `${x.name} (${x.tag})`]), ["note", null, T.estNote]],
+        sub: () => {
+          const ex = Math.max(...it.filter(x => x.k && last.keys[x.k]).map(x => 100 * (tiAt(x.k, last.i) - last.keys[x.k]) / last.keys[x.k]));
+          return T.keySub(NF(1).format(Math.max(0, ex)), last.i, note);
+        } });
+    };
+    osm.push(
+      lineSpec({ id: "trees", part: "osm", title: T.treesT, axis: "count", end: "value",
+        series: () => [{ name: T.treesS, color: C.trees, pts: tiPts("trees") }],
+        sub: () => T.treesSub(OW.until) }),
+      lineSpec({ id: "mon", part: "osm", title: T.monT, axis: "count", end: "value",
+        // la linea (stima) finisce senza punto: il punto in fondo è il valore esatto, con l'etichetta
+        series: () => [{ name: T.monLine, color: C.mon, pts: tiPts("monument"), noEnd: true }],
+        dots: () => SN.filter(s => s.monument_trees != null).map(s => ({ idx: s.i, v: s.monument_trees, color: C.mon, label: T.monDot, end: s === last })),
+        legend: () => [["note", null, T.estNote]],
+        sub: () => T.monSub(NF(1).format(100 * (last.monument_nodes - last.monument_trees) / last.monument_trees) + "%", last.i) }),
+      lineSpec({ id: "cover", part: "osm", title: T.coverT, axis: "pct", end: "value",
+        series: () => [{ name: T.coverS, color: C.trees, pts: sumAll.map(([d, c]) => [d, 100 * c / tiAt("trees", d)]) }],
+        joins: () => joinsOf(SLUGS),
+        legend: () => [["jn", null, T.joined]],
+        sub: () => T.coverSub }),
+      keySpec("specie", T.spT, [
+        { k: "species", tag: "species", name: T.sp }, { k: "genus", tag: "genus", name: T.ge },
+        { k: "species:wikidata", tag: "species:wikidata", name: T.wd, short: T.wdShort },
+        { k: null, tag: "species|genus", name: T.spge }], T.spNote, true),
+      keySpec("foglia", T.leafT, [
+        { k: "leaf_type", tag: "leaf_type", name: T.lt }, { k: "leaf_cycle", tag: "leaf_cycle", name: T.lc }], T.leafNote),
+      keySpec("misure", T.sizeT, [
+        { k: "circumference", tag: "circumference", name: T.ci }, { k: "diameter_crown", tag: "diameter_crown", name: T.dc, short: T.dcShort },
+        { k: null, tag: "height", name: T.he }], T.sizeNote));
+  } else osm.push({ id: "osm-missing", part: "osm", kind: "msg", title: T.treesT, draw: el => el.replaceChildren(H("p", { class: "empty", text: T.osmMissing })), sub: () => "" });
+  // confronto nel tempo tra le zone (le nazioni, o le regioni della nazione scelta). Ogni zona parte dal giorno in cui
+  // entra la sua ultima regione: prima la somma crescerebbe solo perché si aggiungono regioni. Le zone sotto i 10.000
+  // alberi stanno solo nella tabella, tranne quella scelta
+  const CU = U.units.map(u => {
+    const start = Math.max(...u.slugs.map(s => REG[s].pts[0][0]));
+    const pts = sumPts(u.slugs).filter(p => p[0] >= start), last = pts[pts.length - 1];
+    // fino a oggi con l'ultimo valore (come le somme di Andamenti): una zona che non si aggiorna da qualche giorno ha
+    // ancora quei numeri; upd è il giorno del suo ultimo aggiornamento
+    if (last[0] < TODAY) pts.push([TODAY, last[1], last[2]]);
+    return { ...u, start, upd: last[0], pts, c: last[1], e: last[2], hl: u.key === U.hl };
+  }).sort((p, q) => q.c - p.c);
+  const CUS = CU.filter(u => u.c >= MIN_TREES || u.hl), small = CU.length - CUS.length;
+  const hlU = CUS.find(u => u.hl);
+  const pieces = CU.some(u => u.slugs.some(s => REG[s].pts[0][0] !== u.start));
+  const cmpSpec = (id, metric) => {
+    const isShare = metric === "share", val = p => isShare ? (p[1] ? 100 * p[2] / p[1] : 0) : p[2];
+    const fmtV = isShare ? v => fmtPct(v) : fmtInt, fmtE = isShare ? endPct : endCnt;
+    const fmtD = isShare ? v => T.points(`${v > 0 ? "+" : v < 0 ? "−" : "±"}${NF(2).format(Math.abs(v))}`) : v => v ? fmtSigned(v) : "±0";
+    const units = () => CUS.map(u => ({ ...u, ser: u.pts.map(p => [p[0], val(p)]) }));
+    return { id, part: "reg", kind: "cmp", wide: true,
+      title: isShare ? T.cshareT(one) : T.ccountT(one),
+      span: () => CUS.length ? [Math.min(...CUS.map(u => u.start)), TODAY] : null,
+      draw(el, win) { cmpSmall(el, { units: units(), win, metric, fmtEnd: fmtE, shared: isShare,
+        fmtMag: isShare ? v => T.points(NF(2).format(v)) : fmtInt }); },
+      legend(win) {
+        if (!isShare) return [["note", null, T.ownScale]];
+        const top = sharedTop(units(), win);
+        return [["note", null, T.sameScale(fmtPct(top, decs(top)))]];
+      },
+      table(win) {
+        const [a, b] = win;
+        return { cols: T.smCols,
+          rows: CU.map(u => {
+            if (u.start > b) return [u.label, fmtInt(u.c), fmtDate(u.start), "—", "—", "—"];
+            const d0 = Math.max(a, u.start), v0 = val(lastOf(u.pts, d0)), v1 = val(lastOf(u.pts, b));
+            return [u.label, fmtInt(u.c), fmtDate(d0), fmtV(v0), fmtV(v1), fmtD(v1 - v0)];
+          }) };
+      },
+      sub() {
+        const t = [isShare ? T.smShareSub(one) : T.smCountSub(one)];
+        if (hlU) t.push(T.smHl(hlU.label));
+        if (!isShare) t.push(T.smOnce);
+        if (pieces) t.push(T.smPieces(what));
+        if (small) t.push(T.smSmall(small));
+        t.push(T.smCheck);
+        return t.join(" ");
+      } };
+  };
+  const seedLink = H("a", { href: "https://sylvain-m.github.io/divers/osm/inaturalist/inat_2_osm_history.html", target: "_blank", rel: "noopener", text: T.inatSeedBy });
+  return [
+    ...osm,
+    lineSpec({ id: "rtrees", part: "reg", title: T.rtreesT, axis: "count", end: "value",
+      series: () => [{ name: T.rtreesT, color: C.trees, pts: sumL.map(([d, c]) => [d, c]) }],
+      joins: () => joinsOf(slugs), legend: () => slugs.length > 1 ? [["jn", null, T.joinedSum]] : null,
+      sub: () => T.rtreesSub(lname) }),
+    lineSpec({ id: "rerr", part: "reg", title: T.rerrT, axis: "pct", end: "value",
+      series: () => [{ name: T.rerrS, color: C.err, pts: sumL.map(([d, c, e]) => [d, c ? 100 * e / c : 0]) }],
+      joins: () => joinsOf(slugs), legend: () => slugs.length > 1 ? [["jn", null, T.joined]] : null,
+      sub: () => T.rerrSub(lname) }),
+    { id: "where", part: "reg", kind: "rank", title: T.whereT,
+      span: () => regSpan,
+      // f0, f1: il primo e l'ultimo giorno da cui partono le regioni della zona (dopo l'inizio del periodo se sono
+      // entrate nella storia più tardi)
+      vals(win) {
+        const [a, b] = win;
+        return U.units.map(u => {
+          let n = 0, f0 = Infinity, f1 = -Infinity;
+          for (const s of u.slugs) {
+            const vis = clip(REG[s].pts.map(p => [p[0], p[1]]), a, b);
+            if (vis.length > 1) { n += vis[vis.length - 1][1] - vis[0][1]; f0 = Math.min(f0, vis[0][0]); f1 = Math.max(f1, vis[0][0]); }
+          }
+          return { ...u, v: n, f0, f1, hl: u.key === U.hl };
+        }).filter(u => u.v > 0).sort((p, q) => q.v - p.v);
+      },
+      draw(el, win) {
+        const rows = this.vals(win);
+        const top = rows.slice(0, 10), hl = rows.find(r => r.hl);
+        if (hl && !top.includes(hl)) top.push(hl);
+        const tip = r => r.f0 === r.f1 ? T.whereTip1(r.f0, win[1]) : T.whereTipN(win[1], r.f0, r.f1);
+        hbars(el, { rows: top.map(r => ({ ...r, txt: fmtSigned(r.v), tip: tip(r) })), color: C.bar, onPick: r => setLevel(r.lv), empty: T.whereEmpty });
+      },
+      table(win) { return { cols: T.whereCols, rows: this.vals(win).map(r => [r.label, fmtSigned(r.v), r.f0 === r.f1 ? fmtDate(r.f0) : `${fmtDate(r.f0)} – ${fmtDate(r.f1)}`]) }; },
+      // le date del periodo sopra il grafico: le barre non hanno un asse del tempo
+      legend: win => [["note", null, T.range(win[0], win[1])]],
+      sub: win => T.whereSub(what, U.units.some(u => u.slugs.some(s => REG[s].pts[0][0] > win[0])), win[0]) },
+    // i confronti tra le zone, larghi quanto la pagina: i punti di oggi, poi la quota e il numero nel tempo
+    { id: "cmp", part: "reg", kind: "scatter", title: T.cmpT, wide: true,
+      draw(el, win, h) { scatter(el, { pts: unitVals, height: Math.max(h, 220) + 30, onPick: p => setLevel(p.lv) }); },
+      table() { return { cols: T.cmpCols, rows: [...unitVals].sort((p, q) => q.x - p.x).map(u => [u.label, fmtInt(u.x), fmtInt(u.e), fmtPct(u.y)]) }; },
+      sub: () => T.cmpSub(one, !!U.hl) },
+    cmpSpec("cshare", "share"),
+    cmpSpec("ccount", "count"),
+    lineSpec({ id: "inat", part: "inat", title: T.inatT, axis: "count", end: "value",
+      series: () => [{ name: T.inatObs, color: C.inat, pts: INATW.map(r => [r[0], r[1]]) },
+        { name: T.inatObj, color: C.s1, pts: INATW.map(r => [r[0], r[2]]) }],
+      legend: () => [["line", C.inat, T.inatObs], ["line", C.s1, T.inatObj]],
+      // le prime date vengono dal registro di sylvain-m (scripts/inat_linked_seed.json): il link
+      sub: () => SEED_END != null ? [T.inatSub + T.inatSeed(SEED_END), seedLink, "."] : T.inatSub }),
+  ];
+}
+
+// ======================================================================= riquadri dei grafici
+const CARDS = [];
+const PERIOD = {};          // periodo scelto per ogni grafico (riparte da «Sempre» a ogni apertura della pagina)
+const ICON_CLOCK = () => { const s = S("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" });
+  s.append(S("circle", { cx: 8, cy: 8, r: 6.3, fill: "none", stroke: "currentColor", "stroke-width": 1.4 }),
+    S("path", { d: "M8 4.4V8l2.6 1.6", fill: "none", stroke: "currentColor", "stroke-width": 1.4, "stroke-linecap": "round", "stroke-linejoin": "round" })); return s; };
+const ICON_TABLE = () => { const s = S("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" });
+  s.append(S("rect", { x: 2, y: 2.5, width: 12, height: 11, rx: 1.5, fill: "none", stroke: "currentColor", "stroke-width": 1.3 }),
+    S("path", { d: "M2 6.3h12M2 9.9h12M6.5 2.5v11", stroke: "currentColor", "stroke-width": 1.3 })); return s; };
+
+function makeCard(spec, h) {
+  const st = { spec, h, period: PERIOD[spec.id] || "all", tableOpen: false };
+  st.h3 = H("h3", { text: spec.title });
+  st.clock = H("button", { type: "button", class: "ib" }, ICON_CLOCK());
+  st.tblBtn = H("button", { type: "button", class: "ib", title: T.tableTitle, "aria-label": T.tableAria, "aria-pressed": "false", hidden: !spec.table }, ICON_TABLE());
+  st.legend = H("div", { class: "legend", hidden: true });
+  st.body = H("div", { class: "chart" });
+  st.sub = H("p", { class: "sub" });
+  st.tbl = H("div", { class: "tbl", hidden: true });
+  st.el = H("div", { class: "card" + (spec.wide ? " wide" : ""), id: "c-" + spec.id }, H("div", { class: "card-h" }, st.h3, H("div", { class: "icons" }, st.clock, st.tblBtn)),
+    st.legend, st.body, st.sub, st.tbl);
+  st.clock.addEventListener("click", () => {
+    const ps = st.periods || ["all"], k = ps.indexOf(st.period);
+    st.period = ps[(k + 1) % ps.length]; PERIOD[spec.id] = st.period;
+    renderCard(st);
+  });
+  st.tblBtn.addEventListener("click", () => { st.tableOpen = !st.tableOpen; renderCard(st); });
+  CARDS.push(st);
+  return st;
+}
+
+function renderCard(st) {
+  const sp = st.spec;
+  const span = sp.span ? sp.span() : null;
+  st.periods = span ? periodsFor(span) : null;
+  if (st.periods && !st.periods.includes(st.period)) st.period = "all";
+  const win = span ? winOf(st.period, span) : null;
+  // orologio: solo l'icona; il periodo è scritto all'inizio del testo sotto il grafico
+  st.clock.hidden = !st.periods || st.periods.length < 2;
+  if (!st.clock.hidden) {
+    const next = st.periods[(st.periods.indexOf(st.period) + 1) % st.periods.length];
+    st.clock.title = T.clock(T.periods[st.period], T.periods[next]);
+    st.clock.setAttribute("aria-label", st.clock.title);
+  }
+  const lg = sp.legend ? sp.legend(win) : null;
+  st.legend.hidden = !lg;
+  if (lg) st.legend.replaceChildren(...lg.map(([t, c, l]) => H("span", {},
+    t === "line" ? H("i", { class: "lk", style: `background:${c}` }) : t === "dot" ? H("i", { class: "ld", style: `background:${c}` }) : t === "jn" ? H("i", { class: "ljn" }) : null, l)));
+  sp.draw(st.body, win, st.h);
+  const sub = sp.sub(win);
+  st.sub.replaceChildren(...(st.periods && st.periods.length > 1 ? [T.periods[st.period] + ". "] : []), ...[].concat(sub));
+  st.tblBtn.setAttribute("aria-pressed", String(st.tableOpen));
+  st.tbl.hidden = !st.tableOpen;
+  if (st.tableOpen) {
+    const t = sp.table(win);
+    st.tbl.replaceChildren(H("table", {}, H("thead", {}, H("tr", {}, ...t.cols.map(c => H("th", { text: c })))),
+      H("tbody", {}, ...t.rows.map(r => H("tr", {}, ...r.map(v => H("td", { text: v })))))));
+  }
+}
+
+// ======================================================================= zona (livello)
+function setLevel(lv) { LEVEL = { g: lv.g || null, r: lv.r || null }; render(true); }
+function levelCtl() {
+  const s1 = H("select", { "aria-label": T.ariaCountry });
+  s1.append(H("option", { value: "", text: T.allRegions }));
+  const countries = [...Object.keys(GROUPS).map(g => ["g:" + g, grpName(g)]), ...SLUGS.filter(s => !REG[s].g).map(s => ["r:" + s, regName(s)])]
+    .sort((a, b) => a[1].localeCompare(b[1], LOC));
+  for (const [v, t] of countries) s1.append(H("option", { value: v, text: t }));
+  s1.value = LEVEL.g ? "g:" + LEVEL.g : LEVEL.r ? "r:" + LEVEL.r : "";
+  const s2 = H("select", { "aria-label": T.ariaRegion, hidden: !LEVEL.g });
+  if (LEVEL.g) {
+    s2.append(H("option", { value: "", text: T.wholeCountry }));
+    for (const s of [...GROUPS[LEVEL.g].slugs].sort((a, b) => regName(a).localeCompare(regName(b), LOC))) s2.append(H("option", { value: s, text: regName(s) }));
+    s2.value = LEVEL.r || "";
+  }
+  s1.addEventListener("change", () => { const v = s1.value; setLevel(v.startsWith("g:") ? { g: v.slice(2) } : v.startsWith("r:") ? { r: v.slice(2) } : {}); });
+  s2.addEventListener("change", () => setLevel({ g: LEVEL.g, r: s2.value || null }));
+  return H("div", { class: "lvl" }, H("span", { class: "ctl-l", text: T.zone }), s1, s2);
+}
+
+// ======================================================================= pagina: una parte alla volta (proposta C)
+let TAB = "osm";
+const main = document.getElementById("main");
+function render(keepScroll) {
+  const y = scrollY;
+  T = I18N[LANG]; LOC = LANG === "it" ? "it-IT" : "en-GB";
+  document.documentElement.lang = LANG;
+  document.title = T.docTitle;
+  document.getElementById("lang").textContent = T.other;
+  document.getElementById("foot").innerHTML = T.foot;
+  CARDS.length = 0;
+  const bar = H("div", { class: "tabs", role: "tablist" }, ...["osm", "reg", "inat"].map(k => H("button", { type: "button", role: "tab",
+    "aria-selected": String(TAB === k), text: T.tabs[k], onclick: () => { TAB = k; render(true); } })));
+  main.replaceChildren(H("h1", { text: "Dashboard" }), H("p", { class: "lead", text: T.lead }), bar);
+  if (STATE !== "ok") {
+    main.append(H("p", { class: "empty", text: STATE === "error" ? T.failed : T.loading }));
+    return;
+  }
+  const specs = buildSpecs().filter(s => s.part === TAB);
+  const cards = specs.map((s, k) => makeCard(s, k === 0 ? 300 : 210));
+  main.append(H("div", { class: "tabhead" }, TAB === "reg" ? levelCtl() : H("p", { text: T.tabLead[TAB] }), H("p", { text: T.dataOf(TODAY) })),
+    H("div", { class: "big" }, cards[0].el), ...(cards.length > 1 ? [H("div", { class: "grid" }, ...cards.slice(1).map(c => c.el))] : []));
+  for (const st of CARDS) renderCard(st);
+  if (keepScroll) scrollTo(0, y);
+  writeHash();
+}
+// indirizzo: la parte aperta, la zona (g:<nazione> o r:<regione>) e la lingua se c'era
+function writeHash() {
+  const h = new URLSearchParams();
+  if (TAB !== "osm") h.set("tab", TAB);
+  if (LEVEL.r) h.set("zone", "r:" + LEVEL.r); else if (LEVEL.g) h.set("zone", "g:" + LEVEL.g);
+  if (HASH_LANG) h.set("lang", LANG);
+  const s = h.toString();
+  history.replaceState(null, "", s ? "#" + s : location.pathname + location.search);
+}
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (["osm", "reg", "inat"].includes(h.get("tab"))) TAB = h.get("tab");
+  const z = h.get("zone") || "";
+  if (z.startsWith("g:") && GROUPS[z.slice(2)]) LEVEL = { g: z.slice(2), r: null };
+  else if (z.startsWith("r:") && REG[z.slice(2)]) LEVEL = { g: REG[z.slice(2)].g, r: z.slice(2) };
+  const l = h.get("lang");
+  if (l === "it" || l === "en") LANG = l;
+}
+document.getElementById("lang").addEventListener("click", () => {
+  LANG = LANG === "it" ? "en" : "it";
+  try { localStorage.setItem("lang", LANG); } catch (e) {}
+  render(true);
+});
+addEventListener("hashchange", () => { readHash(); render(false); });
+let rt = 0, lastW = innerWidth;
+// solo se cambia la larghezza (sul telefono lo scorrimento cambia l'altezza)
+addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => render(true), 150); });
+
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+render(false);
+Promise.all([getJSON("../scripts/regions.json"), getJSON("../data/history.json"), getJSON("../data/inat_history.json").catch(() => null),
+  getJSON("../scripts/inat_linked_seed.json").catch(() => null), getJSON("../data/osm_world.json").catch(() => null)])
+  .then(([regions, hist, inat, seed, ow]) => {
+    setData(regions, hist, inat, seed);
+    if (ow && ow.series && ow.series.trees) setOW(ow);
+    STATE = "ok"; readHash();
+  })
+  .catch(() => { STATE = "error"; })
+  .finally(() => render(false));
+</script>
+</body>
+</html>

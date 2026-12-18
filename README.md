@@ -25,6 +25,7 @@ Map of OpenStreetMap trees (`natural=tree`), divided by region and designed for 
 * **Compares regions**: error ranking, by number or by percentage, and trends over time of errors and number of trees
 * **Finds the record trees**: the Record trees tab shows the tallest tree, the thickest trunk, the most slender and the stockiest tree, the widest crown and the oldest tree, for all the loaded regions, for a country, for a region or for a species, each with its top ten; the three tallest can be compared to scale, and the oldest come with what happened in the world that year
 * **Shows what is new**: the Feed tab lists, day by day, the posts written or boosted by @DendrOSM on Mastodon, the changesets made with DendrOSM, the edited trees with their users, the recently taken tree photos and the new iNaturalist observations to link
+* **Dashboard**: charts over time of the trees on OpenStreetMap worldwide (species, leaf, measurements, monumental trees), of the DendrOSM regions compared with each other and of the iNaturalist observations linked to OpenStreetMap
 * **World map of monumental trees**: all the monumental trees in the world, without the QA part, to share; it also shows the trees of the Italian MASAF list not yet on OpenStreetMap and the Wikidata items of monumental trees that no OSM tree links, and counts how many trees of the MASAF list are already on OpenStreetMap, by region
 * **Every Door plugin**: tree species as shortcuts and the crown legend of the map, for mapping trees on the ground with [Every Door](https://every-door.app/)
 * In Italian and English; other languages can be added by volunteers ([Translating DendrOSM](docs/translating.md))
@@ -40,7 +41,8 @@ A new region can be requested from the menu ("+ Request a new region…") or by 
 * [QA checks](docs/check.md): all the checks, with their thresholds and where they come from
 * [The map](docs/mappa.md): how trees are drawn, filters, keyboard shortcuts, address parameters and language
 * [The tree card](docs/scheda.md): data, photo, errors and hints, Fix with JOSM, the trunk drawings to scale
-* [The panel tabs](docs/pannello.md): completeness, record trees, error ranking and trends
+* [The panel tabs](docs/pannello.md): completeness, record trees, error ranking and trends (last month)
+* [Dashboard](docs/dashboard.md): the charts over time, what each one counts and where its data comes from
 * [Data and updates](docs/dati.md): data files, the update Action, the world map and the repository structure
 * [Every Door plugin](docs/everydoor.md): installing it, tree types and icons, species and genus shortcuts
 * [Detailed drawings](docs/seedthree.md): the SeedThree tree models in the comparison windows, and how their images are made
