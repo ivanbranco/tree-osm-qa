@@ -17,8 +17,13 @@ Come si costruisce l'elenco (scelte di Ivan, 17/12/2026):
   sp_hyb, sp_full, sp_sci, sp_genus, sp_as_genus…) è una sotto-voce del nome proposto (una specie o la riga «solo
   genere»); senza proposta è una riga a sé, allo stesso livello delle specie, o in fondo («Altri valori») se il primo
   nome non è un genere noto;
-- un valore con sottospecie, varietà o cultivar dentro species (consiglio sp_base / sp_gen, ⓘ) è una riga a sé allo
-  stesso livello delle specie; le cultivar di taxon:cultivar (o cultivar) sono rientrate sotto la specie, senza segni;
+- le sottospecie, varietà e cultivar di taxon:subspecies, taxon:variety e taxon:cultivar (o variety, cultivar) sono
+  rientrate sotto la specie (o la riga «solo genere»), senza segni; un valore con una sola sottospecie, varietà o
+  cultivar dentro species e senza errori (consiglio sp_base / sp_gen, ⓘ, o nessun segno se la mappa non la riconosce,
+  «var. Pyramidalis») è una sotto-voce di quella forma, dove la sposta la correzione (18/12/2026), e conta nella
+  forma e nella specie; gli altri valori con più di genere ed epiteto sono righe a sé allo stesso livello delle specie;
+- taxon=* è una sotto-voce del nome che propone il consiglio o, senza proposta, della specie (della lista) delle sue
+  prime due parole anche se dopo c'è altro («Acer pseudoplatanus f. atropurpureum», 18/12/2026), se no del genere;
 - i segni sono quelli della mappa: ⚠ per gli errori sulla forma del nome (FORM_CODES: solo quelli che dipendono dal
   valore, non i confronti con altri tag), ⓘ per i consigli sul nome (sp_base, sp_gen, hint_hx, hint_sy, hint_nl e il
   segno di ibrido scritto «x», che la pagina calcola da sola). Si calcolano rifacendo i check di fetch_trees.py sul solo
@@ -245,7 +250,8 @@ def classify_taxon(value, pos):
     _, kind, name, _ = classify_species(value, pos)
     if kind == "x":
         infra = infra_of(value)
-        kind, name = ("s", infra[0]) if infra and len(ft.name_words(infra[0])) > 1 else ("g", name)
+        base = infra[0] if infra and len(ft.name_words(infra[0])) > 1 else loose_species(value)
+        kind, name = ("s", base) if base else ("g", name)
     # solo sotto un genere noto: taxon=* ha anche nomi comuni e cultivar («Goldrenette», «Giant Sequoia»), che non
     # devono diventare generi
     if kind in ("s", "g") and not known_genus(first_word(name) if kind == "s" else name):
@@ -263,9 +269,43 @@ def infra_of(name):
                name, flags=re.I))
 
 
+def loose_species(value):
+    """Genere ed epiteto all'inizio di un nome che infra_of non scioglie (una forma «f.», virgolette doppie in fondo:
+    «Acer pseudoplatanus f. atropurpureum», «Acer saccharinum 'Laciniatum Wieri''» -> «Acer pseudoplatanus», «Acer
+    saccharinum»); None se genere ed epiteto non sono una specie della lista (anche sinonimo), con un segno di ibrido
+    o se dopo c'è un altro genere noto. Solo per mettere taxon=* sotto la sua specie."""
+    words = value.split()
+    if len(words) < 3 or any(w.strip("()") in ("x", "X", "×") or w.startswith("×") for w in words):
+        return None
+    if any(known_genus(w.strip("'\"‘’“”,;()")) and w[:1].isupper() for w in words[2:]):
+        return None
+    return canon_species(f"{words[0]} {words[1]}")
+
+
+def infra_form(value):
+    """(specie o genere, "s"|"v"|"c", nome della forma) se value è una specie (o un genere) con una sola sottospecie,
+    varietà o cultivar («Ostrya carpinifolia var. Pyramidalis» -> ("Ostrya carpinifolia", "v", "Pyramidalis")); None
+    altrimenti, anche con il genere abbreviato."""
+    infra = infra_of(value)
+    if not infra or infra[3]:
+        return None
+    base, var, cv, _, ssp = infra
+    forms = [(k, v) for k, v in (("s", ssp), ("v", var), ("c", cv)) if v]
+    if len(forms) != 1:
+        return None
+    kind, v = forms[0]
+    label = infra_label(kind, v)
+    # come è scritta nel valore («var. Pyramidalis»: infra_of la legge in minuscolo)
+    label = next((w for w in value.split() if w.casefold() == label.casefold()), label)
+    return base, kind, label
+
+
 def species_key(name):
     """Chiave della riga di una specie: il nome della lista o il nome normalizzato; per un nome con sottospecie,
-    varietà o cultivar la specie senza (se è nella lista)."""
+    varietà o cultivar la specie senza (se è nella lista). Senza l'autore: la correzione dell'epiteto lo lascia
+    («Acer Campestre L.» -> «Acer campestre L.», riga di Acer campestre)."""
+    if ft.split_author(name)[1]:
+        name = ft.split_author(name)[0]
     if c := canon_species(name):
         return ft.norm_species(c), c
     infra = infra_of(name)
@@ -297,6 +337,22 @@ def main():
                 gk = genus_name(name).casefold()
                 gng[gk]["vals"].append((value if tag == "g" else f"species={value}", c, mark, name, info, c))
                 where[(tag, value)] = ("g", gk)
+            elif kind == "x" and mark != "w" and (form := infra_form(value)):
+                # una sola forma (sottospecie, varietà o cultivar) scritta dentro species, senza errori: sotto quella forma
+                # nella riga della sua specie (o nella riga «solo genere»), dove la sposta la correzione (scelta di Ivan,
+                # 18/12/2026), come i nomi scritti male sotto il nome proposto
+                base, fkind, label = form
+                if len(ft.name_words(base)) > 1:
+                    key, lst = species_key(base)
+                    grp = spg[key]
+                    grp["list"], grp["base"] = grp["list"] or lst, grp.get("base") or base
+                    where[(tag, value)] = ("s", key)
+                else:
+                    grp = gng[genus_name(base).casefold()]
+                    where[(tag, value)] = ("g", genus_name(base).casefold())
+                # con il tag davanti: la riga della forma è quella di taxon:subspecies, taxon:variety o taxon:cultivar
+                grp["cv"][(fkind, ft.norm_species(label))].append(
+                    (label, c, f"{'species' if tag == 's' else 'genus'}={value}", mark, info))
             elif kind == "x":
                 # in ordine dopo la specie di cui è una forma (sottospecie, varietà, cultivar), se è nella lista
                 infra = infra_of(value)
@@ -330,14 +386,27 @@ def main():
     genera = collections.defaultdict(lambda: {"rows": [], "n": 0, "regions": set()})
 
     def cultivars(cv):
-        """Forme sotto la specie [nome, alberi, regioni, "s"|"v"|"c"]: prima le sottospecie, poi le varietà, poi le
-        cultivar, ognuna per numero di alberi."""
+        """Forme sotto la specie [nome, alberi, regioni, "s"|"v"|"c", sotto-voci?]: prima le sottospecie, poi le
+        varietà, poi le cultivar, ognuna per numero di alberi. Nella forma gli alberi dei tag (taxon:cultivar…) e quelli
+        che la hanno dentro species; questi ultimi sono anche sotto-voci, con il valore intero e il segno."""
         out = []
         for (kind, _), vals in cv.items():
-            n = sum(c.n for _, c in vals)
-            regs = set().union(*(c.regions for _, c in vals))
-            out.append([max(vals, key=lambda v: v[1].n)[0], n, len(regs), kind])
+            n = sum(v[1].n for v in vals)
+            regs = set().union(*(v[1].regions for v in vals))
+            names = collections.Counter()
+            for v in vals:
+                names[v[0]] += v[1].n
+            row = [max(names, key=lambda k: (names[k], k)), n, len(regs), kind]
+            inside = [(v[2], v[1], v[3], None, v[4]) for v in vals if len(v) > 2]
+            if var := variants(inside, None):
+                row.append(var)
+            out.append(row)
         return sorted(out, key=lambda r: ("svc".index(r[3]), -r[1], r[0].casefold()))
+
+    def inside_trees(cv):
+        """Alberi con la forma dentro species (non contati altrove), con le loro regioni."""
+        cs = [v[1] for vals in cv.values() for v in vals if len(v) > 2]
+        return sum(c.n for c in cs), set().union(*(c.regions for c in cs))
 
     def explain(info):
         """Codici e correzione proposta di un segno: [codici] o [codici, correzione]."""
@@ -369,9 +438,11 @@ def main():
 
     for key, grp in spg.items():
         vals, lst = grp["vals"], grp["list"]
-        head = head_of(vals, lst)
-        n = sum(v[5].n for v in vals)
-        regs = set().union(*(v[5].regions for v in vals))
+        # una specie che c'è solo con una forma dentro species: il nome della specie senza la forma
+        head = head_of(vals, lst) if lst or vals else grp["base"]
+        n_in, regs_in = inside_trees(grp["cv"])
+        n = sum(v[5].n for v in vals) + n_in
+        regs = set().union(regs_in, *(v[5].regions for v in vals))
         own = [v for v in vals if v[0] == head]
         # una specie che c'è solo in taxon=* di alberi con species o genus: nella riga gli alberi con quel taxon (nel
         # totale del genere restano 0, sono già contati)
@@ -381,11 +452,11 @@ def main():
             row["w"] = 1
         if own:
             put_mark(row, own[0])
-        elif not lst and all(v[2] for v in vals):
+        elif not lst and vals and all(v[2] for v in vals):
             # nessuna scrittura senza segni: quello della scrittura più usata, "i" prima di "w"
             put_mark(row, min(vals, key=lambda v: (v[2], -v[1].n)))
         qids = collections.Counter()
-        for v in vals:
+        for v in vals + [v for cv in grp["cv"].values() for v in cv if len(v) > 2]:
             qids.update(v[1].qids)
         q = (ft.SPECIES_REF.get(key) or {}).get("wikidata") if lst else None
         q = q or (qids.most_common(1)[0][0] if qids else None)
@@ -414,8 +485,9 @@ def main():
     for gk, grp in gng.items():
         vals = grp["vals"]
         head = genus_name(gk)
-        n = sum(v[5].n for v in vals)
-        regs = set().union(*(v[5].regions for v in vals))
+        n_in, regs_in = inside_trees(grp["cv"])
+        n = sum(v[5].n for v in vals) + n_in
+        regs = set().union(regs_in, *(v[5].regions for v in vals))
         row = {"t": "g", "n": n, "r": len(regs)}
         own = [v for v in vals if v[0] == head]
         if own:
