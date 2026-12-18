@@ -56,8 +56,8 @@
   #tabs>details[open]{order:2;grid-column:1/-1;padding:0 12px 10px}
   #tabs>details[open]>summary{font-size:14px;padding:10px 0 0;text-align:left;white-space:normal;border-radius:0}
   #tabs>details[open]>summary::before{content:"▾";display:inline-block;width:14px;color:#888}
-  /* Schede a icone: con almeno tre chiuse (tool QA; non nei monumentali, dove le due chiuse stanno
-     già in una riga, né in modalità iNat) le chiuse sono icone in una sola riga, anche con nessuna aperta; con una aperta, al suo posto quella della
+  /* Schede a icone: con almeno tre chiuse (tool QA; non nelle mappe mondiali, che hanno la barra qui sotto, né in
+     modalità iNat) le chiuse sono icone in una sola riga, anche con nessuna aperta; con una aperta, al suo posto quella della
      scheda aperta, evidenziata (#tab-open: la richiude); il nome al passaggio del mouse. Classi "icons" di #tabs e "ico"
      delle schede, ordine e nomi da layTabs. Le due righe guadagnate lasciano libero l'angolo della scala (fitSideLists).
      Icone su una griglia di 18 px, tratto 1,4 come quelle dei confronti: maschere (--ic) colorate dallo sfondo */
@@ -71,6 +71,28 @@
   #tab-open{display:none;flex:1 1 0;padding:6px 0;border-radius:6px;background:#e2e2e2;cursor:pointer}
   #tabs.icons>#tab-open:not([hidden]){display:block}
   #tab-open:hover{background:#d6d6d6}
+  /* Mappe mondiali (body.world: Legenda, Completezza, Alberi da record): classe "bar" di #tabs (layTabs). Tutte chiuse:
+     tre celle con l'icona sopra e il nome corto sotto (data-short: la frase <chiave del titolo>Short di L, se c'è).
+     Una aperta (classe "bar-open"): celle larghe quanto le icone del tool QA (un sesto della riga) a sinistra, con
+     l'aperta evidenziata (#tab-open), e a destra il suo nome corto in un riquadro (#tab-name) al posto del titolo */
+  #tabs.bar{display:flex;flex-wrap:wrap;gap:6px}
+  #tabs.bar>details[open]{flex:0 0 100%;order:1000;padding-top:10px}
+  #tabs.bar>details[open]>summary{display:none}
+  #tabs.bar>details.ico{flex:1 1 0;min-width:0}
+  #tabs.bar>details.ico>summary{display:flex;flex-direction:column;align-items:center;font-size:0;padding:5px 2px 4px}
+  #tabs.bar>details.ico>summary>*{display:none}
+  #tabs.bar>details.ico>summary::before{content:"";flex:none;width:18px;height:18px;background:#444;
+    -webkit-mask:var(--ic) center/18px 18px no-repeat;mask:var(--ic) center/18px 18px no-repeat}
+  #tabs.bar>details.ico>summary::after{content:attr(data-short);max-width:100%;margin-top:2px;font-size:11px;line-height:1.2;
+    overflow:hidden;text-overflow:ellipsis}
+  #tabs.bar.bar-open>details.ico,#tabs.bar>#tab-open:not([hidden]){flex:0 0 calc((100% - 30px) / 6)}
+  #tabs.bar.bar-open>details.ico>summary{padding:6px 0}
+  #tabs.bar.bar-open>details.ico>summary::after{display:none}
+  #tabs.bar>#tab-open:not([hidden]){display:block}
+  #tab-name{display:none}
+  #tabs.bar>#tab-name:not([hidden]){display:block;flex:1 1 0;order:900;min-width:0;padding:6px 12px;line-height:18px;
+    background:#fff;border-radius:6px;box-shadow:0 1px 6px #0004;font-weight:600;font-size:14px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* schermi stretti (smartphone, issue #142): con un fumetto aperto (scheda dell'albero, osservazione iNat, richiesta
      di una regione…) spariscono pannello, pulsanti a destra e scala; resta solo l'attribuzione. Chiuso il fumetto tornano */
   @media (max-width:600px){
@@ -764,6 +786,8 @@
   <!-- con le schede a icone: icona della scheda aperta, nella sua posizione; la richiude (layTabs). Senza icone è hidden,
        così non conta nelle regole delle schede chiuse dispari -->
   <span id="tab-open" role="button" tabindex="0" aria-expanded="true" hidden></span>
+  <!-- mappe mondiali con una scheda aperta: il suo nome corto a destra delle icone, al posto del titolo (layTabs) -->
+  <span id="tab-name" hidden></span>
 </div>
 </div>
 <div id="map" class="wait"></div>
@@ -1128,6 +1152,18 @@ const I18N = {
     chartTreesTip: (d, c) => `${d}: ${c} alberi`,
     chartToTrees: "Mostra il numero di alberi", chartToErrors: "Mostra gli errori",
     chartJoin: (d, names) => `${d}: ${names.length > 1 ? "entrano" : "entra"} ${names.join(", ")}`,
+    // Andamento della mappa iNat (?inat=): osservazioni collegate a OSM con il campo «OpenStreetMap (OSM)»
+    inatChart: "Osservazioni collegate", inatChartTrees: "Alberi collegati", inatChartObjs: "Oggetti OSM collegati",
+    inatChartWorld: "Nel mondo",
+    inatChartNote: "Osservazioni di iNaturalist (tutte le specie) collegate agli alberi con il campo «OpenStreetMap (OSM)», a ogni aggiornamento.",
+    inatChartNoteTrees: "Alberi con almeno un'osservazione di iNaturalist collegata con il campo «OpenStreetMap (OSM)», a ogni aggiornamento.",
+    inatChartNoteWorld: "Tutte le osservazioni di iNaturalist con il campo «OpenStreetMap (OSM)», anche fuori dalle regioni e non sugli alberi.",
+    inatChartNoteWorldObjs: "Oggetti OSM con almeno un'osservazione di iNaturalist collegata con il campo «OpenStreetMap (OSM)», anche fuori dalle regioni e non alberi.",
+    inatChartFew: "Per questa zona ci sono ancora meno di due date: si vede il totale nel mondo.",
+    inatChartSeed: "Date fino al 17/12/2026: ", inatChartSeedBy: "registro di sylvain-m",
+    inatChartTip: (d, n) => `${d}: ${n} osservazioni`, inatChartTreesTip: (d, n) => `${d}: ${n} alberi`,
+    inatChartObjsTip: (d, n) => `${d}: ${n} oggetti OSM`,
+    inatChartToTrees: "Mostra gli alberi collegati", inatChartToObs: "Mostra le osservazioni",
     // scheda Completezza (issue #31). I nomi delle voci sono quelli della scheda dell'albero (rows), tranne «Foto».
     // tips: k(chiave) = il tag con il link alla wiki OSM
     comp: "Completezza",
@@ -1187,6 +1223,7 @@ const I18N = {
         season: () => `Alberi con almeno una foto scattata nella stagione in corso, di qualsiasi anno: le stesse foto della voce «Foto» (anche i file delle categorie di Commons), ma solo quelle con il giorno di scatto (la data di scatto dei file di Commons, non quella di caricamento; il giorno dell'osservazione per iNaturalist). Le stagioni sono quelle meteorologiche (inverno da dicembre a febbraio…), spostate di sei mesi a sud dell'equatore; il nome nella riga è quello dell'emisfero del centro della mappa. Non contano gli alberi tra i tropici, dove le stagioni non si distinguono così. I colori della barra: verde una foto degli ultimi 5 anni, giallo solo foto più vecchie. Toccando la parte gialla, o «più vecchie» sotto la barra, si evidenziano quegli alberi. ${WORLD ? "Le date si aggiornano con la mappa dei monumentali." : "Le date si aggiornano con la regione; le categorie di Commons contano dopo che sono state rilette. Questa riga si vede solo in modalità Expert."}` } },
     // scheda Alberi da record (issue #15). how: come si calcola ogni primato (al passaggio del mouse sul nome)
     rec: "Alberi da record",
+    recShort: "Record",   // nome corto nella barra delle schede delle mappe mondiali (tabShort)
     rc: { names: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", elevation: "Quota più alta", isolated: "Più isolato" },
       how: { height: "Il valore più alto di height=*.",
         trunk: "La circonferenza del tronco più grande: circumference=*; se manca, diameter=* (senza unità è in millimetri) moltiplicato per π. I valori di multi_stemmed=* non si usano.",
@@ -1384,6 +1421,10 @@ const I18N = {
           : `si potrebbe scrivere species=${n} al posto di taxon${ep ? ` e di species=${ep} (solo l'epiteto)` : ""}. Il nome è da controllare (sinonimi, segno di ibrido ×)`}`
         : has ? `è ${k === "species" ? "una specie" : "un genere"} della lista della wiki, già in ${k}=*: taxon si potrebbe togliere`
         : `è ${k === "species" ? "una specie" : "un genere"} della lista della wiki, si potrebbe scrivere ${k}=${n} al posto di taxon${ep ? ` e di species=${ep} (solo l'epiteto)` : ""}`}`,
+      // taxon:species (hint_ts, fetch_trees.py): kv "taxon:genus=Pinus; taxon:species=nigra", keys ["taxon:genus",
+      // "taxon:species"], n la specie; has: già in species=*; b: non nella lista della wiki
+      taxonSpecies: (kv, keys, n, has, b) => `${kv}: la specie si scrive in species=*, ${has ? `il nome è già in species=${n}: ${keys.join(" e ")} ${keys.length > 1 ? "si potrebbero" : "si potrebbe"} togliere`
+        : `si potrebbe scrivere species=${n} al posto di ${keys.join(" e ")}${b ? ". Genere ed epiteto sono la forma del nome di una specie (non nella lista della wiki): il nome è da controllare (sinonimi, segno di ibrido ×)" : ""}`}`,
       // varietà e cultivar scritte in species (sp_base, sp_gen, sp_var, sp_cv: fetch_trees.py; il genere abbreviato è
       // l'errore species_genus_abbr, ma main ha già il genere per esteso). what: le lettere di sottospecie, varietà e
       // cultivar ("s", "v", "c", "sv", "svc"…); main: species=… senza,
@@ -2142,6 +2183,17 @@ const I18N = {
     chartTreesTip: (d, c) => `${d}: ${c} trees`,
     chartToTrees: "Show the number of trees", chartToErrors: "Show the errors",
     chartJoin: (d, names) => `${d}: ${names.join(", ")} ${names.length > 1 ? "join" : "joins"}`,
+    inatChart: "Linked observations", inatChartTrees: "Linked trees", inatChartObjs: "Linked OSM objects",
+    inatChartWorld: "Worldwide",
+    inatChartNote: "iNaturalist observations (all species) linked to trees with the «OpenStreetMap (OSM)» field, at each update.",
+    inatChartNoteTrees: "Trees with at least one iNaturalist observation linked with the «OpenStreetMap (OSM)» field, at each update.",
+    inatChartNoteWorld: "All iNaturalist observations with the «OpenStreetMap (OSM)» field, also outside the regions and not on trees.",
+    inatChartNoteWorldObjs: "OSM objects with at least one iNaturalist observation linked with the «OpenStreetMap (OSM)» field, also outside the regions and not trees.",
+    inatChartFew: "This area has fewer than two dates so far: the worldwide total is shown.",
+    inatChartSeed: "Dates up to 17/12/2026: ", inatChartSeedBy: "sylvain-m's log",
+    inatChartTip: (d, n) => `${d}: ${n} observations`, inatChartTreesTip: (d, n) => `${d}: ${n} trees`,
+    inatChartObjsTip: (d, n) => `${d}: ${n} OSM objects`,
+    inatChartToTrees: "Show the linked trees", inatChartToObs: "Show the observations",
     comp: "Completeness",
     cp: { basic: "Basics", basicSub: "essential", extra: "Measurements and photo", extraSub: "extra",
       inView: "Trees in view", optional: "Optional", photo: "Photo", taxon: "Species or genus", of: "of",
@@ -2191,6 +2243,7 @@ const I18N = {
         photo: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, fotoshi:photo=* (or image:fotoshi=* or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist. The colours of the bar tell the licence of the tree's best photo: green an open licence (Commons, Panoramax, Fotoshi, iNaturalist with CC0, CC BY or CC BY-SA), yellow an unknown licence (${k("image")} with the address of another site), orange a non-open licence (iNaturalist with CC BY-NC or similar). The tree card and the gallery show only photos with an open licence. Tapping the yellow or orange part, or its entry below the bar, highlights those trees.`,
         season: () => `Trees with at least one photo taken in the current season, of any year: the same photos as the «Photo» row (Commons category files included), but only those with the day they were taken (the date taken of Commons files, not the upload date; the observation day for iNaturalist). Seasons are the meteorological ones (winter from December to February…), shifted by six months south of the equator; the name in the row is the one of the hemisphere of the map centre. Trees between the tropics do not count, as seasons are not told apart that way there. The colours of the bar: green a photo from the last 5 years, yellow only older photos. Tapping the yellow part, or «older» below the bar, highlights those trees. ${WORLD ? "Dates are updated with the monumental trees map." : "Dates are updated with the region; Commons categories count once they have been read again. This row appears only in Expert mode."}` } },
     rec: "Record trees",
+    recShort: "Records",
     rc: { names: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", elevation: "Highest elevation", isolated: "Most isolated" },
       how: { height: "The highest value of height=*.",
         trunk: "The largest trunk circumference: circumference=*; if missing, diameter=* (millimetres without a unit) multiplied by π. The values of multi_stemmed=* are not used.",
@@ -2365,6 +2418,8 @@ const I18N = {
           : `it could be written as species=${n} instead of taxon${ep ? ` and of species=${ep} (the epithet only)` : ""}. Check the name (synonyms, hybrid sign ×)`}`
         : has ? `it is a ${k} in the wiki list, already in ${k}=*: taxon could be removed`
         : `it is a ${k} in the wiki list, it could be written as ${k}=${n} instead of taxon${ep ? ` and of species=${ep} (the epithet only)` : ""}`}`,
+      taxonSpecies: (kv, keys, n, has, b) => `${kv}: the species is written in species=*, ${has ? `the name is already in species=${n}: ${keys.join(" and ")} could be removed`
+        : `species=${n} could be written instead of ${keys.join(" and ")}${b ? ". A genus and an epithet are the form of a species name (not in the wiki list): check the name (synonyms, hybrid sign ×)" : ""}`}`,
       infra: (sp, what, main, tags, gen, check) => `species=${sp} includes ${[...what].map(c => ({ s: "the subspecies", v: "the variety", c: "the cultivar" })[c])
         .join(", ").replace(/, ([^,]*)$/, " and $1")}: it could be written as ${main}`
         + (tags.length ? ` with ${tags.join(" and ")}` : "") + (gen ? " instead of species" : "")
@@ -3032,7 +3087,7 @@ function fitSideLists() {
     el.style.maxHeight = Math.max(120, innerHeight - 20 - rest) + "px";
     // con le schede a icone il pannello ha due righe in meno: l'elenco si accorcia di quel che serve perché il pannello
     // finisca sopra la scala in basso a sinistra (SCALE_ROOM), che così non si sposta a destra del pannello
-    if (TABS.classList.contains("icons")) {
+    if (TABS.matches(".icons,.bar")) {
       const over = side.getBoundingClientRect().bottom - (document.getElementById("map").getBoundingClientRect().bottom - SCALE_ROOM);
       if (over > 0) el.style.maxHeight = Math.max(120, parseFloat(el.style.maxHeight) - Math.ceil(over)) + "px";
     }
@@ -3043,25 +3098,37 @@ function fitSideLists() {
 const SCALE_ROOM = 34;
 // Schede a icone (CSS di #tabs.icons): nel tool QA, con almeno tre chiuse visibili, le chiuse sono icone, anche senza
 // nessuna scheda aperta (non nelle mappe mondiali, body.world, dove le chiuse sono al massimo tre). Le
-// schede nascoste (hidden, o dal CSS nella mappa dei monumentali) non contano: lì e in modalità iNat resta il testo. Al
+// schede nascoste (hidden, o dal CSS nella mappa dei monumentali) non contano; in modalità iNat resta il testo. Nelle
+// mappe mondiali con almeno tre schede, la barra (classe "bar", CSS di #tabs.bar): icone con il nome corto sotto,
+// o, con una aperta, icone e a destra il nome corto dell'aperta (#tab-name). Al
 // passaggio del mouse il nome da chiusa (L, chiave data-i18n del titolo), non quello del momento («Feed: tutto»,
 // «Andamento errori»). #tab-open è l'icona della scheda aperta, al suo posto nella riga, e la richiude
-const TABS = document.getElementById("tabs"), TAB_OPEN = document.getElementById("tab-open");
-const tabName = d => { const s = d.querySelector(":scope>summary"); return L[(s.dataset.i18n ? s : s.querySelector("[data-i18n]")).dataset.i18n]; };
+const TABS = document.getElementById("tabs"), TAB_OPEN = document.getElementById("tab-open"), TAB_NAME = document.getElementById("tab-name");
+const tabKey = d => { const s = d.querySelector(":scope>summary"); return (s.dataset.i18n ? s : s.querySelector("[data-i18n]")).dataset.i18n; };
+const tabName = d => L[tabKey(d)];
+// nome corto (barra delle mappe mondiali): la frase <chiave>Short se c'è («Record» per «Alberi da record»)
+const tabShort = d => L[tabKey(d) + "Short"] || tabName(d);
 function layTabs() {
   const kids = [...TABS.children];
   const vis = SIDE_BOXES.filter(d => !d.hidden && getComputedStyle(d).display !== "none");
   const open = vis.find(d => d.open), closed = vis.filter(d => !d.open);
-  const on = !document.body.classList.contains("world") && closed.length >= 3;
+  const world = document.body.classList.contains("world");
+  const on = !world && closed.length >= 3, bar = world && vis.length >= 3, ico2 = on || bar;
   TABS.classList.toggle("icons", on);
-  const showOpen = on && !!open;
+  TABS.classList.toggle("bar", bar);
+  TABS.classList.toggle("bar-open", bar && !!open);
+  const showOpen = ico2 && !!open;
   if (TAB_OPEN.hidden === showOpen) TAB_OPEN.hidden = !showOpen;
+  const showName = bar && !!open;
+  if (TAB_NAME.hidden === showName) TAB_NAME.hidden = !showName;
+  if (showName) TAB_NAME.textContent = tabShort(open);
   for (const d of SIDE_BOXES) {
-    const s = d.querySelector(":scope>summary"), ico = on && closed.includes(d);
+    const s = d.querySelector(":scope>summary"), ico = ico2 && closed.includes(d);
     d.classList.toggle("ico", ico);
-    d.style.order = on ? (d.open ? 1000 : kids.indexOf(d) * 2) : "";   // l'ordine della pagina; l'aperta in fondo
+    d.style.order = ico2 ? (d.open ? 1000 : kids.indexOf(d) * 2) : "";   // l'ordine della pagina; l'aperta in fondo
     if (ico) { s.title = tabName(d); s.setAttribute("aria-label", s.title); }
     else { s.removeAttribute("title"); s.removeAttribute("aria-label"); }
+    if (ico && bar) s.dataset.short = tabShort(d); else delete s.dataset.short;
   }
   if (showOpen) {
     TAB_OPEN.style.order = kids.indexOf(open) * 2;
@@ -3182,7 +3249,8 @@ if (INAT_SP) {
   document.getElementById("taxon-row").hidden = true;
   // l'icona della mappa (chioma metà verde e metà arancio, vedi MODE_ICON) è anche la favicon della scheda del browser
   document.querySelectorAll('link[rel="icon"]').forEach(l => { l.href = l.href.replace(/favicon\.(svg|png)$/, "favicon-inat.$1"); });
-  for (const id of ["legend-box", "rank-box", "chart-box", "rec-box"]) document.getElementById(id).hidden = true;
+  // «Andamenti» resta: mostra le osservazioni collegate a OSM (renderChart, data/inat_history.json)
+  for (const id of ["legend-box", "rank-box", "rec-box"]) document.getElementById(id).hidden = true;
   document.getElementById("comp-box").hidden = true;
   document.getElementById("inat-box").hidden = false;
   document.getElementById("inat-box").open = true;
@@ -3626,6 +3694,8 @@ const boundsP = WORLD ? Promise.resolve(null) : getJSON("data/regions_boundaries
 // arrivano dopo e si aggiungono ai confini (update_boundaries.py)
 const uncoveredP = WORLD ? Promise.resolve(null) : getJSON("data/uncovered_boundaries.geojson").catch(() => null);
 const historyP = WORLD ? Promise.resolve(null) : getJSON("data/history.json").catch(() => null);   // storico degli errori
+// storico delle osservazioni collegate a OSM (Andamento della mappa iNat): {world: [[data, oss, oggetti]], regions: {…}}
+const inatHistP = INAT_SP ? getJSON("data/inat_history.json").catch(() => null) : Promise.resolve(null);
 // pagine delle specie (species/, scripts/build_species.py): {nome in minuscolo: slug}. Finché l'elenco non è arrivato
 // (o se manca) nelle schede degli alberi la specie non è un link
 let SPECIES_PAGES = {};
@@ -6606,14 +6676,19 @@ map.on("load", async () => {
   const chartBox = document.getElementById("chart-box");
   const chartName = document.getElementById("chart-name"), chartModeBtn = document.getElementById("chart-mode");
   let chartMode = "e";   // "e" = quota di alberi con errori, "t" = numero di alberi
+  // Mappa iNat (?inat=): Andamento delle osservazioni collegate a OSM con il campo «OpenStreetMap (OSM)»
+  // (data/inat_history.json, fetch_trees.py): per la regione, la nazione o, senza zona aperta, nel mondo; il tasto
+  // passa dalle osservazioni agli alberi (oggetti OSM nel mondo). Una zona con meno di due date mostra il mondo
+  const IH = (await inatHistP) || {};
   const renderChart = () => {
     let slugs, title;
     if (current) { slugs = [current]; title = regionName(current); }
     else if (openGroup) { slugs = meta.filter(m => m.group === openGroup).map(m => m.slug); title = groupName(openGroup); }
     else { slugs = Object.keys(idx); title = L.chartAll; }
-    const rows = slugs.map(s => HIST[s] || []).filter(r => r.length);
-    const dates = [...new Set(rows.flat().map(r => r[0]))].sort();
-    const pts = dates.map(d => {
+    const src = INAT_SP ? IH.regions || {} : HIST;
+    // per ogni data la somma dell'ultimo valore noto di ogni regione: c = alberi (iNat: osservazioni), e = alberi con
+    // errori (iNat: alberi collegati)
+    const sum = rows => [...new Set(rows.flat().map(r => r[0]))].sort().map(d => {
       let c = 0, e = 0;
       for (const r of rows) {
         const last = r.filter(x => x[0] <= d).pop();
@@ -6621,28 +6696,47 @@ map.on("load", async () => {
       }
       return { d, c, e, p: c ? 100 * e / c : 0 };
     });
-    chartBox.hidden = !!INAT_SP || pts.length < 2;   // osservazioni di iNaturalist: niente andamenti
+    let pts = sum(slugs.map(s => src[s] || []).filter(r => r.length)), world = false, few = false;
+    if (INAT_SP && (!current && !openGroup || pts.length < 2)) {
+      few = pts.length < 2 && !!(current || openGroup);
+      world = true; title = L.inatChartWorld; pts = sum([IH.world || []].filter(r => r.length));
+    }
+    const dates = pts.map(x => x.d);
+    chartBox.hidden = pts.length < 2;
     if (chartBox.hidden) return;
     const trees = chartMode === "t";
-    chartName.textContent = !chartBox.open ? L.trends : trees ? L.chartTrees : L.chart;
-    chartModeBtn.title = trees ? L.chartToErrors : L.chartToTrees;
+    chartName.textContent = !chartBox.open ? L.trends : INAT_SP ? (!trees ? L.inatChart : world ? L.inatChartObjs : L.inatChartTrees)
+      : trees ? L.chartTrees : L.chart;
+    chartModeBtn.title = INAT_SP ? (trees ? L.inatChartToObs : L.inatChartToTrees) : trees ? L.chartToErrors : L.chartToTrees;
     chartModeBtn.setAttribute("aria-label", chartModeBtn.title);
-    document.getElementById("chart-note").textContent = trees ? L.chartNoteTrees : L.chartNote;
+    const note = document.getElementById("chart-note");
+    if (!INAT_SP) note.textContent = trees ? L.chartNoteTrees : L.chartNote;
+    else {
+      note.replaceChildren((few ? L.inatChartFew + " " : "") + (world ? (trees ? L.inatChartNoteWorldObjs : L.inatChartNoteWorld)
+        : trees ? L.inatChartNoteTrees : L.inatChartNote));
+      // nel mondo le prime date vengono dal registro di sylvain-m (scripts/inat_linked_seed.json): il link
+      if (world) {
+        const a = Object.assign(document.createElement("a"), { href: "https://sylvain-m.github.io/divers/osm/inaturalist/inat_2_osm_history.html",
+          target: "_blank", rel: "noopener", textContent: L.inatChartSeedBy });
+        note.append(" " + L.inatChartSeed, a, ".");
+      }
+    }
     document.getElementById("chart-title").textContent = title;
-    // valore disegnato: quota di alberi con errori (%) o numero di alberi
-    const val = x => trees ? x.c : x.p;
+    // valore disegnato: quota di alberi con errori (%) o numero di alberi; iNat: osservazioni o alberi collegati
+    const val = x => INAT_SP ? (trees ? x.e : x.c) : trees ? x.c : x.p;
     // asse verticale stretto attorno ai valori (0,2% → da 0,1 a 0,3), mai sotto lo zero
     // Andamento alberi di una somma: le prime date, con poche regioni, hanno un numero di alberi che sul grafico non
     // si distingue da zero (100.000 su 13 milioni) e schiaccia il resto. Si parte dalla prima data con almeno il 5%
     // del valore più alto (se restano almeno due date)
     const top = Math.max(...pts.map(x => x.c));
-    const i0 = trees && slugs.length > 1 ? Math.max(0, pts.findIndex(x => x.c >= top * 0.05)) : 0;
+    const i0 = trees && !INAT_SP && slugs.length > 1 ? Math.max(0, pts.findIndex(x => x.c >= top * 0.05)) : 0;
     const vis = pts.length - i0 >= 2 ? pts.slice(i0) : pts, d0 = vis[0].d;
+    const num = trees || !!INAT_SP;   // numeri interi (alberi, osservazioni), non percentuali
     const ps = vis.map(val), lo = Math.min(...ps), hi = Math.max(...ps);
-    const pad = hi > lo ? (hi - lo) * 0.25 : trees ? Math.max(1, hi * 0.01) : (hi / 2 || 0.1);
+    const pad = hi > lo ? (hi - lo) * 0.25 : num ? Math.max(1, hi * 0.01) : (hi / 2 || 0.1);
     const y0 = Math.max(0, lo - pad), y1 = hi + pad;
     const digits = Math.max(0, Math.min(3, 1 - Math.floor(Math.log10(y1 - y0))));
-    const fp = trees ? v => fmtN(Math.round(v))
+    const fp = num ? v => fmtN(Math.round(v))
       : p => p.toLocaleString(LOC, { minimumFractionDigits: digits, maximumFractionDigits: digits }) + "%";
     // margine sinistro largo quanto l'etichetta più lunga dell'asse (i numeri di alberi possono avere sette cifre)
     const W = 206, H = 110, R0 = 6, T0 = 8, B0 = 18;
@@ -6651,11 +6745,11 @@ map.on("load", async () => {
     const X = d => L0 + (W - L0 - R0) * (t(d) - tA) / (tB - tA);
     const Y = p => T0 + (H - T0 - B0) * (1 - (p - y0) / (y1 - y0));
     const fd = fmtDay;
-    const color = trees ? "#1b6b2c" : "#b00020";
+    const color = trees ? "#1b6b2c" : INAT_SP ? "#74ac00" : "#b00020";   // iNat: il verde di iNaturalist
     // regioni entrate dopo la prima data (solo nelle somme): un segno verticale nel giorno della loro prima riga
     const joins = new Map();
-    if (slugs.length > 1)
-      slugs.forEach(s => { const d = (HIST[s] || [])[0]?.[0]; if (d && d > d0) joins.set(d, [...(joins.get(d) || []), regionName(s)]); });
+    if (slugs.length > 1 && !world)
+      slugs.forEach(s => { const d = (src[s] || [])[0]?.[0]; if (d && d > d0) joins.set(d, [...(joins.get(d) || []), regionName(s)]); });
     const ns = "http://www.w3.org/2000/svg", el = (n, a, txt) => {
       const x = document.createElementNS(ns, n);
       for (const k in a) x.setAttribute(k, a[k]);
@@ -6679,9 +6773,13 @@ map.on("load", async () => {
     }
     svg.append(el("polyline", { points: vis.map(x => `${X(x.d)},${Y(val(x))}`).join(" "), fill: "none",
       stroke: color, "stroke-width": 1.5, "stroke-linejoin": "round" }));
+    // con molte date (il mondo nella mappa iNat ha una riga al giorno da aprile) punti più piccoli
+    const r = vis.length > 60 ? 1.3 : 2.5;
     for (const x of vis) {
-      const c = el("circle", { cx: X(x.d), cy: Y(val(x)), r: 2.5, fill: color });
-      c.append(el("title", {}, trees ? L.chartTreesTip(day(x.d), fmtN(x.c)) : L.chartTip(day(x.d), fp(x.p), fmtN(x.e), fmtN(x.c))));
+      const c = el("circle", { cx: X(x.d), cy: Y(val(x)), r, fill: color });
+      c.append(el("title", {}, INAT_SP ? (trees ? (world ? L.inatChartObjsTip : L.inatChartTreesTip)(day(x.d), fmtN(x.e))
+        : L.inatChartTip(day(x.d), fmtN(x.c)))
+        : trees ? L.chartTreesTip(day(x.d), fmtN(x.c)) : L.chartTip(day(x.d), fp(x.p), fmtN(x.e), fmtN(x.c))));
       svg.append(c);
     }
     document.getElementById("chart").replaceChildren(svg);
@@ -9820,6 +9918,16 @@ const HINT_FIXES = [
       return [[`${k}:${kv.slice(6, i)}`, v], [kv.slice(0, i), REMOVE, undefined, false, v]]; });
     return [...p[k] && (k !== "species" || sameSpName(p[k], n)) ? [] : [[k, n]], ["taxon", REMOVE], ...langs]; },
     "more precise tag instead of taxon"],
+  // taxon:species, con taxon:genus (hint_ts, hint_tsl: fetch_trees.py): species se manca, i due tag si tolgono. Non se un
+  // altro consiglio propone una species diversa. taxon:genus e taxon:species non sono tra le proprietà della feature: il
+  // vecchio valore (quinto elemento) viene da hint_tsl, altrimenti fixList scarterebbe la rimozione
+  [p => { const n = String(p.hint_ts || "").split("|")[0], kvs = String(p.hint_tsl || "").split("\n").filter(Boolean);
+    if (p.stump || !n || !kvs.length) return [];
+    const other = !p.species && (binomialHint(p.hint_sn) || binomialHint(p.hint_wn) || binomialHint(p.hint_la) || MONOTYPIC[String(p.genus || "").trim()]);
+    if (other && other !== n) return [];
+    const rm = kvs.map(kv => { const i = kv.indexOf("="); return [kv.slice(0, i), REMOVE, undefined, false, kv.slice(i + 1)]; });
+    return [...p.species && sameSpName(p.species, n) ? [] : [["species", n]], ...rm]; },
+    "species instead of taxon:species"],
   // name=* che è il nome comune di una specie o di un genere (hint_nm, fetch_trees.py): si aggiunge species o genus,
   // name resta. Non se un altro consiglio propone una species diversa o se il tag c'è già
   [p => { const [k, n] = String(p.hint_nm || "").split("|");
@@ -11220,6 +11328,9 @@ function hints(p, pos) {
   if (p.taxon) { const [k, n, b] = String(p.hint_tx || "").split("|");
     const ep = n && k === "species" && p.species && !sameSpName(p.species, n) ? p.species : "";
     out.push(H.taxon(p.taxon, n ? k : "", n, !!(n && p[k] && !ep), b === "b", ep)); }
+  // taxon:species (hint_ts: "nome" o "nome|b"; hint_tsl: "taxon:genus=Pinus\ntaxon:species=nigra", fetch_trees.py)
+  { const [n, b] = String(p.hint_ts || "").split("|"), kvs = String(p.hint_tsl || "").split("\n").filter(Boolean);
+    if (n && kvs.length) out.push(H.taxonSpecies(kvs.join("; "), kvs.map(kv => kv.split("=")[0]), n, !!(p.species && sameSpName(p.species, n)), b === "b")); }
   for (const [k, v] of hybridX(p)) out.push(H.hybridSign(k, v));
   // ibrido della lista scritto senza × (hint_hx) e specie non nella lista della wiki (hint_nl): fetch_trees.py, che li
   // toglie se c'è un errore sul nome. La issue è già compilata con il nome e l'albero (il nome della lista lo scrive chi segnala)

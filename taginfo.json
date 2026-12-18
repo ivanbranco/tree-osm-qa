@@ -70,6 +70,8 @@
     {"key": "taxon", "object_types": ["node"], "description": "Used for rendering, QA checks and the info panel."},
     {"key": "name:botanical", "object_types": ["node"], "description": "Reported by a QA check: species or genus is suggested."},
     {"key": "species:la", "object_types": ["node"], "description": "Used for a hint."},
+    {"key": "taxon:species", "object_types": ["node"], "description": "Used for a hint: species is suggested."},
+    {"key": "taxon:genus", "object_types": ["node"], "description": "Used for a hint, with taxon:species."},
     {"key": "taxon:en", "object_types": ["node"], "description": "Used for QA checks (also the other languages)."},
     {"key": "taxon:subspecies", "object_types": ["node"], "description": "Shown in the info panel; suggested by hints."},
     {"key": "taxon:variety", "object_types": ["node"], "description": "Shown in the info panel; suggested by hints."},

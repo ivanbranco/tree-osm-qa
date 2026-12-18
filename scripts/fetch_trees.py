@@ -1338,6 +1338,9 @@ def hint_props(t, osm_id=None, pos=None):
     con JOSM lo sposta in species o genus (il consiglio su taxon=* c'è comunque, index.html);
     hint_txl: con hint_tx, i taxon:xx dell'albero ("taxon:en=Rowan" separati da "\n"): la correzione li sposta in
     species:xx o genus:xx. Se quel tag c'è già con un altro valore, né hint_tx né hint_txl;
+    hint_ts: taxon:species (con il solo epiteto, il genere da taxon:genus o genus) che è una specie (taxon_species) ->
+    "nome" o "nome|b" come hint_tx; hint_tsl: "taxon:genus=Pinus\ntaxon:species=nigra", i tag che la correzione con JOSM
+    toglie (scrive species se manca). Non se hint_tx propone un'altra specie;
     hint_ne: name:en con l'iniziale minuscola -> il valore (index.html propone la maiuscola);
     hint_la: species:la (nome latino, almeno due parole) senza species, e senza un genus di un altro genere -> il nome
     della lista wiki con lo stesso genere ed epiteto o, se non c'è, il valore (la correzione con JOSM lo scrive in
@@ -1443,6 +1446,11 @@ def hint_props(t, osm_id=None, pos=None):
             out["hint_tx"] = "|".join(tp)
             if lang:
                 out["hint_txl"] = "\n".join(f"{k}={v}" for k, v in sorted(lang))
+    # taxon:species (con taxon:genus): la specie va in species, i due tag si tolgono. Non se taxon=* propone un'altra specie
+    if (ts := taxon_species(t)) and not (str(out.get("hint_tx", "")).startswith("species|")
+                                         and out["hint_tx"].split("|")[1] != ts[0]):
+        out["hint_ts"] = ts[0] + (f"|{ts[1]}" if ts[1] else "")
+        out["hint_tsl"] = "\n".join(f"{k}={v}" for k, v in ts[2])
     sp = (t.get("species") or "").strip()
     if la := species_la_name(t):     # species:la senza species
         out["hint_la"] = la
@@ -1499,14 +1507,14 @@ def hint_props(t, osm_id=None, pos=None):
             out["hint_wn"] = names[0]
     # la specie dall'elemento Wikidata dell'albero solo se nessun tag dell'albero ne propone una (species:wikidata,
     # species:wikipedia, species:la, taxon, name): uguale sarebbe un doppione, diversa un consiglio in conflitto
-    if "hint_sp" in out and (any(k in out for k in ("hint_sn", "hint_wn", "hint_la"))
+    if "hint_sp" in out and (any(k in out for k in ("hint_sn", "hint_wn", "hint_la", "hint_ts"))
                              or any(str(out.get(k, "")).startswith("species|") for k in ("hint_tx", "hint_nm"))):
         del out["hint_sp"]
     # la specie dell'albero su Wikidata è diversa da quella dei tag (errore wikidata_tree_species): nessun consiglio
     # propone un valore per species, va scelto dopo una verifica sul posto
     out.update(inat_hints(t, osm_id))   # dalle osservazioni di iNaturalist (hint_inat_*)
     if not sp and wikidata_tree_species(t):
-        for k in ("hint_sp", "hint_sn", "hint_wn", "hint_la"):
+        for k in ("hint_sp", "hint_sn", "hint_wn", "hint_la", "hint_ts", "hint_tsl"):
             out.pop(k, None)
         if str(out.get("hint_tx", "")).startswith("species|"):     # resta il consiglio su taxon, senza un nome
             out.pop("hint_tx")
@@ -2520,6 +2528,7 @@ def update_inat_cache(elements):
             obs.update(found)
             INAT["osm"], INAT["bare"], INAT["d"], changed = osm, bare, today.isoformat(), True
             print(f" iNaturalist: {len(found)} osservazioni collegate a {len(osm)} nodi con il campo «{INAT_FIELD}»")
+            record_inat_history(None, len(found), len(osm) + len(bare))   # scheda «Andamento» della mappa iNat
         except Exception as e:
             warn(f"iNaturalist non risponde ({str(e)[:150]}): restano le osservazioni collegate della ricerca del "
                  f"{INAT.get('d', '(mai fatta)')}")
@@ -4615,6 +4624,32 @@ def taxon_precise(t, tx=None):
         if (not g or genus_key(g) == genus_key(gr[0])) and (not sp or genus_key(genus_of_species(sp)) == genus_key(gr[0])):
             return "genus", gr[0]
     return None
+
+
+def taxon_species(t):
+    """Specie di taxon:species=* (taxon:species=Pinus pinea; con il solo epiteto, il genere da taxon:genus o genus:
+    taxon:species=nigra con taxon:genus=Pinus), come taxon_precise per taxon=*: (nome, "b" se non è nella lista ma ha
+    la forma di una specie, altrimenti "", [(chiave, valore)] di taxon:genus e taxon:species da togliere). None se non
+    è una specie, se taxon:genus indica un altro genere o se species o genus dicono un'altra cosa."""
+    ts = without_author(" ".join(str(t.get("taxon:species") or "").split()))
+    if not ts or ";" in ts or "=" in ts:
+        return None
+    tg = " ".join(str(t.get("taxon:genus") or "").split())
+    words = name_words(ts)
+    if len(words) == 1:
+        if words[0].casefold() in KNOWN_GENERA:     # taxon:species=Pinus: un genere, non un epiteto
+            return None
+        g = tg or str(t.get("genus") or "").strip()
+        if len(name_words(g)) != 1 or ";" in g:
+            return None
+        ts = f"{g} {words[0].lower()}"
+    elif tg and genus_key(tg) != genus_key(ts):
+        return None
+    tp = taxon_precise(t, ts)
+    if not tp or tp[0] != "species":
+        return None
+    rm = [(k, str(t[k]).strip()) for k in ("taxon:genus", "taxon:species") if str(t.get(k) or "").strip()]
+    return tp[1], tp[2] if len(tp) > 2 else "", rm
 
 
 # «sp.» o «spp.» in fondo a name:botanical (Betula sp.): il nome è quello del genere
@@ -7592,6 +7627,7 @@ def update_region(region, regions_index):
     # primati della regione, anche quando i dati non cambiano; «Più isolato» resta quello già nel file (si calcola in
     # locale con --isolated, vedi QLEVER_OFF)
     save_records(slug, fc["features"])
+    record_inat_history(slug, *region_inat_linked(fc["features"]))   # scheda «Andamento» della mappa iNat
     save_feed(slug, els, fc["features"])   # scheda «Feed»: alberi modificati e foto recenti, anche senza modifiche
     save_species_names(slug, fc["features"])   # nomi comuni delle specie (data/species-names/)
     if regions_index.get(slug, {}).get("sha1") == digest and path.exists():
@@ -7631,6 +7667,43 @@ def record_history(slug, count, errors):
         rows.append([today, count, errors])
     HISTORY.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}"
                                           for k, v in sorted(hist.items())) + "\n}\n", encoding="utf-8")
+
+
+# Storico delle osservazioni di iNaturalist collegate a OSM con il campo «OpenStreetMap (OSM)» (scheda «Andamento»
+# della mappa iNat): data/inat_history.json = {"world": [["AAAA-MM-GG", osservazioni, oggetti OSM], …], "regions":
+# {"<regione>": [["AAAA-MM-GG", osservazioni, alberi], …]}}. "world" = tutte le osservazioni con il campo (anche non
+# piante, anche fuori dalle regioni), a ogni ricerca sul campo (update_inat_cache); le regioni = quelle collegate ai
+# loro alberi, a ogni aggiornamento. Una riga al giorno, come data/history.json. Le date prima della nostra prima
+# riga mondiale vengono dal registro di sylvain-m (scripts/inat_linked_seed.json, stessi numeri: ultima riga del giorno).
+INAT_HISTORY = DATA / "inat_history.json"
+INAT_SEED = Path(__file__).with_name("inat_linked_seed.json")
+
+
+def record_inat_history(slug=None, obs=0, objs=0):
+    """Aggiunge la riga di oggi alla regione slug, o al mondo se slug è None; completa il mondo con il registro di
+    sylvain-m per le date prima della nostra prima riga."""
+    hist = load_json(INAT_HISTORY)
+    world, regions = hist.get("world", []), hist.get("regions", {})
+    first = world[0][0] if world else "9999"
+    world = [r for r in load_json(INAT_SEED).get("rows", []) if r[0] < first] + world
+    rows = world if slug is None else regions.setdefault(slug, [])
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    # anche una regione senza osservazioni collegate ha la riga: nelle somme per nazione conta lo zero
+    if rows and rows[-1][0] == today:
+        rows[-1] = [today, obs, objs]
+    else:
+        rows.append([today, obs, objs])
+    dump = lambda v: json.dumps(v, separators=(",", ":"))
+    INAT_HISTORY.write_text('{"world": ' + dump(world) + ',\n"regions": {\n'
+                            + ",\n".join(f"{json.dumps(k)}: {dump(v)}" for k, v in sorted(regions.items()))
+                            + "\n}}\n", encoding="utf-8")
+
+
+def region_inat_linked(feats):
+    """Osservazioni collegate con il campo agli alberi della regione e alberi con almeno una (record_inat_history)."""
+    osm = INAT.get("osm", {})
+    linked = [osm[k] for f in feats if (k := str(f["properties"].get("id", ""))) in osm]
+    return len({i for l in linked for i in l}), len(linked)
 
 
 # Nomi comuni delle specie per il sito, una tabella per lingua di NAME_LANGS: data/species-names/<lingua>.json =
