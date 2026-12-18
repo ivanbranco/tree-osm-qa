@@ -834,7 +834,9 @@ function buildSpecs() {
   if (OW) {
     const SN = OW.snaps, last = SN[SN.length - 1];
     // quota di una curva sugli alberi, nei giorni dei punti della curva (gli stessi per tutte)
-    const share = (k, from) => tiPts(k, from).map(([i, v]) => [i, 100 * v / tiAt("trees", i)]);
+    // senza gli zeri iniziali: la linea (e quindi il grafico, che parte dal primo punto) comincia dal primo valore > 0
+    const share = (k, from) => { const p = tiPts(k, from), z = p.findIndex(q => q[1] > 0);
+      return (z < 0 ? [] : p.slice(z)).map(([i, v]) => [i, 100 * v / tiAt("trees", i)]); };
     const shareFrom = () => { const t = OW.arr.trees, lim = t[t.length - 1][1] * 0.05; return (t.find(p => p[1] >= lim) || t[0])[0]; };
     // quota di alberi con una chiave, per argomento: la linea è la stima dalla cronologia della chiave (tutti i nodi con
     // la chiave), i punti i valori esatti di ogni mese (alberi con la chiave). Senza k ci sono solo i punti: «specie o

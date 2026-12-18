@@ -59,6 +59,8 @@
   .list>li.rec{border:2px solid var(--green)}
   .sp-card .rulers{display:block;width:100%;height:150px;background:#f3f7f3}
   .sp-card .rec-name{font-size:17px;font-weight:650;color:var(--green);overflow-wrap:anywhere}
+  /* quinto riquadro: l'elenco completo (all.html), stesso bordo e stesso fondo del primo, disegno ad albero */
+  .list>li.all{border:2px solid var(--green)}
   footer{max-width:1080px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
 </style>
 </head>
@@ -97,8 +99,8 @@ const I18N = {
     error: "L'elenco delle specie non è disponibile.",
     req: "Richiedi una nuova specie", reqQ: q => `Richiedi «${q}»`, reqSub: "Apre una issue su GitHub",
     rec: "Record delle specie", recSub: n => `Altezza, circonferenza e chioma a confronto per ${n} specie`,
-    foot: "Dati OpenStreetMap (ODbL). Foto da Wikimedia Commons: autore e licenza sono sotto ogni foto.",
-    all: a => `L'elenco completo delle specie sulla mappa è ${a("qui")}.`
+    allName: "Elenco completo", allSub: "Ogni nome scritto in species=* sulla mappa, per genere, con le altre scritture e le cultivar",
+    foot: "Dati OpenStreetMap (ODbL). Foto da Wikimedia Commons: autore e licenza sono sotto ogni foto."
   },
   en: {
     other: "Italiano", crumb: "Species", title: "Species", docTitle: "Tree species · DendrOSM",
@@ -109,8 +111,8 @@ const I18N = {
     error: "The list of species is not available.",
     req: "Request a new species", reqQ: q => `Request “${q}”`, reqSub: "Opens an issue on GitHub",
     rec: "Species records", recSub: n => `Height, circumference and crown compared across ${n} species`,
-    foot: "OpenStreetMap data (ODbL). Photos from Wikimedia Commons: author and licence are under each photo.",
-    all: a => `A raw list of all species on the map is ${a("here")}.`
+    allName: "Full list", allSub: "Every name written in species=* on the map, by genus, with other spellings and cultivars",
+    foot: "OpenStreetMap data (ODbL). Photos from Wikimedia Commons: author and licence are under each photo."
   }
 };
 // per default dalla specie con più alberi
@@ -123,7 +125,11 @@ const fmt = v => Number(v).toLocaleString(LOC);
 const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const common = r => LANG === "it" ? r.it || r.en : r.en || r.it;
 
+// colonne della griglia in questo momento (auto-fill: dipendono dalla larghezza della finestra)
+const gridCols = () => Math.max(1, getComputedStyle(document.getElementById("list")).gridTemplateColumns.split(" ").filter(Boolean).length);
+let lastCols = 0;
 function draw() {
+  lastCols = gridCols();
   const el = document.getElementById("list"), cnt = document.getElementById("count");
   if (!LIST) { el.innerHTML = FAILED ? `<li class="none">${T.error}</li>` : ""; cnt.textContent = ""; return; }
   const raw = document.getElementById("q").value.trim(), q = fold(raw);
@@ -150,7 +156,27 @@ function draw() {
   }).join("")}</svg>`;
   const rec = q ? "" : `<li class="item rec"><a class="sp-card" href="records.html">${rulers}
       <div class="txt"><div class="rec-name">${T.rec}</div><div class="nums">${T.recSub(fmt(LIST.length))}</div></div></a></li>`;
-  el.innerHTML = rec + rows.map(r => {
+  // quinto riquadro, solo senza ricerca: l'elenco completo (all.html). Disegno fisso ad albero come quello della
+  // pagina: un genere, le specie con ├ └, sotto una specie due righe più a destra (altre scritture, cultivar), e i
+  // segni ✓ ⚠ ⓘ con i colori di all.html; i nomi sono barrette, senza valori veri
+  const ln = 'stroke="#b9c4bb" stroke-width="1.5" fill="none"';
+  const bar = (x, y, w, c) => `<rect x="${x}" y="${y - 3.5}" width="${w}" height="7" rx="3.5" fill="${c}"/>`;
+  const num = (x, y, w) => `<rect x="${x}" y="${y - 2.5}" width="${w}" height="5" rx="2.5" fill="#cbd5cd"/>`;
+  const treeSvg = `<svg class="rulers" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(18 0)">`
+    + bar(16, 20, 74, "#1d2a20") + num(98, 20, 34)
+    + `<path d="M24 27V128H36M24 44H36M24 106H36M48 50V84H60M48 66H60" ${ln}/>`
+    + bar(40, 44, 92, "#33413a") + num(140, 44, 26)
+    + `<path d="M176 44l4 4 7-8" stroke="#1b6b2c" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    + bar(64, 66, 66, "#8d9990") + num(138, 66, 16)
+    + `<path d="M168 59l7 12h-14z" fill="#b3261e"/><rect x="167.3" y="62.5" width="1.4" height="4.5" fill="#fff"/><rect x="167.3" y="68" width="1.4" height="1.4" fill="#fff"/>`
+    + bar(64, 84, 50, "#8d9990") + num(122, 84, 14)
+    + bar(40, 106, 80, "#33413a") + num(128, 106, 22)
+    + `<circle cx="163" cy="106" r="6" stroke="#5d6b61" stroke-width="1.5" fill="none"/><rect x="162.3" y="104.5" width="1.4" height="4.5" fill="#5d6b61"/><rect x="162.3" y="101.8" width="1.4" height="1.4" fill="#5d6b61"/>`
+    + bar(40, 128, 62, "#33413a") + num(110, 128, 18)
+    + `</g></svg>`;
+  const all = `<li class="item all"><a class="sp-card" href="all.html">${treeSvg}
+      <div class="txt"><div class="rec-name">${T.allName}</div><div class="nums">${esc(T.allSub)}</div></div></a></li>`;
+  const cards = rows.map(r => {
     const c = common(r), syn = synHit(r);
     const img = r.img ? `<img loading="lazy" alt="" src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(r.img)}?width=500">`
       : `<div class="noimg"></div>`;
@@ -160,7 +186,11 @@ function draw() {
       ${c ? `<div class="common">${esc(c)}</div>` : ""}
       <div class="nums">${T.trees(fmt(r.n))}${r.mon ? " · " + T.mon(fmt(r.mon)) : ""}</div></div></a>
       ${r.img ? `<div class="credit" title="${esc(cr)}"><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(r.img)}" target="_blank" rel="noopener">${esc(cr)}</a></div>` : ""}</li>`;
-  }).join("") + req;
+  });
+  // primo della seconda riga: dopo il primo riquadro e le specie che completano la prima riga (colonne della griglia
+  // meno una; con una colonna sola, subito dopo il primo riquadro). Con meno specie, in fondo prima della richiesta
+  if (!q) cards.splice(Math.min(gridCols() - 1, cards.length), 0, all);
+  el.innerHTML = rec + cards.join("") + req;
 }
 
 // autore e licenza delle foto da Commons (come creditName in scripts/species_template.html), 50 file per richiesta
@@ -208,8 +238,7 @@ function render() {
     b.textContent = b.dataset.k === "n" ? T.byCount : T.byName;
     b.setAttribute("aria-pressed", b.dataset.k === sortBy);
   }
-  // in fondo il link all'elenco completo delle specie (species/all.html)
-  document.getElementById("foot").innerHTML = `${esc(T.foot)} ${T.all(s => `<a href="all.html">${esc(s)}</a>`)}`;
+  document.getElementById("foot").textContent = T.foot;
   draw();
 }
 document.getElementById("lang").addEventListener("click", () => {
@@ -218,6 +247,8 @@ document.getElementById("lang").addEventListener("click", () => {
   render();
 });
 document.getElementById("q").addEventListener("input", draw);
+// se la finestra cambia larghezza e con lei il numero di colonne, si ridisegna per tenere «Elenco completo» a inizio riga
+addEventListener("resize", () => { if (gridCols() !== lastCols) draw(); });
 document.getElementById("sort").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   sortBy = b.dataset.k; render();
