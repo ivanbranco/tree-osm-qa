@@ -111,6 +111,7 @@ const I18N = {
     reqUpd: "Chiedi un aggiornamento dell'elenco",
     trees: n => `${n} alber${n === "1" ? "o" : "i"}`, regions: n => `${n} region${n === "1" ? "e" : "i"}`,
     wiki: "Nella lista della wiki", page: "Scheda della specie", warn: "Errore sul nome, come sulla mappa", hint: "Consiglio sul nome, come sulla mappa",
+    pGenera: p => `${p} dei generi`, pSpecies: p => `${p} delle specie`, pNames: p => `${p} dei nomi`,
     fix: "Correzione proposta", hintFix: "Proposta",
     // nomi degli errori come nel menu errori della mappa (L.issueOpts di index.html); i consigli con un nome breve
     codes: {
@@ -141,6 +142,7 @@ const I18N = {
     reqUpd: "Request an update of the list",
     trees: n => `${n} tree${n === "1" ? "" : "s"}`, regions: n => `${n} region${n === "1" ? "" : "s"}`,
     wiki: "In the wiki list", page: "Species page", warn: "Error on the name, as on the map", hint: "Hint on the name, as on the map",
+    pGenera: p => `${p} of genera`, pSpecies: p => `${p} of species`, pNames: p => `${p} of names`,
     fix: "Proposed correction", hintFix: "Proposal",
     // names of the errors as in the error menu of the map (L.issueOpts of index.html); the hints with a short name
     codes: {
@@ -214,6 +216,7 @@ function reqLink() {
 
 function draw() {
   const el = document.getElementById("list");
+  drawLegend();
   if (!DATA) { el.innerHTML = FAILED ? `<p class="none">${T.error}</p>` : ""; return; }
   document.getElementById("lead").innerHTML = esc(T.lead(fmt(DATA.trees), fmt(DATA.regions),
     new Date(DATA.date + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }))) + reqLink();
@@ -295,10 +298,38 @@ function render() {
   document.getElementById("crumb1").textContent = T.crumb1;
   document.getElementById("crumb2").textContent = T.crumb2;
   document.getElementById("title").textContent = T.title;
-  document.getElementById("legend").innerHTML = [`<span class="mk ok">✓</span> ${T.wiki}`, `🍃 ${T.page}`,
-    `<span class="mk w">⚠</span> ${T.warn}`, `<span class="mk i">ⓘ</span> ${T.hint}`].map(s => `<span>${s}</span>`).join("");
   document.getElementById("foot").textContent = T.foot;
   draw();
+}
+// Legenda, con le percentuali quando l'elenco è arrivato (richiesta di Ivan, 18/12/2026): ✓ quanti dei generi e delle
+// specie della pagina sono nella lista della wiki (le specie con 🍃 comprese), ⚠ quanti dei nomi scritti nella pagina
+// (righe, altre scritture, valori sotto le forme, altri valori) hanno un errore
+const pct = (a, b) => {
+  if (!b) return "0%";
+  const p = a / b;
+  return p > 0 && p < 0.01 ? "<1%" : p.toLocaleString(LOC, { style: "percent", maximumFractionDigits: 0 });
+};
+function drawLegend() {
+  let wiki = "", warn = "";
+  if (DATA) {
+    let gw = 0, sn = 0, sw = 0, nn = 0, nw = 0;
+    const w = list => (list || []).forEach(v => { nn++; if (v[3] === "w") nw++; });
+    DATA.genera.forEach(g => {
+      if (g.w) gw++;
+      g.rows.forEach(r => {
+        if (r.t === "s") { sn++; if (r.w || r.p) sw++; }
+        nn++;
+        if (r.m === "w") nw++;
+        w(r.v);
+        (r.c || []).forEach(c => w(c[4]));
+      });
+    });
+    w(DATA.other);
+    wiki = ` (${T.pGenera(pct(gw, DATA.genera.length))}, ${T.pSpecies(pct(sw, sn))})`;
+    warn = ` (${T.pNames(pct(nw, nn))})`;
+  }
+  document.getElementById("legend").innerHTML = [`<span class="mk ok">✓</span> ${T.wiki}${wiki}`, `🍃 ${T.page}`,
+    `<span class="mk w">⚠</span> ${T.warn}${warn}`, `<span class="mk i">ⓘ</span> ${T.hint}`].map(s => `<span>${s}</span>`).join("");
 }
 document.getElementById("lang").addEventListener("click", () => {
   LANG = LANG === "it" ? "en" : "it";
