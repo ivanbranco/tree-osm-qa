@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Numeri mondiali di OpenStreetMap per la Dashboard (tab OpenStreetMap): data/osm_world.json, parte «other» della
-release. Lo lancia l'Action «Update OSM numbers» il 1° di ogni mese, o a mano. Sul PC (senza la chiave di overpass.ch
+release. Lo lancia l'Action «Update dashboard» il 1° di ogni mese, o a mano. Sul PC (senza la chiave di overpass.ch
 manca solo «specie o genere»):
 
     python.exe -I scripts\\fetch_osm_world.py [--out <file>]

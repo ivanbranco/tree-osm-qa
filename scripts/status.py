@@ -500,7 +500,7 @@ def species_all():
 # ---------------------------------------------------------------- numeri mondiali di OSM
 def osm_world():
     """Numeri mondiali per la Dashboard (data/osm_world.json, fetch_osm_world.py): mancano, sono più vecchi di 40
-    giorni (li rifà «Update OSM numbers» il 1° del mese) o l'ultimo mese non ha «specie o genere» (overpass.ch non ha
+    giorni (li rifà «Update dashboard» il 1° del mese) o l'ultimo mese non ha «specie o genere» (overpass.ch non ha
     risposto). Legge la copia di data/ sul PC."""
     p = ROOT / "data/osm_world.json"
     d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
@@ -513,7 +513,7 @@ def osm_world():
         if last.get("keys", {}).get("species|genus") is None:
             lines.append(f"il {last['date']} manca «specie o genere» (overpass.ch non ha risposto)")
     group("Numeri mondiali di OpenStreetMap (Dashboard)", lines,
-          "Action «Update OSM numbers» (poi data_release.py download --parts other)" if lines else None)
+          "Action «Update dashboard» (poi data_release.py download --parts other)" if lines else None)
 
 
 # ---------------------------------------------------------------- Every Door
