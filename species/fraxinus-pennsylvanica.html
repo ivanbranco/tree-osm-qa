@@ -140,6 +140,10 @@
   /* iconcina che chiede l'aggiornamento della scheda, come quella dei dati della regione sulla mappa */
   footer .req-upd{color:#1a5fb4;display:inline-flex;vertical-align:-2px;padding:1px;border-radius:3px}
   footer .req-upd:hover{background:#eef3fb}
+  /* tenue se la scheda è recente, evidenziata con l'avviso ⚠ se ha almeno PAGE_OLD_DAYS giorni (come #updated in index.html) */
+  footer .req-upd.fresh{color:#9a9a9a}
+  footer .req-upd.fresh:hover{color:#1a5fb4}
+  footer .old{color:#b35c00}
   .maplibregl-popup-content{font:13px/1.4 system-ui,sans-serif}
   .look{position:relative}
   .kind{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;margin-top:4px}
@@ -263,6 +267,7 @@ const I18N = {
     sexName: { male: "Maschio", female: "Femmina" },
     sexN: (n, v) => `${n} ${n === 1 ? "albero" : "alberi"} con sex=${v} nelle regioni di DendrOSM`,
     reqUpd: "Chiedi un aggiornamento della scheda",
+    oldData: n => `${n} giorni fa`,
     foot: (d, req) => `Dati OpenStreetMap (ODbL), aggiornati al ${d}${req}. Record e medie sulla wiki: pagina <a href="${WIKI}" target="_blank" rel="noopener">«Tree species records»</a>.`
   },
   en: {
@@ -337,6 +342,7 @@ const I18N = {
     sexName: { male: "Male", female: "Female" },
     sexN: (n, v) => `${n} ${n === 1 ? "tree" : "trees"} with sex=${v} in the DendrOSM regions`,
     reqUpd: "Request an update of the page",
+    oldData: n => `${n} days ago`,
     foot: (d, req) => `OpenStreetMap data (ODbL), updated on ${d}${req}. Records and averages on the wiki: page <a href="${WIKI}" target="_blank" rel="noopener">"Tree species records"</a>.`
   }
 };
@@ -874,10 +880,19 @@ function sexes() {
 // unico delle richieste, .github/ISSUE_TEMPLATE/update.yml (come i tasti della mappa, updateUrl in index.html)
 const UPDATE_URL = "https://github.com/ivanbranco/tree-osm-qa/issues/new?template=update.yml";
 const UPDATE_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M12.5 1.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Scheda generata almeno PAGE_OLD_DAYS giorni fa: dopo la data un avviso in arancione con i giorni (come i dati di una
+// regione sulla mappa, staleNote in index.html; lo stesso limite di OLD_DAYS in scripts/status.py). Giorni di
+// calendario in ora locale; Date.UTC delle date locali evita gli sbalzi del cambio dell'ora legale
+const PAGE_OLD_DAYS = 30;
 function reqLink() {
   const url = `${UPDATE_URL}&what=${encodeURIComponent("Species page")}&title=${encodeURIComponent("Species page: " + D.name)}`
     + `&species=${encodeURIComponent(D.name)}&notes=${encodeURIComponent("Current data: " + String(D.updated).slice(0, 10))}`;
-  return ` <a class="req-upd" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(T.reqUpd)}" aria-label="${esc(T.reqUpd)}">${UPDATE_ICON}</a>`;
+  const u = new Date(D.updated), now = new Date();
+  const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+    - Date.UTC(u.getFullYear(), u.getMonth(), u.getDate())) / 86400000);
+  const old = days >= PAGE_OLD_DAYS;
+  return (old ? ` · <span class="old">⚠ ${esc(T.oldData(days))}</span>` : "")
+    + ` <a class="req-upd${old ? "" : " fresh"}" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(T.reqUpd)}" aria-label="${esc(T.reqUpd)}">${UPDATE_ICON}</a>`;
 }
 // ---------- su iNaturalist (solo le schede con data/inat/<scheda>.json) ----------
 // Quante osservazioni della specie su iNaturalist hanno la posizione pubblica e un'accuratezza nota fino a 20 m (le stesse
