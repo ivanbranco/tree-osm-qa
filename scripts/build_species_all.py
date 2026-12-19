@@ -22,6 +22,8 @@ Come si costruisce l'elenco (scelte di Ivan, 17/12/2026):
   cultivar dentro species e senza errori (consiglio sp_base / sp_gen, ⓘ, o nessun segno se la mappa non la riconosce,
   «var. Pyramidalis») è una sotto-voce di quella forma, dove la sposta la correzione (18/12/2026), e conta nella
   forma e nella specie; gli altri valori con più di genere ed epiteto sono righe a sé allo stesso livello delle specie;
+- le sotto-voci di species=* che sono sinonimi del nome della riga (synonyms di scripts/whitelist.json) hanno
+  l'etichetta «syn.»; quelle di taxon=* e genus=* no;
 - taxon=* è una sotto-voce del nome che propone il consiglio o, senza proposta, della specie (della lista) delle sue
   prime due parole anche se dopo c'è altro («Acer pseudoplatanus f. atropurpureum», 18/12/2026), se no del genere;
 - i segni sono quelli della mappa: ⚠ per gli errori sulla forma del nome (FORM_CODES: solo quelli che dipendono dal
@@ -419,11 +421,29 @@ def main():
         """Codici e correzione proposta di un segno: [codici] o [codici, correzione]."""
         return [info["k"]] + ([info["p"]] if info.get("p") else [])
 
+    def synonym_of(label, head):
+        """Il nome di cui il valore di species=* è un sinonimo nella whitelist, se è quello della riga (head) o, senza
+        head, qualunque; None altrimenti, anche per taxon=* e genus=* (scelte di Ivan, 19/12/2026: l'etichetta «syn.»
+        della pagina solo sul tag giusto per il nome)."""
+        if label.startswith(("taxon=", "genus=")):
+            return None
+        value = label.split("=", 1)[1] if label.startswith("species=") else label
+        name = ft.SYNONYMS.get(ft.norm_species(value))
+        return name if name and (head is None or ft.norm_species(name) == ft.norm_species(head)) else None
+
     def variants(vals, head):
-        """Sotto-voci [etichetta, alberi, regioni, segno?, codici?, correzione?]: tutte le scritture tranne quella della
-        riga. Vale anche per gli altri valori."""
-        return sorted(([v[0], v[1].n, len(v[1].regions)] + ([v[2]] + explain(v[4]) if v[2] else [])
-                       for v in vals if v[0] != head), key=lambda r: (-r[1], r[0]))
+        """Sotto-voci [etichetta, alberi, regioni, segno?, codici?, correzione?, sinonimo di?]: tutte le scritture
+        tranne quella della riga. Vale anche per gli altri valori. Il sinonimo (settimo elemento, il nome della
+        whitelist) c'è solo per i sinonimi: prima i posti vuoti ("", [], "") se mancano segno e correzione."""
+        out = []
+        for v in vals:
+            if v[0] == head:
+                continue
+            row = [v[0], v[1].n, len(v[1].regions)] + ([v[2]] + explain(v[4]) if v[2] else [])
+            if syn := synonym_of(v[0], head):
+                row += ["", [], ""][len(row) - 3:] + [syn]
+            out.append(row)
+        return sorted(out, key=lambda r: (-r[1], r[0]))
 
     def put_mark(row, v):
         """Segno, codici ("k") e correzione proposta ("f") di un valore nella riga."""

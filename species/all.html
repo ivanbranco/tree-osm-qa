@@ -71,6 +71,8 @@
   .mk.i{color:var(--hint)}
   .mk.ok{color:var(--green);font-weight:700}
   a.leaf{text-decoration:none;cursor:pointer}
+  /* etichetta dei sinonimi, dopo il nome della sotto-voce */
+  .syn{display:inline-block;margin-left:5px;padding:0 4px;border:1px solid #c3ccc5;border-radius:4px;font-size:11px;line-height:1.35;color:var(--muted);vertical-align:1px;cursor:default}
   .none{color:var(--muted);font-style:italic}
   h2{font-size:18px;margin:26px 0 6px}
   footer{max-width:1080px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
@@ -110,6 +112,7 @@ const I18N = {
     lead: (t, r, d) => `Tutti i nomi scritti in species=* sugli alberi delle ${r} regioni del sito e, per gli alberi senza species, in genus=*: ${t} alberi, per genere. Anche i valori di taxon=*, sotto il nome che il consiglio della mappa propone. Sotto ogni specie le altre scritture e i sinonimi dello stesso nome e, più a destra, le sottospecie, le varietà e le cultivar dei tag taxon:subspecies, taxon:variety e taxon:cultivar, con sotto i valori di species che le contengono. Aggiornato il ${d}, una volta al mese.`,
     reqUpd: "Chiedi un aggiornamento dell'elenco",
     trees: n => `${n} alber${n === "1" ? "o" : "i"}`, regions: n => `${n} region${n === "1" ? "e" : "i"}`,
+    synLegend: "Sinonimo del nome della specie", synOf: s => `Sinonimo di ${s}`,
     wiki: "Nella lista della wiki", page: "Scheda della specie", warn: "Errore sul nome, come sulla mappa", hint: "Consiglio sul nome, come sulla mappa",
     pGenera: p => `${p} dei generi`, pSpecies: p => `${p} delle specie`, pNames: p => `${p} dei nomi`,
     fix: "Correzione proposta", hintFix: "Proposta",
@@ -141,6 +144,7 @@ const I18N = {
     lead: (t, r, d) => `Every name written in species=* on the trees of the ${r} regions of the site and, for trees without species, in genus=*: ${t} trees, by genus. Also the values of taxon=*, under the name proposed by the hint of the map. Under each species, the other spellings and the synonyms of the same name and, further right, the subspecies, varieties and cultivars in taxon:subspecies, taxon:variety and taxon:cultivar, with the values of species that contain them underneath. Updated on ${d}, once a month.`,
     reqUpd: "Request an update of the list",
     trees: n => `${n} tree${n === "1" ? "" : "s"}`, regions: n => `${n} region${n === "1" ? "" : "s"}`,
+    synLegend: "Synonym of the species name", synOf: s => `Synonym of ${s}`,
     wiki: "In the wiki list", page: "Species page", warn: "Error on the name, as on the map", hint: "Hint on the name, as on the map",
     pGenera: p => `${p} of genera`, pSpecies: p => `${p} of species`, pNames: p => `${p} of names`,
     fix: "Proposed correction", hintFix: "Proposal",
@@ -182,8 +186,10 @@ function mark(m, k, f) {
 }
 const wiki = w => w ? `<span class="mk ok" title="${esc(T.wiki)}">✓</span>` : "";
 
-// sotto-voci: altre scritture [valore, alberi, regioni, segno?, codici?, correzione?] e forme [nome, alberi, regioni, rango]
-const variants = v => (v || []).map(([s, n, r, m, k, f]) => `<li><span class="row var"><span class="nm">${esc(s)}</span> ${mark(m, k, f)} ${nums(n, r)}</span></li>`).join("");
+// sotto-voci: altre scritture [valore, alberi, regioni, segno?, codici?, correzione?, sinonimo di?] e forme [nome, alberi, regioni, rango]
+// y: il nome di cui il valore di species=* è un sinonimo (synonyms della whitelist; non per taxon=* e genus=*), etichetta «syn.» (scelta di Ivan, 19/12/2026)
+const synTag = y => y ? `<span class="syn" tabindex="0" title="${esc(T.synOf(y))}">syn.</span>` : "";
+const variants = v => (v || []).map(([s, n, r, m, k, f, y]) => `<li><span class="row var"><span class="nm">${esc(s)}</span>${synTag(y)} ${mark(m, k, f)} ${nums(n, r)}</span></li>`).join("");
 // sottospecie, varietà e cultivar dopo le scritture, con la linea più lunga (|--> nello schema di Ivan)
 // forme dei tag taxon:subspecies ("s"), taxon:variety ("v") e taxon:cultivar ("c"): rango in tondo, epiteto in corsivo,
 // cultivar tra virgolette
@@ -329,7 +335,8 @@ function drawLegend() {
     warn = ` (${T.pNames(pct(nw, nn))})`;
   }
   document.getElementById("legend").innerHTML = [`<span class="mk ok">✓</span> ${T.wiki}${wiki}`, `🍃 ${T.page}`,
-    `<span class="mk w">⚠</span> ${T.warn}${warn}`, `<span class="mk i">ⓘ</span> ${T.hint}`].map(s => `<span>${s}</span>`).join("");
+    `<span class="mk w">⚠</span> ${T.warn}${warn}`, `<span class="mk i">ⓘ</span> ${T.hint}`,
+    `<span class="syn">syn.</span> ${T.synLegend}`].map(s => `<span>${s}</span>`).join("");
 }
 document.getElementById("lang").addEventListener("click", () => {
   LANG = LANG === "it" ? "en" : "it";
