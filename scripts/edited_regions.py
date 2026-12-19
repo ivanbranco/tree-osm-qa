@@ -68,7 +68,7 @@ def edited_regions():
         t = c.get("tags") or {}
         when = c.get("closed_at") or c.get("created_at") or ""
         feed = cs.get(str(c["id"])) or []
-        if len(feed) == 4:   # nei feed di DendrOSM (il quinto valore, 1, segna i soli MapComplete)
+        if len(feed) == 4:   # nei feed di DendrOSM (il quinto valore segna MapComplete, 1, o le altre modifiche, 2)
             slugs = [s for s in dict.fromkeys(SOURCE_SLUG.findall(str(t.get("source", "")))) if s in idx]
             for s in slugs or [region_at(c)]:
                 add(s, when, dendrosm=1)

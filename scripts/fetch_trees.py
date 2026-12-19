@@ -7128,7 +7128,7 @@ def write_records(rec, path=None):
 # - FEED_DIR/<regione>.json (data/feed/), con la regione aperta, per raggruppare i suoi alberi:
 #   {"d": giorno, "e": [[giorno, utente, 1 o 0, [changeset], [id dei nodi: il primo, poi le differenze]]]}.
 # Giorni in UTC, come "ts" degli alberi. Il valore «1 o 0» (lo strumento) è 2 per un changeset fatto con MapComplete
-# (tema trees) e non con DendrOSM: quelli segnati 1 in "cs" di data/feed_daily.json (il feed di OSMCha di MapComplete,
+# (tema trees) e non con DendrOSM: quelli segnati 1 (non 2, altre modifiche) in "cs" di data/feed_daily.json (il feed di OSMCha di MapComplete,
 # archiviato da fetch_feed.py per 30 giorni, come FEED_DAYS).
 FEED_FILE = DATA / "feed.json"
 FEED_DIR = DATA / "feed"
@@ -7216,7 +7216,7 @@ def save_feed(slug, els, feats):
     by_id = {f["properties"]["id"]: f for f in feats if isinstance(f["properties"].get("id"), int)}
     recent = {el["id"]: el for el in els if el["id"] in by_id and str(el.get("timestamp") or "")[:10] >= cut}
     update_changesets({el.get("changeset") for el in recent.values()})
-    mc = {k for k, v in load_json(DATA / "feed_daily.json", "cs").items() if len(v) > 4 and v[4]}   # MapComplete
+    mc = {k for k, v in load_json(DATA / "feed_daily.json", "cs").items() if len(v) > 4 and v[4] == 1}   # MapComplete
     groups = {}
     for el in recent.values():
         cs = el.get("changeset")
