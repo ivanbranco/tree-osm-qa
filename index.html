@@ -4556,12 +4556,13 @@ map.on("load", async () => {
   const TRUNK_STROKE = { "circle-stroke-color": ["case", BIG_TRUNK_ISSUE, "#d00020", "#8a8a8a"],
     "circle-stroke-width": ["case", BIG_TRUNK_ISSUE, 2, WHITE_BARK, 0.8, ALBA_YOUNG, 0.8, 0] };
 
-  // Tre livelli di layer: prima gli alberi senza errori, poi quelli con errori, poi i monumentali, che restano sopra
-  // agli altri
+  // Quattro livelli di layer: alberi senza errori, monumentali senza errori, alberi con errori, monumentali con
+  // errori: un albero con errori non è mai coperto da uno senza errori. Chi vuole i monumentali in primo piano ha la
+  // mappa dei monumentali (lì solo due livelli: alberi e monumentali)
   const TREE = ["!", ["has", "stump"]];   // i ceppi (natural=tree_stump) hanno un layer a parte
   const MON = hasDen("natural_monument");
   const HAS_ISSUES = ["!=", ["get", "issues"], "|"];
-  // i monumentali (livello "-top") e gli alberi con errori (livello "-iss") stanno tutti nella sorgente ridotta: da
+  // i monumentali (livelli "-top" e "-topiss") e gli alberi con errori (livello "-iss") stanno tutti nella sorgente ridotta: da
   // ALL_Z restano sulla mappa mentre MapLibre prepara i riquadri del file completo per il nuovo zoom o la nuova zona
   // mappa mondiale: il livello di base disegna, sotto FULL_Z, il file ridotto (sorgente "trees") secondo "mz"; niente
   // livello degli errori
@@ -4569,9 +4570,10 @@ map.on("load", async () => {
   // al posto di "mz" (mzKey); cond si rilegge a ogni apply()
   const TIERS = [{ suf: "", get cond() { return WORLD ? ["all", TREE, ["<", ["zoom"], FULL_Z], [">=", ["zoom"], ["coalesce", ["get", mzKey()], 99]]]
       : ["all", TREE, ["!", MON], ["!", HAS_ISSUES]]; }, minZ: ALL_Z, src: "trees" },
-    ...(WORLD ? [] : [{ suf: "-iss", cond: ["all", TREE, ["!", MON], HAS_ISSUES], minZ: ALL_Z, src: "trees-min" }]),
     // iNaturalist: i monumentali compaiono con gli altri alberi (da ALL_Z), non prima
-    { suf: "-top", cond: ["all", TREE, MON], minZ: INAT_SP ? ALL_Z : MON_Z, src: "trees-min" }];
+    { suf: "-top", cond: WORLD ? ["all", TREE, MON] : ["all", TREE, MON, ["!", HAS_ISSUES]], minZ: INAT_SP ? ALL_Z : MON_Z, src: "trees-min" },
+    ...(WORLD ? [] : [{ suf: "-iss", cond: ["all", TREE, ["!", MON], HAS_ISSUES], minZ: ALL_Z, src: "trees-min" },
+      { suf: "-topiss", cond: ["all", TREE, MON, HAS_ISSUES], minZ: INAT_SP ? ALL_Z : MON_Z, src: "trees-min" }])];
   const DEFS = [
     { id: "crown", spec: tier => ({ type: "circle", source: tier.src, minzoom: tier.minZ, maxzoom: SHAPE_Z, paint: circlePaint() }) },
     { id: "crown-plain", base: NOSHAPE, spec: tier => ({ type: "circle", source: tier.src, minzoom: SHAPE_Z, paint: circlePaint() }) },
