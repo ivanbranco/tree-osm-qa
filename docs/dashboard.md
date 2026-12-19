@@ -4,7 +4,7 @@
 
 Every chart has two icons:
 
-* the **clock** changes the period: All time → Last year → Last month. Periods equal to "All time" are skipped (a chart that starts less than a year ago has no "Last year"). The period is written at the start of the text under the chart, and every chart starts again from "All time" when the page is opened
+* the **clock** changes the period: All time → Last year → Last month. Periods equal to "All time" are skipped (a chart that starts less than a year ago has no "Last year"). The period is written next to the clock, and every chart starts again from "All time" when the page is opened
 * the **table** shows the numbers of the chart: one row per year, per month or per day, depending on the period, plus the last day; exact values (dots) have their own columns
 
 Hovering over a chart (or touching it) shows the values of that day; dashed vertical lines are the days when regions entered the history, and their tooltip names them ("Germany joins" when all the regions of a country join on the same day).
@@ -24,8 +24,8 @@ From `data/history.json`, the same data as the Trends tab. The **Area** menu cho
 
 * **Trees** and **Trees with errors** (share): sum of the chosen regions, starting from the first date with at least 5% of the highest value, like the Trends tab
 * **Where most mapping happens**: the countries (or the regions of the chosen country) with most trees added in the period, as a net change. Touching a bar opens that area
-* **Comparison between areas**: one dot per area, number of trees (log scale) against the share of trees with errors. Touching a dot opens that area
-* **Share of trees with errors, by country** and **Trees with errors, by country** (by region if a country is chosen): small charts, one per area, sorted from the highest value of the last day. Next to the name is the value of the last day; below it, the change in the period, with a red ▲ if the errors rise, a green ▼ if they fall and = if the change rounds to zero. The share charts all have the same scale; the number charts each have their own, to show whether it goes up or down. The chosen area has a pink background. Each area starts on the day of its last region (a country that entered the history in pieces would otherwise seem to grow); areas with fewer than 10,000 trees are only in the table. Lines are carried to the last day with the value of the area's last update, which the tooltip names
+* **Comparison between areas**: one dot per area, number of trees (log scale) against the share of trees with errors (axis from 0 to 7%; an area above it stays on the top edge). Dots go from green to red as the share rises; the chosen area has a black border. Touching a dot opens that area
+* **Share of trees with errors, by country** and **Trees with errors, by country** (by region if a country is chosen): small charts, one per area, sorted from the highest value of the last day. Next to the name is the value of the last day; below it, the change in the period, with a red ▲ if the errors rise, a green ▼ if they fall and = if the change rounds to zero. Each small chart has its own scale, to show whether it goes up or down. Lines go from green to red with the value of the last day: in the share charts with the colour of the area's dot in the comparison chart, in the number charts from the area with fewest trees with errors (green) to the one with most (red), on a log scale. The chosen area has a pink background. Each area starts on the day of its last region (a country that entered the history in pieces would otherwise seem to grow); areas with fewer than 10,000 trees are only in the table. Lines are carried to the last day with the value of the area's last update, which the tooltip names
 
 ## iNaturalist
 
