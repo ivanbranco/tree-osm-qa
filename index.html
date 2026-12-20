@@ -71,22 +71,18 @@
   #tab-open{display:none;flex:1 1 0;padding:6px 0;border-radius:6px;background:#e2e2e2;cursor:pointer}
   #tabs.icons>#tab-open:not([hidden]){display:block}
   #tab-open:hover{background:#d6d6d6}
-  /* Mappe mondiali (body.world: Legenda, Completezza, Alberi da record, Feed): classe "bar" di #tabs (layTabs). Tutte chiuse:
-     una cella per scheda con l'icona sopra e il nome corto sotto (data-short: la frase <chiave del titolo>Short di L, se c'è).
-     Una aperta (classe "bar-open"), come nel tool QA (scelta di Ivan del 20/12/2026: il nome corto in un riquadro a
-     destra delle icone non ci stava, «Com…»): solo icone su tutta la riga, l'aperta evidenziata al suo posto
-     (#tab-open), e sotto la scheda aperta con il suo titolo intero («Feed: foto», l'icona di Mastodon) */
+  /* Mappe mondiali (body.world: Legenda, Completezza, Alberi da record, Feed): classe "bar" di #tabs (layTabs). Come nel
+     tool QA (scelte di Ivan del 20/12/2026: con quattro schede i nomi non ci stavano, «Com…»): solo icone su tutta la
+     riga, anche con tutte chiuse, il nome al passaggio del mouse; con una aperta, la sua evidenziata al suo posto
+     (#tab-open) e sotto la scheda aperta con il suo titolo intero («Feed: foto», l'icona di Mastodon). Fino al 20/12
+     da chiuse avevano il nome corto sotto l'icona, e da aperta il nome in un riquadro a destra */
   #tabs.bar{display:flex;flex-wrap:wrap;gap:6px}
   #tabs.bar>details[open]{flex:0 0 100%;order:1000}
   #tabs.bar>details.ico{flex:1 1 0;min-width:0}
-  #tabs.bar>details.ico>summary{display:flex;flex-direction:column;align-items:center;font-size:0;padding:5px 2px 4px}
+  #tabs.bar>details.ico>summary{display:flex;flex-direction:column;align-items:center;font-size:0;padding:6px 0}
   #tabs.bar>details.ico>summary>*{display:none}
   #tabs.bar>details.ico>summary::before{content:"";flex:none;width:18px;height:18px;background:#444;
     -webkit-mask:var(--ic) center/18px 18px no-repeat;mask:var(--ic) center/18px 18px no-repeat}
-  #tabs.bar>details.ico>summary::after{content:attr(data-short);max-width:100%;margin-top:2px;font-size:11px;line-height:1.2;
-    overflow:hidden;text-overflow:ellipsis}
-  #tabs.bar.bar-open>details.ico>summary{padding:6px 0}
-  #tabs.bar.bar-open>details.ico>summary::after{display:none}
   #tabs.bar>#tab-open:not([hidden]){display:block}
   /* schermi stretti (smartphone, issue #142): con un fumetto aperto (scheda dell'albero, osservazione iNat, richiesta
      di una regione…) spariscono pannello, pulsanti a destra e scala; resta solo l'attribuzione. Chiuso il fumetto tornano */
@@ -1234,7 +1230,6 @@ const I18N = {
         season: () => `Alberi con almeno una foto scattata nella stagione in corso, di qualsiasi anno: le stesse foto della voce «Foto» (anche i file delle categorie di Commons), ma solo quelle con il giorno di scatto (la data di scatto dei file di Commons, non quella di caricamento; il giorno dell'osservazione per iNaturalist). Le stagioni sono quelle meteorologiche (inverno da dicembre a febbraio…), spostate di sei mesi a sud dell'equatore; il nome nella riga è quello dell'emisfero del centro della mappa. Non contano gli alberi tra i tropici, dove le stagioni non si distinguono così. I colori della barra: verde una foto degli ultimi 5 anni, giallo solo foto più vecchie. Toccando la parte gialla, o «più vecchie» sotto la barra, si evidenziano quegli alberi. ${WORLD ? "Le date si aggiornano con la mappa dei monumentali." : "Le date si aggiornano con la regione; le categorie di Commons contano dopo che sono state rilette. Questa riga si vede solo in modalità Expert."}` } },
     // scheda Alberi da record (issue #15). how: come si calcola ogni primato (al passaggio del mouse sul nome)
     rec: "Alberi da record",
-    recShort: "Record",   // nome corto nella barra delle schede delle mappe mondiali (tabShort)
     rc: { names: { height: "Più alto", trunk: "Tronco più spesso", slender: "Più slanciato", stocky: "Più tozzo", crown: "Chioma più larga", oldest: "Più vecchio", elevation: "Quota più alta", isolated: "Più isolato" },
       how: { height: "Il valore più alto di height=*.",
         trunk: "La circonferenza del tronco più grande: circumference=*; se manca, diameter=* (senza unità è in millimetri) moltiplicato per π. I valori di multi_stemmed=* non si usano.",
@@ -2262,7 +2257,6 @@ const I18N = {
         photo: k => `A photo of the tree: ${k("wikimedia_commons")} (File:… or Category:…), ${k("panoramax")}, fotoshi:photo=* (or image:fotoshi=* or fotoshi=*) or ${k("image")}. The photo (P18) of the Wikidata item of ${k("wikidata")} counts too, and an iNaturalist photo of an observation in ref:inaturalist.org=* or linked to the tree on iNaturalist. The colours of the bar tell the licence of the tree's best photo: green an open licence (Commons, Panoramax, Fotoshi, iNaturalist with CC0, CC BY or CC BY-SA), yellow an unknown licence (${k("image")} with the address of another site), orange a non-open licence (iNaturalist with CC BY-NC or similar). The tree card and the gallery show only photos with an open licence. Tapping the yellow or orange part, or its entry below the bar, highlights those trees.`,
         season: () => `Trees with at least one photo taken in the current season, of any year: the same photos as the «Photo» row (Commons category files included), but only those with the day they were taken (the date taken of Commons files, not the upload date; the observation day for iNaturalist). Seasons are the meteorological ones (winter from December to February…), shifted by six months south of the equator; the name in the row is the one of the hemisphere of the map centre. Trees between the tropics do not count, as seasons are not told apart that way there. The colours of the bar: green a photo from the last 5 years, yellow only older photos. Tapping the yellow part, or «older» below the bar, highlights those trees. ${WORLD ? "Dates are updated with the monumental trees map." : "Dates are updated with the region; Commons categories count once they have been read again. This row appears only in Expert mode."}` } },
     rec: "Record trees",
-    recShort: "Records",
     rc: { names: { height: "Tallest", trunk: "Thickest trunk", slender: "Most slender", stocky: "Stockiest", crown: "Widest crown", oldest: "Oldest", elevation: "Highest elevation", isolated: "Most isolated" },
       how: { height: "The highest value of height=*.",
         trunk: "The largest trunk circumference: circumference=*; if missing, diameter=* (millimetres without a unit) multiplied by π. The values of multi_stemmed=* are not used.",
@@ -3119,15 +3113,13 @@ const SCALE_ROOM = 34;
 // Schede a icone (CSS di #tabs.icons): nel tool QA, con almeno tre chiuse visibili, le chiuse sono icone, anche senza
 // nessuna scheda aperta (non nelle mappe mondiali, body.world, che hanno la barra qui sotto). Le
 // schede nascoste (hidden, o dal CSS nella mappa dei monumentali) non contano; in modalità iNat resta il testo. Nelle
-// mappe mondiali con almeno tre schede, la barra (classe "bar", CSS di #tabs.bar): icone con il nome corto sotto,
-// o, con una aperta, solo icone come nel tool QA e sotto la scheda aperta con il suo titolo. Al
+// mappe mondiali con almeno tre schede, la barra (classe "bar", CSS di #tabs.bar): le stesse icone su una riga, anche
+// con tutte chiuse (la classe "icons" vuole almeno tre chiuse). Al
 // passaggio del mouse il nome da chiusa (L, chiave data-i18n del titolo), non quello del momento («Feed: tutto»,
 // «Andamento errori»). #tab-open è l'icona della scheda aperta, al suo posto nella riga, e la richiude
 const TABS = document.getElementById("tabs"), TAB_OPEN = document.getElementById("tab-open");
 const tabKey = d => { const s = d.querySelector(":scope>summary"); return (s.dataset.i18n ? s : s.querySelector("[data-i18n]")).dataset.i18n; };
 const tabName = d => L[tabKey(d)];
-// nome corto (barra delle mappe mondiali): la frase <chiave>Short se c'è («Record» per «Alberi da record»)
-const tabShort = d => L[tabKey(d) + "Short"] || tabName(d);
 function layTabs() {
   const kids = [...TABS.children];
   const vis = SIDE_BOXES.filter(d => !d.hidden && getComputedStyle(d).display !== "none");
@@ -3136,7 +3128,6 @@ function layTabs() {
   const on = !world && closed.length >= 3, bar = world && vis.length >= 3, ico2 = on || bar;
   TABS.classList.toggle("icons", on);
   TABS.classList.toggle("bar", bar);
-  TABS.classList.toggle("bar-open", bar && !!open);
   const showOpen = ico2 && !!open;
   if (TAB_OPEN.hidden === showOpen) TAB_OPEN.hidden = !showOpen;
   for (const d of SIDE_BOXES) {
@@ -3145,7 +3136,6 @@ function layTabs() {
     d.style.order = ico2 ? (d.open ? 1000 : kids.indexOf(d) * 2) : "";   // l'ordine della pagina; l'aperta in fondo
     if (ico) { s.title = tabName(d); s.setAttribute("aria-label", s.title); }
     else { s.removeAttribute("title"); s.removeAttribute("aria-label"); }
-    if (ico && bar) s.dataset.short = tabShort(d); else delete s.dataset.short;
   }
   if (showOpen) {
     TAB_OPEN.style.order = kids.indexOf(open) * 2;
