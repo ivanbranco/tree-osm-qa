@@ -578,7 +578,8 @@ def fetch_map(key, spec, boxes=None):
 # Cache in data/photo_counts.json: "wd:Q…" {"c": [categorie], "f": [file]}, "cat:Category:…" {"n": file, "f1": primo
 # file}, "file:<nome>" {"c": [categorie]}, "inat:<id>" {"s": foto con licenza di INAT_SHOWN, "p": pianta}; ognuna con "d"
 # (data). Si rilegge dopo
-# PHOTO_RECHECK_DAYS giorni più uno scarto fisso per voce (così non scadono tutte lo stesso giorno). La prima volta
+# PHOTO_RECHECK_DAYS giorni più uno scarto fisso per voce (così non scadono tutte lo stesso giorno); il numero di file
+# delle categorie ("n") a ogni aggiornamento, per il Feed. La prima volta
 # sono circa 400 richieste (~10 minuti); se un servizio non risponde restano i dati in cache.
 PHOTO_CACHE = ft.DATA / "photo_counts.json"
 PHOTO_RECHECK_DAYS = 30
@@ -596,7 +597,8 @@ def commons_title(name):
 
 
 def photo_counts(features):
-    """Scrive phn (e phf) negli alberi con foto di features; aggiorna e salva PHOTO_CACHE."""
+    """Scrive phn (e phf) negli alberi con foto di features; aggiorna e salva PHOTO_CACHE; dà le righe del Feed
+    (photo_seasons)."""
     cache = ft.load_json(PHOTO_CACHE)
     today = datetime.date.today()
 
@@ -672,9 +674,11 @@ def photo_counts(features):
         c360 = {commons_title(x) for x in str(p.get("c360") or "").split(";") if x}
         return bool(files - c360 or other - s360 or inat_shown(p))
     # Commons: numero di file delle categorie, categorie dei file già contati (per non contarli due volte), primo file
-    # delle categorie degli alberi che hanno solo quelle
+    # delle categorie degli alberi che hanno solo quelle. Il numero di file si rilegge a ogni aggiornamento, non solo
+    # dopo PHOTO_RECHECK_DAYS (circa 75 richieste da 50 categorie): una categoria con file nuovi si rilegge per le date
+    # (photo_seasons), così una foto caricata da poco arriva nel Feed al primo aggiornamento della mappa
     try:
-        todo = sorted({c for cs in cats_of.values() for c in cs if not fresh("cat:" + c)})
+        todo = sorted({c for cs in cats_of.values() for c in cs})
         for batch in ft.title_batches(todo):
             r = get(ft.COMMONS_API, {"action": "query", "prop": "categoryinfo", "titles": "|".join(batch), "formatversion": 2})
             q = r.get("query") or {}
@@ -729,7 +733,7 @@ def photo_counts(features):
                     cache["inat:" + x] = {"s": 0, "p": False, "d": d}
     except Exception as e:
         ft.warn(f"iNaturalist non risponde ({str(e)[:150]}): numero di foto dalla cache")
-    photo_seasons(features, trees, static, cats_of, cache, get, ids)
+    feed = photo_seasons(features, trees, static, cats_of, cache, get, ids)
     PHOTO_CACHE.write_text(json.dumps(cache, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     # numero di foto e primo file della categoria
     for p in trees:
@@ -753,6 +757,7 @@ def photo_counts(features):
             if f1:
                 p["phf"] = f1
     print(f"numero di foto: {len(trees)} alberi con foto, {sum(p['phn'] for p in trees)} foto in tutto", flush=True)
+    return feed
 
 
 # Riga «Foto in <stagione>» della scheda Completezza (solo mappa dei monumentali): per ogni albero con foto fuori dai
@@ -763,11 +768,19 @@ def photo_counts(features):
 # caricamento), per iNaturalist il giorno dell'osservazione, per Panoramax e Fotoshi quello delle loro cache.
 # Foto: le stesse di phn (file dei tag e di Wikidata, file delle categorie, Panoramax, Fotoshi, iNaturalist).
 # Cache in PHOTO_CACHE: "dt:<file>" {"t": giorno o ""} per i file dei tag e di Wikidata (se url_status.json non ha già
-# il giorno), per sempre; nelle voci "cat:…" "t" = giorni di scatto dei file della categoria, senza doppioni, e "tn" =
-# numero di file quando sono stati letti: si rileggono quando "n" cambia. La prima volta sono circa 3.600 richieste:
-# al massimo SEASON_REQ_MAX per aggiornamento, le altre categorie al prossimo.
+# il giorno), per sempre; nelle voci "cat:…" "t" = giorni di scatto dei file della categoria, senza doppioni, "tm" =
+# {"AAAA-MM": [giorno, file]} il file scattato più di recente in ogni mese (per il Feed, qui sotto) e "tn" = numero di
+# file quando sono stati letti: si rileggono quando "n" cambia o manca "tm". La prima volta sono circa 3.600
+# richieste: al massimo SEASON_REQ_MAX per aggiornamento, le altre categorie al prossimo.
+# Feed della mappa (scheda Feed della pagina, file <mappa>.feed.json in WORLD_DIR): per ogni albero con foto, anche tra
+# i tropici, e per ogni mese la foto scattata più di recente, come riga [giorno, id dell'albero, fonte, foto]: fonti
+# come in data/feed.json ("c" file di Commons, "x" Panoramax, "f" Fotoshi, "i" iNaturalist con il file della prima
+# foto dell'osservazione con una licenza che la pagina mostra, INAT_SHOWN); stesso giorno: la fonte che viene prima in
+# FEED_KINDS. Righe dalla più recente. Le foto delle categorie senza "tm" (lette prima che ci fosse) mancano finché la
+# categoria non si rilegge.
 SEASON_REQ_MAX = 1200
 SEASON_KEYS = ("pq0", "pq1", "pq2", "pq3")
+FEED_KINDS = "cxfi"
 
 
 def season_slot(day):
@@ -776,12 +789,12 @@ def season_slot(day):
 
 
 def photo_seasons(features, trees, static, cats_of, cache, get, ids):
-    """Scrive pq0…pq3 e pqt (vedi sopra) e aggiorna nella cache le date dei file e delle categorie."""
-    lat = {f["properties"]["id"]: f["geometry"]["coordinates"][1] for f in features}
+    """Scrive pq0…pq3 e pqt (vedi sopra), aggiorna nella cache le date dei file e delle categorie e dà le righe del Feed
+    (vedi sopra)."""
+    tropic = {f["properties"]["id"] for f in features if abs(f["geometry"]["coordinates"][1]) < ft.TROPIC_LAT}
     for f in features:
-        if abs(f["geometry"]["coordinates"][1]) < ft.TROPIC_LAT:
+        if f["properties"]["id"] in tropic:
             f["properties"]["pqt"] = 1
-    trees = [p for p in trees if abs(lat[p["id"]]) >= ft.TROPIC_LAT]
     known = lambda f: "t" in ft.URL_STATUS.get("geo:File:" + f, {})
     budget = SEASON_REQ_MAX
     try:
@@ -801,14 +814,14 @@ def photo_seasons(features, trees, static, cats_of, cache, get, ids):
             for f in batch:   # file che Commons non ha restituito
                 cache.setdefault("dt:" + f[5:], {"t": ""})
         todo = sorted({c for p in trees for c in cats_of[p["id"]]
-                       if (v := cache.get("cat:" + c, {})).get("n") and v.get("tn") != v["n"]})
+                       if (v := cache.get("cat:" + c, {})).get("n") and (v.get("tn") != v["n"] or "tm" not in v)})
         left = 0
         for c in todo:
             v = cache["cat:" + c]
             if budget < -(-v["n"] // 50):
                 left += 1
                 continue
-            days, cont = set(), {}
+            days, months, cont = set(), {}, {}
             while True:
                 budget -= 1
                 r = get(ft.COMMONS_API, {"action": "query", "generator": "categorymembers", "gcmtitle": c, "gcmtype": "file",
@@ -818,37 +831,69 @@ def photo_seasons(features, trees, static, cats_of, cache, get, ids):
                     meta = ((pg.get("imageinfo") or [{}])[0].get("extmetadata") or {}).get("DateTimeOriginal") or {}
                     if d := ft.photo_day(meta.get("value")):
                         days.add(d)
+                        last = (d, pg["title"][5:])
+                        if last > tuple(months.get(d[:7], ("", ""))):
+                            months[d[:7]] = list(last)
                 if not r.get("continue"):
                     break
                 cont = r["continue"]
-            v["t"], v["tn"] = sorted(days), v["n"]
+            v["t"], v["tn"], v["tm"] = sorted(days), v["n"], dict(sorted(months.items()))
         if left:
             print(f"stagioni delle foto: {left} categorie di Commons rimandate al prossimo aggiornamento", flush=True)
     except Exception as e:
         ft.warn(f"Commons non risponde ({str(e)[:150]}): stagioni delle foto dalla cache")
-    n = 0
+    n, rows, today = 0, [], datetime.date.today().isoformat()
+    obs = ft.INAT.get("obs", {})
+    day_ok = lambda d: re.fullmatch(r"\d{4}-\d\d-\d\d", d) is not None and d <= today
     for p in trees:
         files, other = static[p["id"]]
-        days = [ft.URL_STATUS["geo:File:" + f]["t"] if known(f) else cache.get("dt:" + f, {}).get("t", "") for f in files]
+        # (giorno, fonte, foto) delle foto con la foto nota; days: i giorni per le stagioni, anche dei file delle
+        # categorie senza "tm" e delle osservazioni senza una foto mostrabile
+        photos = [(ft.URL_STATUS["geo:File:" + f]["t"] if known(f) else cache.get("dt:" + f, {}).get("t", ""), "c", f) for f in files]
+        days = [d for d, _, _ in photos]
         for c in cats_of[p["id"]]:
-            days += cache.get("cat:" + c, {}).get("t", [])
-        days += [ft.panoramax_day(x[2:]) for x in other if x.startswith("p:")]
+            v = cache.get("cat:" + c, {})
+            days += v.get("t", [])
+            photos += [(d, "c", f) for d, f in (v.get("tm") or {}).values()]
+        pano = [(ft.panoramax_day(x[2:]), "x", x[2:]) for x in other if x.startswith("p:")]
+        photos += pano
+        days += [d for d, _, _ in pano]
         if "fs" in other:
-            days.append(str((ft.FOTOSHI.get(ft.fotoshi_tag(p)[1]) or {}).get("c") or ""))
-        tag, obs = ids(p.get("ref:inaturalist.org")), ft.INAT.get("obs", {})
+            fid = ft.fotoshi_tag(p)[1]
+            photos.append((str((ft.FOTOSHI.get(fid) or {}).get("c") or ""), "f", fid))
+            days.append(photos[-1][0])
+        tag = ids(p.get("ref:inaturalist.org"))
         for i in dict.fromkeys(tag + ids(p.get("inat_x"))):
             v = cache.get("inat:" + i) or {}
             if v.get("s") and (i in tag or v.get("p")):
-                days.append(str(obs.get(i, {}).get("od") or ""))
-        best = {}
-        for d in days:
-            if re.fullmatch(r"\d{4}-\d\d-\d\d", d[:10]):
-                s = season_slot(d[:10])
-                best[s] = max(best.get(s, ""), d[:10])
-        for s, d in best.items():
-            p[SEASON_KEYS[s]] = d
-        n += bool(best)
-    print(f"stagioni delle foto: {n} alberi fuori dai tropici con foto datate, su {len(trees)} con foto", flush=True)
+                rec = obs.get(i, {})
+                o, nc = rec.get("o"), rec.get("n")
+                img = o[0] if o else nc[0] if nc and len(nc) > 1 and nc[1] in ft.INAT_SHOWN else ""
+                days.append(str(rec.get("od") or ""))
+                if img:
+                    photos.append((days[-1], "i", img))
+        if p["id"] not in tropic:
+            best = {}
+            for d in days:
+                if re.fullmatch(r"\d{4}-\d\d-\d\d", d[:10]):
+                    s = season_slot(d[:10])
+                    best[s] = max(best.get(s, ""), d[:10])
+            for s, d in best.items():
+                p[SEASON_KEYS[s]] = d
+            n += bool(best)
+        # Feed: per mese la foto più recente; stesso giorno, la fonte che viene prima in FEED_KINDS
+        month = {}
+        for d, k, pid in photos:
+            d = str(d or "")[:10]
+            if pid and day_ok(d):
+                key = (d, -FEED_KINDS.index(k), str(pid))
+                if key > month.get(d[:7], ("",)):
+                    month[d[:7]] = key
+        rows += [[d, p["id"], FEED_KINDS[-k], pid] for d, k, pid in month.values()]
+    rows.sort(key=lambda r: (r[0], -r[1]), reverse=True)   # dalla più recente; stesso giorno, per id
+    print(f"stagioni delle foto: {n} alberi fuori dai tropici con foto datate, su {len(trees)} con foto; "
+          f"Feed: {len(rows)} foto (una per albero e mese)", flush=True)
+    return rows
 
 
 # Aggiornamento di alcune regioni (--regions, campo «regions» dell'Action): si scaricano solo i riquadri di quelle
@@ -930,7 +975,7 @@ def update_map(key, index, slugs=()):
     print(f"{key}: {len(implicit)} alberi monumentali solo per altre fonti (dalle regioni del tool QA), "
           f"{n_ms} dei quali solo per la soglia MASAF; {len(groups)} solo come membri di un insieme omogeneo MASAF")
     ft.save_species_names("world/" + key, fc["features"])   # nomi comuni delle specie (data/species-names/)
-    photo_counts(fc["features"])               # numero di foto (phn) per la vista Foto
+    feed = photo_counts(fc["features"])        # numero di foto (phn) per la vista Foto, righe del Feed
     n_low = add_min_zoom(fc)
     raw = json.dumps(fc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     path = WORLD_DIR / f"{key}.geojson.gz"
@@ -943,6 +988,11 @@ def update_map(key, index, slugs=()):
         print(f"{key}: {len(low['features'])} alberi visibili sotto zoom {FULL_Z} ({mz_key}) -> {low_path} "
               f"({low_path.stat().st_size / 1e3:.0f} KB)")
     print(f"{key}: {n_low} alberi in almeno un file ridotto")
+    # Feed della scheda Feed (vedi FEED_KINDS): "d" = giorno dell'aggiornamento («foto fino al» della pagina)
+    feed_path = WORLD_DIR / f"{key}.feed.json"
+    feed_path.write_text(json.dumps({"d": datetime.date.today().isoformat(), "p": feed}, separators=(",", ":"),
+                                    ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{key}: {len(feed)} foto nel Feed -> {feed_path} ({feed_path.stat().st_size / 1e3:.0f} KB)")
     # alberi dell'elenco MASAF non ancora su OSM, e conteggi per la scheda Completezza
     masaf, masaf_total, masaf_regions = masaf_missing(fc) if key == "monumental" else (None, 0, {})
     if masaf is not None:

@@ -71,13 +71,13 @@
   #tab-open{display:none;flex:1 1 0;padding:6px 0;border-radius:6px;background:#e2e2e2;cursor:pointer}
   #tabs.icons>#tab-open:not([hidden]){display:block}
   #tab-open:hover{background:#d6d6d6}
-  /* Mappe mondiali (body.world: Legenda, Completezza, Alberi da record): classe "bar" di #tabs (layTabs). Tutte chiuse:
-     tre celle con l'icona sopra e il nome corto sotto (data-short: la frase <chiave del titolo>Short di L, se c'è).
-     Una aperta (classe "bar-open"): celle larghe quanto le icone del tool QA (un sesto della riga) a sinistra, con
-     l'aperta evidenziata (#tab-open), e a destra il suo nome corto in un riquadro (#tab-name) al posto del titolo */
+  /* Mappe mondiali (body.world: Legenda, Completezza, Alberi da record, Feed): classe "bar" di #tabs (layTabs). Tutte chiuse:
+     una cella per scheda con l'icona sopra e il nome corto sotto (data-short: la frase <chiave del titolo>Short di L, se c'è).
+     Una aperta (classe "bar-open"), come nel tool QA (scelta di Ivan del 20/12/2026: il nome corto in un riquadro a
+     destra delle icone non ci stava, «Com…»): solo icone su tutta la riga, l'aperta evidenziata al suo posto
+     (#tab-open), e sotto la scheda aperta con il suo titolo intero («Feed: foto», l'icona di Mastodon) */
   #tabs.bar{display:flex;flex-wrap:wrap;gap:6px}
-  #tabs.bar>details[open]{flex:0 0 100%;order:1000;padding-top:10px}
-  #tabs.bar>details[open]>summary{display:none}
+  #tabs.bar>details[open]{flex:0 0 100%;order:1000}
   #tabs.bar>details.ico{flex:1 1 0;min-width:0}
   #tabs.bar>details.ico>summary{display:flex;flex-direction:column;align-items:center;font-size:0;padding:5px 2px 4px}
   #tabs.bar>details.ico>summary>*{display:none}
@@ -85,14 +85,9 @@
     -webkit-mask:var(--ic) center/18px 18px no-repeat;mask:var(--ic) center/18px 18px no-repeat}
   #tabs.bar>details.ico>summary::after{content:attr(data-short);max-width:100%;margin-top:2px;font-size:11px;line-height:1.2;
     overflow:hidden;text-overflow:ellipsis}
-  #tabs.bar.bar-open>details.ico,#tabs.bar>#tab-open:not([hidden]){flex:0 0 calc((100% - 30px) / 6)}
   #tabs.bar.bar-open>details.ico>summary{padding:6px 0}
   #tabs.bar.bar-open>details.ico>summary::after{display:none}
   #tabs.bar>#tab-open:not([hidden]){display:block}
-  #tab-name{display:none}
-  #tabs.bar>#tab-name:not([hidden]){display:block;flex:1 1 0;order:900;min-width:0;padding:6px 12px;line-height:18px;
-    background:#fff;border-radius:6px;box-shadow:0 1px 6px #0004;font-weight:600;font-size:14px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* schermi stretti (smartphone, issue #142): con un fumetto aperto (scheda dell'albero, osservazione iNat, richiesta
      di una regione…) spariscono pannello, pulsanti a destra e scala; resta solo l'attribuzione. Chiuso il fumetto tornano */
   @media (max-width:600px){
@@ -125,8 +120,11 @@
   #feed-box{--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'><g transform='scale(1.125)'><path d='M9.5 13.6c-.7.3-1.5.4-2.5.4-3 0-5-1.5-5-5V4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 14 4v5.5a1.5 1.5 0 0 1-1.5 1.5H8.5' vector-effect='non-scaling-stroke'/><path d='M5 5.6h6M5 8.4h4' vector-effect='non-scaling-stroke'/></g></svg>")}
   /* post nuovo su Mastodon (fd-new sul logo, che con le icone non si vede): lampeggia l'icona del Feed, come il logo */
   #tabs.icons>#feed-box.ico:has(#feed-md.fd-new)>summary::after{background:#6364ff;animation:tab-new 1.2s step-end infinite}
+  /* nella barra delle mappe mondiali l'icona è ::before */
+  #tabs.bar>#feed-box.ico:has(#feed-md.fd-new)>summary::before{background:#6364ff;animation:tab-new 1.2s step-end infinite}
   @keyframes tab-new{50%{background:#444}}
-  @media (prefers-reduced-motion:reduce){#tabs.icons>#feed-box.ico:has(#feed-md.fd-new)>summary::after{animation:none}}
+  @media (prefers-reduced-motion:reduce){#tabs.icons>#feed-box.ico:has(#feed-md.fd-new)>summary::after,
+    #tabs.bar>#feed-box.ico:has(#feed-md.fd-new)>summary::before{animation:none}}
   /* scelta dell'ordine della classifica (numero di alberi con errori o percentuale) e, negli Andamenti, icona per
      passare dal grafico degli errori a quello degli alberi: fuori dal <summary> (un pulsante lì dentro non si usa bene
      con la tastiera), in alto a destra sulla riga del titolo; con la scheda chiusa il browser li nasconde da solo */
@@ -317,6 +315,9 @@
   .fd-k{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.03em}
   .fd-k svg{width:12px;height:12px}
   .fd-k .fd-logo{width:13px;height:13px;flex:none}
+  /* mappa monumentale: giorni della voce a destra dell'etichetta; riga sotto il titolo del mese */
+  .fd-k .fd-day{margin-left:auto;padding-left:6px;color:#888;font-weight:500;text-transform:none;letter-spacing:0;white-space:nowrap}
+  .fd-sum{margin:0 0 3px;color:#777;font-size:11.5px}
   .fd-logo.fd-who{width:16px;height:16px;margin-left:4px;vertical-align:-3px}
   .fd-e{color:#777;font-size:12px}
   .fd-it a{color:inherit;font-weight:600;text-decoration:none}
@@ -781,8 +782,9 @@
     <div id="rec"></div>
   </details>
   <!-- Feed: novità degli ultimi 30 giorni (post, changeset DendrOSM, alberi modificati, osservazioni iNat), in un'unica
-       lista per giorno; titolo dallo script («Feed», da aperta «Feed: <filtro>»); riempita da renderFeed -->
-  <details id="feed-box" class="box qa-only">
+       lista per giorno; nella mappa monumentale post e foto degli alberi per mese di scatto; titolo dallo script
+       («Feed», da aperta «Feed: <filtro>»); riempita dal blocco del Feed -->
+  <details id="feed-box" class="box">
     <summary><span id="feed-name" data-i18n="feed">Feed</span><a id="feed-md" href="https://en.osm.town/@DendrOSM" title="@DendrOSM · Mastodon" target="_blank" rel="me noopener"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 13.6c-.7.3-1.5.4-2.5.4-3 0-5-1.5-5-5V4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 14 4v5.5a1.5 1.5 0 0 1-1.5 1.5H8.5M5.2 8.5V6.4a1.4 1.4 0 0 1 2.8 0v1.4m0 0V6.4a1.4 1.4 0 0 1 2.8 0v2.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></summary>
     <div id="feed-bar"></div>
     <div id="feed"></div>
@@ -790,8 +792,6 @@
   <!-- con le schede a icone: icona della scheda aperta, nella sua posizione; la richiude (layTabs). Senza icone è hidden,
        così non conta nelle regole delle schede chiuse dispari -->
   <span id="tab-open" role="button" tabindex="0" aria-expanded="true" hidden></span>
-  <!-- mappe mondiali con una scheda aperta: il suo nome corto a destra delle icone, al posto del titolo (layTabs) -->
-  <span id="tab-name" hidden></span>
 </div>
 </div>
 <div id="map" class="wait"></div>
@@ -1100,6 +1100,12 @@ const I18N = {
       none: n => `Niente negli ultimi ${n} giorni.`,
       more: n => `Mostra altri (${n})`, noComment: "(senza commento)",
       changesets: n => `${fmtN(n)} changeset`,
+      // mappa monumentale: foto per mese di scatto
+      photoWorld: "Foto degli alberi monumentali, per data di scatto", soFar: "finora",
+      treesPh: n => n === 1 ? "1 albero fotografato" : `${fmtN(n)} alberi fotografati`,
+      nPosts: n => n === 1 ? "1 post" : `${fmtN(n)} post`, photosUntil: d => `foto fino al ${d}`,
+      olderMonths: "Mostra i mesi precedenti", noPhotos: "Nessuna foto con la data di scatto.",
+      photosFail: "foto non disponibili", onlyTaxon: s => `solo ${s}`,
       toLink: n => n === 1 ? "1 nuova osservazione da collegare" : `${fmtN(n)} nuove osservazioni da collegare`,
       obsMax: n => `Solo le ${n} osservazioni caricate più di recente.` },
     allOfGroup: g => `Tutti gli errori di «${g}»`,
@@ -2136,6 +2142,11 @@ const I18N = {
       none: n => `Nothing in the last ${n} days.`,
       more: n => `Show more (${n})`, noComment: "(no comment)",
       changesets: n => `${fmtN(n)} ${n === 1 ? "changeset" : "changesets"}`,
+      photoWorld: "Photos of monumental trees, by date taken", soFar: "so far",
+      treesPh: n => n === 1 ? "1 tree photographed" : `${fmtN(n)} trees photographed`,
+      nPosts: n => n === 1 ? "1 post" : `${fmtN(n)} posts`, photosUntil: d => `photos up to ${d}`,
+      olderMonths: "Show earlier months", noPhotos: "No photos with a date taken.",
+      photosFail: "photos not available", onlyTaxon: s => `${s} only`,
       toLink: n => n === 1 ? "1 new observation to link" : `${fmtN(n)} new observations to link`,
       obsMax: n => `Only the ${n} most recently uploaded observations.` },
     allOfGroup: g => `All "${g}" errors`,
@@ -3106,13 +3117,13 @@ function fitSideLists() {
 // spazio per la scala della mappa in basso a sinistra: altezza della scala con il suo margine, e un po' d'aria sopra
 const SCALE_ROOM = 34;
 // Schede a icone (CSS di #tabs.icons): nel tool QA, con almeno tre chiuse visibili, le chiuse sono icone, anche senza
-// nessuna scheda aperta (non nelle mappe mondiali, body.world, dove le chiuse sono al massimo tre). Le
+// nessuna scheda aperta (non nelle mappe mondiali, body.world, che hanno la barra qui sotto). Le
 // schede nascoste (hidden, o dal CSS nella mappa dei monumentali) non contano; in modalità iNat resta il testo. Nelle
 // mappe mondiali con almeno tre schede, la barra (classe "bar", CSS di #tabs.bar): icone con il nome corto sotto,
-// o, con una aperta, icone e a destra il nome corto dell'aperta (#tab-name). Al
+// o, con una aperta, solo icone come nel tool QA e sotto la scheda aperta con il suo titolo. Al
 // passaggio del mouse il nome da chiusa (L, chiave data-i18n del titolo), non quello del momento («Feed: tutto»,
 // «Andamento errori»). #tab-open è l'icona della scheda aperta, al suo posto nella riga, e la richiude
-const TABS = document.getElementById("tabs"), TAB_OPEN = document.getElementById("tab-open"), TAB_NAME = document.getElementById("tab-name");
+const TABS = document.getElementById("tabs"), TAB_OPEN = document.getElementById("tab-open");
 const tabKey = d => { const s = d.querySelector(":scope>summary"); return (s.dataset.i18n ? s : s.querySelector("[data-i18n]")).dataset.i18n; };
 const tabName = d => L[tabKey(d)];
 // nome corto (barra delle mappe mondiali): la frase <chiave>Short se c'è («Record» per «Alberi da record»)
@@ -3128,9 +3139,6 @@ function layTabs() {
   TABS.classList.toggle("bar-open", bar && !!open);
   const showOpen = ico2 && !!open;
   if (TAB_OPEN.hidden === showOpen) TAB_OPEN.hidden = !showOpen;
-  const showName = bar && !!open;
-  if (TAB_NAME.hidden === showName) TAB_NAME.hidden = !showName;
-  if (showName) TAB_NAME.textContent = tabShort(open);
   for (const d of SIDE_BOXES) {
     const s = d.querySelector(":scope>summary"), ico = ico2 && closed.includes(d);
     d.classList.toggle("ico", ico);
@@ -3243,9 +3251,8 @@ function expertNote(on) {
 })();
 if (WORLD) {
   // la classifica non c'è (body.world la nasconde): con "hidden" non conta nemmeno nella griglia delle schede, dove
-  // l'ultima scheda chiusa, se dispari, occupa tutta la riga. Lo stesso per il Feed (qa-only)
+  // l'ultima scheda chiusa, se dispari, occupa tutta la riga. Il Feed sì (post e foto per mese, renderWorld)
   document.getElementById("rank-box").hidden = true;
-  document.getElementById("feed-box").hidden = true;
   document.getElementById("subtitle").textContent = L.worldTitle[MODE];
   document.title = `DendrOSM – ${L.worldTitle[MODE]}`;   // come il tool: "DendrOSM – …"
 }
@@ -5248,7 +5255,7 @@ map.on("load", async () => {
   let taxTimer;
   map.on("moveend", () => { clearTimeout(taxTimer); taxTimer = setTimeout(updateTaxa, 200); });
   updateTaxa();
-  taxSel.onchange = () => { apply(); updateTaxa(); };
+  taxSel.onchange = () => { apply(); updateTaxa(); if (WORLD) onFeed(); };   // il Feed della mappa monumentale segue il filtro
 
   let shapeTimer;
   map.on("moveend", () => { clearTimeout(shapeTimer); shapeTimer = setTimeout(() => updateShapes(true), 100); });
@@ -7472,6 +7479,7 @@ map.on("load", async () => {
   // clic le apre lì, inatFeed). Le osservazioni nel tool QA, in «Tutto», sono una riga per giorno; con il pulsante delle
   // osservazioni, o nella modalità iNat, una riga per osservazione. Gli alberi con errori, in «Tutto», una riga per
   // giorno, utente e regione (groupTrees); con il loro pulsante uno per riga. I pulsanti in alto filtrano un tipo alla volta.
+  // Nella mappa monumentale (WORLD) solo post e foto degli alberi della mappa, per mese di scatto: renderWorld.
   {
     const FEED_DAYS = 30, FEED_PAGE = 30, FEED_TTL = 10 * 60e3, FEED_INAT_MAX = 200;
     const FEED_OSMCHA = ["02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7", "25c888a4-2b02-4df2-8f43-1f6258e39dc1",
@@ -7512,6 +7520,14 @@ map.on("load", async () => {
         : new Date(d + "T00:00:00").toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short",
           ...(d.slice(0, 4) !== localDay(Date.now()).slice(0, 4) ? { year: "numeric" } : {}) });   // l'anno solo se non è questo (post vecchi)
     };
+    // mappa monumentale: giorno corto («16 dic», «Dec 16»), da un giorno a un altro dello stesso mese («1–4 dic»), mese
+    const dayFmt = new Intl.DateTimeFormat(LOC, { day: "numeric", month: "short" });
+    const dayDate = d => new Date(d + "T00:00:00");
+    const dayShort = d => dayFmt.format(dayDate(d));
+    // (formatRange di Chrome in italiano scrive «05–27 nov»: lo zero davanti al giorno si toglie)
+    const dayRange = (a, b) => a === b ? dayShort(a) : !dayFmt.formatRangeToParts ? `${dayShort(a)} – ${dayShort(b)}`
+      : dayFmt.formatRangeToParts(dayDate(a), dayDate(b)).map(x => x.type === "day" ? String(Number(x.value)) : x.value).join("");
+    const monthName = m => { const s = dayDate(m + "-01").toLocaleDateString(LOC, { month: "long", year: "numeric" }); return s.charAt(0).toLocaleUpperCase(LOC) + s.slice(1); };
     // elenco di nomi tagliato tra un nome e l'altro: «A, B, C, …» se tutto supera max caratteri
     const nameList = (names, max) => {
       let s = "";
@@ -7646,7 +7662,7 @@ map.on("load", async () => {
     };
     const markHtml = m => m.star ? `<span class="inat-star" style="color:${m.col}">★</span>` : `<span class="inat-dot" style="background:${m.col}"></span>`;
     // voci del feed; detail: osservazioni una per riga (pulsante delle osservazioni, modalità iNat)
-    const types = () => FEED_TYPES.filter(t => t !== "cs" || !current);
+    const types = () => WORLD ? ["all", "post", "photo"] : FEED_TYPES.filter(t => t !== "cs" || !current);
     const hasErr = f => f.properties.issues !== "|";
     // alberi della regione caricata modificati negli ultimi FEED_DAYS giorni con almeno un errore, uno per riga; utente
     // e DendrOSM o no dai gruppi di data/feed/<regione>.json (file mancante o di un altro aggiornamento: solo il giorno,
@@ -7862,11 +7878,12 @@ map.on("load", async () => {
     const who = i => i.user ? `${userLink(i.user)}${i.dos === 1 ? `<img class="fd-logo fd-who" src="${BASE}favicon.svg" alt="DendrOSM" title="${esc(L.fd.dosTitle)}">`
       : i.dos === 2 ? mcLogo(" fd-who") : ""} · ` : "";
     const slugOf = t => Object.keys(INAT_TAXA).find(k => INAT_TAXA[k] === t);
-    // ico: un'icona diversa da quella del tipo (il logo di MapComplete nelle modifiche fatte solo con MapComplete)
-    const row = (type, html, act, ico) => {
+    // ico: un'icona diversa da quella del tipo (il logo di MapComplete nelle modifiche fatte solo con MapComplete);
+    // day: i giorni della voce a destra dell'etichetta (mappa monumentale, dove le voci non stanno sotto il giorno)
+    const row = (type, html, act, ico, day) => {
       const d = document.createElement("div");
       d.className = "fd-it"; d.style.setProperty("--c", FEED_COL[type]);
-      d.innerHTML = `<div class="fd-k">${ico || icon(type)}${esc(L.fd.kind[type])}</div>${html}`;
+      d.innerHTML = `<div class="fd-k">${ico || icon(type)}${esc(L.fd.kind[type])}${day ? `<span class="fd-day">${esc(day)}</span>` : ""}</div>${html}`;
       if (!act) { d.classList.add("fd-st"); return d; }   // senza azione (foto): la riga non si tocca
       d.tabIndex = 0;
       d.onclick = e => { if (!e.target.closest("a")) act(); };
@@ -7877,7 +7894,8 @@ map.on("load", async () => {
       switch (i.type) {
         case "post":
           return row("post", `<div>${i.own ? "" : `<b>@${esc(i.user)}</b> `}${esc(i.text.length > 110 ? i.text.slice(0, 109).trimEnd() + "…" : i.text)}</div>`
-            + (i.img ? `<img class="fd-img" src="${esc(i.img)}" alt="" loading="lazy">` : ""), () => window.open(i.url, "_blank", "noopener"));
+            + (i.img ? `<img class="fd-img" src="${esc(i.img)}" alt="" loading="lazy">` : ""), () => window.open(i.url, "_blank", "noopener"),
+            null, WORLD ? dayShort(i.date) : "");
         case "cs": {
           // MapComplete: il logo al posto della matita e niente commento (è sempre lo stesso); altre modifiche: matita grigia;
           // la matita (blu o grigia) ha il suo tooltip
@@ -7973,13 +7991,132 @@ map.on("load", async () => {
         }
       }
     };
+    // ---- Mappa monumentale (WORLD, scelte di Ivan del 20/12/2026): post di @DendrOSM e foto degli alberi della mappa,
+    // per mese, dal più recente. Foto da data/world/<mappa>.feed.json (fetch_world.py: per albero e mese la foto
+    // scattata più di recente, righe [giorno, id, fonte, foto] dalla più recente, fonti come in data/feed.json; "d" =
+    // giorno dell'aggiornamento, «foto fino al» nel primo mese), solo degli alberi caricati (ALL) e del filtro
+    // genus/specie (taxonOk). Si mostrano i WF_MONTHS mesi più recenti che hanno qualcosa; «Mostra i mesi precedenti»
+    // ne aggiunge altrettanti. I post dei mesi mostrati ci sono tutti: se i caricati non arrivano al primo giorno del
+    // mese più vecchio, si chiedono a Mastodon i precedenti (postsBefore). In un mese le foto sono spezzate dai post nel
+    // punto della loro data: un blocco con le foto scattate dopo il post, il post, poi le più vecchie (stesso giorno:
+    // il post sopra le foto di quel giorno, che non hanno l'ora). Ogni blocco ha i suoi giorni a destra e al massimo
+    // WF_PHOTOS caselle, l'ultima «+N» per le altre (photoOpen); un tocco su una miniatura apre la scheda dell'albero.
+    // I numeri dei pulsanti contano le voci dei mesi mostrati da quel filtro («+» se ce ne sono altre)
+    const WF_MONTHS = 12, WF_PHOTOS = 8;
+    let wMonths = WF_MONTHS, wAll = null, wById = new Map();
+    const loadWorld = () => getJSON(`${BASE}data/world/${MODE}.feed.json`);
+    const postsBefore = async cut => {
+      if (postOld.busy) return;
+      postOld.busy = true; render();
+      try {
+        while (postsAll().more) {
+          const list = postsAll().list;
+          if (list[list.length - 1].date < cut) break;
+          const p = await postPage(postOld.next || src.post.data.next);
+          postOld.list.push(...p.list);
+          if (p.next) postOld.next = p.next; else postOld.end = true;
+        }
+      } catch (e) { src.post.err = true; }
+      postOld.busy = false; render();
+    };
+    // un blocco di foto del mese m (dalla più recente): etichetta con i giorni, miniature, «+N»
+    const photoBlock = (m, list) => {
+      const key = m + "|" + list[0].date + "|" + list[0].id;
+      const d = row("photo", "", null, null, dayRange(list[list.length - 1].date, list[0].date));
+      const g = document.createElement("div");
+      g.className = "fd-ph";
+      const add = xs => g.append(...xs.map(x => {
+        const p = x.f.properties;
+        const im = Object.assign(document.createElement("img"), { src: thumb(x), alt: "", loading: "lazy", referrerPolicy: "no-referrer", tabIndex: 0,
+          title: [dayShort(x.date), p.name, spCommon(p) || p.species || p.genus].filter(Boolean).join(" · ") });
+        const open = () => openCardCentered(p, x.f.geometry.coordinates);
+        im.onclick = open;
+        im.onkeydown = e => { if (e.key === "Enter") open(); };
+        return im;
+      }));
+      if (list.length <= WF_PHOTOS || photoOpen.has(key)) add(list);
+      else {
+        add(list.slice(0, WF_PHOTOS - 1));
+        const s = Object.assign(document.createElement("span"), { textContent: "+" + fmtN(list.length - WF_PHOTOS + 1), tabIndex: 0, title: L.fd.allPhotos });
+        s.onclick = () => { photoOpen.add(key); s.remove(); add(list.slice(WF_PHOTOS - 1)); };
+        s.onkeydown = e => { if (e.key === "Enter") { s.onclick(); g.children[WF_PHOTOS - 1]?.focus(); } };
+        g.append(s);
+      }
+      d.append(g);
+      return d;
+    };
+    function renderWorld() {
+      const want = types();
+      if (!want.includes(filter)) filter = "all";
+      nameEl.textContent = L.fd.title(L.fd.f[filter]);
+      const W = live("world", loadWorld);
+      live("post", loadPosts);
+      const PA = postsAll(), tx = taxSel.value;
+      if (wAll !== ALL) { wAll = ALL; wById = new Map(ALL.map(f => [f.properties.id, f])); }
+      const photos = [];
+      for (const [date, id, kind, pid] of W.data?.p || []) {
+        const f = wById.get(id);
+        if (f && taxonOk(f.properties, tx)) photos.push({ date, id, kind, pid, f });
+      }
+      const posts = PA.list.map(x => ({ type: "post", ...x })).sort((a, b) => b.date.localeCompare(a.date));
+      // le voci di un filtro nei suoi mesi mostrati
+      const view = t => {
+        const ph = t === "post" ? [] : photos, po = t === "photo" ? [] : posts;
+        const months = [...new Set([...ph, ...po].map(x => x.date.slice(0, 7)))].sort().reverse();
+        const shownM = months.slice(0, wMonths), cut = shownM[shownM.length - 1] || "";
+        const inM = x => x.date.slice(0, 7) >= cut;
+        return { ph: ph.filter(inM), po: po.filter(inM), months: shownM, more: months.length > wMonths };
+      };
+      const views = Object.fromEntries(want.map(t => [t, view(t)])), v = views[filter];
+      const showPh = filter !== "post", showPo = filter !== "photo";
+      const oldest = v.months[v.months.length - 1];
+      if (showPo && oldest && PA.more && !postOld.busy && !src.post?.err && posts[posts.length - 1].date >= oldest + "-01") postsBefore(oldest + "-01");
+      bar.innerHTML = want.map(t => { const w = views[t];
+        return `<button type="button" data-f="${t}" class="${t === filter ? "on" : ""}" title="${esc(t === "photo" ? L.fd.photoWorld : L.fd.btn[t])}" aria-pressed="${t === filter}">${icon(t)}${fmtN(w.ph.length + w.po.length)}${w.more || (t !== "photo" && PA.more) ? "+" : ""}</button>`; }).join("");
+      bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; wMonths = WF_MONTHS; photoOpen.clear(); el.scrollTop = 0; render(); });
+      const frag = document.createDocumentFragment();
+      const waiting = (showPh && !W.done) || (showPo && (!src.post?.done || postOld.busy));
+      // il nome del filtro senza il numero di alberi in vista che il menu ha tra parentesi
+      const txName = () => (taxSel.selectedOptions[0]?.textContent || tx).replace(/\s*\([\d.,\s\u202f]+\)$/, "");
+      const notes = [showPh && tx ? L.fd.onlyTaxon(txName()) : "", showPh && W.err ? L.fd.photosFail : "",
+        showPo && src.post?.err ? L.fd.fail(L.fd.src.post) : "", waiting ? L.fd.loading : ""].filter(Boolean);
+      if (notes.length) frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: notes.join(" · ") }));
+      const now = localDay(Date.now()), upTo = W.data?.d;
+      for (const [k, m] of v.months.entries()) {
+        const ph = v.ph.filter(x => x.date.startsWith(m)), po = v.po.filter(x => x.date.startsWith(m));
+        frag.append(Object.assign(document.createElement("h4"), { textContent: monthName(m) + (m === now.slice(0, 7) ? " · " + L.fd.soFar : "") }));
+        const sum = [ph.length ? L.fd.treesPh(ph.length) : "", po.length ? L.fd.nPosts(po.length) : "",
+          k === 0 && showPh && upTo && upTo < now ? L.fd.photosUntil(dayShort(upTo)) : ""].filter(Boolean).join(" · ");
+        frag.append(Object.assign(document.createElement("div"), { className: "fd-sum", textContent: sum }));
+        let rest = ph;   // già dalla più recente (file); i post dal più recente
+        for (const p of po) {
+          const before = rest.filter(x => x.date > p.date);
+          if (before.length) frag.append(photoBlock(m, before));
+          rest = rest.filter(x => x.date <= p.date);
+          frag.append(entry(p));
+        }
+        if (rest.length) frag.append(photoBlock(m, rest));
+      }
+      if (!v.months.length && !waiting) frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: filter === "post" ? L.fd.noPosts : L.fd.noPhotos }));
+      if (v.more || (showPo && PA.more && !src.post?.err)) {
+        const b = Object.assign(document.createElement("button"), { type: "button", className: "fd-more",
+          textContent: postOld.busy ? L.fd.loading : L.fd.olderMonths, disabled: postOld.busy });
+        b.onclick = () => { wMonths += WF_MONTHS; render(); };
+        frag.append(b);
+      }
+      const top = el.scrollTop;
+      el.replaceChildren(frag);
+      el.scrollTop = top;
+      fitSideLists();
+    }
     function render() {
       nameEl.textContent = box.open ? L.fd.title(L.fd.f[filter]) : L.feed;
       if (!box.open) return;
       // aperto con l'avviso dei post nuovi (fd-new, l'icona del Feed che lampeggia): si apre su «post»; markSeen
       // toglie l'avviso, quindi vale solo per questa apertura
-      if (md.classList.contains("fd-new")) { filter = "post"; shown = FEED_PAGE; photoOpen.clear(); }
+      if (md.classList.contains("fd-new")) { filter = "post"; shown = FEED_PAGE; wMonths = WF_MONTHS; photoOpen.clear(); }
       markSeen();
+      if (WORLD) return renderWorld();
       const want = types();
       if (!want.includes(filter)) filter = "all";
       nameEl.textContent = L.fd.title(L.fd.f[filter]);
