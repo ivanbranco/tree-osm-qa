@@ -9,8 +9,8 @@
      cartella si toglie; se va bene restano da fare l'immagine ferma, l'altezza di 1,30 m da terra e i testi IT/EN.
      Chi misura porta due linee sui bordi del tronco da tre lati diversi. La circonferenza si calcola in due modi, per capire
      quale funziona (parte «calcolo» dello script): dalle posizioni del telefono nelle tre letture, oppure dalla distanza dal
-     tronco stimata dal telefono (depth-sensing). Il primo è nato dopo la prova con un rotolo da cucina, dove il secondo dava
-     una circonferenza tripla. La pagina riceve solo posizioni e distanze, mai immagini: il permesso per leggerle
+     tronco stimata dal telefono (depth-sensing). Il primo non usa quella distanza, che nelle prove in casa cambiava molto da
+     una lettura all'altra. La pagina riceve solo posizioni e distanze, mai immagini: il permesso per leggerle
      (camera-access) non è chiesto. Le misure restano nel telefono (localStorage «trunk-test»).
      Chrome su Android dà solo la distanza «smooth» di ARCore, non quella «raw», e solo nei fotogrammi in cui è nuova:
      negli altri getDepthInformation() è null anche se tutto funziona. -->

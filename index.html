@@ -539,6 +539,9 @@
   .osm-menu div{position:absolute;left:0;top:1.5em;z-index:5;background:#fff;border:1px solid #ddd;border-radius:4px;box-shadow:0 2px 8px #0003;padding:3px 0;white-space:nowrap}
   .osm-menu div a{display:block;padding:3px 12px}
   .osm-menu div a:hover{background:#f2f2f2}
+  /* nota sotto la voce di Vespucci: fa parte del link, ma sottolineato è solo il testo della voce (u) */
+  .osm-menu div a:has(small){text-decoration:none}
+  .osm-menu div small{display:block;color:#777;white-space:normal}
   /* iconcina accanto all'altezza: apre la finestra #cmp (issue #14, #62; anche tasto C) */
   /* accanto alla circonferenza: il tronco visto dall'alto (.plan-pick, issue #60), nella stessa finestra */
   .card .cmp-pick,.card .plan-pick{background:none;border:0;padding:1px 2px;margin-left:4px;border-radius:3px;color:#1a5fb4;cursor:pointer;vertical-align:-3px;line-height:0}
@@ -1067,6 +1070,7 @@ const I18N = {
     editMenu: "Modifica", osmPage: "Pagina su OpenStreetMap", editId: "Modifica con iD", editJosm: "Apri in JOSM", editMapComplete: "Apri in MapComplete",
     fixJosm: "Sistema con JOSM", fixRemoved: "(da togliere)", gphotos: "Google Foto",
     copyTags: "Copia tag", copiedTags: "Tag copiati", copyTagsRemove: k => `Da togliere a mano: ${k}`,
+    editVespucci: "Apri in Vespucci", vespucciPaste: "Copia i tag: in Vespucci usa «Incolla dagli appunti»", openWith: "Apri con…",
     josmMulti: {
       zoom: z => `Per sistemare con JOSM gli alberi in vista serve uno zoom di almeno ${z}.`,
       none: "Nessun albero in vista ha una correzione da passare a JOSM. Scaricare comunque in JOSM la zona in vista?",
@@ -2108,6 +2112,7 @@ const I18N = {
     editMenu: "Edit", osmPage: "OpenStreetMap page", editId: "Edit with iD", editJosm: "Open in JOSM", editMapComplete: "Open in MapComplete",
     fixJosm: "Fix with JOSM", fixRemoved: "(removed)", gphotos: "Google Photos",
     copyTags: "Copy tags", copiedTags: "Tags copied", copyTagsRemove: k => `Remove by hand: ${k}`,
+    editVespucci: "Open in Vespucci", vespucciPaste: "Copies the tags: in Vespucci use “Paste from clipboard”", openWith: "Open with…",
     josmMulti: {
       zoom: z => `Fixing the trees in view with JOSM needs zoom ${z} or more.`,
       none: "No tree in view has a fix to pass to JOSM. Download the area in view in JOSM anyway?",
@@ -9966,46 +9971,92 @@ const SITE_URL = "https://ivanbranco.github.io/tree-osm-qa/";
 const CHANGESET_HASHTAG = "dendrosm";
 const changesetSource = () => SITE_URL + (hashSlug ? "#region=" + hashSlug : "");
 
+// zona da scaricare attorno all'albero (parametri di load_and_zoom)
+const josmBox = pos => {
+  const [lon, lat] = (pos || [0, 0]).map(Number);
+  return `left=${(lon - 0.0005).toFixed(6)}&right=${(lon + 0.0005).toFixed(6)}&bottom=${(lat - 0.0003).toFixed(6)}&top=${(lat + 0.0003).toFixed(6)}`;
+};
 // JOSM con il controllo remoto attivo: carica la zona attorno all'albero nell'editor già aperto e lo seleziona.
 // extra: altri parametri già codificati (addtags e changeset_comment della correzione, josmFix)
 function josmUrl(p, pos, extra = "") {
-  const [lon, lat] = (pos || [0, 0]).map(Number);
-  return `http://127.0.0.1:8111/load_and_zoom?left=${(lon - 0.0005).toFixed(6)}&right=${(lon + 0.0005).toFixed(6)}`
-    + `&bottom=${(lat - 0.0003).toFixed(6)}&top=${(lat + 0.0003).toFixed(6)}&select=n${p.id}`
+  return `http://127.0.0.1:8111/load_and_zoom?${josmBox(pos)}&select=n${p.id}`
     + `&changeset_hashtags=${CHANGESET_HASHTAG}&changeset_source=${encodeURIComponent(changesetSource())}` + extra;
+}
+
+// Telefoni e tablet (issue #122): JOSM lì non c'è, al suo posto «Apri in Vespucci» (solo Android) e «Apri con…»
+// (geoUrl). Diversi tablet si presentano come computer, ma con lo schermo touch: l'iPad come un Mac, quelli Android grandi
+// come un computer con Linux (https://developer.chrome.com/blog/desktop-mode). Per Linux il tocco dev'essere anche il puntatore
+// principale: su un portatile con lo schermo touch non lo è, e lì resta JOSM
+const ANDROID = /Android/.test(navigator.userAgent)
+  || (/Linux/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && matchMedia("(pointer:coarse)").matches);
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// Vespucci (https://vespucci.io/tutorials/vespucci_intents/) accetta il load_and_zoom di JOSM con lo schema josm: (non a
+// 127.0.0.1:8111) e l'oggetto scritto per esteso (node123). Non legge addtags né changeset_hashtags: i tag si passano con gli
+// appunti (vespucciItem) e il changeset si riconosce dalla fonte. Senza l'app si apre la pagina con i modi per installarla
+const VESPUCCI_GET = "https://vespucci.io/#obtaining-vespucci";
+function vespucciUrl(p, pos, comment) {
+  return `intent:/load_and_zoom?${josmBox(pos)}&select=node${p.id}&changeset_source=${encodeURIComponent(changesetSource())}`
+    + (comment ? `&changeset_comment=${encodeURIComponent(comment)}` : "")
+    + `#Intent;scheme=josm;package=de.blau.android;S.browser_fallback_url=${encodeURIComponent(VESPUCCI_GET)};end`;
+}
+// «Apri con…»: le app di mappe e gli editor leggono le prime due coordinate e lo zoom (z); q è per Google Maps, che
+// mette il segnaposto solo lì. L'albero non si può indicare: si apre il punto
+function geoUrl(pos) {
+  const [lon, lat] = (pos || [0, 0]).map(v => Number(v).toFixed(6));
+  return `geo:${lat},${lon}?z=19&q=${lat},${lon}`;
 }
 
 function osmMenu(p, pos) {
   const [lon, lat] = (pos || [0, 0]).map(v => Number(v).toFixed(6));
+  const item = ([u, t, tip]) => tip ? link(u, t).replace("<a ", `<a title="${esc(tip)}" `) : link(u, t);
   const items = [
-    [`https://www.openstreetmap.org/node/${p.id}`, L.osmPage],
+    item([`https://www.openstreetmap.org/node/${p.id}`, L.osmPage]),
     // iD: hashtag e fonte finiscono nei tag del changeset (hashtags, source)
-    [`https://www.openstreetmap.org/edit?editor=id#id=n${p.id}&map=19/${lat}/${lon}`
-      + `&hashtags=${CHANGESET_HASHTAG}&source=${encodeURIComponent(changesetSource())}`, L.editId],
-    josmFix(p, pos) || [josmUrl(p, pos), L.editJosm],
-    [`https://mapcomplete.org/trees.html?z=19&lat=${lat}&lon=${lon}#node/${p.id}`, L.editMapComplete]];
-  return `<details class="osm-menu"><summary>${L.editMenu} ▾</summary><div>${items.map(([u, t, tip]) =>
-    tip ? link(u, t).replace("<a ", `<a title="${esc(tip)}" `) : link(u, t)).join("")}${copyTagsItem(p)}</div></details>`;
+    item([`https://www.openstreetmap.org/edit?editor=id#id=n${p.id}&map=19/${lat}/${lon}`
+      + `&hashtags=${CHANGESET_HASHTAG}&source=${encodeURIComponent(changesetSource())}`, L.editId]),
+    ANDROID ? vespucciItem(p, pos) : IOS ? "" : item(josmFix(p, pos) || [josmUrl(p, pos), L.editJosm]),
+    item([`https://mapcomplete.org/trees.html?z=19&lat=${lat}&lon=${lon}#node/${p.id}`, L.editMapComplete]),
+    // i link alle app si aprono nella stessa scheda del browser: in una nuova resterebbe una pagina vuota
+    ANDROID || IOS ? `<a href="${esc(geoUrl(pos))}">${esc(L.openWith)}</a>` : "",
+    copyTagsItem(p)];
+  return `<details class="osm-menu"><summary>${L.editMenu} ▾</summary><div>${items.join("")}</div></details>`;
+}
+
+// Correzioni di un albero (fixList) come testo da incollare, una riga chiave=valore per tag, e chiavi da togliere, che un
+// testo da incollare non può dire
+const fixText = fixes => [fixes.filter(([, , n]) => n !== "").map(([k, , n]) => `${k}=${n}`).join("\n"),
+  fixes.filter(([, , n]) => n === "").map(([k]) => k).join(", ")];
+
+// Voce «Apri in Vespucci» (Android), al posto di «Apri in JOSM» e «Sistema con JOSM». Con una correzione il tocco copia
+// anche i tag (data-copytags) e la nota sotto dice come incollarli e quali togliere a mano: in Vespucci la pagina non si vede più
+function vespucciItem(p, pos) {
+  const [fixes, why] = fixList(p);
+  if (!fixes.length) return `<a href="${esc(vespucciUrl(p, pos))}">${esc(L.editVespucci)}</a>`;
+  const [text, rm] = fixText(fixes);
+  return `<a href="${esc(vespucciUrl(p, pos, fixComment(why)))}"${text ? ` data-copytags="${esc(text)}"` : ""} title="${esc(fixTip(fixes))}">`
+    + `<u>${fixMark(fixes)} ${esc(L.editVespucci)}</u><small>${esc([text && L.vespucciPaste, rm && L.copyTagsRemove(rm)].filter(Boolean).join(" · "))}</small></a>`;
 }
 
 // Voce «Copia tag» del menu Modifica, per chi usa un editor dei tag come testo (vista testo di iD, Ctrl+Shift+V di
 // JOSM, Level0): le stesse correzioni di «Sistema con JOSM» (fixList) come righe chiave=valore. I tag da togliere
-// non si possono dire con un testo da incollare: restano fuori, e dopo la copia la voce li elenca
+// restano fuori, e dopo la copia la voce li elenca
 function copyTagsItem(p) {
   const [fixes] = fixList(p);
   if (!fixes.length) return "";
-  const kinds = new Set(fixes.flatMap(f => f[3]));
-  const mark = (kinds.has("bad") ? "⚠" : "") + (kinds.has("hint") ? "ⓘ" : "");
-  const text = fixes.filter(([, , n]) => n !== "").map(([k, , n]) => `${k}=${n}`).join("\n");
-  const rm = fixes.filter(([, , n]) => n === "").map(([k]) => k).join(", ");
+  const [text, rm] = fixText(fixes);
   const tip = [text, rm && L.copyTagsRemove(rm)].filter(Boolean).join("\n");
-  return `<a href="#" data-copytags="${esc(text)}" data-rm="${esc(rm)}" title="${esc(tip)}">${mark} ${esc(L.copyTags)}</a>`;
+  return `<a href="#" data-copytags="${esc(text)}" data-rm="${esc(rm)}" title="${esc(tip)}">${fixMark(fixes)} ${esc(L.copyTags)}</a>`;
 }
 document.addEventListener("click", e => {
   const a = e.target.closest?.("[data-copytags]");
   if (!a) return;
   e.preventDefault();
-  const done = () => { a.textContent = a.dataset.rm ? `✓ ${L.copyTagsRemove(a.dataset.rm)}` : `✓ ${L.copiedTags}`; };
+  // voce di Vespucci: l'app si apre quando i tag sono negli appunti
+  const app = a.getAttribute("href") !== "#" && a.getAttribute("href");
+  const done = () => {
+    if (app) location.href = app;
+    else a.textContent = a.dataset.rm ? `✓ ${L.copyTagsRemove(a.dataset.rm)}` : `✓ ${L.copiedTags}`;
+  };
   // se il browser non lascia scrivere negli appunti, il testo in una finestra, già selezionato, da copiare a mano
   // (un'area di testo: un prompt ha una sola riga e perderebbe gli a capo). Si chiude con Esc o con un clic fuori
   const fallback = () => {
@@ -10013,7 +10064,7 @@ document.addEventListener("click", e => {
     d.style.cssText = "padding:10px;border:1px solid #ccc;border-radius:6px";
     t.readOnly = true; t.value = a.dataset.copytags; t.rows = Math.min(10, t.value.split("\n").length + 1); t.cols = 40;
     d.append(t); document.body.append(d);
-    d.addEventListener("close", () => d.remove());
+    d.addEventListener("close", () => { d.remove(); if (app) done(); });
     d.addEventListener("click", ev => { if (ev.target === d) d.close(); });
     d.showModal(); t.select();
   };
@@ -10486,18 +10537,18 @@ function fixList(p) {
   const out = [...by].filter(([, n]) => n != null).map(([k, n]) => [k, old.get(k), n, kind.get(k)]);
   return [out, [...new Set(out.flatMap(([k]) => why.get(k)))]];
 }
-// Voce «Sistema con JOSM» del menu Modifica, al posto di «Apri in JOSM» se c'è una correzione: [url, testo, tooltip].
-// Prima del testo ⚠ se corregge un errore, ⓘ se applica un consiglio; il tooltip elenca i tag (vecchio → nuovo valore)
+// Per le voci del menu Modifica con le correzioni (JOSM, Vespucci, «Copia tag»): il segno prima del testo, ⚠ se correggono un
+// errore, ⓘ se applicano un consiglio; il commento del changeset; il tooltip con i tag (vecchio → nuovo valore)
+const fixMark = fixes => { const kinds = new Set(fixes.flatMap(f => f[3])); return (kinds.has("bad") ? "⚠" : "") + (kinds.has("hint") ? "ⓘ" : ""); };
+const fixComment = why => why.join("; ").replace(/^./, c => c.toUpperCase());
+const fixTip = fixes => fixes.map(([k, o, n]) => o == null ? `${k}=${n}` : `${k}: ${o} → ${n === "" ? L.fixRemoved : n}`).join("\n");
+// Voce «Sistema con JOSM» del menu Modifica, al posto di «Apri in JOSM» se c'è una correzione: [url, testo, tooltip]
 function josmFix(p, pos) {
   const [fixes, why] = fixList(p);
   if (!fixes.length) return null;
-  const kinds = new Set(fixes.flatMap(f => f[3]));
-  const mark = (kinds.has("bad") ? "⚠" : "") + (kinds.has("hint") ? "ⓘ" : "");
-  const comment = why.join("; ").replace(/^./, c => c.toUpperCase());
   const url = josmUrl(p, pos, `&addtags=${encodeURIComponent(fixes.map(([k, , n]) => `${k}=${n}`).join("|"))}`
-    + `&changeset_comment=${encodeURIComponent(comment)}`);
-  return [url, `${mark} ${L.fixJosm}`, fixes.map(([k, o, n]) =>
-    o == null ? `${k}=${n}` : `${k}: ${o} → ${n === "" ? L.fixRemoved : n}`).join("\n")];
+    + `&changeset_comment=${encodeURIComponent(fixComment(why))}`);
+  return [url, `${fixMark(fixes)} ${L.fixJosm}`, fixTip(fixes)];
 }
 
 // Scheda di un albero dell'elenco MASAF non ancora su OpenStreetMap (mappa dei monumentali): i dati dell'elenco, la
