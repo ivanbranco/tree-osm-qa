@@ -1409,7 +1409,8 @@ def hint_props(t, osm_id=None, pos=None):
     non per i membri di un insieme omogeneo MASAF (osm_id in MASAF_GROUPS), che valgono già come monumentali;
     sp_base, sp_var, sp_cv, sp_abbr, sp_ssp: species con una varietà ("var. epiteto"), una cultivar (tra virgolette, o
     senza dopo una specie della lista), una sottospecie ("subsp. epiteto") o il genere abbreviato (species_infra, issue
-    #68) -> species senza sottospecie, varietà e cultivar e con il genere per esteso, la varietà, la cultivar, 1 se il
+    #68) -> species senza sottospecie, varietà e cultivar e con il genere per esteso, la varietà (il nome intero,
+    "Quercus robur var. fastigiata", come la sottospecie), la cultivar, 1 se il
     genere era abbreviato, il nome della sottospecie (le ultime quattro solo se ci sono). La scheda mostra sottospecie,
     varietà e cultivar in righe a parte e consiglia taxon:subspecies, taxon:variety e taxon:cultivar (index.html). sp_base_wd, sp_base_lt, sp_base_lc: species:wikidata, leaf_type e leaf_cycle che mancano, per
     sp_base (species_lang_extras): la correzione li aggiunge insieme. sp_gen al posto di sp_base: species è un genere
@@ -1431,7 +1432,10 @@ def hint_props(t, osm_id=None, pos=None):
     if infra := species_infra(str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()):
         only_genus = len(name_words(infra[0])) == 1
         out["sp_gen" if only_genus else "sp_base"] = infra[0]
-        out.update({k: v for k, v in (("sp_var", infra[1]), ("sp_cv", infra[2]), ("sp_abbr", int(infra[3])),
+        # la varietà con il nome intero, come la sottospecie e come la scrivono quasi tutti in taxon:variety
+        # ("Quercus robur var. fastigiata", "Pinus nigra subsp. laricio var. calabrica")
+        var = f"{infra[4] or infra[0]} var. {infra[1]}" if infra[1] else ""
+        out.update({k: v for k, v in (("sp_var", var), ("sp_cv", infra[2]), ("sp_abbr", int(infra[3])),
                                       ("sp_ssp", infra[4])) if v})
         # la varietà di una sottospecie: "Pinus nigra subsp. laricio var. calabrica"
         if infra[1] and known_variety(infra[4] or infra[0], infra[1]):

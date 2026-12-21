@@ -298,9 +298,10 @@ def plugin_files():
         files[f"langs/{lang}.yaml"] = dump(d)
     for name, prims in icons.items():
         files[f"icons/{name}.svg"] = prims_svg(prims) + "\n"
-    # Icona del plugin: la chioma delle favicon del sito (verde) e dei monumentali (gialla), nell'azzurro di Every Door.
+    # Icona del plugin: la chioma delle favicon del sito (verde) e dei monumentali (gialla), nell'azzurro di Every Door,
+    # ruotata di 180° come quelle (lobo singolo in cima, tacca in basso; dal 21/12/2026). Le icone degli alberi no.
     # La stessa va in everydoor/icon.svg, usata nel README.
-    blob = " ".join(f"{x:.1f},{y:.1f}" for x, y in shape_pts("blob", 28))
+    blob = " ".join(f"{64 - x:.1f},{64 - y:.1f}" for x, y in shape_pts("blob", 28))
     files["icons/plugin.svg"] = ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">\n'
                                f'<polygon points="{blob}" fill="#00b0f6" stroke="#0078a7" stroke-width="3" '
                                'stroke-linejoin="round"/>\n</svg>\n')

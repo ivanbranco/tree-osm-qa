@@ -90,7 +90,10 @@ FIXTURES = {
     "SPECIES_LIMITS": {"quercus robur": {"circumference": 15.0, "height": 45.0, "height_circ_ratio": 10.0}},
     # con l'ibrido della lista scritto senza × (HYBRID_ALIAS), come fa fetch_trees.py
     "SPECIES_REF": {**{ft.norm_species(k): v for k, v in _SPECIES.items()},
-                    "platanus acerifolia": _SPECIES["Platanus × acerifolia"]},
+                    "platanus acerifolia": _SPECIES["Platanus × acerifolia"],
+                    # sinonimo con la varietà nel nome (come "Betula platyphylla var. japonica" in whitelist.json):
+                    # fetch_trees.py mette i sinonimi in SPECIES_REF
+                    "quercus pedunculiflora var. atrichoclados": _SPECIES["Quercus robur"]},
     "HYBRID_ALIAS": {"platanus acerifolia": "Platanus × acerifolia"},
     "QID_TO_SPECIES": {v["wikidata"]: k for k, v in _SPECIES.items()},
     # con i sinonimi della whitelist, come fa fetch_trees.py
@@ -108,11 +111,13 @@ FIXTURES = {
     "TYPO_WHITELIST": {"quercus robar"},
     "HERITAGE_NOT_NATURAL": {"Q43874039"},       # monumento archeologico
     "SYNONYMS": {"quercus pedunculata": "Quercus robur", "quercus pedunculiflora": "Quercus robur",
-                 "sorbus intermedia": "Hedlundia intermedia", "abarema jupunba": "Jupunba trapezifolia"},
+                 "sorbus intermedia": "Hedlundia intermedia", "abarema jupunba": "Jupunba trapezifolia",
+                 "quercus pedunculiflora var. atrichoclados": "Quercus robur"},
     # sinonimo di una sottospecie (whitelist.json: "Quercus pedunculiflora": "Quercus robur subsp. pedunculiflora") e
     # di una varietà (fuori dalla lista wiki)
     "SYNONYM_SSP": {"quercus pedunculiflora": "Quercus robur subsp. pedunculiflora",
-                    "abarema jupunba": "Jupunba trapezifolia var. micradenia"},
+                    "abarema jupunba": "Jupunba trapezifolia var. micradenia",
+                    "quercus pedunculiflora var. atrichoclados": "Quercus robur subsp. pedunculiflora"},
     "GROUP_NAME": {"quercus pedunculata": "Quercus robur", "quercus robur": "Quercus robur",
                    "platanus × acerifolia": "Platanus × acerifolia", "platanus acerifolia": "Platanus × acerifolia"},
     "SMALL_MON_WHITELIST": {4242},
@@ -1463,7 +1468,8 @@ HINT_CASES = [
      False),
     # varietà e cultivar scritte in species (sp_base, sp_var, sp_cv: issue #68)
     ("sp_base: varietà", {"natural": "tree", "species": "Quercus robur var. fastigiata"}, None, "sp_base", "Quercus robur"),
-    ("sp_var: varietà", {"natural": "tree", "species": "Quercus robur var. fastigiata"}, None, "sp_var", "fastigiata"),
+    ("sp_var: varietà, il nome intero", {"natural": "tree", "species": "Quercus robur var. fastigiata"}, None, "sp_var",
+     "Quercus robur var. fastigiata"),
     ("sp_cv: non con la sola varietà", {"natural": "tree", "species": "Quercus robur var. fastigiata"}, None, "sp_cv", False),
     ("sp_base: cultivar", {"natural": "tree", "species": "Acer palmatum 'Atropurpureum'"}, None, "sp_base", "Acer palmatum"),
     ("sp_cv: cultivar senza virgolette", {"natural": "tree", "species": "Acer palmatum 'Atropurpureum'"}, None, "sp_cv",
@@ -1480,6 +1486,8 @@ HINT_CASES = [
      "sp_base", "Pinus nigra"),
     ("sp_ssp: sottospecie e varietà", {"natural": "tree", "species": "Pinus nigra subsp. laricio var. calabrica"}, None,
      "sp_ssp", "Pinus nigra subsp. laricio"),
+    ("sp_var: varietà di una sottospecie, il nome intero", {"natural": "tree",
+     "species": "Pinus nigra subsp. laricio var. calabrica"}, None, "sp_var", "Pinus nigra subsp. laricio var. calabrica"),
     ("sp_ssp: ssp senza punto", {"natural": "tree", "species": "Pinus nigra ssp nigra"}, None, "sp_ssp",
      "Pinus nigra subsp. nigra"),
     ("sp_base: sola sottospecie", {"natural": "tree", "species": "Pinus nigra subsp. nigra"}, None, "sp_base", "Pinus nigra"),
@@ -1518,7 +1526,8 @@ HINT_CASES = [
     ("sp_base: non con un autore senza punto", {"natural": "tree", "species": "Quercus robur Roth"}, None, "sp_base", False),
     ("sp_base: non con un autore di una lettera", {"natural": "tree", "species": "Quercus robur L"}, None, "sp_base", False),
     ("sp_base: non con un autore con il punto", {"natural": "tree", "species": "Quercus robur L."}, None, "sp_base", False),
-    ("sp_var: var senza punto", {"natural": "tree", "species": "Quercus robur var fastigiata"}, None, "sp_var", "fastigiata"),
+    ("sp_var: var senza punto", {"natural": "tree", "species": "Quercus robur var fastigiata"}, None, "sp_var",
+     "Quercus robur var. fastigiata"),
     # varietà che è un taxon di rango varietà su Wikidata (sp_var_ok): solo per queste c'è la correzione
     ("sp_var_ok: varietà nota", {"natural": "tree", "species": "Pinus pinea var. fragilis"}, None, "sp_var_ok", 1),
     ("sp_var_ok: varietà nota, var senza punto", {"natural": "tree", "species": "Pinus pinea var fragilis"}, None,
@@ -1615,6 +1624,11 @@ HINT_CASES = [
     # sinonimo di una sottospecie (hint_sy): la sottospecie intera, la correzione scrive species e taxon:subspecies
     ("hint_sy: sinonimo di una sottospecie", {"natural": "tree", "species": "Quercus pedunculiflora"}, None, "hint_sy",
      "Quercus robur subsp. pedunculiflora"),
+    # sinonimo con la varietà nel nome: vale intero, la varietà non si stacca in taxon:variety (sp_base, sp_var)
+    ("hint_sy: sinonimo con la varietà nel nome", {"natural": "tree", "species": "Quercus pedunculiflora var. atrichoclados"},
+     None, "hint_sy", "Quercus robur subsp. pedunculiflora"),
+    ("hint_sy: con la varietà nel nome niente sp_var", {"natural": "tree",
+     "species": "Quercus pedunculiflora var. atrichoclados"}, None, "sp_var", False),
     ("hint_sy: maiuscole e spazi a parte", {"natural": "tree", "species": "quercus  Pedunculiflora"}, None, "hint_sy",
      "Quercus robur subsp. pedunculiflora"),
     ("hint_sy: non con un sinonimo della specie", {"natural": "tree", "species": "Quercus pedunculata"}, None, "hint_sy",

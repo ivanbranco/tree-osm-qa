@@ -959,7 +959,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 82 };
+const LANG_DONE = { fr: 80 };
 const LANG_MIN = 70, LANGS_HIDDEN = [];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -10022,6 +10022,9 @@ const hybridX = p => ["species", "genus"].filter(k => p[k] && !String(p[k]).incl
 // stesso valore (anche in variety o cultivar; maiuscole e virgolette a parte). null se non c'è niente da proporre:
 // ceppi, un tag con un altro valore, un errore sulla forma di species o il segno di ibrido scritto x, che propongono
 // già un'altra species; con genere e cultivar (sp_gen), un genus diverso
+// varietà scritta in species con il nome intero ("Quercus robur var. fastigiata", come sp_ssp); i file delle regioni
+// non ancora aggiornati hanno in sp_var il solo epiteto ("fastigiata"): il nome intero dalla sottospecie o da sp_base
+const spVar = p => !p.sp_var ? "" : / var\. /.test(p.sp_var) ? p.sp_var : `${p.sp_ssp || p.sp_base} var. ${p.sp_var}`;
 const infraMove = p => {
   // il genere abbreviato (species_genus_abbr) non blocca: sp_base ha già il genere per esteso
   if (!(p.sp_base || p.sp_gen) || !p.species || p.stump || HYBRID_SKIP.species.test(String(p.issues || "").replace("|species_genus_abbr|", "|"))
@@ -10029,12 +10032,12 @@ const infraMove = p => {
   const norm = v => String(v).trim().replace(/^['‘`"“]|['’`"”]$/g, "").toLowerCase(), tags = [];
   const gn = v => String(v).replace(/^\s*×\s*/, "").trim().toLowerCase();
   if (p.sp_gen && p.genus && gn(p.genus) !== gn(p.sp_gen)) return null;
-  // sottospecie (sp_ssp: il nome intero, "Pinus nigra subsp. laricio"): vale anche taxon:subspecies con il solo
-  // epiteto ("laricio") o con "ssp."
+  // sottospecie e varietà (sp_ssp, spVar: il nome intero, "Pinus nigra subsp. laricio", "Quercus robur var.
+  // fastigiata"): vale anche il tag con il solo epiteto ("laricio", "fastigiata") o con "ssp."
   const ssp = v => norm(v).replace(/(^|\s)ssp\.?(?=\s)/g, "$1subsp.");
-  const same = (k, cur, v) => k !== "taxon:subspecies" ? norm(cur) === norm(v)
+  const same = (k, cur, v) => k === "taxon:cultivar" ? norm(cur) === norm(v)
     : ssp(cur) === ssp(v) || ssp(cur) === ssp(v).split(" ").pop();
-  for (const [k, plain, v] of [["taxon:subspecies", null, p.sp_ssp], ["taxon:variety", "variety", p.sp_var], ["taxon:cultivar", "cultivar", p.sp_cv]]) {
+  for (const [k, plain, v] of [["taxon:subspecies", null, p.sp_ssp], ["taxon:variety", "variety", spVar(p)], ["taxon:cultivar", "cultivar", p.sp_cv]]) {
     if (!v) continue;
     const cur = p[k] ?? (plain && p[plain]);
     if (cur == null) tags.push([k, v]);
@@ -10521,7 +10524,7 @@ function card(p, pos) {
   // varietà e cultivar: il tag se c'è, altrimenti quello che è scritto in species; la riga «Specie» mostra species
   // senza e con il genere per esteso (sp_base). Con genere e cultivar (sp_gen) al posto della riga «Specie» c'è
   // «Genere». Il titolo, se è la specie, resta il valore intero
-  p = { ...p, sp_common: spCommon(p), iv_ssp: p["taxon:subspecies"] || p.sp_ssp, iv_var: p["taxon:variety"] || p.variety || p.sp_var,
+  p = { ...p, sp_common: spCommon(p), iv_ssp: p["taxon:subspecies"] || p.sp_ssp, iv_var: p["taxon:variety"] || p.variety || spVar(p),
     iv_cv: p["taxon:cultivar"] || p.cultivar || p.sp_cv, iv_gen: p.genus ? undefined : p.sp_gen };
   let [titleHtml, titleKey] = title(p);
   // la specie (riga «Specie» o titolo, se fa da titolo) porta alla sua pagina in species/, se c'è

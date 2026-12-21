@@ -987,7 +987,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "fd/btn/post": "Posts on Mastodon",
     // TODO translate
-    "fd/btn/cs": "Edits made with DendrOSM and with MapComplete (trees theme)",
+    "fd/btn/cs": "Tree edits: with DendrOSM, with MapComplete (trees theme) and the others",
     // TODO translate
     "fd/btn/tree": "Edited trees with errors",
     // TODO translate
@@ -1286,4 +1286,69 @@ window.DENDROSM_I18N = {
     // ---- Added in English on 2026-12-17 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
     "fd/mcTitle": "Edits made with MapComplete (trees theme)",
+
+    // ---- Added in English on 2026-12-21 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "fd/otherTitle": "Other tree edits",
+    // TODO translate
+    "fd/csTitle": "Edits with DendrOSM as source or hashtag",
+    // TODO translate
+    "fd/photoWorld": "Photos of monumental trees, by date taken",
+    // TODO translate
+    "fd/soFar": "so far",
+    // TODO translate
+    "fd/treesPh": n => n === 1 ? "1 tree photographed" : `${fmtN(n)} trees photographed`,
+    // TODO translate
+    "fd/nPosts": n => n === 1 ? "1 post" : `${fmtN(n)} posts`,
+    // TODO translate
+    "fd/photosUntil": d => `photos up to ${d}`,
+    // TODO translate
+    "fd/olderMonths": "Show earlier months",
+    // TODO translate
+    "fd/noPhotos": "No photos with a date taken.",
+    // TODO translate
+    "fd/photosFail": "photos not available",
+    // TODO translate
+    "fd/onlyTaxon": s => `${s} only`,
+    // TODO translate
+    "chartMonth": "Last month; the whole history is in the",
+    // TODO translate
+    "chartDashTitle": "Open the Dashboard: the whole history and more charts",
+    // TODO translate
+    "inatChart": "Linked observations",
+    // TODO translate
+    "inatChartTrees": "Linked trees",
+    // TODO translate
+    "inatChartObjs": "Linked OSM objects",
+    // TODO translate
+    "inatChartWorld": "Worldwide",
+    // TODO translate
+    "inatChartNote": "iNaturalist observations (all species) linked to trees with the «OpenStreetMap (OSM)» field, at each update.",
+    // TODO translate
+    "inatChartNoteTrees": "Trees with at least one iNaturalist observation linked with the «OpenStreetMap (OSM)» field, at each update.",
+    // TODO translate
+    "inatChartNoteWorld": "All iNaturalist observations with the «OpenStreetMap (OSM)» field, also outside the regions and not on trees.",
+    // TODO translate
+    "inatChartNoteWorldObjs": "OSM objects with at least one iNaturalist observation linked with the «OpenStreetMap (OSM)» field, also outside the regions and not trees.",
+    // TODO translate
+    "inatChartFew": "This area has fewer than two dates so far: the worldwide total is shown.",
+    // TODO translate
+    "inatChartSeed": "Dates up to 17/12/2026: ",
+    // TODO translate
+    "inatChartSeedBy": "sylvain-m's log",
+    // TODO translate
+    "inatChartTip": (d, n) => `${d}: ${n} observations`,
+    // TODO translate
+    "inatChartTreesTip": (d, n) => `${d}: ${n} trees`,
+    // TODO translate
+    "inatChartObjsTip": (d, n) => `${d}: ${n} OSM objects`,
+    // TODO translate
+    "inatChartToTrees": "Show the linked trees",
+    // TODO translate
+    "inatChartToObs": "Show the observations",
+    // TODO translate
+    "hint/taxonSpecies": (kv, keys, n, has, b) => `${kv}: the species is written in species=*, ${has ? `the name is already in species=${n}: ${keys.join(" and ")} could be removed`
+        : `species=${n} could be written instead of ${keys.join(" and ")}${b ? ". A genus and an epithet are the form of a species name (not in the wiki list): check the name (synonyms, hybrid sign ×)" : ""}`}`,
+    // TODO translate
+    "hint/synonymVar": (n, b, s) => `${n} is a synonym of ${s}: species=${b} + taxon:variety=${s}`,
 };
