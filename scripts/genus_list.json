@@ -311,7 +311,8 @@
 },
 "Buddleja": {
 "leaf_cycle": [
-"deciduous"
+"deciduous",
+"evergreen"
 ],
 "leaf_type": "broadleaved"
 },
@@ -942,7 +943,12 @@
 "deciduous",
 "evergreen"
 ],
-"leaf_type": "broadleaved"
+"leaf_type": "broadleaved",
+"names": {
+"fr": [
+"Frêne"
+]
+}
 },
 "Gaussia": {
 "leaf_cycle": [
