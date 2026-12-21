@@ -3414,8 +3414,8 @@ def _species_max_limit(sp):
 LEAF_TYPE = {"broadleaved", "needleleaved", "leafless", "palm"}
 LEAF_CYCLE ={"deciduous", "semi_deciduous", "evergreen", "semi_evergreen"}
 
-# Il raggio di ripiego della chioma (quando manca diameter_crown) non è nei dati: lo ricava il sito da id, denotation
-# e "mg" (fallbackCrown in index.html)
+# Il raggio di ripiego della chioma (quando manca diameter_crown) non è nei dati: lo ricava il sito da id, specie o
+# genere, cultivar, data, denotation, "mg" e check monument_denotation (fallbackCrown in index.html, issue #45)
 DEFAULT_STUMP_R = 0.25  # m, raggio della X di un ceppo senza circumference
 
 
@@ -5933,7 +5933,7 @@ def to_feature(el, fast=True):
             p["mg"] = "\n".join(grp)
         crown, circ, circ_est = sizes(t)
         # chioma: "cr" solo con diameter_crown; senza, il raggio di ripiego lo ricava il sito (fallbackCrown in
-        # index.html: dipende da id e denotation; i membri di un insieme omogeneo hanno quello dei monumentali)
+        # index.html: dipende da id, specie, data e denotation; i membri di un insieme omogeneo hanno quello dei monumentali)
         if crown:
             p["cr"] = round(crown / 2, 2)
         c, from_d = circ_value(t)

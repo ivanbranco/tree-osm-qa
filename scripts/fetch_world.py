@@ -158,7 +158,7 @@ def add_min_zoom(fc):
 # ref:masaf. Niente confronto per vicinanza (scelta del 9/12/2026): un albero dell'elenco accanto a un albero OSM senza
 # ref:masaf aiuta a riconoscerli e a collegarli.
 MASAF_TREES = ft.HERE / "masaf_trees.json"
-MASAF_CROWN_R = 5.0       # m, come CROWN_R_BY_DEN per natural_monument in index.html
+MASAF_CROWN_R = 5.0       # m (i monumentali OSM senza diameter_crown hanno il raggio di fallbackCrown in index.html)
 MASAF_CROWN_R_WIDE = 6.0   # m, per gli alberi iscritti anche per l'ampiezza della chioma (criterio a2.3)
 # ref:masaf su vie e relazioni (i dati del tool hanno solo i nodi): una query leggera, solo i tag
 MASAF_OTHER_QUERY = """[out:json][timeout:300];
@@ -228,9 +228,8 @@ def drawing_props(species, genus, h, ci, crr):
     "sp_full" la specie senza l'autore (es. "Wisteria sinensis (Sims) Sweet" -> "Wisteria sinensis"), con i ranghi
     infraspecifici (subsp., var.) come species_without_author di fetch_trees.py; "species" solo genere ed epiteto;
     "genus"; "h" e "ci" (m); "lt" e "lc" tipo e ciclo delle foglie stimati dalle liste della wiki (specie, o genere),
-    per colore e forma della chioma (issue #17); "crr" il raggio della chioma (come un monumentale OSM senza
-    diameter_crown); "tr" il raggio del tronco dalla circonferenza, o stimato dall'altezza con i rapporti della specie
-    ("tr_est", sizes di fetch_trees.py)."""
+    per colore e forma della chioma (issue #17); "crr" il raggio della chioma; "tr" il raggio del tronco dalla
+    circonferenza, o stimato dall'altezza con i rapporti della specie ("tr_est", sizes di fetch_trees.py)."""
     words = (species or "").split()
     sp = " ".join(words[:2]) if len(words) > 1 and words[1][:1].islower() else ""
     genus = genus or (words[0] if words and words[0][:1].isupper() else "")

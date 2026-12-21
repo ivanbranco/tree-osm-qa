@@ -3617,17 +3617,74 @@ const addScale = fc => {
     f.properties.mk = c45 / Math.cos(f.geometry.coordinates[1] * Math.PI / 180);
   return fc;
 };
-// Chioma di ripiego: i dati hanno "cr" (raggio in metri) solo per gli alberi con diameter_crown. Per gli altri il
-// raggio si ricava qui: quello della denotation (se ha più valori vince il primo di CROWN_R_BY_DEN), con una variazione
-// di ±15% casuale ma sempre uguale per lo stesso albero (dall'id OSM), non per monumentali e landmark; i membri di un
-// insieme omogeneo MASAF ("mg") hanno quello dei monumentali. "cr_est" = raggio di ripiego (chioma più trasparente).
-// I file scritti prima di questa regola hanno già "cr" e "cr_est" in ogni albero e restano come sono.
-const CROWN_R = 3, CROWN_JITTER = 0.15;
-const CROWN_R_BY_DEN = [["natural_monument", 5], ["landmark", 5], ["parking", 2], ["decoration", 2], ["agricultural", 2.5], ["orchard", 2.5]];
+// Chioma di ripiego (issue #45): i dati hanno "cr" (raggio in metri) solo per gli alberi con diameter_crown. Per gli
+// altri il raggio si ricava qui, con un valore fisso per gruppo di alberi: la mediana delle chiome misurate su OSM
+// (mediana delle mediane regionali, arrotondata a mezzo metro; analisi del 21/12/2026). Niente stime dalla
+// circonferenza o dall'altezza (scelta dell'8/11/2026). Vale la prima regola che si applica:
+// 1. monumentale (crownMon: natural_monument, monument=tree, membro di un insieme omogeneo MASAF "mg", "imp" della
+//    mappa dei monumentali o un'altra fonte monumentale, check monument_denotation): il raggio della specie o del
+//    genere in CROWN_R_MON, altrimenti CROWN_R_MON_BASE; landmark: CROWN_R_LANDMARK;
+// 2. albero giovane: start_date (o, se manca, planted_date) negli ultimi CROWN_YOUNG_YEARS anni;
+// 3. cultivar a colonna (CV_COLUMN) o a palla (CV_GLOBE), da taxon:cultivar, cultivar, taxon:variety, variety o dalle
+//    parole di species dopo il genere;
+// 4. la specie, poi il genere, in CROWN_R_TAXON (le specie di CROWN_NOT_GENUS non prendono il valore del genere);
+// 5. la denotation in CROWN_R_BY_DEN, se ha più valori il primo della lista; avenue e urban solo per gli alberi senza
+//    specie né genere: con una specie che non è nella tabella le loro chiome misurate stanno sui 3 m;
+// 6. CROWN_R.
+// Dalla regola 2 in poi il raggio varia di ±15%, a caso ma sempre uguale per lo stesso albero (dall'id OSM).
+// "cr_est" = raggio di ripiego (chioma più trasparente). I file scritti prima di questa regola hanno già "cr" e
+// "cr_est" in ogni albero e restano come sono.
+const CROWN_R = 3, CROWN_JITTER = 0.15, CROWN_R_MON_BASE = 6, CROWN_R_LANDMARK = 5;
+const CROWN_R_YOUNG = 1, CROWN_YOUNG_YEARS = 10, CROWN_R_COLUMN = 1.5, CROWN_R_GLOBE = 2;
+// genere e "genere epiteto" in minuscolo, senza il segno d'ibrido (Platanus × hispanica 'Tremonia' -> platanus,
+// platanus hispanica; × Cupressocyparis leylandii -> cupressocyparis, cupressocyparis leylandii); null con più valori
+const crownTaxon = s => {
+  const v = String(s ?? ""), out = [];
+  if (v.includes(";")) return null;
+  for (const w of v.replace(/×/g, " × ").split(/\s+/).filter(Boolean)) {
+    if (out.length === 2) break;
+    if (!/^[×x]$/i.test(w)) out.push(w.toLowerCase());
+  }
+  return { genus: out[0] || "", species: out.length > 1 ? out.join(" ") : "" };
+};
+// genere e specie dell'albero per le tabelle: specie (sp_key per i sinonimi), poi genus, poi taxon
+const crownKeys = p => {
+  const s = crownTaxon(p.sp_key || p.species || (p.genus ? "" : p.taxon)), g = crownTaxon(p.genus);
+  return { species: s?.species || "", genus: g?.genus && !g.species ? g.genus : s?.genus || "" };
+};
+// {raggio: [specie e generi]} -> Map dal nome di crownTaxon al raggio
+const crownTable = t => new Map(Object.entries(t).flatMap(([r, names]) =>
+  names.map(n => { const k = crownTaxon(n); return [k.species || k.genus, Number(r)]; })));
+const CROWN_R_TAXON = crownTable({
+  1: ["Ginkgo", "Liquidambar", "Thuja", "Zelkova", "Cornus", "Parrotia", "Trachycarpus"],
+  1.5: ["Cupressus", "Chamaecyparis", "Cercis", "Magnolia", "Ostrya", "Amelanchier"],
+  2: ["Prunus", "Malus", "Pyrus", "Crataegus", "Picea", "Olea", "Koelreuteria", "Liriodendron", "Washingtonia",
+    "Fraxinus ornus", "Fraxinus angustifolia", "Sorbus aucuparia", "Sorbus aria"],
+  4: ["Platanus", "Cedrus", "Aesculus hippocastanum", "Quercus rubra"],
+  4.5: ["Quercus robur", "Acer saccharinum"],
+  5: ["Platanus × hispanica", "Populus × canadensis"] });
+const CROWN_NOT_GENUS = new Set(["magnolia grandiflora"]);   // chioma misurata sui 3 m, non 1,5 come le altre magnolie
+// monumentali; Adansonia digitata: 7 chiome misurate su OSM (mediana 10,5 m), le fonti danno 15-25 m di diametro
+const CROWN_R_MON = crownTable({
+  2: ["Washingtonia"], 3: ["Phoenix"], 3.5: ["Cupressus sempervirens"], 4: ["Olea"], 8: ["Pinus"], 9: ["Pinus pinea", "Castanea"],
+  10: ["Quercus", "Adansonia digitata"], 12: ["Eucalyptus"], 12.5: ["Platanus"], 13.5: ["Ficus"], 14: ["Ficus macrophylla"] });
+// [denotation, raggio, solo senza specie né genere]
+const CROWN_R_BY_DEN = [["parking", 2], ["decoration", 2], ["agricultural", 2], ["avenue", 2, true], ["orchard", 2.5], ["urban", 2.5, true]];
+const CV_KEYS = ["taxon:cultivar", "cultivar", "taxon:variety", "variety"];
+const CV_COLUMN = /fastigiat|columnar|colonnar|colonnaire|pyramidal|piramidal|stricta|erecta|italica|bolleana|s[äa]ulen|obelisk|skyrocket|cupressina|monumentalis|dawyck|chanticleer|frans fontaine|\b(?:slender|lucas|beacon|arrow)\b/i;
+const CV_GLOBE = /globos|umbraculifer|\bnana\b|compact|mophead|kugel/i;
+const CROWN_YEAR = new Date().getFullYear();
+const crownMon = p => isMon(p) || /\|(?:monument_denotation|wikidata_heritage)\|/.test(p.issues || "");
+const crownYoung = p => { const k = sdKey(treeDate(p)), age = k == null ? null : CROWN_YEAR - Math.floor(k / 10000);
+  return age != null && age >= 0 && age <= CROWN_YOUNG_YEARS; };
 const fallbackCrown = p => {
-  const den = p.mg || monTag(p) ? ["natural_monument"] : p.denotation == null ? null : String(p.denotation).split(";").map(x => x.trim());
-  const r = den ? (CROWN_R_BY_DEN.find(([name]) => den.includes(name)) || [0, CROWN_R])[1] : CROWN_R;
-  if (den && (den.includes("natural_monument") || den.includes("landmark"))) return r;
+  const den = String(p.denotation ?? "").split(";").map(x => x.trim()), k = crownKeys(p);
+  if (crownMon(p)) return CROWN_R_MON.get(k.species) ?? CROWN_R_MON.get(k.genus) ?? CROWN_R_MON_BASE;
+  if (den.includes("landmark")) return CROWN_R_LANDMARK;
+  const cv = [String(p.species ?? "").trim().split(/\s+/).slice(1).join(" "), ...CV_KEYS.map(key => p[key] ?? "")].join(" ");
+  const r = crownYoung(p) ? CROWN_R_YOUNG : CV_COLUMN.test(cv) ? CROWN_R_COLUMN : CV_GLOBE.test(cv) ? CROWN_R_GLOBE
+    : CROWN_R_TAXON.get(k.species) ?? (CROWN_NOT_GENUS.has(k.species) ? undefined : CROWN_R_TAXON.get(k.genus))
+      ?? (CROWN_R_BY_DEN.find(([name, , noTaxon]) => den.includes(name) && !(noTaxon && k.genus)) || [0, CROWN_R])[1];
   // (id × 2654435761) mod 2^32: bastano i 32 bit bassi dell'id, e Math.imul dà i 32 bit bassi del prodotto
   const j = 1 - CROWN_JITTER + 2 * CROWN_JITTER * (Math.imul(p.id % 4294967296, 2654435761) >>> 0) / 4294967296;
   return Math.round(r * j * 100) / 100;
@@ -5030,7 +5087,7 @@ map.on("load", async () => {
     // pixelRatio 2: bordo esterno dell'anello a 15,5 px dal centro con icon-size 1
     map.addImage("fotoshi-ring", g.getImageData(0, 0, 64, 64), { pixelRatio: 2 });
     map.addSource("fotoshi", { type: "geojson", data: EMPTY });
-    // grandezza: la chioma di ripiego di un albero OSM senza diameter_crown (CROWN_R, 3 m di raggio), mai sotto gli
+    // grandezza: la chioma di ripiego generica di un albero OSM senza diameter_crown (CROWN_R, 3 m di raggio), mai sotto gli
     // 8 px di raggio; uno stop per zoom intero, come radius()
     map.addLayer({ id: "fotoshi", type: "symbol", source: "fotoshi",
       layout: { "icon-image": "fotoshi-ring", "icon-allow-overlap": true, "icon-ignore-placement": true,
@@ -6227,8 +6284,9 @@ map.on("load", async () => {
     map.addImage("masaf-ring", g.getImageData(0, 0, 64, 64));
     map.addSource("masaf", { type: "geojson", data: EMPTY });
     map.addSource("masaf-shapes", { type: "geojson", data: EMPTY });
-    // grandezza come un monumentale OSM senza diameter_crown: chioma di 5 m di raggio a grandezza reale (minimo 3 px,
-    // come radius()) più il contorno di 3 px; nell'immagine il bordo esterno del cerchio è a 28,5 px dal centro
+    // grandezza: chioma di 5 m di raggio a grandezza reale (minimo 3 px, come radius()) più il contorno di 3 px (i
+    // monumentali OSM senza diameter_crown hanno invece il raggio di fallbackCrown); nell'immagine il bordo esterno
+    // del cerchio è a 28,5 px dal centro
     // raggio della chioma: crr (5 m, 6 m con il criterio a2.3, da fetch_world.py; 5 m nei dati scritti prima)
     const MASAF_R = 5, CRR = ["coalesce", ["get", "crr"], MASAF_R];
     const crownPx = z => ["max", 3, metersPx(CRR, z)];
