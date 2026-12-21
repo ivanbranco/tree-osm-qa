@@ -281,12 +281,13 @@ WD_MAX_H, WD_MAX_CI = 130, 40   # m: oltre, la misura su Wikidata non si usa (un
 
 
 def wd_rows(sparql, label):
-    """Righe di una query a Wikidata (ft.wdqs), con due tentativi in più se si interrompe."""
+    """Righe di una query a Wikidata (ft.wdqs), con due tentativi in più se si interrompe; nessuno se Wikidata è in
+    pausa dopo troppe query non riuscite (ft.wdqs_paused)."""
     for attempt in range(3):
         try:
             return ft.wdqs(sparql)
         except Exception as e:
-            if attempt == 2:
+            if attempt == 2 or ft.wdqs_paused():
                 raise
             print(f" Wikidata ({label}): {str(e)[:120]}, riprovo tra 30 s", flush=True)
             time.sleep(30)

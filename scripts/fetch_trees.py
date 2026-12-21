@@ -692,11 +692,47 @@ def taxon_status(q):
 
 WD_RETRIES = 3       # tentativi in più dopo un 429 (troppe richieste)
 WD_WAIT_MAX = 120    # s: attesa massima per tentativo, anche se Retry-After chiede di più
+# Quando Wikidata non risponde, di solito non risponde per un po' (21/12/2026: timeout, 502, 503 e risposte interrotte
+# per quasi tutte le query; l'Action dei monumentali ha passato quasi un'ora ad aspettare). Dopo WD_FAILS_MAX query di
+# fila non riuscite non lo si interroga per WD_PAUSE secondi: le query falliscono subito, come per un errore (restano
+# le cache e i file di prima). La prima query dopo la pausa riprova; se non riesce, un'altra pausa.
+# L'indice di Wikidata di QLever (qlever.dev/api/wikidata) come riserva è stato provato il 21/12/2026 e lasciato: le
+# richieste dei programmi condividono un tempo di calcolo (600 s all'ora) e quel giorno erano rifiutate (429) con
+# l'invito a riprovare dopo 22 minuti.
+WD_FAILS_MAX = 2
+WD_PAUSE = 1800      # s
+WD_FAILS = 0         # query di fila non riuscite
+WD_PAUSE_UNTIL = 0.0
+
+
+def wdqs_paused():
+    """Vero se Wikidata è in pausa dopo troppe query non riuscite (vedi WD_PAUSE)."""
+    return WD_FAILS >= WD_FAILS_MAX and time.time() < WD_PAUSE_UNTIL
 
 
 def wdqs(sparql):
-    """Righe del risultato di una query a Wikidata; solleva un'eccezione se non risponde.
-    Con 429 aspetta i secondi di Retry-After (60 se manca, al massimo WD_WAIT_MAX) e riprova fino a WD_RETRIES volte."""
+    """Righe del risultato di una query a Wikidata; solleva un'eccezione se non risponde o se è in pausa
+    (wdqs_paused). Conta le query di fila non riuscite e avvia la pausa (WD_PAUSE)."""
+    global WD_FAILS, WD_PAUSE_UNTIL
+    if wdqs_paused():
+        raise RuntimeError(f"nessuna richiesta per altri {max(1, round((WD_PAUSE_UNTIL - time.time()) / 60))} minuti "
+                           f"dopo {WD_FAILS} query di fila non riuscite")
+    try:
+        rows = wdqs_request(sparql)
+    except Exception:
+        WD_FAILS += 1
+        if WD_FAILS >= WD_FAILS_MAX:
+            WD_PAUSE_UNTIL = time.time() + WD_PAUSE
+            print(f" Wikidata: {WD_FAILS} query di fila non riuscite, nessuna richiesta per {WD_PAUSE // 60} minuti",
+                  flush=True)
+        raise
+    WD_FAILS = 0
+    return rows
+
+
+def wdqs_request(sparql):
+    """Una query a Wikidata (wdqs): con 429 aspetta i secondi di Retry-After (60 se manca, al massimo WD_WAIT_MAX) e
+    riprova fino a WD_RETRIES volte; solleva un'eccezione se non risponde."""
     for attempt in range(WD_RETRIES + 1):
         r = requests.post(WDQS_URL, data={"query": sparql}, timeout=120,
                           headers={**HEADERS, "Accept": "application/sparql-results+json"})
