@@ -174,9 +174,9 @@ const I18N = {
     sizeNote: "L'altezza ha solo i valori esatti: la storia di Taginfo conta tutti i nodi con height=*, e quasi la metà non sono alberi. Completeness conta anche il diametro del tronco al posto della circonferenza.",
     // tab Regioni
     countries: "nazioni", regions: "regioni", country: "nazione", region: "regione",
-    rtreesT: "Alberi", rtreesSub: n => `${n}. Ceppi compresi.`, joinedSum: "regioni aggiunte: da quel giorno i loro alberi entrano nella somma",
+    rtreesT: "Alberi", rtreesSub: "Ceppi compresi.", joinedSum: "regioni aggiunte: da quel giorno i loro alberi entrano nella somma",
     rerrT: "Alberi con errori", rerrS: "Con errori",
-    rerrSub: n => `${n}. Quota di alberi con almeno un errore.`,
+    rerrSub: "Quota di alberi con almeno un errore.",
     whereT: "Dove si mappa di più", whereEmpty: "Nessuna zona con più alberi in questo periodo.",
     whereTip1: (a, b) => `alberi in più ${art("dal", a, fmtDM(a))} ${art("al", b, fmtDM(b))}`,
     whereTipN: (b, a0, a1) => `alberi in più fino ${art("al", b, fmtDM(b))}; le sue regioni partono tra ${art("il", a0, fmtDM(a0))} e ${art("il", a1, fmtDM(a1))}`,
@@ -233,9 +233,9 @@ const I18N = {
     sizeT: "Trees with height, circumference and crown diameter", ci: "Circumference", dc: "Crown diameter", dcShort: "Crown", he: "Height",
     sizeNote: "Height only has the exact values: the Taginfo history counts all the nodes with height=*, and almost half of them are not trees. Completeness also counts the trunk diameter instead of the circumference.",
     countries: "countries", regions: "regions", country: "country", region: "region",
-    rtreesT: "Trees", rtreesSub: n => `${n}. Stumps included.`, joinedSum: "regions added: from that day their trees are in the sum",
+    rtreesT: "Trees", rtreesSub: "Stumps included.", joinedSum: "regions added: from that day their trees are in the sum",
     rerrT: "Trees with errors", rerrS: "With errors",
-    rerrSub: n => `${n}. Share of trees with at least one error.`,
+    rerrSub: "Share of trees with at least one error.",
     whereT: "Where most mapping happens", whereEmpty: "No area with more trees in this period.",
     whereTip1: (a, b) => `more trees from ${fmtDM(a)} to ${fmtDM(b)}`,
     whereTipN: (b, a0, a1) => `more trees up to ${fmtDM(b)}; its regions start between ${fmtDM(a0)} and ${fmtDM(a1)}`,
@@ -307,6 +307,18 @@ function niceTicks(lo, hi, n) {
   for (let v = best.y0; v <= best.y1 + best.step * 1e-6; v += best.step) vals.push(+v.toFixed(10));
   return { ...best, vals };
 }
+// il valore «tondo» (1, 1,5, 2, 2,5, 3, 4, 5, 6, 7, 8 × 10^k) appena sopra v
+const niceUp = v => { if (!(v > 0)) return 1; const m = 10 ** Math.floor(Math.log10(v));
+  for (const f of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10]) if (f * m >= v - 1e-9) return f * m; return 10 * m; };
+// asse da 0 a top: il passo più grande (5, 2,5, 2 o 1 × 10^k) che lo divide in 3–8 parti uguali
+function stepFor(top) {
+  for (let m = Math.floor(Math.log10(top)); m >= -6; m--)
+    for (const f of [5, 2.5, 2, 1]) { const s = f * 10 ** m, n = Math.round(top / s); if (Math.abs(top / s - n) < 1e-6 && n >= 3 && n <= 8) return s; }
+  return top / 4;
+}
+// 1, 2 o 5 × 10^k: il più grande non oltre v, il più piccolo non sotto v (v ≥ 1)
+const down125 = v => { const m = 10 ** Math.floor(Math.log10(v) + 1e-9); return [5, 2, 1].map(f => f * m).find(x => x <= v * (1 + 1e-9)); };
+const up125 = v => { const m = 10 ** Math.floor(Math.log10(v) - 1e-9); return [1, 2, 5, 10].map(f => f * m).find(x => x >= v * (1 - 1e-9)); };
 const CTX = document.createElement("canvas").getContext("2d");
 function tw(text, px = 11, weight = 400) { CTX.font = `${weight} ${px}px system-ui, sans-serif`; return CTX.measureText(text).width; }
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -399,7 +411,6 @@ function tiAt(k, i) {
 let LEVEL = { g: null, r: null };
 const sortedSlugs = () => [...SLUGS].sort((a, b) => regName(a).localeCompare(regName(b), LOC));
 const levelSlugs = L => L.r ? [L.r] : L.g ? GROUPS[L.g].slugs : SLUGS;
-const levelName = L => L.r ? regName(L.r) : L.g ? grpName(L.g) : T.allRegions;
 // per ogni data la somma dell'ultimo valore noto di ogni regione (come Andamenti)
 function sumPts(slugs) {
   const rows = slugs.map(s => REG[s].pts).filter(r => r.length);
@@ -435,6 +446,8 @@ function joinsOf(slugs) {
     return [d, items];
   });
 }
+// legenda delle righe tratteggiate solo se nel periodo ce n'è almeno una (le stesse che disegna lineChart; Ivan, 21/12)
+const jnLegend = (joins, win, text) => win && joins.some(([i]) => i > win[0] && i <= win[1]) ? [["jn", null, text]] : null;
 // «Entra Germania», «Entrano Austria, Giappone e Serbia», in ordine alfabetico. Le regioni di una nazione entrata solo
 // in parte vanno su una riga a parte, con la nazione davanti («Italia: Abruzzo, Basilicata…»)
 function joinText(items) {
@@ -633,22 +646,28 @@ function hbars(el, o) {
 const GYR = [[47, 125, 64], [224, 161, 0], [176, 0, 32]];
 const rgYR = t => { t = Math.max(0, Math.min(1, t)); const k = t < 0.5 ? 0 : 1, f = (t - k * 0.5) * 2, a = GYR[k], b = GYR[k + 1];
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(",")})`; };
-const Y_MAX = 7;   // quota più alta sull'asse del grafico a punti, in %
+const Y_MAX = 7;   // quota più alta possibile sull'asse del grafico a punti, in %
 // colore di una quota (in %): radice quadrata rispetto al 7%, perché quasi tutte le zone stanno sotto l'1% e in scala
-// lineare sarebbero tutte verdi
+// lineare sarebbero tutte verdi. Uguale in tutte le zone, anche quando l'asse si ferma prima
 const shareCol = y => rgYR(Math.sqrt(Math.max(0, y) / Y_MAX));
 // punti: o = {pts:[{key,label,x,y,hl,lv}], height, onPick}; alberi in scala logaritmica, quota con errori
 function scatter(el, o) {
   const W = Math.max(240, el.clientWidth), Hh = o.height;
   const pts = o.pts.filter(p => p.x > 0);
   if (!pts.length) { el.replaceChildren(H("p", { class: "empty", text: T.noZones })); return; }
-  const lx0 = Math.floor(Math.log10(Math.min(...pts.map(p => p.x)))), lx1 = Math.ceil(Math.log10(Math.max(...pts.map(p => p.x))) + 1e-9);
-  // asse verticale fisso da 0 al 7% (Ivan, 19/12): una zona più in alto resta sul bordo, con il suo valore nel tooltip
-  const tk = { y0: 0, y1: Y_MAX, step: 1, vals: Array.from({ length: Y_MAX + 1 }, (_, k) => k) };
+  // alberi in scala logaritmica, dal valore 1, 2 o 5 × 10^k appena sotto la zona più piccola a quello appena sopra la
+  // più grande (Ivan, 21/12: in Italia da 5000, non da 1000)
+  let x0 = down125(Math.min(...pts.map(p => p.x))), x1 = up125(Math.max(...pts.map(p => p.x)));
+  if (x1 <= x0) { x0 = down125(x0 * 0.99); x1 = up125(x1 * 1.01); }
+  const lx0 = Math.log10(x0), lx1 = Math.log10(x1);
+  // asse verticale da 0 alla quota più alta arrotondata in su (Ivan, 21/12: in Italia 2,61%, l'asse al 3%), al massimo
+  // il 7% (Ivan, 19/12): una zona più in alto resta sul bordo, con il suo valore nel tooltip
+  const y1 = Math.min(Y_MAX, niceUp(Math.max(...pts.map(p => p.y)))), ys = stepFor(y1);
+  const tk = { y0: 0, y1, step: ys, vals: Array.from({ length: Math.round(y1 / ys) + 1 }, (_, k) => +(k * ys).toFixed(10)) };
   const fa = axisFmt("pct", tk.step), yl = tk.vals.map(fa);
   // margini più larghi in alto e in basso per i nomi degli assi
   const L = Math.ceil(Math.max(...yl.map(t => tw(t, 11)))) + 10, R = 14, T0 = 28, B = 40;
-  const X = x => L + (W - L - R) * (Math.log10(x) - lx0) / Math.max(1, lx1 - lx0);
+  const X = x => L + (W - L - R) * (Math.log10(x) - lx0) / (lx1 - lx0);
   const Y = y => T0 + (Hh - T0 - B) * (1 - (Math.min(y, tk.y1) - tk.y0) / (tk.y1 - tk.y0));
   const svg = S("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}` });
   tk.vals.forEach((v, k) => {
@@ -656,9 +675,22 @@ function scatter(el, o) {
     svg.append(S("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", class: "ax" }, yl[k]));
   });
   svg.append(S("line", { x1: L, x2: W - R, y1: Hh - B, y2: Hh - B, class: "bl" }));
-  for (let e = lx0; e <= lx1; e++) {
-    svg.append(S("line", { x1: X(10 ** e), x2: X(10 ** e), y1: Hh - B, y2: Hh - B + 4, class: "bl" }));
-    xLabel(svg, X(10 ** e), Hh - B + 16, fmtCompact(10 ** e, 0), L, W);
+  // tacche: i due estremi e le potenze di 10; se l'asse copre al massimo tre potenze di 10, anche 2 e 5 × 10^k. Prima
+  // gli estremi e le potenze di 10: un'etichetta che ne toccherebbe un'altra non si scrive, e nemmeno la sua tacca
+  const xt = new Map([[Math.round(x0), 0], [Math.round(x1), 0]]);
+  for (let e = Math.floor(lx0); e <= Math.ceil(lx1); e++)
+    for (const f of lx1 - lx0 <= 3 ? [1, 2, 5] : [1]) {
+      const v = Math.round(f * 10 ** e);
+      if (v >= x0 && v <= x1 && !xt.has(v)) xt.set(v, f === 1 ? 0 : 1);
+    }
+  const xb = [];
+  for (const [v] of [...xt].sort((p, q) => p[1] - q[1] || p[0] - q[0])) {
+    const t = fmtCompact(v, 0), w = tw(t, 11), x = X(v);
+    const l = x - w / 2 < L - 6 ? x : x + w / 2 > W - 2 ? x - w : x - w / 2;   // come in xLabel
+    if (xb.some(([a, b]) => l < b + 8 && l + w + 8 > a)) continue;
+    xb.push([l, l + w]);
+    svg.append(S("line", { x1: x, x2: x, y1: Hh - B, y2: Hh - B + 4, class: "bl" }));
+    xLabel(svg, x, Hh - B + 16, t, L, W);
   }
   // nomi degli assi: quello verticale in alto a sinistra, quello orizzontale sotto i numeri, a destra
   svg.append(S("text", { x: 0, y: 12, class: "axt" }, T.yAxis));
@@ -704,8 +736,6 @@ function scatter(el, o) {
 // ======================================================================= confronto nel tempo tra le zone
 // piccoli grafici, uno per zona (scelti da Ivan il 18/12/2026 tra tre versioni)
 const MIN_TREES = 10000;
-const niceUp = v => { if (!(v > 0)) return 1; const m = 10 ** Math.floor(Math.log10(v));
-  for (const f of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10]) if (f * m >= v - 1e-9) return f * m; return 10 * m; };
 // scala comune: da 0 al valore più alto del periodo, arrotondato
 const sharedTop = (units, [a, b]) => niceUp(Math.max(0, ...units.flatMap(u => clip(u.ser, a, b).map(p => p[1]))));
 // righe del tooltip di una zona in un giorno (p = [giorno, alberi, con errori]): prima il valore del grafico
@@ -821,7 +851,7 @@ function lineSpec(o) {
 }
 
 function buildSpecs() {
-  const L = LEVEL, slugs = levelSlugs(L), lname = levelName(L);
+  const L = LEVEL, slugs = levelSlugs(L);
   // come Andamenti: una somma parte dalla prima data con almeno il 5% degli alberi del valore più alto
   const from5 = (pts, n) => {
     if (n < 2) return pts;
@@ -873,7 +903,7 @@ function buildSpecs() {
       lineSpec({ id: "cover", part: "osm", title: T.coverT, axis: "pct", end: "value",
         series: () => [{ name: T.coverS, color: C.trees, pts: sumAll.map(([d, c]) => [d, 100 * c / tiAt("trees", d)]) }],
         joins: () => joinsOf(SLUGS),
-        legend: () => [["jn", null, T.joined]],
+        legend: win => jnLegend(joinsOf(SLUGS), win, T.joined),
         sub: () => T.coverSub }),
       keySpec("specie", T.spT, [
         { k: "species", tag: "species", name: T.sp }, { k: "genus", tag: "genus", name: T.ge },
@@ -886,8 +916,9 @@ function buildSpecs() {
         { k: null, tag: "height", name: T.he }], T.sizeNote));
   } else osm.push({ id: "osm-missing", part: "osm", kind: "msg", title: T.treesT, draw: el => el.replaceChildren(H("p", { class: "empty", text: T.osmMissing })), sub: () => "" });
   // confronto nel tempo tra le zone (le nazioni, o le regioni della nazione scelta). Ogni zona parte dal giorno in cui
-  // entra la sua ultima regione: prima la somma crescerebbe solo perché si aggiungono regioni. Le zone sotto i 10.000
-  // alberi stanno solo nella tabella, tranne quella scelta
+  // entra la sua ultima regione: prima la somma crescerebbe solo perché si aggiungono regioni. Tra le nazioni, quelle
+  // sotto i 10.000 alberi stanno solo nella tabella, tranne quella scelta; le regioni di una nazione ci sono tutte
+  // (Ivan, 21/12)
   const CU = U.units.map(u => {
     const start = Math.max(...u.slugs.map(s => REG[s].pts[0][0]));
     const pts = sumPts(u.slugs).filter(p => p[0] >= start), last = pts[pts.length - 1];
@@ -896,7 +927,7 @@ function buildSpecs() {
     if (last[0] < TODAY) pts.push([TODAY, last[1], last[2]]);
     return { ...u, start, upd: last[0], pts, c: last[1], e: last[2], hl: u.key === U.hl };
   }).sort((p, q) => q.c - p.c);
-  const CUS = CU.filter(u => u.c >= MIN_TREES || u.hl), small = CU.length - CUS.length;
+  const CUS = CU.filter(u => U.many || u.c >= MIN_TREES || u.hl), small = CU.length - CUS.length;
   const cmpSpec = (id, metric) => {
     const isShare = metric === "share", val = p => isShare ? (p[1] ? 100 * p[2] / p[1] : 0) : p[2];
     const fmtV = isShare ? v => fmtPct(v) : fmtInt, fmtE = isShare ? endPct : endCnt;
@@ -926,12 +957,12 @@ function buildSpecs() {
     ...osm,
     lineSpec({ id: "rtrees", part: "reg", title: T.rtreesT, axis: "count", end: "value",
       series: () => [{ name: T.rtreesT, color: C.trees, pts: sumL.map(([d, c]) => [d, c]) }],
-      joins: () => joinsOf(slugs), legend: () => slugs.length > 1 ? [["jn", null, T.joinedSum]] : null,
-      sub: () => T.rtreesSub(lname) }),
+      joins: () => joinsOf(slugs), legend: win => jnLegend(joinsOf(slugs), win, T.joinedSum),
+      sub: () => T.rtreesSub }),
     lineSpec({ id: "rerr", part: "reg", title: T.rerrT, axis: "pct", end: "value",
       series: () => [{ name: T.rerrS, color: C.err, pts: sumL.map(([d, c, e]) => [d, c ? 100 * e / c : 0]) }],
-      joins: () => joinsOf(slugs), legend: () => slugs.length > 1 ? [["jn", null, T.joined]] : null,
-      sub: () => T.rerrSub(lname) }),
+      joins: () => joinsOf(slugs), legend: win => jnLegend(joinsOf(slugs), win, T.joined),
+      sub: () => T.rerrSub }),
     { id: "where", part: "reg", kind: "rank", title: T.whereT,
       span: () => regSpan,
       // f0, f1: il primo e l'ultimo giorno da cui partono le regioni della zona (dopo l'inizio del periodo se sono
