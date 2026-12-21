@@ -7,8 +7,10 @@
 <!-- PROVA (dicembre 2026), non collegata dal resto del sito: circonferenza di un tronco con la realtà aumentata di Chrome
      su Android (WebXR), da confrontare con il metro su una decina di alberi. Se l'errore supera spesso il 10% (LIMIT) la
      cartella si toglie; se va bene restano da fare l'immagine ferma, l'altezza di 1,30 m da terra e i testi IT/EN.
-     Chi misura porta due linee sui bordi del tronco, il telefono stima la distanza (depth-sensing) e la circonferenza è
-     geometria (parte «calcolo» dello script). La pagina riceve solo distanze, mai immagini: il permesso per leggerle
+     Chi misura porta due linee sui bordi del tronco da tre lati diversi. La circonferenza si calcola in due modi, per capire
+     quale funziona (parte «calcolo» dello script): dalle posizioni del telefono nelle tre letture, oppure dalla distanza dal
+     tronco stimata dal telefono (depth-sensing). Il primo è nato dopo la prova con un rotolo da cucina, dove il secondo dava
+     una circonferenza tripla. La pagina riceve solo posizioni e distanze, mai immagini: il permesso per leggerle
      (camera-access) non è chiesto. Le misure restano nel telefono (localStorage «trunk-test»).
      Chrome su Android dà solo la distanza «smooth» di ARCore, non quella «raw», e solo nei fotogrammi in cui è nuova:
      negli altri getDepthInformation() è null anche se tutto funziona. -->
@@ -36,18 +38,22 @@
   .msg small{display:block;color:var(--muted);overflow-wrap:anywhere}
   details{margin:14px 0}
   summary{cursor:pointer;font-weight:600}
-  ol{margin:8px 0 0;padding-left:22px}
+  ol,ul{margin:8px 0 0;padding-left:22px}
   li{margin-bottom:6px}
   .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px}
   .card h2{margin:0;font-size:17px;display:flex;justify-content:space-between;align-items:center}
   .link{border:0;background:none;color:var(--muted);font-size:14px;font-weight:400;padding:8px 0 8px 12px;cursor:pointer}
-  .row{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;align-items:center;margin-top:8px}
+  #summary{white-space:pre-line}
+  .row{display:grid;grid-template-columns:100px 1fr;gap:4px 10px;align-items:center;margin-top:8px}
+  .what{margin:14px 0 0;font-weight:600}
+  .what small,.none{font-weight:400;font-size:14px;color:var(--muted)}
   .row>span:first-child,.row>label{color:var(--muted);font-size:14px}
   .row input{width:100%;min-height:44px;padding:8px 10px;border:1px solid #b9c4bc;border-radius:6px;background:#fff}
   .val{font-weight:650;font-variant-numeric:tabular-nums}
   .chips{display:flex;flex-wrap:wrap;gap:6px;grid-column:2}
   .chips button{border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:6px 12px;font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer}
-  .diff{grid-column:2;font-size:15px;font-variant-numeric:tabular-nums}
+  .diff{margin-left:8px;font-size:15px;font-variant-numeric:tabular-nums}
+  .unread{grid-column:2;font-size:14px}
   .bad{color:var(--red);font-weight:600}
   .card .btn{margin-top:10px}
   .actions{display:grid;gap:8px;margin-top:16px}
@@ -64,7 +70,8 @@
   #hint{flex:1;font-size:17px;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
   .bar.bottom{padding:10px 14px max(14px,env(safe-area-inset-bottom))}
   .now{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
-  #ar-c{font-size:40px;font-weight:700;line-height:1.15}
+  #ar-k{display:block;font-size:15px}
+  #ar-c{display:block;font-size:40px;font-weight:700;line-height:1.15}
   #ar-d{font-size:17px}
   #ar-list{font-size:15px;min-height:1.5em;font-variant-numeric:tabular-nums}
   .keys{display:flex;gap:10px;margin-top:8px}
@@ -79,20 +86,24 @@
 <header><a href="../index.html"><img src="../favicon.svg" width="22" height="22" alt="">DendrOSM</a><span>› Prova</span></header>
 <main>
   <h1>Circonferenza con il telefono</h1>
-  <p class="lead">Una prova per capire quanto è precisa: misura gli stessi alberi con questa pagina e con il metro. La pagina riceve solo le distanze stimate dal telefono, non le immagini, e i dati restano nel telefono.</p>
+  <p class="lead">Una prova per capire quanto è precisa: misura gli stessi alberi con questa pagina e con il metro. La pagina riceve solo i movimenti del telefono e le distanze che stima, non le immagini, e i dati restano nel telefono.</p>
   <div id="msg" class="msg" role="alert" hidden></div>
   <button id="new" class="btn main" type="button" disabled>Misura un albero</button>
   <details id="how">
     <summary>Come si misura</summary>
     <ol>
       <li>Trova con il metro il punto a 1,30 m da terra e segnalo sul tronco.</li>
-      <li>Tieni il telefono in verticale e mettiti tra mezzo metro e 5 metri dal tronco, in modo che occupi circa metà della larghezza dello schermo.</li>
+      <li>Tieni il telefono in verticale e mettiti tra mezzo metro e 5 metri dal tronco, in modo che occupi circa metà della larghezza dello schermo. Se è sottile può occuparne meno: più vicino di mezzo metro la distanza stimata dal telefono non è affidabile.</li>
       <li>Muovi piano il telefono a destra e a sinistra finché compare la distanza.</li>
       <li>Porta la riga orizzontale sul punto segnato. Trascina il dito per allargare o stringere le due linee, finché il tronco riempie esattamente lo spazio tra loro. Per i ritocchi usa − e +. Se il tronco pende di lato, gira il telefono finché le linee sono parallele al tronco.</li>
-      <li>Tieni fermo il telefono e premi «Misura». Ripeti da altri due lati, a un terzo di giro l'uno dall'altro: la pagina fa la media. In un tronco ovale un lato solo può sbagliare di oltre il 10%.</li>
-      <li>Premi «Fine», misura con il metro nello stesso punto e scrivi il valore.</li>
-      <li>Almeno per un albero mettiti a una distanza misurata con il metro, per esempio 2 m tra corteccia e telefono, e scrivila nella nota. Quella stimata dalla pagina è già salvata: dal confronto si capisce se un errore viene dalla distanza o dalle linee.</li>
+      <li>Tieni fermo il telefono e premi «Misura». Poi, senza premere «Fine», gira attorno al tronco e ripeti da altri due lati, a un terzo di giro l'uno dall'altro.</li>
+      <li>Premi «Fine», misura con il metro nello stesso punto e scrivi la circonferenza in metri.</li>
     </ol>
+    <p>La pagina calcola la circonferenza in due modi, e il metro dirà quale funziona:</p>
+    <ul>
+      <li><b>dalle posizioni</b>: il telefono sa di quanto si è spostato tra una lettura e l'altra, e questo basta a trovare il tronco che tocca le linee di tutte le letture;</li>
+      <li><b>dalla distanza</b>: il telefono stima quanto è lontano il tronco, e la pagina fa la media delle letture.</li>
+    </ul>
   </details>
   <p id="summary" class="card" hidden></p>
   <div id="trees"></div>
@@ -107,7 +118,7 @@
   <div id="mark">1,30 m da terra</div>
   <div class="bar top"><div id="hint" role="status"></div><button id="end" type="button">Fine</button></div>
   <div class="bar bottom">
-    <div class="now"><output id="ar-c">–</output><span id="ar-d"></span></div>
+    <div class="now"><div><span id="ar-k">circonferenza</span><output id="ar-c">–</output></div><span id="ar-d"></span></div>
     <div id="ar-list"></div>
     <div class="keys">
       <button id="minus" type="button" aria-label="Stringi le linee">−</button>
@@ -120,8 +131,9 @@
 <script>
 "use strict";
 const LIMIT = .10;                 // errore oltre il quale un albero conta come sbagliato
-const SIDES = 3;                   // letture da lati diversi: simulando un tronco di 1,1 × 0,9 m, da un lato solo l'errore
-                                   // arriva al 14%, con la media di tre lati a un terzo di giro scende allo 0,5%
+const SIDES = 3;                   // letture da lati diversi, a un terzo di giro l'una dall'altra: simulando un tronco ovale di
+                                   // 1,2 × 0,8 m, dalle posizioni l'errore tipico è 4,5% con due lati e 2% con tre; dalla
+                                   // distanza, da un lato solo, arriva al 29%
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (v, d = 2) => v.toLocaleString("it", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -134,9 +146,58 @@ const median = xs => { const s = sorted(xs), m = s.length >> 1; return s.length 
 const spreadOf = (xs, mid) => { const s = sorted(xs), q = p => s[Math.round(p * (s.length - 1))]; return (q(.75) - q(.25)) / mid; };
 
 // ==================================================================================================== calcolo
-// Visto dall'alto il tronco è un cerchio e le due linee sono le tangenti che partono dal telefono. Con a = angolo tra il
-// centro e una linea e d = distanza tra telefono e corteccia:  raggio = d · sen a / (1 − sen a).
-// Coordinate della fotocamera: x a destra, y in alto, profondità in avanti; P è la sua matrice di proiezione.
+// Visto dall'alto il tronco è un cerchio e le due linee di una lettura sono tangenti che partono dal telefono.
+// P è la matrice di proiezione della fotocamera; w = mezza distanza tra le linee sullo schermo (1 = metà schermo).
+
+// --- Primo modo, dalle posizioni. Il telefono sa di quanto si è spostato tra una lettura e l'altra, e il cerchio che tocca le
+// tangenti di letture prese da punti diversi è uno solo: la distanza dal tronco non serve.
+
+// di ogni lettura si salvano gli assi x, y, z della fotocamera e la sua posizione, in metri (y = verso l'alto)
+const poseOf = M => [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14].map(i => M[i]);
+
+// cerchio che tocca meglio tutte le tangenti, visto dall'alto: [x e z del centro, raggio] (minimi quadrati). Per ogni tangente,
+// con n perpendicolare a lei e rivolto verso il tronco:  n · centro − raggio = n · telefono
+function fitCircle(readings) {
+  const N = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], v = [0, 0, 0];
+  for (const { m, w, proj } of readings) for (const t of [-w / proj[0], w / proj[0]]) {
+    const x = t * m[0] - m[6], z = t * m[2] - m[8];               // direzione della tangente vista dall'alto
+    const k = (z * m[6] - x * m[8] > 0 ? 1 : -1) / Math.hypot(x, z);
+    const row = [-z * k, x * k, -1], b = row[0] * m[9] + row[1] * m[11];
+    for (let i = 0; i < 3; i++) {
+      v[i] += row[i] * b;
+      for (let j = 0; j < 3; j++) N[i][j] += row[i] * row[j];
+    }
+  }
+  const det = ([a, b, c]) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+  const D = det(N);
+  return D > 1e-9 ? [0, 1, 2].map(k => det(N.map((row, i) => row.map((a, j) => j === k ? v[i] : a))) / D) : null;
+}
+// giro fatto attorno al tronco tra due letture, in gradi: è l'angolo tra le direzioni in cui guardava il telefono
+const between = (a, b) => Math.acos(Math.cos(Math.atan2(a.m[6], a.m[8]) - Math.atan2(b.m[6], b.m[8]))) * 180 / Math.PI;
+// circonferenza da letture della stessa misura, null se sono tutte dallo stesso lato o se i conti non tornano: ogni lettura
+// deve stare ad almeno 8 cm dal cerchio e vederlo largo più o meno quanto le sue linee (con margine, perché un tronco ovale
+// cambia larghezza)
+function circleOf(g) {
+  const f = g.some(a => g.some(b => between(a, b) > 40)) && fitCircle(g);
+  if (!f || f[2] <= 0) return null;
+  const fits = ({ m, w, proj }) => {
+    const t = w / proj[0], lines = t / Math.hypot(t, m[6], m[8]), far = Math.hypot(f[0] - m[9], f[1] - m[11]);
+    return far - f[2] > .08 && Math.abs(Math.log(f[2] / far / lines)) < .4;
+  };
+  return g.every(fits) ? 2 * Math.PI * f[2] : null;
+}
+// si uniscono solo le letture della stessa misura (s), perché a ogni apertura il telefono ricomincia a contare gli
+// spostamenti da zero; se le misure sono più d'una si fa la media
+function fromPositions(readings) {
+  const placed = readings.filter(r => r.m);
+  const all = [...new Set(placed.map(r => r.s))].map(s => circleOf(placed.filter(r => r.s === s))).filter(Boolean);
+  return all.length ? avg(all) : null;
+}
+
+// --- Secondo modo, dalla distanza. Con a = angolo tra il centro e una linea e d = distanza tra telefono e corteccia:
+// raggio = d · sen a / (1 − sen a).  Qui le coordinate sono x a destra, y in alto e profondità in avanti.
+// Media e non mediana: il metro misura il giro, cioè la larghezza media del tronco visto da tutti i lati per π
+const fromDistance = readings => readings.length ? avg(readings.map(r => r.c)) : null;
 
 // Direzione dell'asse del tronco nel piano verticale della fotocamera, [y, z]: la verticale del mondo (seconda riga di M)
 // senza la parte laterale, perché chi misura gira il telefono finché le linee sono parallele al tronco. Così la misura non
@@ -145,7 +206,7 @@ function axisOf(M) {
   const n = Math.hypot(M[5], M[9]);
   return n > .5 && M[5] / n > .5 ? [M[5] / n, M[9] / n] : null;
 }
-// seno dell'angolo tra il centro e una linea; w = mezza distanza tra le linee sullo schermo (1 = metà schermo)
+// seno dell'angolo tra il centro e una linea
 const sinOf = (w, P, axis) => { const t = w / P[0]; return t / Math.hypot(t, axis[0]); };
 const circumference = (d, sin) => 2 * Math.PI * d * sin / (1 - sin);
 // distanza tra telefono e corteccia ricavata da un punto qualunque del tronco, visto dall'alto a x di lato e f in avanti:
@@ -193,23 +254,21 @@ function parseTape(s) {
   const v = k ? parseFloat(k[1].replace(",", ".")) / (/cm/i.test(k[2]) ? 100 : 1) : 0;
   return v > 0 && v <= 30 ? v : null;
 }
-// media e non mediana: il metro misura il giro, cioè la larghezza media del tronco visto da tutti i lati per π
-const meanOf = t => t.readings.length ? avg(t.readings.map(r => r.c)) : null;
-const errorOf = t => { const m = meanOf(t), tape = parseTape(t.tape); return m && tape ? m / tape - 1 : null; };
+const METHODS = [["dalle posizioni", fromPositions], ["dalla distanza", fromDistance]];
+// errore di un modo di calcolo rispetto al metro (0,05 = 5% in più), null se manca uno dei due
+const errorOf = (t, method) => { const c = method(t.readings), tape = parseTape(t.tape); return c && tape ? c / tape - 1 : null; };
 
-function diffHtml(t) {
-  if (!String(t.tape || "").trim()) return "";
-  const tape = parseTape(t.tape), err = errorOf(t);
-  if (!tape) return "Scrivi la misura in metri, per esempio 3,20";
-  if (err == null) return "";
-  return `<span class="${Math.abs(err) > LIMIT ? "bad" : ""}">Differenza: ${signed(meanOf(t) - tape)} m (${signed(err * 100, 1)}%)</span>`;
+function diffHtml(t, method) {
+  const err = errorOf(t, method);
+  return err == null ? "" : `<span class="${Math.abs(err) > LIMIT ? "bad" : ""}">${signed(err * 100, 1)}%</span>`;
 }
+const unread = t => String(t.tape || "").trim() && !parseTape(t.tape) ? "Scrivi la circonferenza in metri, per esempio 3,20" : "";
 function summaryText() {
-  const done = store.trees.filter(t => errorOf(t) != null), errs = done.map(errorOf), n = errs.length;
-  if (!n) return "";
-  const few = done.filter(t => t.readings.length < SIDES).length;
-  return `${n} ${n === 1 ? "albero confrontato" : "alberi confrontati"} con il metro${few ? ` (${few} con meno di ${SIDES} letture)` : ""}. Errore tipico: ${num(median(errs.map(Math.abs)) * 100, 1)}%. ` +
-    `Oltre il ${LIMIT * 100}%: ${errs.filter(e => Math.abs(e) > LIMIT).length} su ${n}. In media, rispetto al metro: ${signed(avg(errs) * 100, 1)}%.`;
+  const rows = METHODS.map(([name, method]) => {
+    const errs = store.trees.map(t => errorOf(t, method)).filter(e => e != null), bad = errs.filter(e => Math.abs(e) > LIMIT).length;
+    return errs.length && `${name}: errore tipico ${num(median(errs.map(Math.abs)) * 100, 1)}%, in media ${signed(avg(errs) * 100, 1)}%, oltre il ${LIMIT * 100}% in ${bad} ${bad === 1 ? "caso" : "casi"} su ${errs.length}`;
+  }).filter(Boolean);
+  return rows.length ? ["Rispetto al metro", ...rows].join("\n") : "";
 }
 function renderSummary() {
   $("summary").textContent = summaryText();
@@ -217,14 +276,19 @@ function renderSummary() {
 }
 function render() {
   $("trees").innerHTML = [...store.trees].reverse().map(t => {
-    const m = meanOf(t);
+    const n = t.readings.length, value = ([name, method], none) => {
+      const c = method(t.readings);
+      return `<span>${name}</span><span>${c ? `<span class="val">${num(c)} m</span><span class="diff">${diffHtml(t, method)}</span>` : `<span class="none">${none}</span>`}</span>`;
+    };
     return `<article class="card" data-n="${t.n}">
       <h2>Albero ${t.n}<button class="link" type="button" data-do="delete">Elimina</button></h2>
       <div class="row"><label for="note${t.n}">Nota</label><input id="note${t.n}" data-f="note" value="${esc(t.note || "")}" placeholder="specie, luce, edera…" autocomplete="off"></div>
-      <div class="row"><span>Pagina</span><span><span class="val">${m ? num(m) + " m" : "–"}</span>${t.readings.length < SIDES ? ` · letture ${t.readings.length} su ${SIDES}` : ""}</span>
+      <p class="what">Circonferenza${n < SIDES ? ` <small>· letture ${n} su ${SIDES}</small>` : ""}</p>
+      <div class="row">${value(METHODS[0], "servono letture da lati diversi, senza premere «Fine» tra l'una e l'altra")}</div>
+      <div class="row">${value(METHODS[1], "–")}
         <div class="chips">${t.readings.map((r, i) => `<button type="button" data-do="drop" data-i="${i}" aria-label="Togli la lettura ${num(r.c)} m">${num(r.c)} ✕</button>`).join("")}</div></div>
-      <div class="row"><label for="tape${t.n}">Metro</label><input id="tape${t.n}" data-f="tape" value="${esc(t.tape || "")}" inputmode="decimal" placeholder="in metri, es. 3,20" autocomplete="off">
-        <div class="diff">${diffHtml(t)}</div></div>
+      <div class="row"><label for="tape${t.n}">con il metro</label><input id="tape${t.n}" data-f="tape" value="${esc(t.tape || "")}" inputmode="decimal" placeholder="in metri, es. 3,20" autocomplete="off">
+        <div class="unread">${unread(t)}</div></div>
       <button class="btn" type="button" data-do="more" ${supported ? "" : "disabled"}>Altre letture</button>
     </article>`;
   }).join("");
@@ -237,7 +301,10 @@ $("trees").addEventListener("input", ev => {
   const t = treeOf(ev.target);
   t[ev.target.dataset.f] = ev.target.value;
   save();
-  ev.target.closest("[data-n]").querySelector(".diff").innerHTML = diffHtml(t);   // senza ridisegnare: il campo resta attivo
+  // senza ridisegnare la scheda: il campo resta attivo
+  const card = ev.target.closest("[data-n]"), shown = METHODS.filter(([, method]) => method(t.readings));
+  card.querySelectorAll(".diff").forEach((el, i) => { el.innerHTML = diffHtml(t, shown[i][1]); });
+  card.querySelector(".unread").textContent = unread(t);
   renderSummary();
 });
 $("trees").addEventListener("click", ev => {
@@ -262,9 +329,11 @@ $("clear").onclick = () => {
 // testo da incollare altrove: una riga per albero e, in fondo, i dati completi delle letture
 function report() {
   const rows = store.trees.map(t => {
-    const m = meanOf(t), tape = parseTape(t.tape), err = errorOf(t);
-    return [`Albero ${t.n}${t.note ? ` (${t.note.trim()})` : ""}`, `pagina ${m ? num(m) + " m" : "–"}`, `metro ${tape ? num(tape) + " m" : "–"}`,
-      err != null && `${signed(err * 100, 1)}%`, `letture ${t.readings.map(r => num(r.c)).join(" / ") || "–"}`].filter(Boolean).join(" · ");
+    const tape = parseTape(t.tape), values = METHODS.map(([name, method]) => {
+      const c = method(t.readings), err = errorOf(t, method);
+      return `${name} ${c ? num(c) + " m" : "–"}${err == null ? "" : ` (${signed(err * 100, 1)}%)`}`;
+    });
+    return [`Albero ${t.n}${t.note ? ` (${t.note.trim()})` : ""}`, ...values, `metro ${tape ? num(tape) + " m" : "–"}`, `letture ${t.readings.map(r => num(r.c)).join(" / ") || "–"}`].join(" · ");
   });
   return ["DendrOSM, prova della circonferenza", summaryText(), ...rows, "", JSON.stringify({ ua: navigator.userAgent, trees: store.trees })].filter((x, i) => x || i > 1).join("\n");
 }
@@ -313,8 +382,10 @@ async function start(tree) {
     const space = await session.requestReferenceSpace("local");
     if (ended) { busy = false; return; }                          // chiusa mentre si apriva
     ar = { session, gl, rect, space, tree: tree || { n: Math.max(0, ...store.trees.map(t => t.n)) + 1, readings: [] },
+           s: Date.now(),                                         // misura in corso: unisce le letture con le stesse coordinate
            seen: [], live: null, tracked: false, level: true, failing: false, shown: 0, noteUntil: 0,
            error: null };                                         // l'ultimo errore, da mostrare anche dopo la chiusura
+    space.addEventListener("reset", () => { if (ar) ar.s = Date.now(); });   // il telefono ha ricominciato a contare da zero
     $("hint").textContent = "";
     $("ar").classList.add("on");
     listReadings();
@@ -374,6 +445,7 @@ function step(frame) {
   ar.live = {
     c: circumference(d, sinOf(width, P, axis)), d, w: width, spread: Math.max(spreadOf(now, d), median(ar.seen.map(s => s.spread))),
     frames: ar.seen.length, tilt: Math.asin(-axis[1]) * 180 / Math.PI, proj: [P[0], P[5]], prof: last.prof, map: last.map,
+    s: ar.s, m: poseOf(M),
   };
 }
 
@@ -416,38 +488,45 @@ function hint(v) {
   if (ar.failing) return `Errore: ${ar.error.name}: ${ar.error.message}`;
   if (!ar.level) return "Tieni il telefono più dritto";
   if (!ar.tracked) return "Muovi piano il telefono: la realtà aumentata sta partendo";
+  const done = saved();
+  if (done.length >= SIDES) return "Letture finite: premi «Fine» e misura con il metro";
   if (!v) return "Inquadra il tronco e muovi piano il telefono a destra e a sinistra";
+  const turn = done.length ? Math.round(Math.min(...done.map(r => between(r, v)))) : 120;
+  if (turn < 90) return `Gira attorno al tronco: sei a ${turn}° dalla lettura più vicina, ne servono circa 120`;
   if (v.d < .5) return "Sei a meno di mezzo metro: allontanati un po'";
   if (v.d > 5) return "Sei a più di 5 metri: avvicinati, se puoi";
   if (v.spread > .1) return "La distanza non è stabile: muovi piano il telefono di lato";
-  if (v.w < .2) return "Avvicinati: il tronco dovrebbe occupare circa metà dello schermo";
+  if (v.w < .2 && v.d > 1) return "Avvicinati: il tronco dovrebbe occupare circa metà dello schermo";
   return "Porta le linee sui bordi del tronco, tieni fermo e premi «Misura»";
 }
+const saved = () => ar.tree.readings.filter(r => r.s === ar.s);   // letture di questa misura
 function show() {
   const t = performance.now(), v = ar.live;
   if (t - ar.shown < 150) return;
   ar.shown = t;
-  $("ar-c").textContent = v ? num(v.c) + " m" : "–";
+  // finché le letture non bastano, le posizioni si calcolano anche con quella che si sta per fare
+  const done = saved(), c = fromPositions(done.length < SIDES && v ? [...done, v] : done), value = c || (v && v.c);
+  $("ar-k").textContent = "circonferenza" + (c ? " dalle posizioni" : value ? " dalla distanza" : "");
+  $("ar-c").textContent = value ? num(value) + " m" : "–";
   $("ar-d").textContent = v ? `distanza ${num(v.d)} m` : "";
   $("shoot").disabled = !v;
   if (t > ar.noteUntil) $("hint").textContent = hint(v);
 }
 function listReadings() {
-  const r = ar.tree.readings;
-  $("ar-list").textContent = r.length ? `Albero ${ar.tree.n}, letture: ${r.map(x => num(x.c)).join(" · ")}` : `Albero ${ar.tree.n}`;
+  $("ar-list").textContent = `Albero ${ar.tree.n} · letture ${saved().length} su ${SIDES}`;
 }
 $("shoot").onclick = () => {
   const v = ar && ar.live;
   if (!v) return;
   const { tree } = ar;
   if (!store.trees.includes(tree)) store.trees.push(tree);
-  tree.readings.push({ ...v, c: round(v.c), d: round(v.d), w: round(v.w, 4), spread: round(v.spread), tilt: round(v.tilt, 1), proj: v.proj.map(x => round(x, 4)), at: new Date().toISOString() });
+  tree.readings.push({ ...v, c: round(v.c), d: round(v.d), w: round(v.w, 4), spread: round(v.spread), tilt: round(v.tilt, 1), proj: v.proj.map(x => round(x, 4)), m: v.m.map(x => round(x, 4)), at: new Date().toISOString() });
   save();
   listReadings();
   if (navigator.vibrate) navigator.vibrate(40);
-  const n = tree.readings.length, c = num(tree.readings[n - 1].c);
-  $("hint").textContent = n < SIDES ? `Lettura ${n} di ${SIDES}: ${c} m. Spostati di un terzo di giro attorno al tronco`
-    : `Lettura ${n}: ${c} m. Puoi premere «Fine» e misurare con il metro`;
+  const n = saved().length;
+  $("hint").textContent = n < SIDES ? `Lettura ${n} salvata. Senza premere «Fine», gira attorno al tronco di un terzo di giro`
+    : `Lettura ${n} salvata. Premi «Fine» e misura con il metro`;
   ar.noteUntil = performance.now() + 4000;
 };
 $("end").onclick = () => { if (ar) ar.session.end(); };
