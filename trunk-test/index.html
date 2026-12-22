@@ -7,11 +7,12 @@
 <!-- PROVA (dicembre 2026), non collegata dal resto del sito: circonferenza di un tronco con la realtà aumentata di Chrome
      su Android (WebXR), da confrontare con il metro su una decina di alberi. Se l'errore supera spesso il 10% (LIMIT) la
      cartella si toglie; se va bene restano da fare l'immagine ferma, l'altezza di 1,30 m da terra e i testi IT/EN.
-     Chi misura porta due linee sui bordi del tronco da tre lati diversi. La circonferenza si calcola in due modi, per capire
+     Chi misura porta una freccia sui bordi del tronco da tre lati diversi. La circonferenza si calcola in due modi, per capire
      quale funziona (parte «calcolo» dello script): dalle posizioni del telefono nelle tre letture, oppure dalla distanza dal
      tronco stimata dal telefono (depth-sensing). Il primo non usa quella distanza, che nelle prove in casa cambiava molto da
      una lettura all'altra. La pagina riceve solo posizioni e distanze, mai immagini: il permesso per leggerle
-     (camera-access) non è chiesto. Le misure restano nel telefono (localStorage «trunk-test»).
+     (camera-access) non è chiesto. Le misure restano nel telefono (localStorage «trunk-test»); quelle inviate con il modulo
+     delle issue vanno in measurements.json e nella tabella measurements.md, con table.py.
      Chrome su Android dà solo la distanza «smooth» di ARCore, non quella «raw», e solo nei fotogrammi in cui è nuova:
      negli altri getDepthInformation() è null anche se tutto funziona. -->
 <title>Circonferenza con il telefono (prova) · DendrOSM</title>
@@ -58,13 +59,14 @@
   .card .btn{margin-top:10px}
   .actions{display:grid;gap:8px;margin-top:16px}
 
-  /* realtà aumentata: il riquadro sopra la fotocamera. Le linee sul tronco non sono qui ma in WebGL (drawCaliper), così
-     cadono esattamente dove le mette la fotocamera anche se il riquadro non copre tutto lo schermo (tacca, bordi) */
+  /* realtà aumentata: il riquadro sopra la fotocamera. La freccia sul tronco non è qui ma in WebGL (drawArrow), così cade
+     esattamente dove la mette la fotocamera anche se il riquadro non copre tutto lo schermo (tacca, bordi) */
   #ar{position:fixed;inset:0;z-index:1000;visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;
       color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
   #ar.on{visibility:visible}
   #drag{position:absolute;inset:0;touch-action:none}
-  #mark{position:absolute;top:calc(50% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;background:#000a;padding:1px 6px;border-radius:4px;pointer-events:none}
+  /* lontano dalla freccia: vicino coprirebbe i bordi di un tronco sottile */
+  #mark{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;background:#000a;padding:1px 6px;border-radius:4px;pointer-events:none}
   .bar{position:relative;background:#000b}
   .bar.top{display:flex;gap:12px;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 12px}
   #hint{flex:1;font-size:17px;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
@@ -72,9 +74,10 @@
   .now{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
   #ar-k{display:block;font-size:15px}
   #ar-c{display:block;font-size:40px;font-weight:700;line-height:1.15}
-  #ar-d{font-size:17px;text-align:right;white-space:pre-line}
-  #ar-d.near{color:#ff8a80;font-weight:650}
-  #ar-d.far{color:#ffa726;font-weight:650}      /* solo arancione: con un tronco molto grosso può servire stare più lontano */
+  #ar-v{font-size:17px;text-align:right}
+  #ar-v span{display:block;white-space:pre-line}
+  #ar-v .near{color:#ff8a80;font-weight:650}
+  #ar-v .far{color:#ffa726;font-weight:650}     /* solo arancione: con un tronco molto grosso può servire stare più lontano */
   #ar-list{font-size:15px;min-height:1.5em;font-variant-numeric:tabular-nums}
   .keys{display:flex;gap:10px;margin-top:8px}
   #ar button{min-height:56px;border:1px solid #fff6;border-radius:10px;background:#0008;color:#fff;font-size:18px;touch-action:none}
@@ -95,15 +98,15 @@
     <summary>Come si misura</summary>
     <ol>
       <li>Trova con il metro il punto a 1,30 m da terra e segnalo sul tronco.</li>
-      <li>Tieni il telefono in verticale e mettiti tra mezzo metro e 5 metri dal tronco, in modo che occupi circa metà della larghezza dello schermo. Se è sottile può occuparne meno: più vicino di mezzo metro la distanza stimata dal telefono non è affidabile.</li>
+      <li>Tieni il telefono in verticale e spostati finché <b>il tronco riempie circa metà della larghezza dello schermo</b>: più è piccolo sullo schermo, meno la misura è precisa. All'inizio la freccia rossa è lunga proprio metà schermo. Resta però tra mezzo metro e 5 metri: un tronco sotto i 60 cm di circonferenza ne riempirà meno.</li>
       <li>Muovi piano il telefono a destra e a sinistra finché compare la distanza.</li>
-      <li>Porta la riga orizzontale sul punto segnato. Trascina il dito per allargare o stringere le due linee, finché il tronco riempie esattamente lo spazio tra loro. Per i ritocchi usa − e +. Se il tronco pende di lato, gira il telefono finché le linee sono parallele al tronco.</li>
+      <li>Porta la freccia sul punto segnato. Trascina il dito per allungarla o accorciarla, finché le due punte toccano esattamente i bordi del tronco. Per i ritocchi usa − e +. Se il tronco pende di lato, gira il telefono finché la freccia lo attraversa ad angolo retto.</li>
       <li>Tieni fermo il telefono e premi «Misura». Poi, senza premere «Fine», gira attorno al tronco e ripeti da altri due lati, a un terzo di giro l'uno dall'altro.</li>
       <li>Premi «Fine», misura con il metro nello stesso punto e scrivi la circonferenza in metri.</li>
     </ol>
     <p>La pagina calcola la circonferenza in due modi, e il metro dirà quale funziona:</p>
     <ul>
-      <li><b>dalle posizioni</b>: il telefono sa di quanto si è spostato tra una lettura e l'altra, e questo basta a trovare il tronco che tocca le linee di tutte le letture;</li>
+      <li><b>dalle posizioni</b>: il telefono sa di quanto si è spostato tra una lettura e l'altra, e questo basta a trovare il tronco che sta tra le punte della freccia in tutte le letture;</li>
       <li><b>dalla distanza</b>: il telefono stima quanto è lontano il tronco, e la pagina fa la media delle letture.</li>
     </ul>
   </details>
@@ -112,26 +115,29 @@
   <div id="actions" class="actions" hidden>
     <button id="share" class="btn" type="button">Condividi i risultati</button>
     <button id="clear" class="btn" type="button">Cancella tutto</button>
+    <p class="lead">Per aggiungere le tue misure alla <a href="https://github.com/ivanbranco/tree-osm-qa/blob/main/trunk-test/measurements.md" target="_blank" rel="noopener">tabella pubblica</a>, copia i risultati e incollali in <a href="https://github.com/ivanbranco/tree-osm-qa/issues/new?template=trunk-measurements.yml" target="_blank" rel="noopener">questo modulo</a> (serve un account GitHub). Contengono modello del telefono, giorno, note e letture, senza orari né posizione GPS.</p>
   </div>
 </main>
 
 <div id="ar">
   <div id="drag"></div>
-  <div id="mark">1,30 m da terra</div>
   <div class="bar top"><div id="hint" role="status"></div><button id="end" type="button">Fine</button></div>
   <div class="bar bottom">
-    <div class="now"><div><span id="ar-k">circonferenza</span><output id="ar-c">–</output></div><span id="ar-d"></span></div>
+    <div id="mark">la freccia va a 1,30 m da terra</div>
+    <div class="now"><div><span id="ar-k">circonferenza</span><output id="ar-c">–</output></div><div id="ar-v"><span id="ar-d"></span><span id="ar-w"></span></div></div>
     <div id="ar-list"></div>
     <div class="keys">
-      <button id="minus" type="button" aria-label="Stringi le linee">−</button>
+      <button id="minus" type="button" aria-label="Accorcia la freccia">−</button>
       <button id="shoot" type="button" disabled>Misura</button>
-      <button id="plus" type="button" aria-label="Allarga le linee">+</button>
+      <button id="plus" type="button" aria-label="Allunga la freccia">+</button>
     </div>
   </div>
 </div>
 
 <script>
 "use strict";
+const VERSION = 2;                 // da aumentare quando cambia la freccia o il calcolo: è «Tool version» nella tabella delle
+                                   // misure. La 1 aveva due linee gialle e lo sfondo scurito, e non si salvava negli alberi (v)
 const LIMIT = .10;                 // errore oltre il quale un albero conta come sbagliato
 const SIDES = 3;                   // letture da lati diversi, a un terzo di giro l'una dall'altra: simulando un tronco ovale di
                                    // 1,2 × 0,8 m, dalle posizioni l'errore tipico è 4,5% con due lati e 2% con tre; dalla
@@ -148,8 +154,9 @@ const median = xs => { const s = sorted(xs), m = s.length >> 1; return s.length 
 const spreadOf = (xs, mid) => { const s = sorted(xs), q = p => s[Math.round(p * (s.length - 1))]; return (q(.75) - q(.25)) / mid; };
 
 // ==================================================================================================== calcolo
-// Visto dall'alto il tronco è un cerchio e le due linee di una lettura sono tangenti che partono dal telefono.
-// P è la matrice di proiezione della fotocamera; w = mezza distanza tra le linee sullo schermo (1 = metà schermo).
+// Visto dall'alto il tronco è un cerchio e le due linee di una lettura, cioè le visuali che passano per le punte della
+// freccia, sono tangenti che partono dal telefono. P è la matrice di proiezione della fotocamera; w = mezza lunghezza della
+// freccia sullo schermo (1 = metà schermo), che è anche la parte di schermo riempita dal tronco.
 
 // --- Primo modo, dalle posizioni. Il telefono sa di quanto si è spostato tra una lettura e l'altra, e il cerchio che tocca le
 // tangenti di letture prese da punti diversi è uno solo: la distanza dal tronco non serve.
@@ -202,7 +209,7 @@ function fromPositions(readings) {
 const fromDistance = readings => readings.length ? avg(readings.map(r => r.c)) : null;
 
 // Direzione dell'asse del tronco nel piano verticale della fotocamera, [y, z]: la verticale del mondo (seconda riga di M)
-// senza la parte laterale, perché chi misura gira il telefono finché le linee sono parallele al tronco. Così la misura non
+// senza la parte laterale, perché chi misura gira il telefono finché la freccia è ad angolo retto. Così la misura non
 // cambia se il telefono guarda un po' in alto o in basso. null se è troppo inclinato
 function axisOf(M) {
   const n = Math.hypot(M[5], M[9]);
@@ -284,14 +291,15 @@ function render() {
     };
     return `<article class="card" data-n="${t.n}">
       <h2>Albero ${t.n}<button class="link" type="button" data-do="delete">Elimina</button></h2>
-      <div class="row"><label for="note${t.n}">Nota</label><input id="note${t.n}" data-f="note" value="${esc(t.note || "")}" placeholder="specie, luce, edera…" autocomplete="off"></div>
+      <div class="row"><label for="note${t.n}">Nota</label><input id="note${t.n}" data-f="note" value="${esc(t.note || "")}" placeholder="node/…, luce, edera…" autocomplete="off"></div>
       <p class="what">Circonferenza${n < SIDES ? ` <small>· letture ${n} su ${SIDES}</small>` : ""}</p>
       <div class="row">${value(METHODS[0], "servono letture da lati diversi, senza premere «Fine» tra l'una e l'altra")}</div>
       <div class="row">${value(METHODS[1], "–")}
         <div class="chips">${t.readings.map((r, i) => `<button type="button" data-do="drop" data-i="${i}" aria-label="Togli la lettura ${num(r.c)} m">${num(r.c)} ✕</button>`).join("")}</div></div>
       <div class="row"><label for="tape${t.n}">con il metro</label><input id="tape${t.n}" data-f="tape" value="${esc(t.tape || "")}" inputmode="decimal" placeholder="in metri, es. 3,20" autocomplete="off">
         <div class="unread">${unread(t)}</div></div>
-      <button class="btn" type="button" data-do="more" ${supported ? "" : "disabled"}>Altre letture</button>
+      ${(t.v || 1) === VERSION ? `<button class="btn" type="button" data-do="more" ${supported ? "" : "disabled"}>Altre letture</button>`
+        : `<p class="what"><small>Misurato con una versione precedente della pagina: per riprovarlo usa «Misura un albero»</small></p>`}
     </article>`;
   }).join("");
   $("actions").hidden = !store.trees.length;
@@ -337,8 +345,25 @@ function report() {
     });
     return [`Albero ${t.n}${t.note ? ` (${t.note.trim()})` : ""}`, ...values, `metro ${tape ? num(tape) + " m" : "–"}`, `letture ${t.readings.map(r => num(r.c)).join(" / ") || "–"}`].join(" · ");
   });
-  return ["DendrOSM, prova della circonferenza", summaryText(), ...rows, "", JSON.stringify({ ua: navigator.userAgent, trees: store.trees })].filter((x, i) => x || i > 1).join("\n");
+  return ["DendrOSM, prova della circonferenza", summaryText(), ...rows, "", JSON.stringify({ v: VERSION, ...device, trees: store.trees.map(shared) })].filter((x, i) => x || i > 1).join("\n");
 }
+// dati di un albero da condividere: il giorno al posto dell'ora esatta, perché con il nodo e il nome direbbe dov'era chi
+// misurava e quando. Resta t = secondi dall'apertura; le misure (s) si numerano da 1
+function shared(tree) {
+  const parts = [...new Set(tree.readings.map(r => r.s))];
+  return { ...tree, readings: tree.readings.map(({ at, s, ...r }) => ({ ...r, day: at && at.slice(0, 10), s: s && parts.indexOf(s) + 1, t: at && s && Math.round((Date.parse(at) - s) / 1000) })) };
+}
+// telefono, versione di Android e di Chrome: il modello non è più nello user agent, Chrome lo dà solo se richiesto
+let device = {};
+async function readDevice() {
+  const chrome = /Chrome\/(\d+)/.exec(navigator.userAgent), data = navigator.userAgentData;
+  if (chrome) device.browser = `Chrome ${chrome[1]}`;
+  try {
+    const h = data && await data.getHighEntropyValues(["model", "platformVersion"]);
+    if (h && h.model) device = { ...device, phone: h.model, os: `${data.platform} ${h.platformVersion}` };
+  } catch (e) {}                                                   // facoltativo: si può scrivere a mano nel modulo
+}
+readDevice();
 $("share").onclick = async () => {
   try {
     if (navigator.share) return await navigator.share({ text: report() });
@@ -353,10 +378,11 @@ if (!navigator.share) $("share").textContent = "Copia i risultati";
 const WINDOW = 2000;               // ms di distanze recenti usate per una lettura
 const MIN_FRAMES = 3;              // distanze recenti necessarie: bastano 1,5 al secondo, per i telefoni lenti
 const NEAR = .5, FAR = 5;          // metri tra cui la distanza stimata dal telefono è affidabile
+const SMALL = .4;                  // parte di schermo riempita dal tronco sotto la quale conviene avvicinarsi
 const PHONES = `Il modello deve avere «Supports Depth API» nell'<a href="https://developers.google.com/ar/devices" target="_blank" rel="noopener">elenco di ARCore</a>.`;
 let supported = false;
 let busy = false;
-let width = .5;                    // mezza distanza tra le linee sullo schermo (1 = metà schermo); resta per l'albero dopo
+let width = .5;                    // w della freccia sullo schermo
 let ar = null;                     // sessione aperta
 
 async function check() {
@@ -380,11 +406,12 @@ async function start(tree) {
     });
     session.addEventListener("end", () => { ended = true; stop(); });
     const gl = document.createElement("canvas").getContext("webgl", { xrCompatible: true });
-    const rect = rectPainter(gl);
+    const fill = fillPainter(gl);
     session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
     const space = await session.requestReferenceSpace("local");
     if (ended) { busy = false; return; }                          // chiusa mentre si apriva
-    ar = { session, gl, rect, space, tree: tree || { n: Math.max(0, ...store.trees.map(t => t.n)) + 1, readings: [] },
+    width = .5;                                                   // riparte da metà schermo: prima ci si sposta, poi si ritocca
+    ar = { session, gl, fill, space, touched: false, tree: tree || { n: Math.max(0, ...store.trees.map(t => t.n)) + 1, v: VERSION, readings: [] },
            s: Date.now(),                                         // misura in corso: unisce le letture con le stesse coordinate
            seen: [], live: null, tracked: false, level: true, failing: false, shown: 0, noteUntil: 0,
            error: null };                                         // l'ultimo errore, da mostrare anche dopo la chiusura
@@ -419,7 +446,7 @@ function onFrame(_, frame) {
   show();
 }
 function step(frame) {
-  const { gl, session, rect } = ar, layer = session.renderState.baseLayer, t = performance.now();
+  const { gl, session, fill } = ar, layer = session.renderState.baseLayer, t = performance.now();
   const pose = frame.getViewerPose(ar.space), view = pose && pose.views[0];
   gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
   gl.clearColor(0, 0, 0, 0);
@@ -429,7 +456,7 @@ function step(frame) {
   if (!view) { ar.seen = []; return; }
   const vp = layer.getViewport(view), P = view.projectionMatrix, M = view.transform.matrix;
   gl.viewport(vp.x, vp.y, vp.width, vp.height);
-  drawCaliper(rect, -P[8], -P[9]);
+  drawArrow(fill, -P[8], -P[9]);
   const axis = axisOf(M);
   ar.level = !!axis;
   if (!axis) { ar.seen = []; return; }
@@ -452,41 +479,45 @@ function step(frame) {
   };
 }
 
-// rettangoli pieni in coordinate dello schermo (-1…1); colore [r, g, b, opacità]
-function rectPainter(gl) {
+// triangoli pieni in coordinate dello schermo (-1…1), [x, y, x, y, …]; colore [r, g, b]
+function fillPainter(gl) {
   const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const p = gl.createProgram();
-  gl.attachShader(p, shader(gl.VERTEX_SHADER, "attribute vec2 a; uniform vec4 r; void main() { gl_Position = vec4(mix(r.xy, r.zw, a), 0.0, 1.0); }"));
-  gl.attachShader(p, shader(gl.FRAGMENT_SHADER, "precision mediump float; uniform vec4 c; void main() { gl_FragColor = c; }"));
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }"));
+  gl.attachShader(p, shader(gl.FRAGMENT_SHADER, "precision mediump float; uniform vec3 c; void main() { gl_FragColor = vec4(c, 1.0); }"));
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("WebGL: " + gl.getProgramInfoLog(p));
   gl.useProgram(p);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-  const a = gl.getAttribLocation(p, "a"), r = gl.getUniformLocation(p, "r"), c = gl.getUniformLocation(p, "c");
+  const a = gl.getAttribLocation(p, "a"), c = gl.getUniformLocation(p, "c");
   gl.enableVertexAttribArray(a);
   gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  return (x0, y0, x1, y1, [R, G, B, A]) => {
-    gl.uniform4f(r, x0, y0, x1, y1);
-    gl.uniform4f(c, R * A, G * A, B * A, A);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  return (triangles, color) => {
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangles), gl.DYNAMIC_DRAW);
+    gl.uniform3fv(c, color);
+    gl.drawArrays(gl.TRIANGLES, 0, triangles.length / 2);
   };
 }
-// il calibro: fuori dalle linee è più scuro, e le linee stanno tutte fuori, quindi il tronco deve riempire la parte chiara
-function drawCaliper(rect, cx, cy) {
-  const px = 2 / innerWidth, py = 2 / innerHeight, l = cx - width, r = cx + width;
-  const shade = [0, 0, 0, .4], line = [1, .84, .04, 1];
-  rect(-1, -1, l, 1, shade);
-  rect(r, -1, 1, 1, shade);
-  rect(l - 1.5 * px, -1, l, 1, line);
-  rect(r, -1, r + 1.5 * px, 1, line);
-  rect(l - 6 * px, cy - 36 * py, l, cy + 36 * py, line);
-  rect(r, cy - 36 * py, r + 6 * px, cy + 36 * py, line);
-  rect(l, cy - .75 * py, r, cy + .75 * py, line);
+// La freccia <——>: le punte sono i due bordi misurati. Sta tutta tra le punte, filo bianco compreso: fuori non si disegna
+// niente, così il bordo del tronco si vede sia quando sporge dalla freccia sia quando ne resta dentro
+function drawArrow(fill, cx, cy) {
+  const px = 2 / innerWidth, py = 2 / innerHeight, half = width / px, h = Math.min(12, half * .6), thick = 3.2;
+  // in pixel: u dalla punta verso il centro, v sopra la riga; ogni pezzo si ripete sotto la riga e dall'altra parte
+  const shape = edge => {
+    const k = edge * Math.SQRT2, top = h + edge, line = 1.1 + edge;
+    const head = [[0, 0], [0, k], [top - k, top], [top + thick + k, top], [thick + k, 0]];
+    const shaft = [[thick, 0], [thick, line], [half, line], [half, 0]];
+    return [-1, 1].flatMap(side => [-1, 1].flatMap(up => [head, shaft].flatMap(piece => {
+      const p = piece.map(([u, v]) => [cx + side * (half - u) * px, cy + up * v * py]);
+      return p.slice(2).flatMap((q, i) => [...p[0], ...p[i + 1], ...q]);
+    })));
+  };
+  fill(shape(1), [1, 1, 1]);
+  fill(shape(0), [1, .08, .08]);
 }
 
+// il tronco è piccolo sullo schermo e ci si può ancora avvicinare: lo stesso errore sulle punte pesa di più
+const small = v => v.w < SMALL && v.d > NEAR + .1;
 function hint(v) {
   if (ar.failing) return `Errore: ${ar.error.name}: ${ar.error.message}`;
   if (!ar.level) return "Tieni il telefono più dritto";
@@ -498,9 +529,10 @@ function hint(v) {
   if (turn < 90) return `Gira attorno al tronco: sei a ${turn}° dalla lettura più vicina, ne servono circa 120`;
   if (v.d < NEAR) return "Sei a meno di mezzo metro: allontanati un po'";
   if (v.d > FAR) return "Sei a più di 5 metri: avvicinati, se puoi";
+  if (small(v)) return "Avvicinati: il tronco deve riempire circa metà dello schermo";
+  if (!ar.touched && !done.length) return "Spostati finché il tronco riempie più o meno la freccia, poi regolala con il dito";
   if (v.spread > .1) return "La distanza non è stabile: muovi piano il telefono di lato";
-  if (v.w < .2 && v.d > 1) return "Avvicinati: il tronco dovrebbe occupare circa metà dello schermo";
-  return "Porta le linee sui bordi del tronco, tieni fermo e premi «Misura»";
+  return "Porta le punte della freccia sui bordi del tronco, tieni fermo e premi «Misura»";
 }
 const saved = () => ar.tree.readings.filter(r => r.s === ar.s);   // letture di questa misura
 function show() {
@@ -515,6 +547,8 @@ function show() {
   const near = !!v && v.d < NEAR, far = !!v && v.d > FAR;
   $("ar-d").textContent = v ? `distanza ${num(v.d)} m${near ? "\ntroppo vicino" : far ? "\ntroppo lontano" : ""}` : "";
   $("ar-d").className = near ? "near" : far ? "far" : "";
+  $("ar-w").textContent = v ? `${Math.round(v.w * 100)}% dello schermo` : "";
+  $("ar-w").className = v && small(v) ? "far" : "";
   $("shoot").disabled = !v;
   if (t > ar.noteUntil) $("hint").textContent = hint(v);
 }
@@ -538,8 +572,8 @@ $("shoot").onclick = () => {
 $("end").onclick = () => { if (ar) ar.session.end(); };
 $("new").onclick = () => start(null);
 
-const setWidth = w => { width = Math.min(.96, Math.max(.04, w)); };
-// trascinare verso l'esterno allarga, verso il centro stringe; il dito può stare ovunque e le linee vanno più piano del dito
+const setWidth = w => { width = Math.min(.96, Math.max(.04, w)); if (ar) ar.touched = true; };
+// trascinare verso l'esterno allunga, verso il centro accorcia; il dito può stare ovunque e la freccia va più piano del dito
 let grab = null;
 $("drag").onpointerdown = ev => { $("drag").setPointerCapture(ev.pointerId); grab = { x: ev.clientX, w: width, side: ev.clientX < innerWidth / 2 ? -1 : 1 }; };
 $("drag").onpointermove = ev => { if (grab) setWidth(grab.w + grab.side * (ev.clientX - grab.x) * 2 / innerWidth * .6); };

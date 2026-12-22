@@ -132,6 +132,7 @@ FIXTURES = {
                       "rarevalue": 3},
     "GENUS_NAMES": {("fr", "tilleul"): "Tilia", ("it", "quercia"): "Quercus", ("en", "plane"): "Platanus",
                     ("pl", "świerk"): "Picea", ("ru", "дуб"): "Quercus",
+                    ("pl", "grab"): "Carpinus",   # in tedesco è una tomba: non vale in denotation (DEN_NOT_NAMES)
                     # un nome uguale in più lingue: la lingua non si sa
                     ("en", "baobab"): "Adansonia", ("fr", "baobab"): "Adansonia", ("it", "baobab"): "Adansonia"},
     "GENUS_OF_NAMES": {"horse chestnut": {"Aesculus"}, "pino bianco": {"Pinus"}},
@@ -1142,11 +1143,14 @@ CASES = [
     ("denotation_value: spazio dopo il punto e virgola", {"natural": "tree", "denotation": "urban; park"},
      ["denotation_value"]),
     ("denotation_value: più valori senza spazi", {"natural": "tree", "denotation": "urban;park"}, []),
-    # nome scientifico di un genere o di una specie (denotation_taxon): segnalato anche se non è raro
+    # nome scientifico o comune di un genere o di una specie (denotation_taxon): segnalato anche se non è raro
     ("denotation_value: nome di un genere", {"natural": "tree", "denotation": "tilia"}, ["denotation_value"]),
     ("denotation_value: nome di un genere con la maiuscola", {"natural": "tree", "denotation": "urban;Pinus"},
      ["denotation_value"]),
     ("denotation_value: nome di una specie con _", {"natural": "tree", "denotation": "pinus_pinea"},
+     ["denotation_value"]),
+    ("denotation_value: nome comune di un genere", {"natural": "tree", "denotation": "tilleul"}, ["denotation_value"]),
+    ("denotation_value: nome comune di una specie con _", {"natural": "tree", "denotation": "klon_zwyczajny"},
      ["denotation_value"]),
     ("access_value: formato", {"natural": "tree", "access": "Private"}, ["access_value"]),
     ("access_value: valore raro", {"natural": "tree", "access": "rarevalue"}, ["access_value"]),
@@ -2602,6 +2606,12 @@ def main():
     for den, want in (("tilia", [("tilia", "genus:Tilia", 0)]), ("urban;Pinus", [("Pinus", "genus:Pinus", 0)]),
                       ("pinus_pinea", [("pinus_pinea", "species:Pinus pinea", 0)]),
                       ("Quercus Robur", [("Quercus Robur", "species:Quercus robur", 0)]),
+                      # nomi comuni: di un genere, di una specie, con il genere certo (GENUS_OF_NAMES)
+                      ("Tilleul", [("Tilleul", "genus:Tilia", 0)]), ("urban;Дуб", [("Дуб", "genus:Quercus", 0)]),
+                      ("klon_zwyczajny", [("klon_zwyczajny", "species:Acer platanoides", 0)]),
+                      ("horse_chestnut", [("horse_chestnut", "genus:Aesculus", 0)]),
+                      # non un nome con altro testo, né una parola che in un'altra lingua è altro (DEN_NOT_NAMES)
+                      ("tilleul_centenaire", [("tilleul_centenaire", "rare", 0)]), ("grab", [("grab", "rare", 0)]),
                       ("rarevalue", [("rarevalue", "rare", 3)]), ("park", [])):
         if (got := ft.denotation_problems({"denotation": den})) != want:
             failures.append(f"FALLITO: denotation_problems\n  denotation: {den}\n  atteso:  {want}\n  uscito:  {got}")

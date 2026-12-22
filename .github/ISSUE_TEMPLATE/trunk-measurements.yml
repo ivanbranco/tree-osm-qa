@@ -1,0 +1,40 @@
+name: Share trunk measurements
+description: Add trunk circumferences measured with both the phone test page and a tape to the public table.
+title: "Trunk measurements: "
+labels: ["new"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For trunks measured with the [test page](https://ivanbranco.github.io/tree-osm-qa/trunk-test/) (in Italian for now) **and** with a tape. The results go into the [public table](https://github.com/ivanbranco/tree-osm-qa/blob/main/trunk-test/measurements.md), including the ones that are far off: they are the most useful.
+
+        This issue and the table are public. If you write the OSM node of a tree, they show that you were there on that day.
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: The whole text of «Condividi i risultati» (or «Copia i risultati»), including the last long line.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: nickname
+    attributes:
+      label: Name in the table
+      description: Optional. Leave it empty to stay anonymous in the table.
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model
+      description: Only if it is missing from the results («phone» in the last line).
+      placeholder: e.g. Pixel 8
+  - type: input
+    id: arcore
+    attributes:
+      label: ARCore version
+      description: Optional. Android settings → Apps → Google Play Services for AR.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything else useful, such as how the tape was used on ivy or on an uneven trunk (optional).

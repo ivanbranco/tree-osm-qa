@@ -532,10 +532,18 @@ DEN_FORMAT = re.compile(r"^[a-z][a-z0-9_]*$")   # minuscole, cifre e _, come i v
 DEN_COMMON = sorted((v for v, n in DEN_COUNTS.items() if n >= DEN_COMMON_MIN and DEN_FORMAT.match(v)), key=len, reverse=True)
 
 
+# nomi comuni delle liste che in un'altra lingua sono parole possibili in denotation, dove la lingua non si sa: Grab
+# (carpino in polacco, tomba in tedesco), Cerro (quercia in italiano, collina in spagnolo). Lì non valgono
+DEN_NOT_NAMES = {"grab", "cerro"}
+
+
 def denotation_taxon(v):
-    """Nome scientifico di un genere o di una specie scritto in denotation (acer, Jacaranda, quercus_robur, betula
-    pendula): ("genus", "Acer") o ("species", "Quercus robur"), altrimenti None. Le maiuscole non contano, "_" vale
-    come uno spazio; solo generi noti (KNOWN_GENERA) e specie della lista o sinonimi (SPECIES_BIN)."""
+    """Nome di un genere o di una specie scritto in denotation: ("genus", "Acer") o ("species", "Quercus robur"),
+    altrimenti None. Le maiuscole non contano, "_" vale come uno spazio. Il nome scientifico (acer, Jacaranda,
+    quercus_robur, betula pendula), solo di generi noti (KNOWN_GENERA) e di specie della lista o sinonimi
+    (SPECIES_BIN), oppure un nome comune di whitelist.json in qualunque lingua (GENUS_NAMES, GENUS_OF_NAMES: hêtre,
+    Яблоня; SPECIES_NAMES: klon_czerwony), se è tutto il valore e indica un solo taxon. Un nome che è sia di un genere
+    sia di una specie (Corbezzolo) vale per il genere; non quelli di DEN_NOT_NAMES."""
     words = [w for w in v.replace("_", " ").casefold().split() if w != "×"]
     if len(words) == 1 and words[0] in KNOWN_GENERA:
         return "genus", GENUS_REF.get(words[0], (words[0].capitalize(),))[0]
@@ -543,13 +551,19 @@ def denotation_taxon(v):
     if len(words) == 2 and b in SPECIES_BIN:
         ref = SPECIES_REF_BIN.get(b)
         return "species", ref[0] if ref else " ".join(SPECIES_BIN[b].split()[:2])
+    if b in DEN_NOT_NAMES:
+        return None
+    if g := common_name_genus_full(b):
+        return "genus", g
+    if s := common_name_species(b)[0]:
+        return "species", s
     return None
 
 
 def denotation_problems(t):
     """Valori di denotation sospetti (ogni parte di un valore multiplo separatamente): (valore, motivo, usi).
-    genus:<Genere> o species:<Specie>: il nome scientifico di un genere o di una specie (denotation_taxon), se il
-    valore non è comune; Fix with JOSM (index.html) lo sposta in genus o species;
+    genus:<Genere> o species:<Specie>: il nome scientifico o comune di un genere o di una specie (denotation_taxon),
+    se il valore non è comune; Fix with JOSM (index.html) lo sposta in genus o species;
     format: caratteri non ammessi (=, :, /, spazi, maiuscole, …) o non inizia con una lettera;
     space: spazi prima o dopo il valore (urban; natural_monument): i valori si separano con ";" senza spazi, e lo
     stile della mappa (hasDen in index.html) cerca ";valore;" senza toglierli;

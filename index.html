@@ -10394,15 +10394,15 @@ const FIXES = {
       ...k === "species" ? [["species:wikidata", p.nb_wd, "add species:wikidata", true],
       ["leaf_type", p.nb_lt, "add leaf_type", true], ["leaf_cycle", p.nb_lc, "add leaf_cycle", true]] : []]; },
     "scientific name in species or genus instead of name:botanical"],
-  // spazi intorno a ";" in denotation (den_why "space", fetch_trees.py): si tolgono, i valori restano. Nome di un genere
-  // o di una specie (den_why "genus:Acer", "species:Quercus robur"): il valore si toglie da denotation (il tag intero,
+  // spazi intorno a ";" in denotation (den_why "space", fetch_trees.py): si tolgono, i valori restano. Nome scientifico o
+  // comune di un genere o di una specie (den_why "genus:Acer", "species:Quercus robur"): il valore si toglie da denotation (il tag intero,
   // se resta vuoto) e diventa genus o species, se mancano; se l'albero ha già quel genere o quella specie (anche il
   // genere di species) si toglie e basta. Con un genus o una species diversi, o due nomi diversi, il valore resta
   denotation_value: [p => {
     if (!p.denotation) return [];
     const ws = String(p.den_why || "").split(";"), bad = String(p.den_bad || "").split(";");
     const lc = v => String(v || "").replace(/^\s*×\s*/, "").trim().toLowerCase(), g0 = lc(p.genus), s0 = lc(p.species);
-    const drop = new Set(), adds = new Map(), w = "scientific name in genus or species instead of denotation";
+    const drop = new Set(), adds = new Map(), w = "tree name in genus or species instead of denotation";
     ws.forEach((x, k) => {
       const m = /^(genus|species):(.+)$/.exec(x);
       if (!m) return;
