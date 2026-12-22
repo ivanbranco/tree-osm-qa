@@ -72,7 +72,9 @@
   .now{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
   #ar-k{display:block;font-size:15px}
   #ar-c{display:block;font-size:40px;font-weight:700;line-height:1.15}
-  #ar-d{font-size:17px}
+  #ar-d{font-size:17px;text-align:right;white-space:pre-line}
+  #ar-d.near{color:#ff8a80;font-weight:650}
+  #ar-d.far{color:#ffa726;font-weight:650}      /* solo arancione: con un tronco molto grosso può servire stare più lontano */
   #ar-list{font-size:15px;min-height:1.5em;font-variant-numeric:tabular-nums}
   .keys{display:flex;gap:10px;margin-top:8px}
   #ar button{min-height:56px;border:1px solid #fff6;border-radius:10px;background:#0008;color:#fff;font-size:18px;touch-action:none}
@@ -350,6 +352,7 @@ if (!navigator.share) $("share").textContent = "Copia i risultati";
 // ============================================================================================== realtà aumentata
 const WINDOW = 2000;               // ms di distanze recenti usate per una lettura
 const MIN_FRAMES = 3;              // distanze recenti necessarie: bastano 1,5 al secondo, per i telefoni lenti
+const NEAR = .5, FAR = 5;          // metri tra cui la distanza stimata dal telefono è affidabile
 const PHONES = `Il modello deve avere «Supports Depth API» nell'<a href="https://developers.google.com/ar/devices" target="_blank" rel="noopener">elenco di ARCore</a>.`;
 let supported = false;
 let busy = false;
@@ -493,8 +496,8 @@ function hint(v) {
   if (!v) return "Inquadra il tronco e muovi piano il telefono a destra e a sinistra";
   const turn = done.length ? Math.round(Math.min(...done.map(r => between(r, v)))) : 120;
   if (turn < 90) return `Gira attorno al tronco: sei a ${turn}° dalla lettura più vicina, ne servono circa 120`;
-  if (v.d < .5) return "Sei a meno di mezzo metro: allontanati un po'";
-  if (v.d > 5) return "Sei a più di 5 metri: avvicinati, se puoi";
+  if (v.d < NEAR) return "Sei a meno di mezzo metro: allontanati un po'";
+  if (v.d > FAR) return "Sei a più di 5 metri: avvicinati, se puoi";
   if (v.spread > .1) return "La distanza non è stabile: muovi piano il telefono di lato";
   if (v.w < .2 && v.d > 1) return "Avvicinati: il tronco dovrebbe occupare circa metà dello schermo";
   return "Porta le linee sui bordi del tronco, tieni fermo e premi «Misura»";
@@ -508,7 +511,10 @@ function show() {
   const done = saved(), c = fromPositions(done.length < SIDES && v ? [...done, v] : done), value = c || (v && v.c);
   $("ar-k").textContent = "circonferenza" + (c ? " dalle posizioni" : value ? " dalla distanza" : "");
   $("ar-c").textContent = value ? num(value) + " m" : "–";
-  $("ar-d").textContent = v ? `distanza ${num(v.d)} m` : "";
+  // fuori dai limiti è solo un avviso: «Misura» resta acceso, perché il calcolo dalle posizioni non usa la distanza
+  const near = !!v && v.d < NEAR, far = !!v && v.d > FAR;
+  $("ar-d").textContent = v ? `distanza ${num(v.d)} m${near ? "\ntroppo vicino" : far ? "\ntroppo lontano" : ""}` : "";
+  $("ar-d").className = near ? "near" : far ? "far" : "";
   $("shoot").disabled = !v;
   if (t > ar.noteUntil) $("hint").textContent = hint(v);
 }
