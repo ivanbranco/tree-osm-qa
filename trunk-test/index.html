@@ -70,7 +70,10 @@
   /* lontano dalla freccia: vicino coprirebbe i bordi di un tronco sottile */
   #mark{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;background:#000a;padding:1px 6px;border-radius:4px;pointer-events:none}
   .bar{position:relative;background:#000b}
-  .bar.top{display:flex;gap:12px;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 12px}
+  /* con il permesso della fotocamera Chrome lascia apposta la barra di stato del telefono (ora, batteria) sopra la pagina, che non
+     può nasconderla né sapere quanto è alta (env() non la conta). Lì i tocchi vanno al telefono: consigli e «Fine» stanno sotto,
+     mentre il fondo scuro arriva fino in cima e fa leggere le icone. Sul Pixel 9 le icone hanno il centro a 38 px dal bordo */
+  .bar.top{display:flex;gap:12px;align-items:center;padding:max(80px,env(safe-area-inset-top)) 14px 12px}
   #hint{flex:1;font-size:17px;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
   /* i tasti stanno sopra i numeri perché in basso compaiono gli avvisi del telefono (come si esce dallo schermo intero), che la
      pagina non può spostare: su Android stanno circa tra 48 e 112 px dal fondo e coprivano «Misura» */
