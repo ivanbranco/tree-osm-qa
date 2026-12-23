@@ -11,8 +11,8 @@
      Chi misura porta una freccia sui bordi del tronco da tre lati diversi. La circonferenza si calcola in due modi, per capire
      quale funziona (parte «calcolo» dello script): dalle posizioni del telefono nelle tre letture, oppure dalla distanza dal
      tronco stimata dal telefono (depth-sensing). Il primo non usa quella distanza, che nelle prove in casa cambiava molto da
-     una lettura all'altra. Alla fine i bordi si ritoccano su foto ingrandite (camera-access, facoltativo: se Chrome non le dà si
-     misura senza ritocco). Le foto stanno solo nella memoria della pagina, fino a «Fatto»: non si salvano e non si inviano.
+     una lettura all'altra. Alla fine i bordi si ritoccano sulle foto delle letture (camera-access, facoltativo: se Chrome non le
+     dà si misura senza ritocco). Le foto stanno solo nella memoria della pagina, fino a «Fatto»: non si salvano e non si inviano.
      Le misure restano nel telefono (localStorage «trunk-test»); quelle inviate con il modulo delle issue vanno in
      measurements.json e nella tabella measurements.md, con table.py.
      Chrome su Android dà solo la distanza «smooth» di ARCore, non quella «raw», e solo nei fotogrammi in cui è nuova:
@@ -94,14 +94,14 @@
   #ar #shoot:disabled{opacity:.45}
   #ar #shoot.ok{background:#fff;color:var(--green)}
 
-  /* ritocco dei bordi sulle foto, al posto della pagina: due immagini per lettura, tre letture in una schermata */
+  /* ritocco dei bordi sulle foto, al posto della pagina: una foto per lettura, tre in una schermata */
   #fix{max-width:640px;margin:0 auto;padding:14px 12px 20px}
   #fix h1{font-size:20px}
   #fix .lead{margin:4px 0 0}
-  .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:10px}
-  .pair h2{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;color:var(--muted)}
-  /* di lato si sposta la foto, in verticale scorre la pagina */
-  .pair canvas{width:100%;height:150px;border-radius:8px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+  #fix figure{position:relative;margin:10px 0 0}
+  #fix figcaption{position:absolute;left:6px;top:6px;font-size:13px;color:#fff;background:#000a;padding:1px 6px;border-radius:4px;pointer-events:none}
+  /* di lato si sposta la punta della freccia, in verticale scorre la pagina */
+  #fix canvas{display:block;width:100%;height:176px;border-radius:8px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
   #fix-end{margin-top:14px}
 </style>
 </head>
@@ -120,7 +120,7 @@
       <li>Muovi piano il telefono a destra e a sinistra finché compare la distanza.</li>
       <li>Porta la freccia sul punto segnato. Trascina il dito per allungarla o accorciarla, finché le due punte toccano esattamente i bordi del tronco. Per i ritocchi usa − e +. Se il tronco pende di lato, gira il telefono finché la freccia lo attraversa ad angolo retto.</li>
       <li>Tieni fermo il telefono e premi «Misura». Poi, senza premere «Fine», gira attorno al tronco e ripeti da altri due lati, a un terzo di giro l'uno dall'altro. Con un tronco molto grosso fanne quattro o cinque. Se premi due volte dallo stesso lato vale la seconda lettura.</li>
-      <li>Premi «Fine». Compaiono, ingranditi, i due bordi del tronco di ogni lettura: trascina la foto di lato finché la punta della freccia tocca il bordo della corteccia, poi premi «Fatto». Il ritocco c'è solo se hai dato a Chrome il permesso della fotocamera.</li>
+      <li>Premi «Fine». Compare la foto di ogni lettura, con la freccia sopra: trascina il dito nella metà sinistra o destra della foto finché quella punta tocca il bordo della corteccia, poi premi «Fatto». Il ritocco c'è solo se hai dato a Chrome il permesso della fotocamera.</li>
       <li>Misura con il metro nello stesso punto e scrivi la circonferenza in metri. Meglio dopo e non prima, così il numero non ti influenza.</li>
     </ol>
     <p>La pagina calcola la circonferenza in due modi, e il metro dirà quale funziona:</p>
@@ -140,7 +140,7 @@
 
 <section id="fix" aria-labelledby="fix-title" hidden>
   <h1 id="fix-title">Ritocca i bordi</h1>
-  <p class="lead">Trascina ogni foto di lato finché la punta della freccia tocca il bordo della corteccia. Se il bordo è sfocato, fermati a metà della sfumatura.</p>
+  <p class="lead">Trascina il dito nella metà sinistra o destra di ogni foto finché quella punta della freccia tocca il bordo della corteccia. Se il bordo è sfocato, fermati a metà della sfumatura.</p>
   <div id="fix-list"></div>
   <button id="fix-end" class="btn main" type="button">Fatto</button>
 </section>
@@ -162,9 +162,10 @@
 
 <script>
 "use strict";
-const VERSION = 3;                 // da aumentare quando cambia la freccia o il calcolo: è «Tool version» nella tabella delle
+const VERSION = 4;                 // da aumentare quando cambia la freccia o il calcolo: è «Tool version» nella tabella delle
                                    // misure. La 1 aveva due linee gialle e lo sfondo scurito, e non si salvava negli alberi (v);
-                                   // la 2 non aveva il ritocco sulle foto
+                                   // la 2 non aveva il ritocco sulle foto; la 3 lo faceva su due immagini per lettura, una per
+                                   // bordo, ingrandite 4 volte: non si capiva che cosa si stava guardando
 const LIMIT = .10;                 // errore oltre il quale un albero conta come sbagliato
 const SIDES = 3;                   // letture da lati diversi, a un terzo di giro l'una dall'altra: simulando un tronco ovale di
                                    // 1,2 × 0,8 m, dalle posizioni l'errore tipico è 4,5% con due lati e 2% con tre; dalla
@@ -417,9 +418,11 @@ const THIN = .4;                   // metri di circonferenza sotto i quali è me
 const SAME = 15;                   // gradi: due letture così vicine sono dallo stesso lato, e la seconda sostituisce la prima
 const STILL = 500;                 // ms entro cui «Misura» deve trovare un fotogramma nuovo: a schermo fermo, per esempio durante
                                    // una telefonata, non si salva niente
-const ZOOM = 4;                    // ingrandimento del ritocco rispetto allo schermo
-const STRIP = 40;                  // altezza della foto attorno alla freccia, in pixel dello schermo: almeno quella delle
-                                   // immagini del ritocco (150, nello stile) divisa per ZOOM
+const SLOW = .6;                   // la freccia va più piano del dito
+const FILL = .7;                   // foto del ritocco: parte della larghezza occupata all'inizio dalla freccia, cioè dal tronco
+const ZOOM = 2.5;                  // e ingrandimento massimo rispetto allo schermo, per i tronchi che lo riempiono poco
+const STRIP = 200;                 // altezza della foto da conservare, in pixel dello schermo: quella dell'immagine del ritocco (176,
+                                   // nello stile) quando la foto si vede tutta e quindi è un po' rimpicciolita
 const PHONES = `Il modello deve avere «Supports Depth API» nell'<a href="https://developers.google.com/ar/devices" target="_blank" rel="noopener">elenco di ARCore</a>.`;
 let supported = false;
 let busy = false;
@@ -718,7 +721,7 @@ const setWidth = w => { width = Math.min(.96, Math.max(.04, w)); if (ar) ar.touc
 // trascinare verso l'esterno allunga, verso il centro accorcia; il dito può stare ovunque e la freccia va più piano del dito
 let grab = null;
 $("drag").onpointerdown = ev => { $("drag").setPointerCapture(ev.pointerId); grab = { x: ev.clientX, w: width, side: ev.clientX < innerWidth / 2 ? -1 : 1 }; };
-$("drag").onpointermove = ev => { if (grab) setWidth(grab.w + grab.side * (ev.clientX - grab.x) * 2 / innerWidth * .6); };
+$("drag").onpointermove = ev => { if (grab) setWidth(grab.w + grab.side * (ev.clientX - grab.x) * 2 / innerWidth * SLOW); };
 $("drag").onpointerup = $("drag").onpointercancel = () => { grab = null; };
 // − e +: un ritocco per tocco, continuo se si tiene premuto
 for (const [id, dir] of [["minus", -1], ["plus", 1]]) {
@@ -730,17 +733,17 @@ for (const [id, dir] of [["minus", -1], ["plus", 1]]) {
 $("ar").addEventListener("contextmenu", ev => ev.preventDefault());
 
 // ==================================================================================== ritocco dei bordi sulle foto
-// Dopo «Fine», le due punte della freccia di ogni lettura, ingrandite sulla foto presa in quel momento. La freccia sta ferma in
-// mezzo e si trascina la foto, come una mappa: il bordo non finisce fuori dall'immagine e il dito può stare lontano dalla punta.
+// Dopo «Fine», una foto per lettura con il tronco intero e la freccia sopra, come si vedevano mentre si misurava. La foto sta
+// ferma: il dito sposta la punta della sua metà e può starne lontano, così non copre il bordo.
 // La circonferenza qui non si mostra apposta, per guardare solo la corteccia
 let fixing = [];                   // [{ reading, e, draw }], e = bordo sinistro e destro (edgesOf)
 function openFix(shots) {
   for (const el of document.querySelectorAll("header, main")) el.hidden = true;
   $("fix").hidden = false;                                        // prima di disegnare, che serve la larghezza delle immagini
-  $("fix-list").innerHTML = shots.map((_, i) => `<div class="pair"><h2>Lettura ${i + 1}</h2>${["sinistro", "destro"].map(s => `<canvas role="img" aria-label="Lettura ${i + 1}, bordo ${s}"></canvas>`).join("")}</div>`).join("");
+  $("fix-list").innerHTML = shots.map((_, i) => `<figure><canvas role="img" aria-label="Foto della lettura ${i + 1}, con la freccia"></canvas><figcaption>Lettura ${i + 1}</figcaption></figure>`).join("");
   fixing = shots.map(([reading, shot], i) => {
-    const e = [reading.w, reading.w], tips = [...$("fix-list").children[i].querySelectorAll("canvas")].map((canvas, side) => tipView(canvas, shot, side, e));
-    return { reading, e, draw: () => tips.forEach(draw => draw()) };
+    const e = [reading.w, reading.w];
+    return { reading, e, draw: photoView($("fix-list").children[i].firstChild, shot, e) };
   });
   drawFix();
   scrollTo(0, 0);
@@ -748,36 +751,40 @@ function openFix(shots) {
 const drawFix = () => fixing.forEach(f => f.draw());
 addEventListener("resize", drawFix);
 
-// una punta sulla sua foto: side 0 = bordo sinistro, 1 = destro
-function tipView(canvas, { photo, cx, screen }, side, e) {
+// la foto di una lettura con la sua freccia; e = [sinistra, destra], cambia trascinando
+function photoView(canvas, { photo, cx, screen }, e) {
+  const start = e[0];
+  let unit = 1, mid = 0;                                          // pixel dell'immagine per ogni unità di e; x del centro della freccia
   const draw = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = devicePixelRatio || 1, g = canvas.getContext("2d");
+    // dipende dalla lunghezza iniziale: allungando la freccia la foto resta ferma. Al minimo la foto riempie l'immagine
+    unit = Math.max(w / 2, Math.min(ZOOM * screen / 2, FILL * w / 2 / start));
+    const k = photo.width / 2 / unit, x = Math.min(photo.width - w * k, Math.max(0, (cx + 1) / 2 * photo.width - w / 2 * k));   // in pixel della foto
+    mid = ((cx + 1) / 2 * photo.width - x) / k;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     g.scale(dpr, dpr);
-    g.fillStyle = "#cfd6d0";                                      // fuori dalla foto
-    g.fillRect(0, 0, w, h);
     g.imageSmoothingQuality = "high";
-    const k = photo.width / screen / ZOOM, tip = (cx + (side ? e[1] : -e[0]) + 1) / 2 * photo.width;   // in pixel della foto
-    g.drawImage(photo, tip - w / 2 * k, (photo.height - h * k) / 2, w * k, h * k, 0, 0, w, h);
-    g.translate(w / 2, h / 2);
-    if (side) g.scale(-1, 1);
+    g.drawImage(photo, x, (photo.height - h * k) / 2, w * k, h * k, 0, 0, w, h);
+    g.translate(mid, h / 2);
     for (const [edge, color] of [[1, "#fff"], [0, "#ff1414"]]) {
       g.fillStyle = color;
-      for (const piece of halfArrow(w, edge)) {
+      // un pixel in più: le due metà si sovrappongono e in mezzo non resta una fessura
+      for (const side of [0, 1]) for (const piece of halfArrow(e[side] * unit + 1, edge)) {
         g.beginPath();
-        for (const [u, v] of [...piece, ...piece.map(([u, v]) => [u, -v]).reverse()]) g.lineTo(u, v);
+        for (const [u, v] of [...piece, ...piece.map(([u, v]) => [u, -v]).reverse()]) g.lineTo((side ? 1 : -1) * (e[side] * unit - u), v);
         g.fill();
       }
     }
   };
-  let finger = null, last = null;
-  canvas.onpointerdown = ev => { canvas.setPointerCapture(ev.pointerId); finger = ev.pointerId; last = null; };
+  let finger = null, last = null, side = 0;
+  canvas.onpointerdown = ev => { canvas.setPointerCapture(ev.pointerId); finger = ev.pointerId; last = null; side = ev.offsetX < mid ? 0 : 1; };
   canvas.onpointermove = ev => {
     if (ev.pointerId !== finger) return;
-    // si parte dal primo movimento e non dal tocco: il telefono salta i primi pixel, e la foto farebbe un balzo
+    // si parte dal primo movimento e non dal tocco: il telefono salta i primi pixel, e la punta farebbe un balzo
     if (last != null) {
-      e[side] = Math.min(.99, Math.max(.01, e[side] + (side ? -1 : 1) * (ev.clientX - last) / ZOOM * 2 / screen));
+      const room = (side ? canvas.clientWidth - mid : mid) / unit;   // fin dove si vede la foto
+      e[side] = Math.min(.99, room, Math.max(.01, e[side] + (side ? 1 : -1) * (ev.clientX - last) * SLOW / unit));
       draw();
     }
     last = ev.clientX;

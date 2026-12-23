@@ -36,7 +36,8 @@ def edited_regions():
     primo changeset, "updated": "updated" della regione}}, dalla regione con più changeset."""
     cs = json.loads((ROOT / "data/feed_daily.json").read_text(encoding="utf-8")).get("cs") or {}
     fetch_feed.osmcha(cs)   # aggiunge i changeset dei feed dal vivo; il file non si riscrive
-    ids = sorted(cs, key=int)
+    # quelli di StreetComplete (3) qui non servono: né DendrOSM né foto di MapComplete
+    ids = sorted((k for k, v in cs.items() if len(v) < 5 or v[4] != 3), key=int)
     changesets = []
     for k in range(0, len(ids), 100):
         r = requests.get(OSM_CHANGESETS_API + "?limit=100&changesets=" + ",".join(ids[k:k + 100]),

@@ -171,14 +171,15 @@ def table(items):
           if k != 1 or any(errs[v][k])),
         "",
         "- **From positions**: from how far the phone moved between readings taken from different sides.",
-        *(["- **Before the photos**: error of the same readings before the tips of the arrow were adjusted on enlarged photos, the last step since version 3."] if zoom else []),
+        *(["- **Before the photos**: error of the same readings before the tips of the arrow were adjusted on the photos, the last step since version 3."] if zoom else []),
         "- **From distance**: from the distance to the trunk estimated by the phone, average of the readings.",
         "- **Error**: difference from the tape; in bold if over 10%. The typical error is the median, ignoring the sign.",
         "- **Phone to bark**: nearest and farthest reading, worked out from the positions.",
         "- **ARCore**: version of Google Play Services for AR on the phone. The page cannot read it, so it is there only if whoever measured wrote it.",
         "- **Tool version**: version of the DendrOSM test page. It changes when the drawing on the trunk or the calculation change. "
         "Version 1 has two yellow lines on a darkened background, version 2 a red arrow that starts at half the width of the screen; "
-        "in version 3 the tips of the arrow are also adjusted on enlarged photos at the end.",
+        "in version 3 the tips of the arrow are also adjusted at the end, on two photos per reading enlarged four times; "
+        "in version 4 on one photo per reading, which shows the whole trunk.",
         "",
         f"| # | Date | By | Phone | Browser | ARCore | Tool version | OSM node | Phone to bark (m) | Tape (m) | From positions (m) | Error |{' Before the photos |' if zoom else ''} From distance (m) | Error | Notes |",
         f"|--:|---|---|---|---|---|--:|---|--:|--:|--:|--:|{'--:|' if zoom else ''}--:|--:|---|",

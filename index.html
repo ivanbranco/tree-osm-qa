@@ -316,6 +316,7 @@
   .fd-sum{margin:0 0 3px;color:#777;font-size:11.5px}
   .fd-logo.fd-who{width:16px;height:16px;margin-left:4px;vertical-align:-3px}
   .fd-e{color:#777;font-size:12px}
+  .fd-e a{color:#333}
   .fd-it a{color:inherit;font-weight:600;text-decoration:none}
   .fd-it a:hover{text-decoration:underline}
   .fd-img{display:block;width:100%;max-height:100px;object-fit:cover;border-radius:3px;margin-top:3px}
@@ -1108,9 +1109,9 @@ const I18N = {
     recentIssues: n => `Modificati negli ultimi ${n} giorni`,
     feed: "Feed",
     fd: { title: f => `Feed: ${f}`, f: { all: "tutto", post: "post", cs: "modifiche", tree: "alberi con errori", photo: "foto", obs: "osservazioni" },
-      btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche agli alberi: con DendrOSM, con MapComplete (tema trees) e le altre", tree: "Alberi modificati con errori", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
+      btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche agli alberi: con DendrOSM, con MapComplete (tema trees), con StreetComplete e le altre", tree: "Alberi modificati con errori", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
       kind: { post: "Post", cs: "Modifiche", tree: "Alberi", photo: "Foto", obs: "iNaturalist" },
-      dosTitle: "Modifiche fatte con DendrOSM", mcTitle: "Modifiche fatte con MapComplete (tema trees)", otherTitle: "Altre modifiche agli alberi", csTitle: "Modifiche con DendrOSM come fonte o hashtag",inRegions: s => `in ${s}`,
+      dosTitle: "Modifiche fatte con DendrOSM", mcTitle: "Modifiche fatte con MapComplete (tema trees)", scTitle: "Modifiche fatte con StreetComplete (tipo di foglia, genere o specie)", otherTitle: "Altre modifiche agli alberi", csTitle: "Modifiche con DendrOSM come fonte o hashtag",inRegions: s => `in ${s}`,
       errTrees: n => n === 1 ? "1 albero modificato con errori" : `${fmtN(n)} alberi modificati con errori`,
       moreErr: n => n === 1 ? "e 1 altro" : `e altri ${fmtN(n)}`,
       regionsIn: (n, t) => `alberi e foto: ${n} regioni su ${t}, le altre dal loro prossimo aggiornamento`,      photos: n => n === 1 ? "1 foto scattata" : `${fmtN(n)} foto scattate`, allPhotos: "Mostra tutte le foto", fsPhoto: "Albero non su OSM, fotografato su Fotoshi",
@@ -1120,7 +1121,7 @@ const I18N = {
       treesAt: d => `alberi: dati al ${d}`, loading: "carico…", fail: s => `${s} non risponde`,
       none: n => `Niente negli ultimi ${n} giorni.`,
       more: n => `Mostra altri (${n})`, noComment: "(senza commento)",
-      changesets: n => `${fmtN(n)} changeset`,
+      changesets: n => `${fmtN(n)} changeset`, byUsers: n => n === 1 ? "di 1 utente" : `di ${fmtN(n)} utenti`,
       // mappa monumentale: foto per mese di scatto
       photoWorld: "Foto degli alberi monumentali, per data di scatto", soFar: "finora",
       treesPh: n => n === 1 ? "1 albero fotografato" : `${fmtN(n)} alberi fotografati`,
@@ -2150,9 +2151,9 @@ const I18N = {
     recentIssues: n => `Edited in the last ${n} days`,
     feed: "Feed",
     fd: { title: f => `Feed: ${f}`, f: { all: "all", post: "posts", cs: "edits", tree: "trees with errors", photo: "photos", obs: "observations" },
-      btn: { all: "All", post: "Posts on Mastodon", cs: "Tree edits: with DendrOSM, with MapComplete (trees theme) and the others", tree: "Edited trees with errors", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
+      btn: { all: "All", post: "Posts on Mastodon", cs: "Tree edits: with DendrOSM, with MapComplete (trees theme), with StreetComplete and the others", tree: "Edited trees with errors", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
       kind: { post: "Post", cs: "Edits", tree: "Trees", photo: "Photos", obs: "iNaturalist" },
-      dosTitle: "Edits made with DendrOSM", mcTitle: "Edits made with MapComplete (trees theme)", otherTitle: "Other tree edits", csTitle: "Edits with DendrOSM as source or hashtag", inRegions: s => `in ${s}`,
+      dosTitle: "Edits made with DendrOSM", mcTitle: "Edits made with MapComplete (trees theme)", scTitle: "Edits made with StreetComplete (leaf type, genus or species)", otherTitle: "Other tree edits", csTitle: "Edits with DendrOSM as source or hashtag", inRegions: s => `in ${s}`,
       errTrees: n => n === 1 ? "1 edited tree with errors" : `${fmtN(n)} edited trees with errors`,
       moreErr: n => n === 1 ? "and 1 more" : `and ${fmtN(n)} more`,
       regionsIn: (n, t) => `trees and photos: ${n} of ${t} regions, the others from their next update`,      photos: n => n === 1 ? "1 photo taken" : `${fmtN(n)} photos taken`, allPhotos: "Show all photos", fsPhoto: "Tree not on OSM, photographed on Fotoshi",
@@ -2162,7 +2163,7 @@ const I18N = {
       treesAt: d => `trees: data as of ${d}`, loading: "loading…", fail: s => `${s} not responding`,
       none: n => `Nothing in the last ${n} days.`,
       more: n => `Show more (${n})`, noComment: "(no comment)",
-      changesets: n => `${fmtN(n)} ${n === 1 ? "changeset" : "changesets"}`,
+      changesets: n => `${fmtN(n)} ${n === 1 ? "changeset" : "changesets"}`, byUsers: n => n === 1 ? "by 1 user" : `by ${fmtN(n)} users`,
       photoWorld: "Photos of monumental trees, by date taken", soFar: "so far",
       treesPh: n => n === 1 ? "1 tree photographed" : `${fmtN(n)} trees photographed`,
       nPosts: n => n === 1 ? "1 post" : `${fmtN(n)} posts`, photosUntil: d => `photos up to ${d}`,
@@ -7568,7 +7569,8 @@ map.on("load", async () => {
   // data è quella del rilancio; nel filtro dei post tutti, senza limite di giorni: postsAll); changeset
   // con #dendrosm o con la fonte del sito o «DendrOSM» in source (dal vivo, dai feed RSS di tre filtri salvati su OSMCha, ognuno con gli
   // ultimi 50; solo senza regione caricata, perché coprono pochi giorni) e quelli di MapComplete con il tema trees (un
-  // quarto filtro: FEED_MAPCOMPLETE) e le altre modifiche a natural=tree (un quinto: FEED_OTHER), raggruppati per utente e giorno; alberi
+  // quarto filtro: FEED_MAPCOMPLETE), quelli di StreetComplete (altri due: FEED_STREETCOMPLETE) e le altre modifiche a
+  // natural=tree (l'ultimo: FEED_OTHER), raggruppati per utente e giorno; alberi
   // modificati con almeno un errore, uno per riga, con utente e changeset di DendrOSM o no (dai file di save_feed in
   // fetch_trees.py, scritti a ogni aggiornamento di una regione: data/feed.json per tutte le regioni, data/feed/<regione>.json con
   // gli id degli alberi per quella caricata; le modifiche di DendrOSM già nei changeset di OSMCha contano anche lì
@@ -7588,10 +7590,18 @@ map.on("load", async () => {
     // così un changeset che è in tutti e due conta come DendrOSM. Logo: copia di File:MapComplete.svg di Wikimedia
     // Commons (pubblico dominio)
     const FEED_MAPCOMPLETE = "https://osmcha.org/api/v1/aoi/64d398b6-1cc1-4019-b24d-afd7e6ef0375/changesets/feed/";
+    // changeset di StreetComplete, letti dopo MapComplete: tipo di foglia (lo stesso commento vale per alberi, boschi e
+    // filari; decine all'ora, quindi gli ultimi 50 coprono poche ore) e genere o specie. Logo: copia di
+    // File:StreetComplete_Logo.svg di Wikimedia Commons (pubblico dominio)
+    const FEED_STREETCOMPLETE = ["d345fa8a-f6f2-41d3-b7bc-3b284059001e", "025bf929-20b1-46f6-8797-a415f5da3753"]
+      .map(id => `https://osmcha.org/api/v1/aoi/${id}/changesets/feed/`);
     // modifiche a natural=tree di chiunque (filtro «natural=tree» di OSMCha), letto per ultimo: i suoi changeset che non
     // sono negli altri feed sono «altre modifiche» (kind 2), con la matita grigia al posto di quella blu di DendrOSM
     const FEED_OTHER = "https://osmcha.org/api/v1/aoi/5172f49f-b384-4181-aa35-ec72618b6eda/changesets/feed/";
-    const MC_LOGO = BASE + "mapcomplete.svg";
+    const MC_LOGO = BASE + "mapcomplete.svg", SC_LOGO = BASE + "streetcomplete.svg";
+    // tipi dei changeset (kind), da quello che vince: 0 DendrOSM, 1 MapComplete, 3 StreetComplete, 2 altre modifiche
+    // (come KIND_ORDER in fetch_feed.py)
+    const CS_ORDER = [0, 1, 3, 2], csRank = kind => CS_ORDER.indexOf(kind);
     const FEED_MASTODON = "https://en.osm.town", FEED_ACCOUNT = "DendrOSM";
     const FEED_TYPES = ["all", "post", "cs", "tree", "photo", "obs"];
     const FEED_COL = { post: "#6364ff", cs: "#1a5fb4", tree: "#c62828", photo: "#c2571a", obs: "#74ac00" };
@@ -7644,13 +7654,13 @@ map.on("load", async () => {
     };
     const loadCs = async () => {
       const seen = new Map();
-      const urls = [...FEED_OSMCHA, FEED_MAPCOMPLETE, FEED_OTHER];
+      const urls = [...FEED_OSMCHA, FEED_MAPCOMPLETE, ...FEED_STREETCOMPLETE, FEED_OTHER];
       const texts = await Promise.allSettled(urls.map(u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })));
       if (texts.every(t => t.status !== "fulfilled")) throw new Error("osmcha");
       for (const [k, t] of texts.entries()) {
         if (t.status !== "fulfilled") continue;
-        // tipo: 0 DendrOSM, 1 MapComplete (e non anche DendrOSM), 2 altre modifiche; vale il primo feed (seen)
-        const kind = urls[k] === FEED_MAPCOMPLETE ? 1 : urls[k] === FEED_OTHER ? 2 : 0;
+        // tipo (CS_ORDER): vale il primo feed (seen)
+        const kind = urls[k] === FEED_MAPCOMPLETE ? 1 : FEED_STREETCOMPLETE.includes(urls[k]) ? 3 : urls[k] === FEED_OTHER ? 2 : 0;
         for (const it of new DOMParser().parseFromString(t.value, "application/xml").querySelectorAll("item")) {
           const m = /^Changeset (\d+) by (.+)$/.exec(it.querySelector("title")?.textContent || "");
           const time = Date.parse(it.querySelector("pubDate")?.textContent || "");
@@ -7814,12 +7824,12 @@ map.on("load", async () => {
       const D = want.includes("cs") || (want.includes("obs") && !current) ? live("daily", loadDaily).data || {} : {};
       if (want.includes("cs")) {
         const groups = new Map(), seen = new Set();
-        // dal vivo; il tipo che viene prima vince (DendrOSM, MapComplete, altre modifiche): uno che il file dà come
+        // dal vivo; il tipo che viene prima vince (CS_ORDER): uno che il file dà come
         // DendrOSM resta DendrOSM anche se ora è solo nel feed di MapComplete o in quello di tutti (i feed danno pochi giorni)
         const lv = (live("cs", loadCs).data || []).map(c => {
           seen.add(c.id);
-          const a = D.cs?.[c.id], ak = a ? a[4] || 0 : 3;
-          return ak < c.kind ? { ...c, kind: ak } : c;
+          const a = D.cs?.[c.id], ak = a ? a[4] || 0 : c.kind;
+          return csRank(ak) < csRank(c.kind) ? { ...c, kind: ak } : c;
         });
         const arch = Object.entries(D.cs || {}).filter(([id]) => !seen.has(id)).map(([id, [t, user, comment, b, kind]]) => {
           const time = Date.parse(t);
@@ -7839,8 +7849,26 @@ map.on("load", async () => {
         for (const g of groups.values()) {
           g.list.sort((a, b) => b.time - a.time);
           g.time = g.list[0].time;
-          g.kind = Math.min(...g.list.map(c => c.kind));
+          g.kind = CS_ORDER.find(k => g.list.some(c => c.kind === k));
           g.top = g.list.find(c => c.kind === g.kind);
+        }
+        // StreetComplete (scelta di Ivan, 23/12/2026): i tipi di foglia (isLeaf) sono decine all'ora, quindi chi quel giorno
+        // ha solo quelli sta in una riga unica per tutti gli utenti (sc). Chi ha anche altro (DendrOSM, MapComplete,
+        // genere/specie, altre modifiche) ha solo la sua riga: ogni utente compare una volta al giorno. Con il logo di
+        // StreetComplete (3) il commento è quello di genere/specie, se c'è
+        const isLeaf = c => c.kind === 3 && /Specify leaf types/.test(c.comment), scDays = new Map();
+        for (const g of groups.values()) {
+          if (!g.list.every(isLeaf)) {
+            if (g.kind === 3) g.top = g.list.find(c => c.kind === 3 && !isLeaf(c)) || g.top;
+            out.push(g);
+            continue;
+          }
+          if (!scDays.has(g.date)) scDays.set(g.date, { type: "cs", sc: true, date: g.date, list: [] });
+          scDays.get(g.date).list.push(...g.list);
+        }
+        for (const g of scDays.values()) {
+          g.list.sort((a, b) => b.time - a.time);
+          g.time = g.list[0].time;
           out.push(g);
         }
       }
@@ -7974,10 +8002,11 @@ map.on("load", async () => {
     // utente di una riga degli alberi e lo strumento del changeset (dos, da save_feed): 1 il logo di DendrOSM, 2 quello
     // di MapComplete (scelta D del 17/12/2026: loghi a 16 px, la forma si riconosce)
     const mcLogo = cls => `<img class="fd-logo${cls}" src="${MC_LOGO}" alt="MapComplete" title="${esc(L.fd.mcTitle)}">`;
+    const scLogo = `<img class="fd-logo" src="${SC_LOGO}" alt="StreetComplete" title="${esc(L.fd.scTitle)}">`;
     const who = i => i.user ? `${userLink(i.user)}${i.dos === 1 ? `<img class="fd-logo fd-who" src="${BASE}favicon.svg" alt="DendrOSM" title="${esc(L.fd.dosTitle)}">`
       : i.dos === 2 ? mcLogo(" fd-who") : ""} · ` : "";
     const slugOf = t => Object.keys(INAT_TAXA).find(k => INAT_TAXA[k] === t);
-    // ico: un'icona diversa da quella del tipo (il logo di MapComplete nelle modifiche fatte solo con MapComplete);
+    // ico: un'icona diversa da quella del tipo (il logo di MapComplete o di StreetComplete nelle modifiche);
     // day: i giorni della voce a destra dell'etichetta (mappa monumentale, dove le voci non stanno sotto il giorno)
     const row = (type, html, act, ico, day) => {
       const d = document.createElement("div");
@@ -7996,15 +8025,30 @@ map.on("load", async () => {
             + (i.img ? `<img class="fd-img" src="${esc(i.img)}" alt="" loading="lazy">` : ""), () => window.open(i.url, "_blank", "noopener"),
             null, WORLD ? dayShort(i.date) : "");
         case "cs": {
-          // MapComplete: il logo al posto della matita e niente commento (è sempre lo stesso); altre modifiche: matita grigia;
-          // la matita (blu o grigia) ha il suo tooltip
+          if (i.sc) {
+            // tipi di foglia di StreetComplete, un giorno: quanti changeset e utenti. Un tocco apre o chiude i nomi degli
+            // utenti (photoOpen, come le foto), ognuno con il link al suo ultimo changeset
+            const key = "sc|" + i.date, open = photoOpen.has(key), us = new Map();
+            for (const c of i.list) if (us.has(c.user)) us.get(c.user).n++; else us.set(c.user, { id: c.id, n: 1 });
+            const names = () => ": " + [...us].map(([u, x]) => `<a href="https://www.openstreetmap.org/changeset/${x.id}" target="_blank" rel="noopener">${esc(u)}</a>${x.n > 1 ? ` (${fmtN(x.n)})` : ""}`).join(", ");
+            const d = row("cs", `<div><b>StreetComplete</b>: ${esc(L.fd.changesets(i.list.length))} ${esc(L.fd.byUsers(us.size))}</div>`
+              + `<div class="fd-e">Specify leaf types${open ? names() : ""}</div>`, () => {
+              if (open) photoOpen.delete(key); else photoOpen.add(key);
+              const n = entry(i);
+              d.replaceWith(n); n.focus({ preventScroll: true });
+            }, scLogo);
+            d.setAttribute("aria-expanded", open);
+            return d;
+          }
+          // MapComplete: il logo al posto della matita e niente commento (è sempre lo stesso); StreetComplete: il suo logo;
+          // altre modifiche: matita grigia; la matita (blu o grigia) ha il suo tooltip
           const c = i.top.comment;
           // solo il numero di changeset (19/12/2026): niente alberi modificati né errori, che arrivavano solo con
           // l'aggiornamento della regione e solo per i changeset di DendrOSM e MapComplete
           return row("cs", `<div>${userLink(i.user)}: ${esc(L.fd.changesets(i.list.length))}</div>`
             + (i.kind === 1 ? "" : `<div class="fd-e">${esc(c ? (c.length > 80 ? c.slice(0, 79).trimEnd() + "…" : c) : L.fd.noComment)}</div>`),
             () => window.open(`https://www.openstreetmap.org/changeset/${i.top.id}`, "_blank", "noopener"),   // quello del commento
-            i.kind === 1 ? mcLogo("") : `<svg viewBox="0 0 16 16" role="img"${i.kind === 2 ? ' style="color:#8a8a8a"' : ""}><title>${esc(i.kind === 2 ? L.fd.otherTitle : L.fd.csTitle)}</title>${FEED_ICON.cs}</svg>`);
+            i.kind === 1 ? mcLogo("") : i.kind === 3 ? scLogo : `<svg viewBox="0 0 16 16" role="img"${i.kind === 2 ? ' style="color:#8a8a8a"' : ""}><title>${esc(i.kind === 2 ? L.fd.otherTitle : L.fd.csTitle)}</title>${FEED_ICON.cs}</svg>`);
         }
         case "tree": {
           // un albero con errori per riga: il primo errore (con la regione caricata il testo della scheda, senza il

@@ -7182,7 +7182,7 @@ def write_records(rec, path=None):
 # - FEED_DIR/<regione>.json (data/feed/), con la regione aperta, per raggruppare i suoi alberi:
 #   {"d": giorno, "e": [[giorno, utente, 1 o 0, [changeset], [id dei nodi: il primo, poi le differenze]]]}.
 # Giorni in UTC, come "ts" degli alberi. Il valore «1 o 0» (lo strumento) è 2 per un changeset fatto con MapComplete
-# (tema trees) e non con DendrOSM: quelli segnati 1 (non 2, altre modifiche) in "cs" di data/feed_daily.json (il feed di OSMCha di MapComplete,
+# (tema trees) e non con DendrOSM: quelli segnati 1 (non 2, altre modifiche, né 3, StreetComplete) in "cs" di data/feed_daily.json (il feed di OSMCha di MapComplete,
 # archiviato da fetch_feed.py per 30 giorni, come FEED_DAYS).
 FEED_FILE = DATA / "feed.json"
 FEED_DIR = DATA / "feed"

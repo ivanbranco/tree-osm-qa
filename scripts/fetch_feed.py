@@ -4,14 +4,16 @@ Lo lancia ogni giorno l'Action «Update feed» (si può lanciare anche a mano: p
 Scrive data/feed_daily.json:
 
     {"updated": "AAAA-MM-GGThh:mm:ssZ",
-     "cs": {"<changeset>": [ora di chiusura ISO, utente, commento, [ovest, sud, est, nord](, 1 o 2)]},
+     "cs": {"<changeset>": [ora di chiusura ISO, utente, commento, [ovest, sud, est, nord](, 1, 2 o 3)]},
      "obs": [[giorno di caricamento, scheda, regione, osservazioni]]}
 
-- "cs": i changeset dei cinque feed RSS di OSMCha del sito (OSMCHA_FEEDS, MAPCOMPLETE_FEED e OTHER_FEED, gli stessi
-  che il sito legge dal vivo), che danno solo gli ultimi 50 changeset ciascuno (3-6 giorni): conservati qui per DAYS
+- "cs": i changeset dei sette feed RSS di OSMCha del sito (OSMCHA_FEEDS, MAPCOMPLETE_FEED, STREETCOMPLETE_FEEDS e
+  OTHER_FEED, gli stessi che il sito legge dal vivo), che danno solo gli ultimi 50 changeset ciascuno (di solito alcuni
+  giorni; quello dei tipi di foglia di StreetComplete poche ore, quindi qui ne resta solo una parte): conservati qui per DAYS
   giorni, il sito li unisce a quelli dal vivo. Un changeset già nel file non si riscrive. Il quinto valore c'è solo nei
-  changeset non di DendrOSM: 1 = fatto con MapComplete (tema trees), 2 = solo nel feed di tutte le modifiche a
-  natural=tree. Un changeset in più feed conta come DendrOSM, poi MapComplete (e cambia tipo se era già nel file).
+  changeset non di DendrOSM: 1 = fatto con MapComplete (tema trees), 3 = fatto con StreetComplete (tipo di foglia,
+  genere o specie), 2 = solo nel feed di tutte le modifiche a natural=tree. Un changeset in più feed conta come DendrOSM,
+  poi MapComplete, poi StreetComplete (KIND_ORDER; cambia tipo se era già nel file).
 - "obs": le osservazioni di iNaturalist da collegare caricate negli ultimi DAYS giorni, delle specie di INAT_TAXA, con
   gli stessi filtri della mappa (senza il campo «OpenStreetMap (OSM)», posizione pubblica, accuratezza nota fino a
   20 m, non segnate «DendrOSM unmatchable», autore che permette i campi a tutti: vedi fetch_inat_todo.py), contate per
@@ -42,18 +44,23 @@ OSMCHA_FEEDS = [f"https://osmcha.org/api/v1/aoi/{u}/changesets/feed/" for u in
                  "4639f48a-f2c9-447c-876d-c29dfee976b9")]   # fonte con «DendrOSM»
 # MapComplete con il tema trees (host https://mapcomplete.org/trees.html), letto dopo i tre di DendrOSM
 MAPCOMPLETE_FEED = "https://osmcha.org/api/v1/aoi/64d398b6-1cc1-4019-b24d-afd7e6ef0375/changesets/feed/"
+# StreetComplete, letti dopo MapComplete. Il commento «Specify leaf types» è lo stesso per gli alberi, i boschi e i filari
+STREETCOMPLETE_FEEDS = [f"https://osmcha.org/api/v1/aoi/{u}/changesets/feed/" for u in
+                        ("d345fa8a-f6f2-41d3-b7bc-3b284059001e",    # tipo di foglia
+                         "025bf929-20b1-46f6-8797-a415f5da3753")]   # genere o specie
 # modifiche a natural=tree di chiunque (filtro «natural=tree» di OSMCha), letto per ultimo
 OTHER_FEED = "https://osmcha.org/api/v1/aoi/5172f49f-b384-4181-aa35-ec72618b6eda/changesets/feed/"
+KIND_ORDER = (0, 1, 3, 2)   # tipi dei changeset, da quello che vince (come CS_ORDER in index.html)
 GEORSS = "{http://www.georss.org/georss}polygon"
 
 
 def osmcha(cs):
     """Aggiunge a cs i changeset dei feed di OSMCha; restituisce quanti sono nuovi. Un feed che non risponde si salta.
-    Tipo (quinto valore): nessuno = DendrOSM, 1 = MapComplete, 2 = altro; vale il primo feed che lo dà (DendrOSM, poi
-    MapComplete, poi altro), anche per uno già nel file con un tipo che viene dopo."""
+    Tipo (quinto valore): nessuno = DendrOSM, 1 = MapComplete, 3 = StreetComplete, 2 = altro; vale il primo feed che lo
+    dà (KIND_ORDER), anche per uno già nel file con un tipo che viene dopo."""
     new = 0
-    for url in OSMCHA_FEEDS + [MAPCOMPLETE_FEED, OTHER_FEED]:
-        kind = 1 if url == MAPCOMPLETE_FEED else 2 if url == OTHER_FEED else 0
+    for url in [*OSMCHA_FEEDS, MAPCOMPLETE_FEED, *STREETCOMPLETE_FEEDS, OTHER_FEED]:
+        kind = 1 if url == MAPCOMPLETE_FEED else 3 if url in STREETCOMPLETE_FEEDS else 2 if url == OTHER_FEED else 0
         try:
             r = requests.get(url, headers=fi.HEADERS, timeout=60)
             r.raise_for_status()
@@ -67,7 +74,7 @@ def osmcha(cs):
                 continue
             if m.group(1) in cs:
                 old = cs[m.group(1)]
-                if kind < (old[4] if len(old) > 4 else 0):   # già nel file con un tipo che viene dopo
+                if KIND_ORDER.index(kind) < KIND_ORDER.index(old[4] if len(old) > 4 else 0):   # già nel file con un tipo che viene dopo
                     cs[m.group(1)] = old[:4] + ([kind] if kind else [])
                 continue
             try:
