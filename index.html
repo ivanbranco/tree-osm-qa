@@ -968,6 +968,7 @@ const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
 const LOCALES = { it: "it-IT", en: "en-GB", fr: "fr-FR" };
 const hashParams = () => new URLSearchParams(location.hash.slice(1));
+const hashText = h => h.toString().replace(/%2F/g, "/").replace(/%3A/g, ":");   // parametri -> testo dopo il #, con / e : leggibili
 // modalità iNat, #obs=<id>: l'osservazione da aprire sulla mappa (dal Feed del tool QA); letta subito, setHash la toglie
 const HASH_OBS = Number(hashParams().get("obs")) || null;
 const storedLang = () => { try { return localStorage.getItem("lang"); } catch (e) { return null; } };
@@ -995,7 +996,9 @@ const fmtPct = (e, c) => !c || !e ? "0%" : 100 * e / c < 0.05 ? `<${(0.1).toLoca
 // indirizzo: #region=<slug>&node=<id OSM dell'albero con la scheda aperta>&map=<zoom>/<lat>/<lon>, mantenendo #lang
 // se c'era. Senza argomento tiene la regione attuale. Con la finestra di un disegno della scheda aperta (issue #83) anche
 // &compare=side («Tronco a confronto») o &compare=top («Tronco visto dall'alto»): il link riapre scheda e finestra.
-let hashSlug = null, hashNode = null, hashCmp = null;
+// Filtri dei menu (issue #76): &issue=<voce del menu degli errori> e &taxon=<genere o specie>. Senza regione, con una
+// nazione divisa in regioni aperta, country=<codice ISO> (hashCountry, da setGroup).
+let hashSlug = null, hashNode = null, hashCmp = null, hashCountry = null;
 // mappa dei monumentali: vista della mappa (issue #131), "photos", "circ", "height" (issue #49) o "" (alberi);
 // nell'indirizzo view=photos|circ|height
 let hashView = WORLD && ["photos", "circ", "height"].includes(hashParams().get("view")) ? hashParams().get("view") : "";
@@ -1009,20 +1012,38 @@ const mzKey = () => lowKey;
 let openProps = null;   // proprietà dell'albero con la scheda aperta (quello di hashNode), per il menu delle modalità
 let currentIso = "";   // codice ISO della regione caricata (da regions.json), per i consigli che dipendono dal paese
 let currentHigh = null;   // specie da cercare sugli alberi in quota della regione caricata (elevation.high_species di regions.json)
+// issue dell'indirizzo -> voce del menu degli errori: un errore, g:<gruppo>, only, recent o fotoshi. "" se la voce non
+// esiste (un errore tolto o rinominato) o se la mappa non ha quel menu
+const issueFromHash = v => v && !WORLD && !INAT_SP && (["only", "recent", "fotoshi"].includes(v) || Object.hasOwn(L.issueOpts, v)
+  || (v.startsWith("g:") && Object.hasOwn(L.issueGroups, v.slice(2)))) ? v : "";
+// taxon dell'indirizzo <-> voce del menu dei genus e delle specie (g:<genere>, s:<specie>, unknown, with_species).
+// Nell'indirizzo c'è il solo nome: una parola è un genere (anche con × davanti), di più una specie; scritto a mano va
+// bene anche con l'iniziale minuscola e con x al posto di ×. Se dal solo nome non si torna alla stessa voce
+// (species=Pinea, genus=Platanus racemosa) nell'indirizzo va la voce com'è, con g: o s:
+const taxonFromHash = v => {
+  if (INAT_SP) return "";                            // lì il menu non c'è
+  if (/^(unknown|with_species|[gs]:.+)$/.test(v || "")) return v;
+  const s = (v || "").trim().replace(/(^|\s)x(?=\s)/g, "$1×").replace(/^[a-z]/, c => c.toUpperCase());
+  return s && (/^(× )?\S+$/.test(s) ? "g:" : "s:") + s;
+};
+const taxonToHash = v => { const s = v.slice(2); return /^[gs]:/.test(v) && taxonFromHash(s) === v ? s : v; };
 const setHash = (slug = hashSlug) => {
   hashSlug = slug;
-  const h = new URLSearchParams();
+  const h = new URLSearchParams(), menu = id => document.getElementById(id).value;
   if (slug) h.set("region", slug);
+  else if (hashCountry) h.set("country", hashCountry);
   if ((slug || WORLD) && hashNode) h.set("node", hashNode);   // mappe mondiali: il nodo senza regione
   if (h.get("node") && hashCmp) h.set("compare", hashCmp);
   if (hashView) h.set("view", hashView);
+  if (menu("issue")) h.set("issue", menu("issue"));
+  if (menu("taxon")) h.set("taxon", taxonToHash(menu("taxon")));
   if (typeof map !== "undefined") {
     const c = map.getCenter();
     h.set("map", `${map.getZoom().toFixed(2)}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`);
   }
   if (hashParams().get("lang")) h.set("lang", LANG);
   if (hashParams().get("season")) h.set("season", hashParams().get("season"));   // fase forzata (vedi SEASON_FORCE)
-  const s = h.toString().replace(/%2F/g, "/");
+  const s = hashText(h);
   history.replaceState(null, "", s ? "#" + s : location.pathname + location.search);
 };
 // map=<zoom>/<lat>/<lon> dell'indirizzo -> { zoom, center } per jumpTo, o null
@@ -3163,9 +3184,10 @@ document.querySelectorAll(".leg .globe").forEach(a => { a.title = L.worldLink[a.
 // «DendrOSM › icona ▾» in cima al pannello, in tutte le modalità: l'icona è quella della mappa aperta (la sua favicon) e
 // apre il menu delle modalità: tool QA, monumentali, osservazioni di iNaturalist e, dopo una riga, il plugin per Every
 // Door (sito esterno, scheda nuova). Si passa da una mappa all'altra con gli stessi parametri del # (regione, nodo,
-// vista, lingua), tranne:
-// - monumentali: senza regione; il nodo solo se l'albero aperto è monumentale (gli altri lì non ci sono)
-// - iNaturalist: la specie dell'albero aperto, se è tra quelle di INAT_TAXA; altrimenti tutte (?inat=all)
+// vista, filtri, lingua), tranne:
+// - monumentali: senza regione, nazione ed errore; il nodo solo se l'albero aperto è monumentale (gli altri lì non ci sono)
+// - iNaturalist: la specie dell'albero aperto, se è tra quelle di INAT_TAXA; altrimenti tutte (?inat=all). Senza i filtri
+//   (lì i due menu non ci sono)
 // Nelle mappe dei monumentali e di iNaturalist anche «DendrOSM» porta al tool QA, con gli stessi parametri.
 const MODE_ICON = { qa: "favicon.svg", monumental: "monumental-trees/favicon.svg", inat: "favicon-inat.svg", everydoor: "everydoor/icon.svg" };
 const MODE_CUR = INAT_SP ? "inat" : MODE;
@@ -3175,10 +3197,11 @@ const modeUrl = m => {
   const h = hashParams(), p = openProps;
   const nm = s => String(s || "").replace(/×/g, "x").split(/\s+/).filter(Boolean).join(" ").toLowerCase();
   if (m === "monumental") {
-    h.delete("region");
+    for (const k of ["region", "country", "issue"]) h.delete(k);
     if (p && !isMon(p)) { h.delete("node"); h.delete("compare"); }
   }
-  const hs = h.toString().replace(/%2F/g, "/"), hash = hs ? "#" + hs : "";
+  if (m === "inat") for (const k of ["issue", "taxon"]) h.delete(k);
+  const hs = hashText(h), hash = hs ? "#" + hs : "";
   if (m === "monumental") return BASE + "monumental-trees/" + hash;
   if (m === "qa") return (INAT_SP ? location.pathname : BASE + "index.html") + hash;
   const n = p ? nm(p.sp_key || p.species) : "";
@@ -4925,6 +4948,11 @@ map.on("load", async () => {
   const groupName = g => { const m = meta.find(x => x.group === g) || {}; return pickLang(m, "group") || g; };
   let allBounds = null, openGroup = null;
   const unitBox = {}, hasCountry = new Set();
+  // country=<codice ISO> dell'indirizzo (issue #76) <-> nazione divisa in regioni: il codice è quello delle sue regioni
+  // (IT-25 -> IT). setGroup: la nazione aperta, con il suo codice per setHash
+  const ccOf = g => (meta.find(m => m.group === g && m.iso)?.iso || "").slice(0, 2).toUpperCase();
+  const groupOfCc = cc => cc ? [...hasCountry].find(g => ccOf(g) === cc.toUpperCase()) : null;
+  const setGroup = g => { openGroup = g; hashCountry = g ? ccOf(g) : null; };
   if (boundaries) {
     for (const f of boundaries.features) {
       const p = f.properties;
@@ -5034,7 +5062,7 @@ map.on("load", async () => {
     document.getElementById("dl").hidden = !slug;   // il download serve solo con una regione caricata
     // regione di una nazione divisa: si vedono le regioni vicine; regione-nazione (Bulgaria): si richiude
     // la nazione aperta prima. Senza regione (slug null) la nazione aperta resta com'è.
-    if (slug) openGroup = hasCountry.has(groupOf(slug)) ? groupOf(slug) : null;
+    if (slug) setGroup(hasCountry.has(groupOf(slug)) ? groupOf(slug) : null);
     refreshBoundaries();
   };
   refreshBoundaries();
@@ -5165,8 +5193,9 @@ map.on("load", async () => {
     const name = v.slice(2);
     // sp_key: nome della lista wiki, presente solo quando species è un sinonimo (Platanus × acerifolia)
     if (v.startsWith("s:")) return ["==", ["coalesce", ["get", "sp_key"], ["get", "species"]], name];
+    // genere: anche da species, come nel conteggio del menu (genusOfSpecies), pure se è una parola sola (species=Ulivo)
     return ["any", ["==", ["get", "genus"], name],
-      ["==", ["index-of", name + " ", ["coalesce", ["get", "species"], ""]], 0]];
+      ["==", ["index-of", name + " ", ["concat", ["coalesce", ["get", "species"], ""], " "]], 0]];
   };
 
   const taxSel = document.getElementById("taxon");
@@ -5224,7 +5253,7 @@ map.on("load", async () => {
     const noIss = ALL.length > 0 && !ALL.some(ft => ft.properties.issues !== "|");
     issSel.disabled = !ALL.length || (noIss && !CANDS.length && issSel.value !== "fotoshi");
     document.getElementById("dl").hidden = !current || (noIss && !CANDS.length);
-    if (noIss && issSel.value && issSel.value !== "fotoshi") { issSel.value = ""; apply(); }
+    if (noIss && issSel.value && issSel.value !== "fotoshi") { issSel.value = ""; apply(); setHash(); }
     const b = map.getBounds(), z = map.getZoom();
     const west = b.getWest(), east = b.getEast(), south = b.getSouth(), north = b.getNorth();
     const G = new Map(), S = new Map(), I = new Map(), GI = new Map();   // GI: alberi con errori per gruppo
@@ -5251,10 +5280,11 @@ map.on("load", async () => {
       if (sg !== null && sg !== p.genus) inc(G, sg);
     }
     const opt = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; return o; };
-    // errori: solo quelli presenti in vista, nell'ordine del menu; il selezionato resta anche se fuori vista
-    const curI = issSel.value;
-    if (curI.startsWith("g:") && !GI.has(curI.slice(2))) GI.set(curI.slice(2), 0);
-    else if (curI && curI !== "only" && curI !== "recent" && curI !== "fotoshi" && !curI.startsWith("g:") && !I.has(curI)) I.set(curI, 0);
+    // errori: solo quelli presenti in vista, nell'ordine del menu; il selezionato resta anche se fuori vista, con il suo
+    // gruppo (le voci stanno nei gruppi)
+    const curI = issSel.value, curG = !curI || ["only", "recent", "fotoshi"].includes(curI) ? "" : curI.startsWith("g:") ? curI.slice(2) : issueGroupOf(curI);
+    if (curG && !GI.has(curG)) GI.set(curG, 0);
+    if (curG && !curI.startsWith("g:") && !I.has(curI)) I.set(curI, 0);
     const iList = ISSUE_OPTS.filter(([k]) => I.has(k));
     // "Solo gli errori" serve solo da ALL_Z, quando compaiono anche gli alberi senza errori (resta se è quella scelta)
     const showOnly = !WORLD && (z >= ALL_Z || curI === "only");
@@ -5307,7 +5337,7 @@ map.on("load", async () => {
   let taxTimer;
   map.on("moveend", () => { clearTimeout(taxTimer); taxTimer = setTimeout(updateTaxa, 200); });
   updateTaxa();
-  taxSel.onchange = () => { apply(); updateTaxa(); if (WORLD) onFeed(); };   // il Feed della mappa monumentale segue il filtro
+  taxSel.onchange = () => { apply(); updateTaxa(); setHash(); if (WORLD) onFeed(); };   // il Feed della mappa monumentale segue il filtro
 
   let shapeTimer;
   map.on("moveend", () => { clearTimeout(shapeTimer); shapeTimer = setTimeout(() => updateShapes(true), 100); });
@@ -5340,7 +5370,7 @@ map.on("load", async () => {
     if (v === "unknown") return !p.genus && !p.species;
     if (v === "with_species") return !!p.species;
     const name = v.slice(2);
-    return v.startsWith("s:") ? (p.sp_key || p.species) === name : p.genus === name || String(p.species || "").startsWith(name + " ");
+    return v.startsWith("s:") ? (p.sp_key || p.species) === name : p.genus === name || `${p.species || ""} `.startsWith(name + " ");
   };
   // Alberi in vista (ceppi esclusi), contati sui dati con gli stessi criteri dei livelli della mappa: per zoom
   // (problematici sempre, monumentali da MON_Z, tutti da ALL_Z; nella mappa mondiale secondo "mz") e per i filtri
@@ -5385,7 +5415,27 @@ map.on("load", async () => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  issSel.onchange = () => { apply(); updateTaxa(); };   // toglie dall'elenco la voce deselezionata se fuori vista
+  issSel.onchange = () => { apply(); updateTaxa(); setHash(); };   // toglie dall'elenco la voce deselezionata se fuori vista
+  // filtri dell'indirizzo h (issue= e taxon=, issue #76) nei due menu; quello che manca si toglie. La voce si aggiunge se
+  // non è in elenco (ci sono solo quelle in vista), poi updateTaxa rifà gli elenchi tenendo quella scelta
+  const setFilters = h => {
+    const is = issueFromHash(h.get("issue")), tx = taxonFromHash(h.get("taxon"));
+    if (is === issSel.value && tx === taxSel.value) return;
+    for (const [sel, v] of [[issSel, is], [taxSel, tx]]) {
+      if (![...sel.options].some(o => o.value === v)) sel.add(new Option(v, v));
+      sel.value = v;
+    }
+    issSig = taxSig = "";
+    updateTaxa(); apply(); if (WORLD) onFeed(); if (hintsOn) updateHintMarks();
+  };
+  // il sito apre un albero (il link di un nodo, il Feed, un primato di un'altra regione, il dado) o un candidato di
+  // Fotoshi (p null): i filtri dei menu che lo nascondono si tolgono. L'indirizzo lo riscrive chi chiama
+  const unhide = p => {
+    const is = issSel.value, tx = taxSel.value, h = new URLSearchParams();
+    if (is && (p ? matchIssue(is, p) : is === "fotoshi")) h.set("issue", is);
+    if (tx && p && matchTaxon(tx, p)) h.set("taxon", tx);
+    setFilters(h);
+  };
 
   // Scheda Completezza (issue #31): per ogni voce, quanti alberi in vista hanno quel dato. L'insieme è quello di
   // eachInView, lo stesso del conteggio «Alberi in vista» (zoom e filtri dei menu). Per ogni voce: has(p) dice se
@@ -5893,7 +5943,7 @@ map.on("load", async () => {
     await loadRegion(t.slug, false);
     if (current !== t.slug) return;                   // nel frattempo è stata scelta un'altra regione
     const f = ALL.find(x => x.properties.id === t.p.id);
-    if (f) openCard(f.properties, f.geometry.coordinates);
+    if (f) { unhide(f.properties); openCard(f.properties, f.geometry.coordinates); }
   };
   const recPick = e => {
     // pulsanti: sono <button>, quindi Invio e spazio arrivano già come clic
@@ -5954,8 +6004,9 @@ map.on("load", async () => {
   // MapLibre la mette sopra o sotto l'albero secondo lo spazio, e lo rivaluta a ogni spostamento. Con l'albero in mezzo
   // in orizzontale e sotto il centro di metà scheda, la scheda sta sopra l'albero e l'insieme è al centro; se scheda e
   // albero non entrano in altezza, la scheda parte dall'alto. Quando la foto della scheda finisce di caricarsi la scheda
-  // cresce e si ricentra, a meno che nel frattempo la mappa sia stata spostata a mano.
+  // cresce e si ricentra, a meno che nel frattempo la mappa sia stata spostata a mano. Anche dal Feed e dal dado.
   const openCardCentered = (p, pos) => {
+    unhide(p);
     map.jumpTo({ center: pos, zoom: 19 });
     openCard(p, pos);
     const popup = cardPopup, el = popup.getElement();
@@ -6169,10 +6220,6 @@ map.on("load", async () => {
     if (i.pano) return `https://api.panoramax.xyz/api/pictures/${i.pano}/thumb.jpg`;
     return i.src.replace(/\/medium\.(\w+)$/, "/small.$1");   // iNaturalist; Fotoshi è già una miniatura
   };
-  // stesso criterio di taxonFilter, sugli alberi caricati
-  const taxonOk = (p, v) => !v || (v === "unknown" ? !p.genus && !p.species : v === "with_species" ? !!p.species
-    : v.startsWith("s:") ? (p.sp_key || p.species) === v.slice(2)
-    : p.genus === v.slice(2) || String(p.species || "").startsWith(v.slice(2) + " "));
   phRender = () => {
     if (!WORLD) return;
     if (hashView !== "photos" || !ALL.length) {
@@ -6187,7 +6234,7 @@ map.on("load", async () => {
     const w = b.getWest(), e = b.getEast(), s = b.getSouth(), nn = b.getNorth();
     for (const f of ALL) {
       const p = f.properties;
-      if (!p.phn || !photoShown(p) || !taxonOk(p, tx)) continue;
+      if (!p.phn || !photoShown(p) || !matchTaxon(tx, p)) continue;
       const [lon, lat] = f.geometry.coordinates;
       if (lat < s || lat > nn || ((lon < w || lon > e) && (lon + 360 < w || lon + 360 > e) && (lon - 360 < w || lon - 360 > e))) continue;
       const la = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
@@ -6464,7 +6511,9 @@ map.on("load", async () => {
   }
 
   let loadSeq = 0;
-  const loadRegion = async (slug, fit) => {
+  // keepTx: resta il genere o la specie del menu. Da una regione a un'altra si toglie (l'elenco dipende dalla regione);
+  // senza una regione caricata prima può venire solo dall'indirizzo (taxon=, issue #76), e resta
+  const loadRegion = async (slug, fit, keepTx = !current) => {
     const seq = ++loadSeq, r = idx[slug];
     // candidati di Fotoshi della regione (data/fotoshi-candidates, da update_fotoshi_candidates.py): a parte, non
     // aspettano gli alberi; una regione senza file (aggiunta dopo l'ultimo elenco di Fotoshi) resta senza
@@ -6519,7 +6568,8 @@ map.on("load", async () => {
     if (WORLD) { lowFile = null; loadLow(slug); }
     const min = WORLD ? null : await getGz(`data/regions/${slug}.min.geojson.gz`).catch(() => null);
     if (seq !== loadSeq) return;                      // nel frattempo è stata scelta un'altra regione
-    taxSel.value = ""; taxSig = "";                   // l'elenco genus/specie dipende dalla regione
+    if (!keepTx && taxSel.value) { taxSel.value = ""; setHash(); }
+    taxSig = "";                                      // l'elenco genus/specie dipende dalla regione
     const rDate = dataDate(r);
     info.innerHTML = rDate ? esc(L.updated(new Date(rDate).toLocaleDateString(LOC))) + (WORLD ? "" : oldNote(slug, regionName(slug), rDate)) : "";
     if (WORLD) { wdR = r; worldDateText(); }          // con le regioni aggiornate dopo, la data della zona inquadrata
@@ -6577,8 +6627,8 @@ map.on("load", async () => {
     ALL = []; SHAPED = []; DECO = []; setRows([], null);
     map.getSource("trees").setData(EMPTY); map.getSource("trees-min").setData(EMPTY);
     setCurrent(null); regSel.value = ""; info.textContent = "";
-    setHash(null);
     taxSel.value = ""; taxSig = "";
+    setHash(null);                                    // dopo il menu: l'indirizzo ne prende il valore
     apply(); updateTaxa(); updateShapes(); onFeed();
   };
   // uscendo dalla pagina (cambio di specie o passaggio alla modalità iNat, che la ricaricano) si liberano subito gli
@@ -6588,17 +6638,17 @@ map.on("load", async () => {
   addEventListener("pagehide", () => { loadSeq++; ALL = []; SHAPED = []; DECO = []; try { map.remove(); } catch (e) {} });
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   // apre una nazione divisa in regioni: si vedono le sue regioni, colorate in classifica tra loro; gli alberi
-  // di una regione caricata altrove (es. Bulgaria) si tolgono
-  const openCountry = g => {
+  // di una regione caricata altrove (es. Bulgaria) si tolgono. fit false: la vista è quella dell'indirizzo (map=)
+  const openCountry = (g, fit = true) => {
     if (current && groupOf(current) !== g) clearRegion();
-    openGroup = g;
+    setGroup(g); setHash();
     overviewBtn.hidden = false;
     refreshBoundaries();
-    if (unitBox["g:" + g]) map.fitBounds(unitBox["g:" + g], { padding: 30, duration: 0 });
+    if (fit && unitBox["g:" + g]) map.fitBounds(unitBox["g:" + g], { padding: 30, duration: 0 });
     onFeed();   // il Feed senza regione mostra le osservazioni delle regioni della nazione
   };
   const unloadRegion = () => {                        // torna alla vista d'insieme delle nazioni, senza regione
-    openGroup = null;
+    setGroup(null);
     clearRegion();
     overviewBtn.hidden = true;
     fitAll();
@@ -7886,7 +7936,7 @@ map.on("load", async () => {
       if (obs) h.set("obs", obs);
       const lang = hashParams().get("lang");
       if (lang) h.set("lang", lang);
-      return location.pathname + "?inat=" + encodeURIComponent(slug) + "#" + h.toString().replace(/%2F/g, "/");
+      return location.pathname + "?inat=" + encodeURIComponent(slug) + "#" + hashText(h);
     };
     // una riga delle osservazioni del tool QA porta alla modalità iNat: lì il Feed si apre già su «Osservazioni»
     // (FEED_TO_OBS in sessionStorage, letto e tolto all'apertura, più giù)
@@ -7915,7 +7965,7 @@ map.on("load", async () => {
       if (current !== slug) return;
       const f = CANDS.find(f => f.id === fid);
       if (!f || !/^https:\/\/osm\.fotoshi\.com\//.test(f.properties.review_url || "")) return;   // solo il loro editor
-      closeCard();
+      closeCard(); unhide(null); setHash();
       cardPopup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false })
         .setLngLat(f.geometry.coordinates).setHTML(fotoshiCard(f.properties)).addTo(map);
     };
@@ -8048,7 +8098,7 @@ map.on("load", async () => {
     // per mese, dal più recente. Foto da data/world/<mappa>.feed.json (fetch_world.py: per albero e mese la foto
     // scattata più di recente, righe [giorno, id, fonte, foto] dalla più recente, fonti come in data/feed.json; "d" =
     // giorno dell'aggiornamento, «foto fino al» nel primo mese), solo degli alberi caricati (ALL) e del filtro
-    // genus/specie (taxonOk). Si mostrano i WF_MONTHS mesi più recenti che hanno qualcosa; «Mostra i mesi precedenti»
+    // genus/specie (matchTaxon). Si mostrano i WF_MONTHS mesi più recenti che hanno qualcosa; «Mostra i mesi precedenti»
     // ne aggiunge altrettanti. I post dei mesi mostrati ci sono tutti: se i caricati non arrivano al primo giorno del
     // mese più vecchio, si chiedono a Mastodon i precedenti (postsBefore). In un mese le foto sono spezzate dai post nel
     // punto della loro data: un blocco con le foto scattate dopo il post, il post, poi le più vecchie (stesso giorno:
@@ -8109,7 +8159,7 @@ map.on("load", async () => {
       const photos = [];
       for (const [date, id, kind, pid] of W.data?.p || []) {
         const f = wById.get(id);
-        if (f && taxonOk(f.properties, tx)) photos.push({ date, id, kind, pid, f });
+        if (f && matchTaxon(tx, f.properties)) photos.push({ date, id, kind, pid, f });
       }
       const posts = PA.list.map(x => ({ type: "post", ...x })).sort((a, b) => b.date.localeCompare(a.date));
       // le voci di un filtro nei suoi mesi mostrati
@@ -8372,6 +8422,12 @@ map.on("load", async () => {
     const base = info.innerHTML.split(NOTE_TAG)[0].replace(/ · $/, "");
     info.innerHTML = base + (base ? " · " : "") + NOTE_TAG + `⚠ ${html}</span>`;
   };
+  // la scheda dell'albero f di #node=<id>; senza view (map=) la vista lo centra. L'albero si vede sempre: il link copiato con
+  // un errore scelto nel menu vale anche quando l'errore è stato corretto
+  const openHashNode = (f, view) => {
+    unhide(f.properties);
+    (view ? openCard : openCardCentered)(f.properties, f.geometry.coordinates);
+  };
   // #node=<id> senza #region (es. un link scritto a mano): la regione si ricava dalla posizione attuale del nodo, chiesta
   // all'API di OSM. Candidate: le regioni il cui confine contiene il punto, poi quelle che lo contengono spostandolo di
   // 0,01° in una delle 8 direzioni (i confini sono semplificati di 0,005°, vedi update_boundaries.py). Si caricano in
@@ -8395,16 +8451,13 @@ map.on("load", async () => {
     const load = async slug => {
       if (slug === current) return true;
       closeCard(); hashSlug = slug;
-      await loadRegion(slug, false);
+      await loadRegion(slug, false, true);           // con il genere o la specie dell'indirizzo, anche provando più regioni
       return seq === nodeSeq && current === slug;    // false: nel frattempo scelta un'altra regione o un altro nodo
     };
     for (const slug of cands.slice(0, 4)) {
       if (!await load(slug)) return;
       const f = ALL.find(x => x.properties.id === id);
-      if (f) {
-        (view ? openCard : openCardCentered)(f.properties, f.geometry.coordinates);
-        return;
-      }
+      if (f) { openHashNode(f, view); return; }
     }
     if (!await load(cands[0])) return;
     setHash();
@@ -8422,6 +8475,10 @@ map.on("load", async () => {
   const regionArg = WORLD ? MODE : hashParams().get("region");
   const fromHash = idx[regionArg] || WORLD || nodeFromHash || !startView || startView.zoom < ALL_Z ? regionArg
     : regionsAt(startView.center)[0] || regionArg;
+  // country=IT: la nazione divisa in regioni aperta nella vista d'insieme (non con un nodo, che porta alla sua regione)
+  const countryArg = nodeFromHash ? null : groupOfCc(hashParams().get("country"));
+  // issue= e taxon=: nei menu prima di caricare la regione. Senza regione restano in attesa della prima che si apre
+  setFilters(hashParams());
   if (idx[fromHash]) {
     if (!WORLD) hashSlug = fromHash;   // nelle mappe mondiali l'indirizzo non ha la regione
     // mappa mondiale: non si inquadrano tutti gli alberi (servirebbe uno zoom sotto il minimo), si parte dall'Europa
@@ -8431,7 +8488,7 @@ map.on("load", async () => {
     revealMap();                       // la posizione iniziale è già impostata (loadRegion inquadra prima di caricare)
     await loading;
     const f = nodeFromHash && ALL.find(x => x.properties.id === nodeFromHash);
-    if (f) (startView ? openCard : openCardCentered)(f.properties, f.geometry.coordinates);
+    if (f) openHashNode(f, startView);
     else if (nodeFromHash && !startView) {   // nodo non trovato (es. albero cancellato): vista della regione
       const box = unitBox[fromHash] || (ALL.length ? bboxOf(ALL.map(x => x.geometry.coordinates)) : null);
       if (box) map.fitBounds(box, { padding: 30, duration: 0 });
@@ -8439,7 +8496,8 @@ map.on("load", async () => {
     if (nodeFromHash && !f && !WORLD) addNote(L.nodeNotInData(nodeLink(nodeFromHash)));
   }
   else {
-    if (!startView) fitAll(); revealMap(); update();
+    if (countryArg) openCountry(countryArg, !startView); else if (!startView) fitAll();
+    revealMap(); update();
     // solo #node: la regione si cerca dalla posizione del nodo (intanto si vede la vista d'insieme)
     if (nodeFromHash && !WORLD) openNodeAlone(nodeFromHash, startView);
   }
@@ -8450,18 +8508,22 @@ map.on("load", async () => {
   // Indirizzo cambiato a mano (es. un altro #node e Invio): il browser non ricarica la pagina, quindi la si segue qui.
   // setHash usa replaceState, che non fa scattare "hashchange": arrivano solo i cambiamenti fatti da chi usa il sito.
   addEventListener("hashchange", async () => {
-    const h = hashParams();
+    const h = hashParams(), typed = location.hash;
     if ((h.get("lang") || LANG) !== LANG) { location.reload(); return; }   // la lingua si applica solo ricaricando
     const slug = WORLD ? MODE : h.get("region"), view = parseMapHash(h.get("map")), node = Number(h.get("node")) || null;
+    const go = !WORLD && slug && idx[slug] && slug !== current, country = slug || node ? null : groupOfCc(h.get("country"));
     cmpFromHash = cmpHash(h);
-    if (!WORLD && slug && idx[slug] && slug !== current) {
-      closeCard();
+    if (current && (go || country)) clearRegion();   // prima dei filtri: quelli nuovi non sono per gli alberi di questa regione
+    setFilters(h);
+    if (country) openCountry(country, !view);
+    if (go) {
       hashSlug = slug;
+      history.replaceState(null, "", typed);         // clearRegion l'ha riscritto: resta quello scritto a mano, anche se il caricamento non riesce
       await loadRegion(slug, !view && !node);
     }
     if (view) map.jumpTo(view);
     const f = node && ALL.find(x => x.properties.id === node);
-    if (f) (view ? openCard : openCardCentered)(f.properties, f.geometry.coordinates);
+    if (f) openHashNode(f, view);
     else if (!node) closeCard();
     else if (!WORLD && !h.get("region")) openNodeAlone(node, view);   // nodo fuori dalla regione caricata
     else if (!WORLD) addNote(L.nodeNotInData(nodeLink(node)));
