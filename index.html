@@ -7590,10 +7590,11 @@ map.on("load", async () => {
     // così un changeset che è in tutti e due conta come DendrOSM. Logo: copia di File:MapComplete.svg di Wikimedia
     // Commons (pubblico dominio)
     const FEED_MAPCOMPLETE = "https://osmcha.org/api/v1/aoi/64d398b6-1cc1-4019-b24d-afd7e6ef0375/changesets/feed/";
-    // changeset di StreetComplete, letti dopo MapComplete: tipo di foglia (lo stesso commento vale per alberi, boschi e
-    // filari; decine all'ora, quindi gli ultimi 50 coprono poche ore) e genere o specie. Logo: copia di
+    // changeset di StreetComplete, letti dopo MapComplete: tipo di foglia degli alberi (missione
+    // AddTreeLeafType, non quella di boschi e filari, che ha lo stesso commento; una cinquantina al giorno, quindi gli
+    // ultimi 50 coprono circa un giorno) e genere o specie. Logo: copia di
     // File:StreetComplete_Logo.svg di Wikimedia Commons (pubblico dominio)
-    const FEED_STREETCOMPLETE = ["d345fa8a-f6f2-41d3-b7bc-3b284059001e", "025bf929-20b1-46f6-8797-a415f5da3753"]
+    const FEED_STREETCOMPLETE = ["4b8a97bb-5985-431f-9d8f-c6cea63c9f02", "025bf929-20b1-46f6-8797-a415f5da3753"]
       .map(id => `https://osmcha.org/api/v1/aoi/${id}/changesets/feed/`);
     // modifiche a natural=tree di chiunque (filtro «natural=tree» di OSMCha), letto per ultimo: i suoi changeset che non
     // sono negli altri feed sono «altre modifiche» (kind 2), con la matita grigia al posto di quella blu di DendrOSM
@@ -7852,7 +7853,7 @@ map.on("load", async () => {
           g.kind = CS_ORDER.find(k => g.list.some(c => c.kind === k));
           g.top = g.list.find(c => c.kind === g.kind);
         }
-        // StreetComplete (scelta di Ivan, 23/12/2026): i tipi di foglia (isLeaf) sono decine all'ora, quindi chi quel giorno
+        // StreetComplete (scelta di Ivan, 23/12/2026): i tipi di foglia (isLeaf) sono i più numerosi, quindi chi quel giorno
         // ha solo quelli sta in una riga unica per tutti gli utenti (sc). Chi ha anche altro (DendrOSM, MapComplete,
         // genere/specie, altre modifiche) ha solo la sua riga: ogni utente compare una volta al giorno. Con il logo di
         // StreetComplete (3) il commento è quello di genere/specie, se c'è
@@ -8027,10 +8028,11 @@ map.on("load", async () => {
         case "cs": {
           if (i.sc) {
             // tipi di foglia di StreetComplete, un giorno: quanti changeset e utenti. Un tocco apre o chiude i nomi degli
-            // utenti (photoOpen, come le foto), ognuno con il link al suo ultimo changeset
+            // utenti (photoOpen, come le foto), ognuno con il link al suo ultimo changeset: prima chi ne ha di più, a parità chi ha
+            // modificato per ultimo
             const key = "sc|" + i.date, open = photoOpen.has(key), us = new Map();
             for (const c of i.list) if (us.has(c.user)) us.get(c.user).n++; else us.set(c.user, { id: c.id, n: 1 });
-            const names = () => ": " + [...us].map(([u, x]) => `<a href="https://www.openstreetmap.org/changeset/${x.id}" target="_blank" rel="noopener">${esc(u)}</a>${x.n > 1 ? ` (${fmtN(x.n)})` : ""}`).join(", ");
+            const names = () => ": " + [...us].sort((a, b) => b[1].n - a[1].n).map(([u, x]) => `<a href="https://www.openstreetmap.org/changeset/${x.id}" target="_blank" rel="noopener">${esc(u)}</a>${x.n > 1 ? ` (${fmtN(x.n)})` : ""}`).join(", ");
             const d = row("cs", `<div><b>StreetComplete</b>: ${esc(L.fd.changesets(i.list.length))} ${esc(L.fd.byUsers(us.size))}</div>`
               + `<div class="fd-e">Specify leaf types${open ? names() : ""}</div>`, () => {
               if (open) photoOpen.delete(key); else photoOpen.add(key);

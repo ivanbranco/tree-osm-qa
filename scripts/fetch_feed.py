@@ -9,7 +9,7 @@ Scrive data/feed_daily.json:
 
 - "cs": i changeset dei sette feed RSS di OSMCha del sito (OSMCHA_FEEDS, MAPCOMPLETE_FEED, STREETCOMPLETE_FEEDS e
   OTHER_FEED, gli stessi che il sito legge dal vivo), che danno solo gli ultimi 50 changeset ciascuno (di solito alcuni
-  giorni; quello dei tipi di foglia di StreetComplete poche ore, quindi qui ne resta solo una parte): conservati qui per DAYS
+  giorni; quello dei tipi di foglia di StreetComplete circa uno, quindi qui ne può mancare qualcuno): conservati qui per DAYS
   giorni, il sito li unisce a quelli dal vivo. Un changeset già nel file non si riscrive. Il quinto valore c'è solo nei
   changeset non di DendrOSM: 1 = fatto con MapComplete (tema trees), 3 = fatto con StreetComplete (tipo di foglia,
   genere o specie), 2 = solo nel feed di tutte le modifiche a natural=tree. Un changeset in più feed conta come DendrOSM,
@@ -44,9 +44,10 @@ OSMCHA_FEEDS = [f"https://osmcha.org/api/v1/aoi/{u}/changesets/feed/" for u in
                  "4639f48a-f2c9-447c-876d-c29dfee976b9")]   # fonte con «DendrOSM»
 # MapComplete con il tema trees (host https://mapcomplete.org/trees.html), letto dopo i tre di DendrOSM
 MAPCOMPLETE_FEED = "https://osmcha.org/api/v1/aoi/64d398b6-1cc1-4019-b24d-afd7e6ef0375/changesets/feed/"
-# StreetComplete, letti dopo MapComplete. Il commento «Specify leaf types» è lo stesso per gli alberi, i boschi e i filari
+# StreetComplete, letti dopo MapComplete. Il tipo di foglia è solo quello degli alberi (missione AddTreeLeafType),
+# non quello di boschi e filari, che ha lo stesso commento «Specify leaf types»
 STREETCOMPLETE_FEEDS = [f"https://osmcha.org/api/v1/aoi/{u}/changesets/feed/" for u in
-                        ("d345fa8a-f6f2-41d3-b7bc-3b284059001e",    # tipo di foglia
+                        ("4b8a97bb-5985-431f-9d8f-c6cea63c9f02",    # tipo di foglia degli alberi
                          "025bf929-20b1-46f6-8797-a415f5da3753")]   # genere o specie
 # modifiche a natural=tree di chiunque (filtro «natural=tree» di OSMCha), letto per ultimo
 OTHER_FEED = "https://osmcha.org/api/v1/aoi/5172f49f-b384-4181-aa35-ec72618b6eda/changesets/feed/"
