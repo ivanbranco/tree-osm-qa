@@ -987,7 +987,7 @@ window.DENDROSM_I18N = {
     // TODO translate
     "fd/btn/post": "Posts on Mastodon",
     // TODO translate
-    "fd/btn/cs": "Tree edits: with DendrOSM, with MapComplete (trees theme) and the others",
+    "fd/btn/cs": "Tree edits: with DendrOSM, with MapComplete (trees theme), with StreetComplete and the others",
     // TODO translate
     "fd/btn/tree": "Edited trees with errors",
     // TODO translate
@@ -1351,4 +1351,16 @@ window.DENDROSM_I18N = {
         : `species=${n} could be written instead of ${keys.join(" and ")}${b ? ". A genus and an epithet are the form of a species name (not in the wiki list): check the name (synonyms, hybrid sign ×)" : ""}`}`,
     // TODO translate
     "hint/synonymVar": (n, b, s) => `${n} is a synonym of ${s}: species=${b} + taxon:variety=${s}`,
+
+    // ---- Added in English on 2026-12-23 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "editVespucci": "Open in Vespucci",
+    // TODO translate
+    "vespucciPaste": "Copies the tags: in Vespucci use “Paste from clipboard”",
+    // TODO translate
+    "openWith": "Open with…",
+    // TODO translate
+    "fd/scTitle": "Edits made with StreetComplete (leaf type, genus or species)",
+    // TODO translate
+    "fd/byUsers": n => n === 1 ? "by 1 user" : `by ${fmtN(n)} users`,
 };

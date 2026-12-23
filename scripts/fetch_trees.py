@@ -532,9 +532,10 @@ DEN_FORMAT = re.compile(r"^[a-z][a-z0-9_]*$")   # minuscole, cifre e _, come i v
 DEN_COMMON = sorted((v for v, n in DEN_COUNTS.items() if n >= DEN_COMMON_MIN and DEN_FORMAT.match(v)), key=len, reverse=True)
 
 
-# nomi comuni delle liste che in un'altra lingua sono parole possibili in denotation, dove la lingua non si sa: Grab
-# (carpino in polacco, tomba in tedesco), Cerro (quercia in italiano, collina in spagnolo). Lì non valgono
-DEN_NOT_NAMES = {"grab", "cerro"}
+# nomi che in denotation, dove la lingua non si sa, non indicano con certezza un taxon: Grab (carpino in polacco, tomba in
+# tedesco), Cerro (quercia in italiano, collina in spagnolo), Sequoia (il genere, ma come nome comune anche
+# Sequoiadendron giganteum: esclusa anche da genus_names di whitelist.json). Lì non valgono; sequoia_sempervirens sì
+DEN_NOT_NAMES = {"grab", "cerro", "sequoia"}
 
 
 def denotation_taxon(v):
@@ -545,14 +546,14 @@ def denotation_taxon(v):
     Яблоня; SPECIES_NAMES: klon_czerwony), se è tutto il valore e indica un solo taxon. Un nome che è sia di un genere
     sia di una specie (Corbezzolo) vale per il genere; non quelli di DEN_NOT_NAMES."""
     words = [w for w in v.replace("_", " ").casefold().split() if w != "×"]
-    if len(words) == 1 and words[0] in KNOWN_GENERA:
-        return "genus", GENUS_REF.get(words[0], (words[0].capitalize(),))[0]
     b = " ".join(words)
+    if b in DEN_NOT_NAMES:
+        return None
+    if len(words) == 1 and b in KNOWN_GENERA:
+        return "genus", GENUS_REF.get(b, (b.capitalize(),))[0]
     if len(words) == 2 and b in SPECIES_BIN:
         ref = SPECIES_REF_BIN.get(b)
         return "species", ref[0] if ref else " ".join(SPECIES_BIN[b].split()[:2])
-    if b in DEN_NOT_NAMES:
-        return None
     if g := common_name_genus_full(b):
         return "genus", g
     if s := common_name_species(b)[0]:
@@ -7765,6 +7766,25 @@ def region_inat_linked(feats):
     return len({i for l in linked for i in l}), len(linked)
 
 
+def fill_inat_history(regions_index):
+    """Prima riga dello storico iNat per le regioni già scaricate che non ne hanno (non aggiornate da quando esiste lo
+    storico, 18/12/2026), contata dai loro file, senza Overpass: senza, le somme per nazione del sito sono parziali."""
+    if not INAT.get("osm"):
+        return
+    have = load_json(INAT_HISTORY).get("regions", {})
+    todo = [s for s in regions_index if not have.get(s) and (OUT_DIR / f"{s}.geojson.gz").exists()]
+    done = 0
+    for slug in todo:
+        try:
+            feats = json.loads(gzip.decompress((OUT_DIR / f"{slug}.geojson.gz").read_bytes()))["features"]
+            record_inat_history(slug, *region_inat_linked(feats))
+            done += 1
+        except Exception as e:
+            warn(f"{slug}: osservazioni iNaturalist collegate non contate ({str(e)[:150]})")
+    if todo:
+        print(f"iNaturalist: prima riga dello storico per {done} regioni non ancora contate", flush=True)
+
+
 # Nomi comuni delle specie per il sito, una tabella per lingua di NAME_LANGS: data/species-names/<lingua>.json =
 # {"Q…": nome} (common_name), per i QID "sp_q" degli alberi. Gli alberi portano solo il QID: una lingua nuova arriva
 # riscrivendo le tabelle, senza riaggiornare le regioni. data/species-names/used.json = {regione o "world/<mappa>":
@@ -7921,6 +7941,7 @@ def main(argv):
             regions_index[region["slug"]]["tried"] = time.strftime("%Y-%m-%d", time.gmtime())
         save_index(regions_index)
         time.sleep(5)
+    fill_inat_history(regions_index)   # regioni senza storico iNat, anche se stanotte non c'è niente da scaricare
     report_year_events()   # anni di «Più vecchio» senza una frase: nel riepilogo dell'Action
     if os.environ.get("GITHUB_OUTPUT"):   # quante regioni: con 0 l'Action salta il passo dei disegni dettagliati
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:

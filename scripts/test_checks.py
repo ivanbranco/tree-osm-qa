@@ -109,7 +109,7 @@ FIXTURES = {
     "SCI_SPECIES": {**{ft.binomial(k): k for k in _SPECIES}, "quercus pedunculata": "Quercus pedunculata",
                     "quercus robar": "Quercus robar"},
     "GENUS_REF": {k.casefold(): (k, v) for k, v in _GENERA.items()},
-    "KNOWN_GENERA": {k.casefold() for k in _GENERA},
+    "KNOWN_GENERA": {k.casefold() for k in _GENERA} | {"sequoia"},   # sequoia: non vale in denotation (DEN_NOT_NAMES)
     "LIST_EPITHETS": {ft.binomial(k).split()[1] for k in _SPECIES},   # senza il segno di ibrido
     # eccezioni (come in whitelist.json)
     "WD_WHITELIST": {"quercus robur": {"Q920009"}},
@@ -2625,6 +2625,25 @@ def world_failures():
     return failures
 
 
+def inat_history_failures():
+    """Storico iNat delle regioni non ancora contate (fill_inat_history): la prima riga di r-uno (due osservazioni su
+    due alberi) e di r-zero (nessuna); r-due, già contata, resta com'era; r-rotta (file illeggibile) e r-senza (senza
+    file) restano senza riga e non fermano le altre."""
+    tree = lambda i: {"type": "Feature", "properties": {"id": i}, "geometry": None}
+    with TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        d = Path(tmp)
+        for slug, ids in (("r-uno", [1, 2, 3]), ("r-zero", [4]), ("r-due", [1])):
+            ft.write_gz(d / f"{slug}.geojson.gz", json.dumps({"features": [tree(i) for i in ids]}).encode())
+        (d / "r-rotta.geojson.gz").write_bytes(b"no")
+        hist = d / "inat_history.json"
+        hist.write_text(json.dumps({"world": [["2026-04-01", 5, 5]], "regions": {"r-due": [["2026-12-19", 7, 7]]}}), encoding="utf-8")
+        with patch.multiple(ft, INAT={"osm": {"1": [10, 11], "2": [10]}}, OUT_DIR=d, INAT_HISTORY=hist, warn=lambda *a: None):
+            ft.fill_inat_history(dict.fromkeys(["r-rotta", "r-uno", "r-zero", "r-due", "r-senza"], {}))
+        got = {s: [r[1:] for r in rows] for s, rows in json.loads(hist.read_text(encoding="utf-8"))["regions"].items()}
+    want = {"r-due": [[7, 7]], "r-uno": [[2, 2]], "r-zero": [[0, 0]]}
+    return [] if got == want else [f"FALLITO: storico iNat delle regioni non contate\n  atteso:  {want}\n  uscito:  {got}"]
+
+
 def known_codes():
     """Codici che checks() può segnalare, letti dal codice: flag("…") in checks(), issues.append("…") in
     species_list_mismatches() e out.append(("…", …)) in inat_checks()."""
@@ -2687,6 +2706,7 @@ def main():
     failures += fotoshi_failures()
     failures += fotoshi_metadata_failures()
     failures += world_failures()
+    failures += inat_history_failures()
     # data dei dati di una risposta di Overpass (osm_base): solo nella forma attesa, altrimenti ""
     for data, want in (({"osm3s": {"timestamp_osm_base": "2026-11-15T10:00:00Z"}}, "2026-11-15T10:00:00Z"),
                        ({"osm3s": {"timestamp_osm_base": "15/11/2026"}}, ""), ({"elements": []}, "")):
@@ -2700,8 +2720,9 @@ def main():
                       ("Tilleul", [("Tilleul", "genus:Tilia", 0)]), ("urban;Дуб", [("Дуб", "genus:Quercus", 0)]),
                       ("klon_zwyczajny", [("klon_zwyczajny", "species:Acer platanoides", 0)]),
                       ("horse_chestnut", [("horse_chestnut", "genus:Aesculus", 0)]),
-                      # non un nome con altro testo, né una parola che in un'altra lingua è altro (DEN_NOT_NAMES)
+                      # non un nome con altro testo, né uno che può indicare anche altro (DEN_NOT_NAMES)
                       ("tilleul_centenaire", [("tilleul_centenaire", "rare", 0)]), ("grab", [("grab", "rare", 0)]),
+                      ("sequoia", [("sequoia", "rare", 0)]),
                       ("rarevalue", [("rarevalue", "rare", 3)]), ("park", [])):
         if (got := ft.denotation_problems({"denotation": den})) != want:
             failures.append(f"FALLITO: denotation_problems\n  denotation: {den}\n  atteso:  {want}\n  uscito:  {got}")

@@ -6815,6 +6815,15 @@ map.on("load", async () => {
       return { d, c, e, p: c ? 100 * e / c : 0 };
     });
     let pts = sum(slugs.map(s => src[s] || []).filter(r => r.length)), world = false, few = false;
+    // iNat, somma di una nazione: lo storico iNat (dal 18/12/2026) è più giovane di quello degli errori, e una regione
+    // ci entra al suo primo conteggio. Si parte dalla data in cui hanno un conteggio tutte le regioni che c'erano già
+    // (altrimenti il loro primo conteggio sembra un aumento); se ne manca una, nessuna data. Una regione nuova, con la
+    // prima riga nello stesso giorno nei due storici, entra dopo con il segno verticale
+    if (INAT_SP && openGroup && !current) {
+      const first = s => (src[s] || [])[0]?.[0], has = slugs.filter(s => idx[s]);
+      const from = has.filter(s => !first(s) || (HIST[s] || [])[0]?.[0] < first(s)).map(s => first(s) || "9999").sort().pop();
+      if (from) pts = pts.filter(x => x.d >= from);
+    }
     if (INAT_SP && (!current && !openGroup || pts.length < 2)) {
       few = pts.length < 2 && !!(current || openGroup);
       world = true; title = L.inatChartWorld; pts = sum([IH.world || []].filter(r => r.length));
