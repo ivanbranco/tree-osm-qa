@@ -6421,38 +6421,34 @@ map.on("load", async () => {
     }
   }
 
-  // Mappa dei monumentali aggiornata anche per regioni (fetch_world.py --regions): "regions_updated" dell'indice =
-  // { slug: { updated, bbox } }, più recenti di "updated" (l'aggiornamento completo). Da FULL_Z, se il centro della mappa
-  // cade nel confine di una di quelle regioni, «Dati aggiornati al …» dà la data della regione e, tra parentesi, quella
-  // del resto del mondo. Confini (regions_boundaries.geojson) e nomi (regions.json) si caricano solo la prima volta che
-  // il centro entra nel riquadro di una di quelle regioni.
-  let wdR = null, wdGeo = null, wdNames = {}, wdLoading = false;
+  // Mappa dei monumentali aggiornata anche per regioni (fetch_world.py --from-regions, ogni notte):
+  // "regions_updated" dell'indice = { slug: { updated, bbox } }, più recenti di "updated" (l'aggiornamento completo). Da
+  // FULL_Z «Dati aggiornati al …» dà la data della regione dell'albero più vicino al centro ("qa"), se l'albero è nella
+  // vista e il centro nel riquadro della regione, e, tra parentesi, quella del resto del mondo. Non si usano i confini
+  // (regions_boundaries.geojson, 0,7 MB): con l'aggiornamento di ogni notte li scaricherebbe quasi ogni visitatore solo
+  // per una data.
+  let wdR = null;
   const wdDay = d => new Date(d).toLocaleDateString(LOC);
   const worldDateText = () => {
     const base = wdR && dataDate(wdR);
     if (!base) return;
-    const c = map.getCenter(), pt = [c.lng, c.lat];
+    const done = wdR.regions_updated || {}, c = map.getCenter();
     let hit = null;
-    if (map.getZoom() >= FULL_Z) for (const [s, v] of Object.entries(wdR.regions_updated || {})) {
-      const [w, so, e, n] = v.bbox || [];
-      if (!(v.updated > base) || !(pt[0] >= w && pt[0] <= e && pt[1] >= so && pt[1] <= n)) continue;
-      if (!wdGeo) { loadWdGeo(); break; }
-      if (wdGeo[s] && inGeometry(pt, wdGeo[s])) { hit = [s, v.updated]; break; }
+    if (map.getZoom() >= FULL_Z && Object.keys(done).length) {
+      const kx = Math.cos(c.lat * Math.PI / 180);
+      let near = null, best = Infinity;
+      for (const f of ALL) {
+        const [x, y] = f.geometry.coordinates, d = ((x - c.lng) * kx) ** 2 + (y - c.lat) ** 2;
+        if (d < best) { best = d; near = f; }
+      }
+      const s = near && map.getBounds().contains(near.geometry.coordinates) ? near.properties.qa : null, v = s && done[s];
+      const [w, so, e, n] = (v && v.bbox) || [];
+      if (v && v.updated > base && c.lng >= w && c.lng <= e && c.lat >= so && c.lat <= n) hit = [s, v.updated];
     }
     // avviso e richiesta di aggiornamento sulla data mostrata: quella della regione, se la vista ci ricade
-    const name = hit && (wdNames[hit[0]] || hit[0]);
+    const name = hit && (NAME_BY_SLUG[hit[0]] || hit[0]);
     info.innerHTML = esc(hit ? L.updatedRegion(wdDay(hit[1]), name, wdDay(base)) : L.updated(wdDay(base)))
       + (hit ? worldOldNote(hit[1], hit[0], name) : worldOldNote(base, null));
-  };
-  const loadWdGeo = () => {
-    if (wdLoading) return;
-    wdLoading = true;
-    Promise.all([getJSON(BASE + "data/regions_boundaries.geojson").catch(() => null), getJSON(BASE + "scripts/regions.json").catch(() => [])])
-      .then(([fc, list]) => {
-        wdGeo = Object.fromEntries(((fc || {}).features || []).map(f => [f.properties.key, f.geometry]));
-        wdNames = Object.fromEntries((list || []).map(x => [x.slug, pickLang(x, "name")]));
-        worldDateText();
-      });
   };
   if (WORLD) map.on("moveend", worldDateText);
 
@@ -6583,7 +6579,7 @@ map.on("load", async () => {
     partial = false;
     // mappa mondiale: gli alberi sono tutti monumentali, cioè tutti nella sorgente ridotta; caricarli anche nella
     // completa raddoppierebbe il lavoro di MapLibre a ogni cambio di zoom
-    if (WORLD) { apply(); fitTo(fc.features); show(fc, "trees-min"); return; }
+    if (WORLD) { apply(); fitTo(fc.features); show(fc, "trees-min"); worldDateText(); return; }   // la data dipende dagli alberi
     if (!min) { apply(); map.getSource("trees-min").setData(reduce(fc)); }
     fitTo(fc.features);
     show(fc, "trees");
@@ -8097,7 +8093,7 @@ map.on("load", async () => {
     // ---- Mappa monumentale (WORLD, scelte di Ivan del 20/12/2026): post di @DendrOSM e foto degli alberi della mappa,
     // per mese, dal più recente. Foto da data/world/<mappa>.feed.json (fetch_world.py: per albero e mese la foto
     // scattata più di recente, righe [giorno, id, fonte, foto] dalla più recente, fonti come in data/feed.json; "d" =
-    // giorno dell'aggiornamento, «foto fino al» nel primo mese), solo degli alberi caricati (ALL) e del filtro
+    // giorno dell'ultimo aggiornamento completo, «foto fino al» nel primo mese), solo degli alberi caricati (ALL) e del filtro
     // genus/specie (matchTaxon). Si mostrano i WF_MONTHS mesi più recenti che hanno qualcosa; «Mostra i mesi precedenti»
     // ne aggiunge altrettanti. I post dei mesi mostrati ci sono tutti: se i caricati non arrivano al primo giorno del
     // mese più vecchio, si chiedono a Mastodon i precedenti (postsBefore). In un mese le foto sono spezzate dai post nel
@@ -9245,11 +9241,13 @@ const CL_MONUMENT_SPECIES = {
   "Araucaria araucana": [43, 1990, 8102], "Fitzroya cupressoides": [490, 1976, 147731],
   "Gomortega keule": [13, 1995, 19643], "Pitavia punctata": [13, 1995, 19643], "Beilschmiedia berteroana": [13, 1995, 19643],
   "Beilschmiedia miersii": [13, 1995, 19643], "Nothofagus alessandrii": [13, 1995, 19643] };
-// codice ISO di ogni regione del tool QA (regions.json). Nella mappa dei monumentali la regione di un albero è p.qa
-// (fetch_world.py), e regions.json non si carica per il resto della pagina: lo si legge qui, senza attenderlo
-const ISO_BY_SLUG = {};
-(WORLD ? getJSON(BASE + "scripts/regions.json") : regionsP).then(m => m.forEach(r => { ISO_BY_SLUG[r.slug] = r.iso || ""; }))
-  .catch(() => {});
+// codice ISO e nome di ogni regione del tool QA (regions.json). Nella mappa dei monumentali la regione di un albero è
+// p.qa (fetch_world.py), e regions.json non si carica per il resto della pagina: lo si legge qui, senza attenderlo
+const ISO_BY_SLUG = {}, NAME_BY_SLUG = {};
+(WORLD ? getJSON(BASE + "scripts/regions.json") : regionsP).then(m => m.forEach(r => {
+  ISO_BY_SLUG[r.slug] = r.iso || "";
+  NAME_BY_SLUG[r.slug] = pickLang(r, "name");
+})).catch(() => {});
 const treeIso = p => (WORLD ? ISO_BY_SLUG[p.qa] : currentIso) || "";
 // nome della nazione di un codice ISO nella lingua della pagina (check register_country); il codice se non si sa
 const countryName = cc => { try { return new Intl.DisplayNames([LANG], { type: "region" }).of(cc) || cc; } catch (e) { return cc; } };
@@ -9275,7 +9273,7 @@ const OLD_DAYS = 7;
 const dataDate = r => r && (r.osm_base || r.updated);
 const UPDATE_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M12.5 1.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // Mappa dei monumentali: avviso dopo WORLD_OLD_DAYS giorni (l'aggiornamento completo è lungo e si lancia a mano) e
-// richiesta con «Monumental map» di update.yml (regions vuoto = tutto il mondo)
+// richiesta con «Monumental map» di update.yml o, se la data è di una regione, con «Region data»
 const WORLD_OLD_DAYS = 14;
 // data locale AAAA-MM-GG per le note delle issue
 const isoDay = u => `${u.getFullYear()}-${String(u.getMonth() + 1).padStart(2, "0")}-${String(u.getDate()).padStart(2, "0")}`;
@@ -9294,13 +9292,12 @@ const staleNote = (updated, minDays, url, title) => {
     + ` <a class="req-upd${old ? "" : " fresh"}" href="${esc(url)}" target="_blank" rel="noopener"`
     + ` title="${esc(title)}" aria-label="${esc(title)}">${UPDATE_ICON}</a>`;
 };
-const oldNote = (slug, name, updated) => staleNote(updated, OLD_DAYS,
+const oldNote = (slug, name, updated, minDays = OLD_DAYS) => staleNote(updated, minDays,
   updateUrl("Region data", "Region data: " + name, { regions: slug }), L.requestUpdate);
-// mappa dei monumentali: slug = regione aggiornata a parte di cui si mostra la data (solo lei nella richiesta),
-// null = tutto il mondo; nome = il suo nome, per il titolo della issue
-const worldOldNote = (updated, slug, name) => staleNote(updated, WORLD_OLD_DAYS,
-  updateUrl("Monumental map", "Monumental map: " + (slug ? name : "whole world"), slug ? { regions: slug } : {}),
-  L.requestMapUpdate);
+// mappa dei monumentali: slug = regione di cui si mostra la data (si chiede la regione: aggiornandola si aggiornano anche
+// i suoi alberi su questa mappa), null = tutto il mondo; nome = il suo nome, per il titolo della issue
+const worldOldNote = (updated, slug, name) => slug ? oldNote(slug, name, updated, WORLD_OLD_DAYS)
+  : staleNote(updated, WORLD_OLD_DAYS, updateUrl("Monumental map", "Monumental map"), L.requestMapUpdate);
 // tipi di albero sacro: nome e voce di Wikipedia in inglese (in italiano non ci sono). Per i rag tree non c'è una
 // voce propria (Wikidata Q107257053): la più vicina è quella sui clootie well. Goshinboku: religion=shinto
 const SACRED_NAME = { zapis: "zapis", rag_tree: "rag tree", goshinboku: "goshinboku" };

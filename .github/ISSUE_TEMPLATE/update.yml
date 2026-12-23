@@ -24,13 +24,13 @@ body:
     id: regions
     attributes:
       label: Regions
-      description: For «Region data» and «Monumental map»: the regions of the QA tool, separated by spaces. For the monumental map, empty = the whole world.
+      description: "For «Region data»: the regions of the QA tool, separated by spaces. Their trees on the monumental map are updated too."
       placeholder: e.g. piemonte liguria
   - type: input
     id: species
     attributes:
       label: Species
-      description: For «iNaturalist counts» and «Species page»: scientific name (species=*).
+      description: "For «iNaturalist counts» and «Species page»: scientific name (species=*)."
       placeholder: e.g. Ginkgo biloba
   - type: textarea
     id: notes

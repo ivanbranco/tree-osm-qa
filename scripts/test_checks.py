@@ -16,15 +16,19 @@ HINT_CASES prova i consigli di hint_props (hint_ms, hint_mf, hint_wg, hint_hx, h
 (insiemi omogenei, issue #9) e i loro membri nelle feature. fotoshi_failures prova update_fotoshi_candidates.py con un
 elenco di Fotoshi finto (candidati già collegati da un albero OSM, foto e crediti), senza rete né file;
 fotoshi_metadata_failures la lettura di autore, licenza e giorno di scatto delle foto degli alberi OSM dallo stesso
-elenco (update_fotoshi_cache), con una risposta finta e la cache in una cartella temporanea.
+elenco (update_fotoshi_cache), con una risposta finta e la cache in una cartella temporanea. world_failures prova
+l'aggiornamento della mappa dei monumentali dai file delle regioni (fetch_world.py --from-regions), con file finti in una
+cartella temporanea.
 
 Quando si aggiunge o si cambia un check: aggiornare CASES. Un codice che checks() può segnalare e che nessun caso
 si aspetta fa fallire il test.
 """
 import contextlib
 import datetime
+import gzip
 import inspect
 import io
+import json
 import os
 import re
 import sys
@@ -34,6 +38,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_trees as ft   # noqa: E402
+import fetch_world as fw   # noqa: E402
 import update_fotoshi_candidates as ufc   # noqa: E402
 
 POS = [12.0, 42.0]          # posizione degli alberi finti ([lon, lat])
@@ -2536,6 +2541,90 @@ def fotoshi_metadata_failures():
     return failures
 
 
+def world_failures():
+    """Mappa dei monumentali aggiornata dai file delle regioni (update_from_regions di fetch_world.py). Regioni finte:
+    r-uno cambiata dopo la mappa, r-due (accanto) no, r-tre scaricata dopo ma senza modifiche. Dal file di r-uno
+    arrivano 1 (cambiato), 6 (nuovo), 7 (monumentale per altre fonti), 8 (membro di un insieme omogeneo) e 10, che per i
+    confini semplificati era di r-due; non il ceppo 9 né l'albero comune 12. Spariscono 2 e 11 (che lo era per altre
+    fonti); 3, vicino al confine, resta senza regione; 4 (r-due) e 5 (fuori dalle regioni) restano com'erano. Il codice
+    MASAF di 6 e il QID di 9 tolgono i due segnaposto non su OSM. Le foto si chiedono solo per gli alberi di r-uno. Una
+    seconda esecuzione non cambia niente."""
+    def tree(i, lon, lat, **p):
+        p = {"id": i, "issues": "|", "denotation": "natural_monument", **p}
+        return {"type": "Feature", "properties": {k: v for k, v in p.items() if v is not None},
+                "geometry": {"type": "Point", "coordinates": [lon, lat]}}
+    square = lambda slug, w: {"type": "Feature", "properties": {"key": slug}, "geometry": {
+        "type": "Polygon", "coordinates": [[[w, 42], [w + 1, 42], [w + 1, 43], [w, 43], [w, 42]]]}}
+    mark = lambda **p: {"type": "Feature", "properties": p, "geometry": {"type": "Point", "coordinates": [10.5, 42.5]}}
+    old = [tree(1, 10.5, 42.5, height="10", qa="r-uno", mz=0, wikimedia_commons="Category:Uno"), tree(2, 10.4, 42.5, qa="r-uno"),
+           tree(3, 10.003, 42.5, qa="r-uno"), tree(4, 11.5, 42.5, height="20", qa="r-due", wikimedia_commons="Category:Due"),
+           tree(5, 13.0, 43.5), tree(10, 11.001, 42.5, qa="r-due"), tree(11, 10.002, 42.6, denotation=None, imp=1, qa="r-uno")]
+    uno = [tree(1, 10.5, 42.5, height="12", ts="2026-12-20", elev=300, wikimedia_commons="Category:Uno"),
+           tree(6, 10.6, 42.6, **{"ref:masaf": "001/A001/RM/12"}), tree(7, 10.7, 42.6, denotation=None, issues="|monument_denotation|"),
+           tree(8, 10.7, 42.7, denotation=None, mg="1"), tree(9, 10.8, 42.7, stump=1, wikidata="Q91"),
+           tree(10, 11.001, 42.5), tree(12, 10.9, 42.7, denotation=None)]
+    want = {1: ("r-uno", None, "12"), 3: (None, None, None), 4: ("r-due", None, "20"), 5: (None, None, None),
+            6: ("r-uno", None, None), 7: ("r-uno", 1, None), 8: ("r-uno", None, None), 10: ("r-uno", None, None)}
+    entry = {"name": "Prova", "updated": "2026-12-20T10:00:00Z", "count": 7, "errors": 0, "implicit": 1, "masaf": 2,
+             "masaf_size": 0, "masaf_regions": {"lazio": [5, 7]}, "wikidata": 2}
+    regions = {"r-uno": {"updated": "2026-12-21T05:00:00Z", "osm_base": "2026-12-21T04:50:00Z"},
+               "r-due": {"updated": "2026-12-19T05:00:00Z", "osm_base": "2026-12-20T04:00:00Z"},
+               "r-tre": {"updated": "2026-12-19T05:00:00Z", "osm_base": "2026-12-21T04:00:00Z"}}
+    asked, failures = [], []
+
+    class Answer:   # 4 file in ogni categoria chiesta, niente altro
+        def __init__(self, params):
+            asked.append(params.get("titles") or params.get("gcmtitle") or params.get("cmtitle") or "")
+            self.pages = [{"title": t, "categoryinfo": {"files": 4}} for t in asked[-1].split("|")] if params.get("prop") == "categoryinfo" else []
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"query": {"pages": self.pages}}
+
+    def check(what, got, exp):
+        if got != exp:
+            failures.append(f"FALLITO: mappa dei monumentali dalle regioni, {what}\n  atteso:  {exp}\n  uscito:  {got}")
+    with TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        d = Path(tmp)
+        world, read = d / "world", lambda p: json.loads(gzip.decompress(p.read_bytes()) if p.suffix == ".gz" else p.read_text(encoding="utf-8"))
+        for path, feats in ((world / "monumental.geojson.gz", old), (d / "regions/r-uno.geojson.gz", uno),
+                            (d / "regions/r-due.geojson.gz", [tree(4, 11.5, 42.5, height="99")]), (d / "regions/r-tre.geojson.gz", []),
+                            (world / "masaf.geojson.gz", [mark(masaf="001/A001/RM/12"), mark(masaf="002/A001/RM/12")]),
+                            (world / "wikidata.geojson.gz", [mark(wd="Q91"), mark(wd="Q92")])):
+            ft.write_gz(path, json.dumps({"type": "FeatureCollection", "features": feats}).encode())
+        for path, data in ((d / "index.json", {"regions": regions}), (world / "index.json", {"regions": {"monumental": entry}}),
+                           (d / "boundaries.geojson", {"features": [square("r-uno", 10), square("r-due", 11), square("r-tre", 20)]}),
+                           (world / "monumental.feed.json", {"d": "2026-12-20", "p": []}),
+                           (d / "photos.json", {f"cat:Category:{c}": {"n": 7, "f1": "Foto.jpg", "d": "2026-12-20"} for c in ("Uno", "Due")})):
+            path.write_text(json.dumps(data), encoding="utf-8")
+        with patch.multiple(fw, WORLD_DIR=world, WORLD_INDEX=world / "index.json", BOUNDARIES=d / "boundaries.geojson",
+                            PHOTO_CACHE=d / "photos.json", PHOTO_PAUSE=0), \
+                patch.multiple(ft, INDEX=d / "index.json", OUT_DIR=d / "regions", save_species_names=lambda *a: None), \
+                patch.object(ft, "run_overpass", side_effect=AssertionError("niente Overpass")), \
+                patch.object(fw.requests, "get", side_effect=lambda url, **k: Answer(k["params"])):
+            fw.main(["--from-regions"])
+            props = {f["properties"]["id"]: f["properties"] for f in read(world / "monumental.geojson.gz")["features"]}
+            check("alberi (regione, altre fonti, altezza)", {i: (p.get("qa"), p.get("imp"), p.get("height")) for i, p in sorted(props.items())}, want)
+            check("proprietà che la mappa non usa", [i for i, p in props.items() if "ts" in p or "elev" in p], [])
+            check("numero di foto di 1 (chiesto) e 4 (dalla cache)", [props.get(i, {}).get("phn") for i in (1, 4)], [4, 7])
+            check("foto chieste per alberi di altre regioni", [t for t in asked if "Due" in t], [])
+            check("indice", read(world / "index.json")["regions"]["monumental"],
+                  {**entry, "sha1": ft.hashlib.sha1(gzip.decompress((world / "monumental.geojson.gz").read_bytes())).hexdigest(),
+                   "count": 8, "errors": 1, "implicit": 1, "masaf": 1, "masaf_regions": {"lazio": [6, 7]}, "wikidata": 1,
+                   "regions_updated": {"r-tre": {"updated": "2026-12-21T04:00:00Z", "bbox": [20, 42, 21, 43]},
+                                       "r-uno": {"updated": "2026-12-21T05:00:00Z", "bbox": [10, 42, 11, 43]}}})
+            check("segnaposto rimasti", [[f["properties"] for f in read(world / f"{n}.geojson.gz")["features"]] for n in ("masaf", "wikidata")],
+                  [[{"masaf": "002/A001/RM/12"}], [{"wd": "Q92"}]])
+            check("giorno del Feed", read(world / "monumental.feed.json")["d"], "2026-12-20")
+            files, n = {p.name: p.read_bytes() for p in world.iterdir()}, len(asked)
+            fw.main(["--from-regions"])
+            check("seconda esecuzione: file cambiati e richieste",
+                  ([p.name for p in world.iterdir() if p.read_bytes() != files.get(p.name)], len(asked) - n), ([], 0))
+    return failures
+
+
 def known_codes():
     """Codici che checks() può segnalare, letti dal codice: flag("…") in checks(), issues.append("…") in
     species_list_mismatches() e out.append(("…", …)) in inat_checks()."""
@@ -2597,6 +2686,7 @@ def main():
     failures += feature_failures()
     failures += fotoshi_failures()
     failures += fotoshi_metadata_failures()
+    failures += world_failures()
     # data dei dati di una risposta di Overpass (osm_base): solo nella forma attesa, altrimenti ""
     for data, want in (({"osm3s": {"timestamp_osm_base": "2026-11-15T10:00:00Z"}}, "2026-11-15T10:00:00Z"),
                        ({"osm3s": {"timestamp_osm_base": "15/11/2026"}}, ""), ({"elements": []}, "")):

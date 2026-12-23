@@ -3,7 +3,8 @@ name: Update tree data
 on:
   # every night, after «Update feed» (04:17): only the regions edited since their last update ("edited", with
   # overpass.ch and the elevations); with no edited region nothing is downloaded from OSM and the data release does
-  # not change. The data are saved in the release «data» and the site is published by «Publish site» (docs/dati.md)
+  # not change. The monumental map takes the trees of the updated regions from their files (fetch_world.py
+  # --from-regions). The data are saved in the release «data» and the site is published by «Publish site» (docs/dati.md)
   schedule:
     - cron: "23 5 * * *"
   workflow_dispatch:
@@ -285,6 +286,17 @@ jobs:
         env:
           FOTOSHI_DENDROSM_URL: ${{ vars.FOTOSHI_DENDROSM_URL }}
           FOTOSHI_DENDROSM_TOKEN: ${{ secrets.FOTOSHI_DENDROSM_TOKEN }}
+      # mappa dei monumentali: gli alberi delle regioni aggiornate dopo la mappa, dai loro file e senza Overpass
+      # (update_from_regions di fetch_world.py); il resto del mondo lo aggiorna «Update monumental map». Se fallisce
+      # l'aggiornamento non si ferma, e quelle regioni si riprovano la volta dopo. Il tempo massimo (di solito bastano
+      # pochi minuti) lascia spazio al caricamento dei dati: lo script scrive i file solo alla fine
+      - name: "Monumental map: trees of the updated regions"
+        if: ${{ !cancelled() && steps.download.outcome != 'skipped' && steps.download.outputs.regions != '0' }}
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/fetch_world.py --from-regions
       # disegni dettagliati: alberi rimasti senza la variante della loro classe (si preparano in locale, npm run bake);
       # solo una riga nel riepilogo, e se fallisce l'aggiornamento non si ferma; saltato se non si è scaricata
       # nessuna regione (i dati sono quelli di prima, il risultato sarebbe lo stesso)

@@ -1,6 +1,7 @@
 name: Update monumental map
 
 on:
+  # the whole world, only by hand; the trees in the regions of the QA tool are also updated by «Update tree data»
   workflow_dispatch:
     inputs:
       overpass:
@@ -11,10 +12,6 @@ on:
           - overpass.ch
           - fairwaymapper
           - public servers only
-      regions:
-        description: "Only these regions of the QA tool, separated by spaces or commas (e.g. piemonte liguria); empty = the whole world"
-        required: false
-        default: ""
       inat:
         description: "Search iNaturalist again for the observations linked with the «OpenStreetMap (OSM)» field, even if the last search is less than 3 days old"
         type: boolean
@@ -53,8 +50,7 @@ jobs:
           INAT_FORCE: ${{ inputs.inat && '1' || '0' }}
           FOTOSHI_DENDROSM_URL: ${{ vars.FOTOSHI_DENDROSM_URL }}
           FOTOSHI_DENDROSM_TOKEN: ${{ secrets.FOTOSHI_DENDROSM_TOKEN }}
-          REGIONS: ${{ inputs.regions }}
-        run: python scripts/fetch_world.py ${REGIONS:+--regions $REGIONS}
+        run: python scripts/fetch_world.py
       - name: Save the data in the release
         id: upload
         if: ${{ !cancelled() }}

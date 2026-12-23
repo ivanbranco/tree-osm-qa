@@ -6,9 +6,9 @@ data/world/<mappa>.geojson.gz e data/world/index.json (stessa forma di data/inde
 Ogni albero che cade in una regione del tool QA con dati riceve la proprietà "qa" (lo slug della regione): la
 scheda della mappa mondiale mostra allora, se l'albero ha errori, il solo link «vedi nel tool QA».
 
-Uso: python scripts/fetch_world.py [monumental] [--regions slug …]   (senza argomenti: tutte le mappe di MAPS)
-Con --regions (slug delle regioni del tool QA, separati da spazi o virgole) si scaricano solo gli alberi di quelle
-regioni e si sostituiscono nel file esistente: vedi update_map.
+Uso: python scripts/fetch_world.py [monumental] [--from-regions]   (senza argomenti: tutte le mappe di MAPS)
+Con --from-regions non si scarica niente da Overpass: gli alberi delle regioni del tool QA aggiornate dopo la mappa si
+prendono dai loro file (l'Action «Update tree data», quindi ogni notte): vedi update_from_regions.
 I link (image, website, url) non si ricontrollano qui: il check broken_link usa solo la cache dei link del tool QA."""
 import datetime
 import gzip
@@ -35,7 +35,7 @@ BOUNDARIES = ft.DATA / "regions_boundaries.geojson"
 # multipli (natural_monument;landmark, una manciata di nodi su Taginfo a novembre 2026) arrivano da "multi", una
 # query mondiale a parte che esclude il valore esatto. monument=tree vale come denotation=natural_monument (issue #95,
 # is_natural_monument di fetch_trees.py): nei riquadri anche il valore esatto monument=tree, nella query "multi" i valori
-# multipli (monument=tree;…). In "multi" {area} è vuoto per il mondo, il riquadro "(sud,ovest,nord,est)" per le regioni.
+# multipli (monument=tree;…).
 MAPS = {
     "monumental": {
         "name": "Alberi monumentali",
@@ -44,8 +44,8 @@ MAPS = {
  node["monument"="tree"]({bbox}););
 out body qt;""",
         "multi": """[out:json][timeout:300];
-(node["denotation"~"(^|;)natural_monument(;|$)"]["denotation"!="natural_monument"]{area};
- node["monument"~"(^|;)tree(;|$)"]["monument"!="tree"]{area};);
+(node["denotation"~"(^|;)natural_monument(;|$)"]["denotation"!="natural_monument"];
+ node["monument"~"(^|;)tree(;|$)"]["monument"!="tree"];);
 out body qt;""",
     },
 }
@@ -406,35 +406,52 @@ def group_only(p):
     return bool(p.get("mg")) and not ft.is_natural_monument(p)
 
 
+def other_sources(p):
+    """Vero se l'albero è monumentale per altre fonti (IMPLICIT_CHECKS), non solo per la soglia MASAF."""
+    return any(c in p.get("issues", "") for c in IMPLICIT_CHECKS)
+
+
+def region_monuments(slug):
+    """Alberi della mappa (non ceppi) dal file di una regione del tool QA: (con denotation=natural_monument o
+    monument=tree, monumentali solo per altre fonti o per la soglia MASAF (con "imp"), membri di insiemi omogenei MASAF
+    (anche con natural_monument), QID di wikidata=* e codici di ref:masaf di tutti gli alberi e ceppi). Tutti con "qa"."""
+    own, implicit, members, qids, codes = [], [], [], set(), set()
+    for f in json.loads(gzip.decompress((ft.OUT_DIR / f"{slug}.geojson.gz").read_bytes()))["features"]:
+        p = f["properties"]
+        if v := p.get("wikidata"):
+            qids.update(q.strip() for q in str(v).split(";") if re.fullmatch(r"Q\d+", q.strip()))
+        if v := p.get("ref:masaf"):
+            codes.update(ft.masaf_code(r) for r in str(v).split(";") if r.strip())
+        if p.get("stump"):
+            continue
+        if p.get("mg"):
+            p["qa"] = slug
+            members.append(f)
+            continue
+        # monument=tree ha l'errore monument_denotation (anche senza altre fonti), ma vale come natural_monument
+        # (issue #95): tra gli impliciti sarebbe un doppione
+        if ft.is_natural_monument(p):
+            p["qa"] = slug
+            own.append(f)
+            continue
+        if p.get("hint_ms") and BAD_CIRC & set(p.get("issues", "").strip("|").split("|")):
+            del p["hint_ms"]                   # circonferenza non affidabile: niente nota sulla soglia
+        if other_sources(p) or p.get("hint_ms"):
+            p["imp"], p["qa"] = 1, slug
+            implicit.append(f)
+    return own, implicit, members, qids, codes
+
+
 def implicit_monuments():
     """Feature degli alberi monumentali solo per altre fonti o per la soglia MASAF, dalle regioni del tool QA con dati
-    (con "qa" e "imp"), e dei membri di insiemi omogenei MASAF (con "qa"); restituisce (feature, quanti solo per la
-    soglia MASAF, {id: feature dei membri})."""
-    feats, n_ms, members = [], 0, {}
+    (con "qa" e "imp"), e dei membri di insiemi omogenei MASAF (con "qa"): (feature, {id: feature dei membri})."""
+    feats, members = [], {}
     for slug in ft.load_json(ft.INDEX, "regions"):
-        path = ft.OUT_DIR / f"{slug}.geojson.gz"
-        if not path.exists():
-            continue
-        for f in json.loads(gzip.decompress(path.read_bytes()))["features"]:
-            p = f["properties"]
-            if p.get("stump"):
-                continue
-            if p.get("mg"):
-                p["qa"] = slug
-                members[p["id"]] = f
-                continue
-            # monument=tree ha l'errore monument_denotation (anche senza altre fonti), ma arriva già dalla query
-            # (issue #95): qui sarebbe un doppione
-            if ft.is_natural_monument(p):
-                continue
-            other = any(c in p.get("issues", "") for c in IMPLICIT_CHECKS)
-            if p.get("hint_ms") and BAD_CIRC & set(p.get("issues", "").strip("|").split("|")):
-                del p["hint_ms"]                   # circonferenza non affidabile: niente nota sulla soglia
-            if other or p.get("hint_ms"):
-                p["imp"], p["qa"] = 1, slug
-                feats.append(f)
-                n_ms += not other
-    return feats, n_ms, members
+        if (ft.OUT_DIR / f"{slug}.geojson.gz").exists():
+            _, implicit, group, _, _ = region_monuments(slug)
+            feats += implicit
+            members.update((f["properties"]["id"], f) for f in group)
+    return feats, members
 
 
 def in_ring(x, y, ring):
@@ -537,11 +554,10 @@ def bbox_str(b):
     return ",".join(f"{round(x, 6):g}" for x in b)
 
 
-def fetch_map(key, spec, boxes=None):
+def fetch_map(key, spec):
     """{"elements": [...]} degli alberi (natural=tree) di tutti i riquadri e della query "multi", senza doppioni sui
-    bordi; None se un riquadro non risponde. Se non risponde "multi" si continua con un avviso. boxes: riquadri
-    (sud, ovest, nord, est) delle regioni da aggiornare al posto del mondo intero."""
-    tiles = [(b, 0) for b in boxes] if boxes else plan_tiles(key)
+    bordi; None se un riquadro non risponde. Se non risponde "multi" si continua con un avviso."""
+    tiles = plan_tiles(key)
     print(f"{key}: {len(tiles)} riquadri", flush=True)
     merged = {}
     for i, (b, depth) in enumerate(tiles, 1):
@@ -552,10 +568,8 @@ def fetch_map(key, spec, boxes=None):
             merged[(el["type"], el["id"])] = el
         print(f" riquadro {i}/{len(tiles)}: {len(part)} elementi", flush=True)
         time.sleep(3)
-    areas = ([f"({bbox_str(b)})" for b in boxes] if boxes else [""]) if spec.get("multi") else []
-    for area in areas:
-        data = ft.run_overpass(spec["multi"].replace("{area}", area), f"{key} valori multipli {area}".rstrip(), False,
-                               http_timeout=TILE_HTTP_TIMEOUT)
+    if spec.get("multi"):
+        data = ft.run_overpass(spec["multi"], f"{key} valori multipli", False, http_timeout=TILE_HTTP_TIMEOUT)
         if data is None:
             ft.warn(f"{key}: Overpass non risponde, mancano gli alberi con denotation a valori multipli")
         for el in data["elements"] if data else []:
@@ -596,9 +610,10 @@ def commons_title(name):
     return name[:1].upper() + name[1:]
 
 
-def photo_counts(features):
+def photo_counts(features, ask=None):
     """Scrive phn (e phf) negli alberi con foto di features; aggiorna e salva PHOTO_CACHE; dà le righe del Feed
-    (photo_seasons)."""
+    (photo_seasons). ask: id degli alberi per cui chiedere dati a Wikidata, Commons e iNaturalist (None = tutti); per
+    gli altri vale la cache."""
     cache = ft.load_json(PHOTO_CACHE)
     today = datetime.date.today()
 
@@ -616,11 +631,12 @@ def photo_counts(features):
         return r.json()
 
     trees = [f["properties"] for f in features if has_photo(f["properties"])]
+    asked = trees if ask is None else [p for p in trees if p["id"] in ask]
     qid_list = lambda p: [q.strip() for q in str(p.get("wikidata", "")).split(";") if re.fullmatch(r"Q\d+", q.strip())]
     ids = lambda v: [x.strip() for x in str(v or "").split(";") if x.strip().isdigit()]
     d = today.isoformat()
     # Wikidata: categorie e immagini degli elementi
-    todo = sorted({q for p in trees for q in qid_list(p) if not fresh("wd:" + q)})
+    todo = sorted({q for p in asked for q in qid_list(p) if not fresh("wd:" + q)})
     try:
         for i in range(0, len(todo), 50):
             r = get("https://www.wikidata.org/w/api.php", {"action": "wbgetentities", "ids": "|".join(todo[i:i + 50]),
@@ -678,7 +694,7 @@ def photo_counts(features):
     # dopo PHOTO_RECHECK_DAYS (circa 75 richieste da 50 categorie): una categoria con file nuovi si rilegge per le date
     # (photo_seasons), così una foto caricata da poco arriva nel Feed al primo aggiornamento della mappa
     try:
-        todo = sorted({c for cs in cats_of.values() for c in cs})
+        todo = sorted({c for p in asked for c in cats_of[p["id"]]})
         for batch in ft.title_batches(todo):
             r = get(ft.COMMONS_API, {"action": "query", "prop": "categoryinfo", "titles": "|".join(batch), "formatversion": 2})
             q = r.get("query") or {}
@@ -686,7 +702,7 @@ def photo_counts(features):
             for pg in q.get("pages", []):
                 old = cache.get("cat:" + back.get(pg["title"], pg["title"]), {})
                 cache["cat:" + back.get(pg["title"], pg["title"])] = {**old, "n": (pg.get("categoryinfo") or {}).get("files", 0), "d": d}
-        todo = sorted({f for p in trees if cats_of[p["id"]] for f in static[p["id"]][0] if not fresh("file:" + f)})
+        todo = sorted({f for p in asked if cats_of[p["id"]] for f in static[p["id"]][0] if not fresh("file:" + f)})
         for batch in ft.title_batches(["File:" + f for f in todo]):
             cont = {}
             while True:
@@ -702,7 +718,7 @@ def photo_counts(features):
                 if not r.get("continue"):
                     break
                 cont = r["continue"]
-        for p in trees:
+        for p in asked:
             if has_thumb(p):
                 continue
             for c in cats_of[p["id"]]:
@@ -717,7 +733,7 @@ def photo_counts(features):
     # iNaturalist: foto delle osservazioni con una licenza di INAT_SHOWN ("s"; le voci scritte prima, senza "s", si
     # rileggono: avevano "n", tutte le foto, o "o", solo quelle aperte)
     try:
-        todo = sorted({i for p in trees for i in ids(p.get("ref:inaturalist.org")) + ids(p.get("inat_x"))
+        todo = sorted({i for p in asked for i in ids(p.get("ref:inaturalist.org")) + ids(p.get("inat_x"))
                        if not fresh("inat:" + i) or "s" not in cache["inat:" + i]})
         for i in range(0, len(todo), 30):
             part = todo[i:i + 30]
@@ -733,7 +749,7 @@ def photo_counts(features):
                     cache["inat:" + x] = {"s": 0, "p": False, "d": d}
     except Exception as e:
         ft.warn(f"iNaturalist non risponde ({str(e)[:150]}): numero di foto dalla cache")
-    feed = photo_seasons(features, trees, static, cats_of, cache, get, ids)
+    feed = photo_seasons(features, trees, asked, static, cats_of, cache, get, ids)
     PHOTO_CACHE.write_text(json.dumps(cache, indent=0, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     # numero di foto e primo file della categoria
     for p in trees:
@@ -788,9 +804,9 @@ def season_slot(day):
     return int(day[5:7]) % 12 // 3
 
 
-def photo_seasons(features, trees, static, cats_of, cache, get, ids):
-    """Scrive pq0…pq3 e pqt (vedi sopra), aggiorna nella cache le date dei file e delle categorie e dà le righe del Feed
-    (vedi sopra)."""
+def photo_seasons(features, trees, asked, static, cats_of, cache, get, ids):
+    """Scrive pq0…pq3 e pqt (vedi sopra), aggiorna nella cache le date dei file e delle categorie degli alberi di asked
+    e dà le righe del Feed (vedi sopra) di tutti."""
     tropic = {f["properties"]["id"] for f in features if abs(f["geometry"]["coordinates"][1]) < ft.TROPIC_LAT}
     for f in features:
         if f["properties"]["id"] in tropic:
@@ -798,7 +814,7 @@ def photo_seasons(features, trees, static, cats_of, cache, get, ids):
     known = lambda f: "t" in ft.URL_STATUS.get("geo:File:" + f, {})
     budget = SEASON_REQ_MAX
     try:
-        todo = sorted({f for p in trees for f in static[p["id"]][0] if not known(f) and "dt:" + f not in cache})
+        todo = sorted({f for p in asked for f in static[p["id"]][0] if not known(f) and "dt:" + f not in cache})
         for batch in ft.title_batches(["File:" + f for f in todo]):
             if budget <= 0:
                 break
@@ -813,7 +829,7 @@ def photo_seasons(features, trees, static, cats_of, cache, get, ids):
                 cache["dt:" + back.get(pg["title"], pg["title"])[5:]] = {"t": ft.photo_day(meta.get("value"))}
             for f in batch:   # file che Commons non ha restituito
                 cache.setdefault("dt:" + f[5:], {"t": ""})
-        todo = sorted({c for p in trees for c in cats_of[p["id"]]
+        todo = sorted({c for p in asked for c in cats_of[p["id"]]
                        if (v := cache.get("cat:" + c, {})).get("n") and (v.get("tn") != v["n"] or "tm" not in v)})
         left = 0
         for c in todo:
@@ -896,90 +912,11 @@ def photo_seasons(features, trees, static, cats_of, cache, get, ids):
     return rows
 
 
-# Aggiornamento di alcune regioni (--regions, campo «regions» dell'Action): si scaricano solo i riquadri di quelle
-# regioni del tool QA e nel file esistente si sostituiscono gli alberi della query che cadono nei loro confini (e quelli
-# con lo stesso id, spostati); gli alberi delle altre regioni restano com'erano, senza le proprietà calcolate qui sotto
-# sull'insieme (DERIVED), che si ricalcolano. Il resto (monumentali impliciti, sfoltimento per zoom, numero di foto,
-# MASAF, Wikidata, conteggi) si rifà come nell'aggiornamento completo. Non si rifà la ricerca delle foto annotate di
-# Panoramax (pano_world, per tutti gli alberi della mappa): restano quelle salvate. I check fra alberi lontani
-# (stessa foto o stesso riferimento su due alberi, shared_far_checks) vedono solo gli alberi scaricati.
-# Nell'indice "updated" resta la data dell'ultimo aggiornamento completo; "regions_updated" = {slug: {"updated": data,
-# "bbox": [ovest, sud, est, nord]}} le regioni aggiornate dopo (la pagina mostra la data della zona inquadrata); un
-# aggiornamento completo lo svuota.
-DERIVED = ("qa", "mz", "mzc", "mzh", "cv", "hv", "phn", "phf", "pqt") + SEASON_KEYS
-
-
-def update_map(key, index, slugs=()):
-    spec = MAPS[key]
-    print(f"== {spec['name']}" + (f" ({', '.join(slugs)})" if slugs else ""), flush=True)
-    regions = qa_regions()
-    path = WORLD_DIR / f"{key}.geojson.gz"
-    old, boxes = None, None
-    if slugs:
-        if not path.exists():
-            ft.warn(f"{key}: manca {path}, serve prima un aggiornamento completo")
-            return False
-        old = json.loads(gzip.decompress(path.read_bytes()))
-        sel = [r for r in regions if r[0] in slugs]
-        boxes = [(s, w, n, e) for _, (w, s, e, n), _ in sel]
-    data = fetch_map(key, spec, boxes)
-    if not data:
-        ft.warn(f"{key}: Overpass non ha risposto, mantengo i dati precedenti")
-        return False
-    nodes = sum(1 for el in data["elements"] if el.get("type") == "node")
-    if slugs:   # confronto con gli alberi della query che il file aveva nelle stesse regioni
-        inside = lambda x, y: region_of(x, y, sel) is not None
-        prev = sum(1 for f in old["features"] if not f["properties"].get("imp") and not group_only(f["properties"])
-                   and inside(*f["geometry"]["coordinates"]))
-        nodes = sum(1 for el in data["elements"] if el.get("type") == "node" and inside(el["lon"], el["lat"]))
-    else:
-        prev = index.get(key, {}).get("count")
-    if prev and nodes < prev * ft.MIN_KEEP_RATIO:
-        ft.warn(f"{key}: solo {nodes} alberi contro {prev} dell'ultimo aggiornamento: mantengo i dati precedenti")
-        return False
-    ft.update_wikidata_cache(data["elements"])   # check su Wikidata, foto e voci di Wikipedia nella scheda
-    ft.update_fotoshi_cache(data["elements"])
-    ft.update_panoramax_cache(data["elements"])   # foto a 360° di Panoramax e di Commons, che la scheda mostra
-    if not slugs:   # foto di Panoramax annotate sugli alberi (al massimo una volta a settimana)
-        ft.pano_world(data["elements"])
-    ft.update_commons360_cache(data["elements"])  # solo se non ce ne sono altre (issue #138)
-    ft.update_gphotos_cache(data["elements"])   # foto di Google Foto in image=*, per la scheda
-    ft.update_inat_cache(data["elements"])      # osservazioni e foto di iNaturalist, per la scheda
-    # accesso dell'area (riga «Accesso» della scheda) dal calcolo locale con --access, di tutte le regioni insieme
-    ft.AREA_ACCESS = {k: v for rec in ft.load_json(ft.AREA_ACCESS_FILE).values() for k, v in ft.load_area_access(rec).items()}
-    fc = ft.build(data)
-    if slugs:   # gli alberi della query delle altre regioni, dal file di prima
-        new_ids = {f["properties"]["id"] for f in fc["features"]}
-        kept = []
-        for f in old["features"]:
-            p = f["properties"]
-            if p.get("imp") or group_only(p) or p["id"] in new_ids or inside(*f["geometry"]["coordinates"]):
-                continue
-            for k in DERIVED:
-                p.pop(k, None)
-            kept.append(f)
-        print(f"{key}: {len(fc['features'])} alberi scaricati, {len(kept)} tenuti dal file di prima", flush=True)
-        fc["features"] = sorted(fc["features"] + kept, key=lambda f: f["properties"]["id"])
-        for k, v in old.items():   # membri aggiuntivi (rows, xmas) se il file li aveva
-            fc.setdefault(k, v)
-    for f in fc["features"]:
-        slug = region_of(*f["geometry"]["coordinates"], regions)
-        if slug:
-            f["properties"]["qa"] = slug
-    implicit, n_ms, members = implicit_monuments() if key == "monumental" else ([], 0, {})
-    for f in fc["features"]:                   # membri con natural_monument: solo le righe del gruppo
-        if m := members.pop(f["properties"]["id"], None):
-            f["properties"]["mg"] = m["properties"]["mg"]
-    groups = sorted(members.values(), key=lambda f: f["properties"]["id"])
-    fc["features"] += implicit + groups
-    print(f"{key}: {len(implicit)} alberi monumentali solo per altre fonti (dalle regioni del tool QA), "
-          f"{n_ms} dei quali solo per la soglia MASAF; {len(groups)} solo come membri di un insieme omogeneo MASAF")
-    ft.save_species_names("world/" + key, fc["features"])   # nomi comuni delle specie (data/species-names/)
-    feed = photo_counts(fc["features"])        # numero di foto (phn) per la vista Foto, righe del Feed
+def write_map(key, fc, feed, day):
+    """Scrive i file della mappa: tutti gli alberi, i file ridotti e il Feed (day: il suo "d"); dà lo sha1 dei dati."""
     n_low = add_min_zoom(fc)
     raw = json.dumps(fc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    path = WORLD_DIR / f"{key}.geojson.gz"
-    ft.write_gz(path, raw)
+    ft.write_gz(WORLD_DIR / f"{key}.geojson.gz", raw)
     # un file ridotto per scelta (LOW_FILES): la pagina scarica solo quello della vista aperta
     for mz_key, suffix in LOW_FILES:
         low = {"type": "FeatureCollection", "features": [f for f in fc["features"] if mz_key in f["properties"]]}
@@ -990,9 +927,55 @@ def update_map(key, index, slugs=()):
     print(f"{key}: {n_low} alberi in almeno un file ridotto")
     # Feed della scheda Feed (vedi FEED_KINDS): "d" = giorno dell'aggiornamento («foto fino al» della pagina)
     feed_path = WORLD_DIR / f"{key}.feed.json"
-    feed_path.write_text(json.dumps({"d": datetime.date.today().isoformat(), "p": feed}, separators=(",", ":"),
-                                    ensure_ascii=False) + "\n", encoding="utf-8")
+    feed_path.write_text(json.dumps({"d": day, "p": feed}, separators=(",", ":"), ensure_ascii=False) + "\n",
+                         encoding="utf-8")
     print(f"{key}: {len(feed)} foto nel Feed -> {feed_path} ({feed_path.stat().st_size / 1e3:.0f} KB)")
+    return hashlib.sha1(raw).hexdigest()
+
+
+def update_map(key, index):
+    """Aggiornamento completo: tutto il mondo da Overpass."""
+    spec = MAPS[key]
+    print(f"== {spec['name']}", flush=True)
+    data = fetch_map(key, spec)
+    if not data:
+        ft.warn(f"{key}: Overpass non ha risposto, mantengo i dati precedenti")
+        return False
+    nodes = sum(1 for el in data["elements"] if el.get("type") == "node")
+    prev = index.get(key, {}).get("count")
+    if prev and nodes < prev * ft.MIN_KEEP_RATIO:
+        ft.warn(f"{key}: solo {nodes} alberi contro {prev} dell'ultimo aggiornamento: mantengo i dati precedenti")
+        return False
+    ft.update_wikidata_cache(data["elements"])   # check su Wikidata, foto e voci di Wikipedia nella scheda
+    ft.update_fotoshi_cache(data["elements"])
+    ft.update_panoramax_cache(data["elements"])   # foto a 360° di Panoramax e di Commons, che la scheda mostra
+    ft.pano_world(data["elements"])             # foto di Panoramax annotate sugli alberi (al massimo una volta a settimana)
+    ft.update_commons360_cache(data["elements"])  # solo se non ce ne sono altre (issue #138)
+    ft.update_gphotos_cache(data["elements"])   # foto di Google Foto in image=*, per la scheda
+    ft.update_inat_cache(data["elements"])      # osservazioni e foto di iNaturalist, per la scheda
+    # accesso dell'area (riga «Accesso» della scheda) dal calcolo locale con --access, di tutte le regioni insieme
+    ft.AREA_ACCESS = {k: v for rec in ft.load_json(ft.AREA_ACCESS_FILE).values() for k, v in ft.load_area_access(rec).items()}
+    fc = ft.build(data)
+    regions = qa_regions()
+    for f in fc["features"]:
+        slug = region_of(*f["geometry"]["coordinates"], regions)
+        if slug:
+            f["properties"]["qa"] = slug
+    implicit, members = implicit_monuments() if key == "monumental" else ([], {})
+    # un albero che ha ricevuto natural_monument dopo l'aggiornamento della sua regione arriva già dalla query
+    ids = {f["properties"]["id"] for f in fc["features"]}
+    implicit = [f for f in implicit if f["properties"]["id"] not in ids]
+    n_ms = sum(not other_sources(f["properties"]) for f in implicit)
+    for f in fc["features"]:                   # membri con natural_monument: solo le righe del gruppo
+        if m := members.pop(f["properties"]["id"], None):
+            f["properties"]["mg"] = m["properties"]["mg"]
+    groups = sorted(members.values(), key=lambda f: f["properties"]["id"])
+    fc["features"] += implicit + groups
+    print(f"{key}: {len(implicit)} alberi monumentali solo per altre fonti (dalle regioni del tool QA), "
+          f"{n_ms} dei quali solo per la soglia MASAF; {len(groups)} solo come membri di un insieme omogeneo MASAF")
+    ft.save_species_names("world/" + key, fc["features"])   # nomi comuni delle specie (data/species-names/)
+    feed = photo_counts(fc["features"])        # numero di foto (phn) per la vista Foto, righe del Feed
+    sha1 = write_map(key, fc, feed, datetime.date.today().isoformat())
     # alberi dell'elenco MASAF non ancora su OSM, e conteggi per la scheda Completezza
     masaf, masaf_total, masaf_regions = masaf_missing(fc) if key == "monumental" else (None, 0, {})
     if masaf is not None:
@@ -1003,16 +986,9 @@ def update_map(key, index, slugs=()):
         ft.write_gz(WORLD_DIR / "wikidata.geojson.gz", json.dumps(wd, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
     errors = sum(1 for f in fc["features"] if f["properties"]["issues"] != "|")
     old_wd = index.get(key, {}).get("wikidata")
-    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    done = {}
-    if slugs:   # vedi DERIVED: "updated" resta quello dell'aggiornamento completo
-        done = dict(index.get(key, {}).get("regions_updated") or {})
-        done.update({slug: {"updated": now, "bbox": [round(x, 4) for x in b]} for slug, b, _ in sel})
+    # senza "regions_updated": le regioni aggiornate dopo ce le rimette update_from_regions
     index[key] = {"name": spec["name"], "count": len(fc["features"]), "errors": errors,
-                  "updated": index.get(key, {}).get("updated", now) if slugs else now,
-                  "sha1": hashlib.sha1(raw).hexdigest()}
-    if done:
-        index[key]["regions_updated"] = dict(sorted(done.items()))
+                  "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "sha1": sha1}
     index[key]["implicit"] = len(implicit)
     index[key]["masaf_size"] = n_ms
     if masaf is not None:
@@ -1022,28 +998,161 @@ def update_map(key, index, slugs=()):
         index[key]["masaf_version"] = ft.load_json(MASAF_TREES).get("version", "")
     if wd is not None or old_wd is not None:   # alberi di Wikidata non su OSM (il numero di prima se non risponde)
         index[key]["wikidata"] = len(wd["features"]) if wd is not None else old_wd
+    path = WORLD_DIR / f"{key}.geojson.gz"
     print(f"{key}: {len(fc['features'])} alberi ({sum(1 for f in fc['features'] if 'qa' in f['properties'])} "
           f"nelle regioni del tool QA) -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
     return True
 
 
+# Aggiornamento dai file delle regioni (--from-regions): lo lancia «Update tree data» dopo aver scaricato le regioni,
+# quindi ogni notte, senza chiedere niente a Overpass. Per ogni regione del tool QA aggiornata dopo la mappa
+# (newer_regions) gli alberi si prendono dal suo file, con i check già fatti lì, e prendono il posto di quelli che la
+# mappa aveva in quella regione ("qa"); gli altri restano com'erano. Si rifanno per tutti la scelta sotto FULL_Z e i
+# conteggi; le foto si chiedono solo per gli alberi sostituiti (photo_counts, ask), quindi il giorno del Feed ("d")
+# resta quello dell'ultimo aggiornamento che le ha chieste per tutti. Degli alberi MASAF e di Wikidata non su OSM si
+# tolgono quelli che ora un albero di quelle regioni collega; quelli da aggiungere (un nodo cancellato, un elemento
+# nuovo) aspettano l'aggiornamento completo, come gli alberi fuori dalle regioni. Nell'indice "updated" resta la data
+# dell'ultimo aggiornamento completo; "regions_updated" = {slug: {"updated": data dei dati, "bbox": [ovest, sud, est,
+# nord]}} le regioni aggiornate dopo (la pagina mostra la data della zona inquadrata), e un aggiornamento completo lo
+# svuota.
+# I confini di regions_boundaries.geojson, da cui viene "qa" nell'aggiornamento completo, sono semplificati: un albero
+# vicino al confine può avere la regione sbagliata (71 su 74.457 con i dati del 21/12/2026, al massimo a 260 m). Un albero
+# che manca nel file della sua regione quindi si toglie solo se è a più di BORDER_M dal confine; altrimenti resta,
+# senza "qa", fino all'aggiornamento completo o a quello della regione che lo ha.
+BORDER_M = 700             # m: semplificazione dei confini (0,005°, circa 550 m) più l'arrotondamento a 0,001°
+MAP_SKIP = ("ts", "elev")  # proprietà delle regioni che la mappa non usa: con tutte e due il file pesa il 10% in più
+
+
+def newer_regions(entry, regions):
+    """({slug: data} delle regioni il cui file è cambiato dopo la mappa, {slug: data} di quelle scaricate dopo ma senza
+    modifiche). entry: voce della mappa nell'indice; regions: data/index.json. Le Action dei dati sono in coda, una
+    per volta: un file scritto dopo la mappa viene da uno scaricamento successivo. La data è quella dei dati."""
+    changed, same = {}, {}
+    for slug, r in regions.items():
+        seen = max(entry.get("updated", ""), (entry.get("regions_updated") or {}).get(slug, {}).get("updated", ""))
+        when = max(r.get("updated", ""), r.get("osm_base", ""))
+        if r.get("updated", "") > seen:
+            changed[slug] = when
+        elif when > seen:
+            same[slug] = when
+    return changed, same
+
+
+def border_distance(x, y, g):
+    """Distanza in metri di un punto dal confine (contorni esterni e buchi) di una geometria."""
+    kx, ky = 111320 * math.cos(math.radians(y)), 111320
+    best = math.inf
+    for poly in [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]:
+        for ring in poly:
+            pts = [((c[0] - x) * kx, (c[1] - y) * ky) for c in ring]
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                dx, dy = bx - ax, by - ay
+                n = dx * dx + dy * dy
+                t = max(0.0, min(1.0, -(ax * dx + ay * dy) / n)) if n else 0.0
+                best = min(best, math.hypot(ax + t * dx, ay + t * dy))
+    return best
+
+
+def drop_linked(name, linked):
+    """Toglie dal file name di WORLD_DIR (alberi MASAF o Wikidata non su OSM) quelli per cui linked(proprietà) è vero;
+    dà (proprietà dei tolti, quanti ne restano), ([], None) se il file non c'è."""
+    path = WORLD_DIR / name
+    if not path.exists():
+        return [], None
+    fc = json.loads(gzip.decompress(path.read_bytes()))
+    gone = [f["properties"] for f in fc["features"] if linked(f["properties"])]
+    if gone:
+        fc["features"] = [f for f in fc["features"] if not linked(f["properties"])]
+        ft.write_gz(path, json.dumps(fc, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    return gone, len(fc["features"])
+
+
+def merge_regions(old, slugs, geoms):
+    """Alberi della mappa con le regioni slugs rifatte dai loro file: ({"features": …}, id degli alberi presi dai file,
+    QID e codici MASAF degli alberi di quelle regioni). old: la mappa com'era; geoms: {slug: confine}. L'ordine è quello
+    dell'aggiornamento completo: alberi della query per id, impliciti per regione, membri di insiemi omogenei per id."""
+    own, implicit, groups, qids, codes = [], [], [], set(), set()
+    for slug in slugs:
+        mon, imp, members, q, c = region_monuments(slug)
+        for f in mon + [m for m in members if not group_only(m["properties"])]:
+            for k in MAP_SKIP:
+                f["properties"].pop(k, None)
+            own.append(f)
+        implicit += imp
+        groups += [m for m in members if group_only(m["properties"])]
+        qids |= q
+        codes |= c
+    ids = {f["properties"]["id"] for f in own + implicit + groups}
+    gone = 0
+    for f in old["features"]:
+        p = f["properties"]
+        if p["id"] in ids:
+            continue
+        if (slug := p.get("qa")) in geoms:
+            if p.get("imp") or group_only(p) or border_distance(*f["geometry"]["coordinates"], geoms[slug]) > BORDER_M:
+                gone += 1
+                continue
+            del p["qa"]
+        for k, _ in MZ_KEYS:   # si rifanno sull'insieme (add_min_zoom)
+            p.pop(k, None)
+        (implicit if p.get("imp") else groups if group_only(p) else own).append(f)
+    print(f"{len(ids)} alberi dai file di {len(slugs)} regioni, {gone} tolti perché non ci sono più")
+    by_id = lambda f: f["properties"]["id"]
+    feats = (sorted(own, key=by_id) + sorted(implicit, key=lambda f: (f["properties"]["qa"], by_id(f)))
+             + sorted(groups, key=by_id))
+    return {**old, "features": feats}, ids, qids, codes
+
+
+def update_from_regions(key, index):
+    path, entry = WORLD_DIR / f"{key}.geojson.gz", dict(index.get(key) or {})
+    if not path.exists() or not entry.get("updated"):
+        ft.warn(f"{key}: manca {path}, serve prima un aggiornamento completo")
+        return False
+    boxes = {slug: (b, g) for slug, b, g in qa_regions()}
+    changed, same = newer_regions(entry, ft.load_json(ft.INDEX, "regions"))
+    slugs = sorted(s for s in changed if s in boxes and (ft.OUT_DIR / f"{s}.geojson.gz").exists())
+    dates = {s: d for s, d in {**same, **{s: changed[s] for s in slugs}}.items() if s in boxes}
+    print(f"== {MAPS[key]['name']} dai file delle regioni: "
+          + (", ".join(slugs) if slugs else "nessuna regione cambiata dopo la mappa"), flush=True)
+    if slugs:
+        fc, ids, qids, codes = merge_regions(json.loads(gzip.decompress(path.read_bytes())), slugs,
+                                             {s: boxes[s][1] for s in slugs})
+        ft.save_species_names("world/" + key, fc["features"])
+        feed = photo_counts(fc["features"], ids)
+        day = ft.load_json(WORLD_DIR / f"{key}.feed.json").get("d") or entry["updated"][:10]
+        entry["sha1"] = write_map(key, fc, feed, day)
+        props = [f["properties"] for f in fc["features"]]
+        implicit = [p for p in props if p.get("imp")]
+        entry.update(count=len(props), errors=sum(p["issues"] != "|" for p in props), implicit=len(implicit),
+                     masaf_size=sum(not other_sources(p) for p in implicit))
+        found, left = drop_linked("masaf.geojson.gz", lambda p: ft.masaf_code(p["masaf"]) in codes)
+        if left is not None:
+            entry["masaf"] = left
+            for p in found:   # [già su OSM, iscritti] della sua regione (masaf_missing)
+                if r := (entry.get("masaf_regions") or {}).get(MASAF_REGIONS.get(p["masaf"].rsplit("/", 1)[-1])):
+                    r[0] += 1
+        linked, left = drop_linked("wikidata.geojson.gz", lambda p: p["wd"] in qids)
+        if left is not None:
+            entry["wikidata"] = left
+        print(f"{key}: {len(props)} alberi; ora su OSM {len(found)} alberi MASAF e {len(linked)} di Wikidata")
+    if dates:
+        done = {**(entry.get("regions_updated") or {}),
+                **{s: {"updated": d, "bbox": [round(x, 4) for x in boxes[s][0]]} for s, d in dates.items()}}
+        entry["regions_updated"] = dict(sorted(done.items()))
+    index[key] = entry
+    return True
+
+
 def main(argv):
-    slugs = []
-    if "--regions" in argv:   # tutto quello che segue: slug separati da spazi o virgole
-        i = argv.index("--regions")
-        slugs = list(dict.fromkeys(s for a in argv[i + 1:] for s in re.split(r"[\s,]+", a) if s))
-        argv = argv[:i]
-        known = {r[0] for r in qa_regions()}
-        if bad := [s for s in slugs if s not in known]:
-            sys.exit(f"Regioni sconosciute o senza dati nel tool QA: {', '.join(bad)}")
-    keys = [a for a in argv if a] or list(MAPS)
+    from_regions = "--from-regions" in argv
+    keys = [a for a in argv if a and a != "--from-regions"] or list(MAPS)
     unknown = [k for k in keys if k not in MAPS]
     if unknown:
         sys.exit(f"Mappa sconosciuta: {', '.join(unknown)}. Disponibili: {', '.join(MAPS)}")
     index = ft.load_json(WORLD_INDEX, "regions")
     ok = True
     for key in keys:
-        ok &= update_map(key, index, slugs)
+        ok &= update_from_regions(key, index) if from_regions else update_map(key, index)
         WORLD_DIR.mkdir(parents=True, exist_ok=True)
         WORLD_INDEX.write_text(json.dumps({"regions": index}, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                encoding="utf-8")
