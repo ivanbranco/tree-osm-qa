@@ -195,6 +195,7 @@
     {"key": "source:height", "value": "IGN LiDAR HD", "object_types": ["node"], "description": "Suggested in the info panel for trees in France."},
     {"key": "source:diameter_crown", "value": "IGN LiDAR HD", "object_types": ["node"], "description": "Suggested in the info panel for trees in France."},
     {"key": "source:height", "object_types": ["node"], "description": "Shown in the info panel."},
+    {"key": "source:circumference", "value": "tape_measure", "object_types": ["node"], "description": "Shown in words in the info panel."},
     {"key": "source:circumference", "object_types": ["node"], "description": "Shown in the info panel."},
     {"key": "source:diameter", "object_types": ["node"], "description": "Shown in the info panel."},
     {"key": "source:diameter_crown", "object_types": ["node"], "description": "Shown in the info panel."},

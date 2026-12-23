@@ -1363,4 +1363,8 @@ window.DENDROSM_I18N = {
     "fd/scTitle": "Edits made with StreetComplete (leaf type, genus or species)",
     // TODO translate
     "fd/byUsers": n => n === 1 ? "by 1 user" : `by ${fmtN(n)} users`,
+
+    // ---- Added in English on 2026-12-23 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "sourceValues/tape_measure": "tape measure",
 };

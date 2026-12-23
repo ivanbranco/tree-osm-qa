@@ -1667,6 +1667,7 @@ const I18N = {
     fromDiameter: " (da diameter)",
     measChecked: kv => `Data dell'ultima verifica della misura: ${kv}`,   // suggerimento sulla data dopo una misura (issue #99)
     sources: "Fonti", sourceAll: "generale",   // riga in fondo alla scheda: source:<misura> numerate, poi source=*
+    sourceValues: { tape_measure: "metro a nastro" },   // valori di source:<chiave> scritti a parole (gli altri come sono nel tag)
     // riquadro 📏 delle righe Altezza e Diametro chioma in Francia (Scopus, LiDAR HD dell'IGN): i nomi in francese sono
     // quelli dei pulsanti e dei riquadri di Scopus
     lidar: { link: "misura sul LiDAR", label: "Misurare sul LiDAR HD dell'IGN, in Scopus",
@@ -2649,6 +2650,7 @@ const I18N = {
     fromDiameter: " (from diameter)",
     measChecked: kv => `Date the measurement was last checked: ${kv}`,
     sources: "Sources", sourceAll: "general",
+    sourceValues: { tape_measure: "tape measure" },
     lidar: { link: "measure on LiDAR", label: "Measure on IGN's LiDAR HD, in Scopus",
       hTitle: "Height from IGN's LiDAR HD", hIntro: "Scopus opens with a 40 m profile around the tree:",
       cTitle: "Crown diameter from IGN's LiDAR HD",
@@ -10787,9 +10789,10 @@ function card(p, pos) {
   const mDate = k => p["md_" + k] ? " " + mSpan(k, `(${mYear(k)})`) + mAge(k) : "";
   // fonti delle righe (src_<chiave>, da source:<chiave>): in fondo alla scheda la riga «Fonti», con il testo del tag
   // dopo i nomi delle righe che lo hanno («Altezza e chioma: IGN Lidar HD»), nell'ordine delle righe. srcAdd si chiama
-  // mentre si scrivono le righe e non scrive niente
+  // mentre si scrivono le righe e non scrive niente. I valori di L.sourceValues (tape_measure) sono scritti a parole
   const srcMap = new Map();   // testo della fonte -> nomi delle righe
-  const srcAdd = (k, label) => { const s = p["src_" + k]; if (s) { if (!srcMap.has(s)) srcMap.set(s, []); srcMap.get(s).push(label); } return ""; };
+  const srcText = s => s && Object.hasOwn(L.sourceValues, s) ? L.sourceValues[s] : s;
+  const srcAdd = (k, label) => { const s = srcText(p["src_" + k]); if (s) { if (!srcMap.has(s)) srcMap.set(s, []); srcMap.get(s).push(label); } return ""; };
   const fromDiamHtml = p.md_diameter ? `${esc(L.fromDiameter.replace(/\)$/, ", "))}${mSpan("diameter", mYear("diameter"))})${mAge("diameter")}` : esc(L.fromDiameter);
   // misure da prendere dal LiDAR (lidarNeed): le mancanti hanno comunque la riga, con «📏 misura sul LiDAR»
   const lidar = lidarNeed(p), lidarMiss = new Set(lidar.filter(k => !p[k]));
