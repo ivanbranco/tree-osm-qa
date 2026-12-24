@@ -7,13 +7,13 @@ Every chart has two icons:
 * the **clock** changes the period: All time → Last year → Last month. Periods equal to "All time" are skipped (a chart that starts less than a year ago has no "Last year"). The period is written next to the clock, and every chart starts again from "All time" when the page is opened
 * the **table** shows the numbers of the chart: one row per year, per month or per day, depending on the period, plus the last day; exact values (dots) have their own columns
 
-Hovering over a chart (or touching it) shows the values of that day; dashed vertical lines are the days when regions entered the history, and their tooltip names them ("Germany joins" when all the regions of a country join on the same day). Their legend ("regions added") is only shown when the chart has some in the chosen period.
+Hovering over a chart (or touching it) shows the values of that day. In the charts about the regions, dashed vertical lines are the days when regions entered the history, and their tooltip names them ("Germany joins" when all the regions of a country join on the same day). Their legend ("regions added") is only shown when the chart has some in the chosen period.
 
 ## OpenStreetMap
 
 Worldwide numbers, from `data/osm_world.json` ([Worldwide OpenStreetMap numbers](dati.md#worldwide-openstreetmap-numbers)).
 
-* **Trees on OpenStreetMap**: nodes with `natural=tree`, from the Taginfo chronology
+* **Trees on OpenStreetMap**: nodes with `natural=tree`, from the Taginfo chronology. These are exact values, not an estimate. The dashed vertical lines are tree imports and trees added in bulk (grey) and removals of about 30,000 trees or more (red); their tooltip gives the place, the dates and the number of trees. "Added in bulk" means that the changesets do not name a source of imported data. The lines come from `scripts/tree_imports.json`, a list kept by hand: it starts from the [City tree registers](https://wiki.openstreetmap.org/wiki/City_tree_registers) wiki page and from the jumps of the curve, with dates and numbers checked on the OSM nodes and changesets (some dates differ from the wiki). It is not a complete list of the tree imports on OSM. The line is on the day with most trees or, if only the month is known, in the middle of the month. The number is the trees created (or deleted) by the changesets; when they also contain other objects, the trees created then that are still on OSM, or the number on the wiki if it agrees with the nodes
 * **Monumental trees**: the line is an estimate (all the nodes with `denotation=natural_monument`, about 2% more than the trees); the dots are the exact values, one a month. This count is slightly different from the one of the monumental trees map, which also counts `monument=tree`
 * **OSM trees in the DendrOSM regions**: trees of the regions (stumps included, from `data/history.json`) out of all the trees on OpenStreetMap
 * **Trees with species, genus and species Wikidata**, **Trees with leaf type and leaf cycle**, **Trees with height, circumference and crown diameter**: share of trees with each key. The lines are estimates from the Taginfo chronologies, which count all the nodes with the key; the dots are the exact values, one a month. "Species or genus" (a union, counted with overpass.ch) and height (whose chronology counts too many nodes that are not trees) only have the dots. The percentages start when the trees on OSM were at least 5% of today. Only the tags written on OSM count: Completeness also counts leaf type and cycle derived from the species, and the trunk diameter instead of the circumference
@@ -33,6 +33,6 @@ From `data/history.json`, the same data as the Trends tab. The **Area** menu cho
 
 ## Files
 
-The page reads only small files: `data/osm_world.json`, `data/history.json`, `data/inat_history.json`, `scripts/inat_linked_seed.json` and `scripts/regions.json`. It never loads the region files. If `data/osm_world.json` is missing, the OpenStreetMap part says so and the other two still work.
+The page reads only small files: `data/osm_world.json`, `data/history.json`, `data/inat_history.json`, `scripts/inat_linked_seed.json`, `scripts/tree_imports.json` and `scripts/regions.json`. It never loads the region files. If `data/osm_world.json` is missing, the OpenStreetMap part says so and the other two still work.
 
 The address keeps the open part and the area: `dashboard/#tab=reg&zone=g:Germania` (a country, with its Italian name in `scripts/regions.json`) or `#tab=reg&zone=r:baviera` (a region slug).

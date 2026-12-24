@@ -71,6 +71,8 @@
   .lk{display:inline-block;width:14px;height:2px;border-radius:1px}
   .ld{display:inline-block;width:9px;height:9px;border-radius:50%}
   .ljn{display:inline-block;width:0;height:12px;border-left:1px dashed #8d988f}
+  .jn.rem{stroke:#b00020}
+  .ljn.rem{border-left-color:#b00020}
   .tbl{margin-top:8px;max-height:260px;overflow:auto;border-top:1px solid var(--line)}
   .tbl table{border-collapse:collapse;width:100%;font-size:12.5px}
   .tbl th,.tbl td{padding:4px 8px;border-bottom:1px solid #eef1ee;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -158,7 +160,8 @@ const I18N = {
     joinOne: (n, g) => `Entra ${n}${g ? ` (${g})` : ""}`, joinMany: ns => `Entrano ${andList(ns, "e")}`, joinHead: "Entrano:",
     // tab OpenStreetMap
     treesT: "Alberi su OpenStreetMap", treesS: "Alberi",
-    treesSub: d => `Nodi con natural=tree. Fonte: Taginfo, dati ${art("del", d, fmtDate(d))}.`,
+    treesSub: d => `Nodi con natural=tree. Fonte: Taginfo, dati ${art("del", d, fmtDate(d))}. Import e rimozioni: controllati sui changeset di OSM, a partire dall'`,
+    imports: "import e aggiunte in blocco", removals: "rimozioni", importsBy: "elenco nella wiki di OSM", importHead: "Import di alberi:", bulkHead: "Alberi aggiunti in blocco:", removalHead: "Alberi rimossi:", importTrees: n => `~${n} alberi`,
     monT: "Alberi monumentali", monLine: "Stima: nodi con denotation=natural_monument", monDot: "Alberi monumentali, valore esatto",
     monSub: (pct, d) => `Alberi (natural=tree) con denotation=natural_monument. La linea è una stima: conta tutti i nodi con denotation=natural_monument (${art("al", d, fmtDM(d))}: +${pct} rispetto agli alberi). I punti sono i valori esatti, salvati una volta al mese. Fonte: Taginfo.`,
     estNote: "linea: stima · punti: valori esatti, uno al mese",
@@ -218,7 +221,8 @@ const I18N = {
     lastUpd: d => `Last update: ${d}`,
     joinOne: (n, g) => `${n}${g ? ` (${g})` : ""} joins`, joinMany: ns => `${andList(ns, "and")} join`, joinHead: "Joining:",
     treesT: "Trees on OpenStreetMap", treesS: "Trees",
-    treesSub: d => `Nodes with natural=tree. Source: Taginfo, data of ${fmtDate(d)}.`,
+    treesSub: d => `Nodes with natural=tree. Source: Taginfo, data of ${fmtDate(d)}. Imports and removals: checked on the OSM changesets, starting from the `,
+    imports: "imports and bulk additions", removals: "removals", importsBy: "list on the OSM wiki", importHead: "Tree imports:", bulkHead: "Trees added in bulk:", removalHead: "Trees removed:", importTrees: n => `~${n} trees`,
     monT: "Monumental trees", monLine: "Estimate: nodes with denotation=natural_monument", monDot: "Monumental trees, exact value",
     monSub: (pct, d) => `Trees (natural=tree) with denotation=natural_monument. The line is an estimate: it counts all the nodes with denotation=natural_monument (on ${fmtDM(d)}: +${pct} compared with the trees). The dots are the exact values, saved once a month. Source: Taginfo.`,
     estNote: "line: estimate · dots: exact values, one a month",
@@ -461,6 +465,38 @@ function joinText(items) {
   return [T.joinHead, ...(top.length ? [top.join(", ")] : []),
     ...[...parts].map(([g, ns]) => [grpName(g), ns]).sort((a, b) => byName(a[0], b[0])).map(([g, ns]) => `${g}: ${ns.sort(byName).join(", ")}`)].join("\n");
 }
+// import, aggiunte in blocco e rimozioni di alberi (scripts/tree_imports.json): una riga tratteggiata nel giorno con più
+// alberi, a metà del mese se si sa solo il mese; rossa per le rimozioni. Come in joinsOf, più la classe della riga:
+// [giorno, [import…], classe]
+let IMPORTS = [];
+const impIdx = d => idx(d.length === 7 ? d + "-15" : d);
+const isRem = x => x.kind === "removal";
+function setImports(j) {
+  const m = new Map();
+  for (const x of j.imports) { const k = x.date + isRem(x); m.set(k, [...(m.get(k) || []), x]); }
+  IMPORTS = [...m.values()].map(xs => [impIdx(xs[0].date), xs, isRem(xs[0]) ? "jn rem" : "jn"]).sort((a, b) => a[0] - b[0]);
+}
+// una riga per import, divise per tipo: «Lodi (Italia), 7–10 ott 2014: ~96.700 alberi». Da 10.000 in su il numero è
+// arrotondato alle centinaia
+function importText(items) {
+  const cn = new Intl.DisplayNames(LOC, { type: "region" });
+  const row = x => {
+    const a = x.from || x.date, b = x.to || x.date;
+    const f = DF({ ...(a.length === 7 ? {} : { day: "numeric" }), month: "short", year: "numeric" });
+    const when = a === b ? f.format(dOf(impIdx(a))) : f.formatRange(dOf(impIdx(a)), dOf(impIdx(b)));
+    const n = x.trees >= 1e4 ? Math.round(x.trees / 100) * 100 : x.trees;
+    return `${LANG === "it" ? x.name : x.name_en || x.name} (${cn.of(x.cc)}), ${when}${n ? ": " + T.importTrees(fmtInt(n)) : ""}`;
+  };
+  const part = (head, xs) => xs.length ? [head, ...xs.map(row)] : [];
+  return [...part(T.importHead, items.filter(x => !x.kind)), ...part(T.bulkHead, items.filter(x => x.kind === "bulk")),
+    ...part(T.removalHead, items.filter(isRem))].join("\n");
+}
+// legenda: le voci solo se nel periodo c'è almeno una riga di quel tipo
+function importLegend(win) {
+  const rem = jnLegend(IMPORTS.filter(x => isRem(x[1][0])), win, T.removals);
+  const l = [...(jnLegend(IMPORTS.filter(x => !isRem(x[1][0])), win, T.imports) || []), ...(rem ? [["jnr", null, T.removals]] : [])];
+  return l.length ? l : null;
+}
 // zone da confrontare: nazioni (o regioni che sono una nazione intera), oppure le regioni di una nazione
 function unitsFor(L) {
   const countries = () => [
@@ -527,7 +563,7 @@ function dodge(labs, gap, lo, hi) {
   for (let k = labs.length - 1; k >= 0; k--) labs[k].ty = Math.min(labs[k].ty, k === labs.length - 1 ? hi : labs[k + 1].ty - gap);
 }
 
-// linee nel tempo: o = {series:[{name,short,color,pts,noEnd}], dots:[{idx,v,color,label,end}], joins, win:[a,b],
+// linee nel tempo: o = {series:[{name,short,color,pts,noEnd}], dots:[{idx,v,color,label,end}], joins, joinText, win:[a,b],
 // height, axis:"count"|"pct", fmtVal, fmtEnd, end:"value"|"name"|null, area}. Etichette in fondo: per nome le linee
 // e i punti con end (la loro etichetta), per valore le linee che finiscono con un punto e i punti con end
 function lineChart(el, o) {
@@ -561,7 +597,7 @@ function lineChart(el, o) {
     xLabel(svg, X(t.i), Hh - 6, t.label, L, W);
   }
   const joins = (o.joins || []).filter(([i]) => i > a && i <= b);
-  for (const [i] of joins) svg.append(S("line", { x1: X(i), x2: X(i), y1: T0, y2: Hh - B, class: "jn" }));
+  for (const [i, , c] of joins) svg.append(S("line", { x1: X(i), x2: X(i), y1: T0, y2: Hh - B, class: c || "jn" }));
   for (const s of ser) {
     const pts = decimate(s.vis, a, b, W - L - R);
     const d = pts.map((p, k) => `${k ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
@@ -603,7 +639,7 @@ function lineChart(el, o) {
     });
     for (const d of dots) if (Math.abs(d.idx - i) <= tol) rows.push({ color: d.color, dot: true, value: o.fmtVal(d.v), label: d.label });
     const jn = joins.filter(([j]) => Math.abs(j - i) <= tol);
-    tipShow(ev, fmtDate(i), rows, jn.length ? joinText(jn.flatMap(x => x[1])) : null);
+    tipShow(ev, fmtDate(i), rows, jn.length ? (o.joinText || joinText)(jn.flatMap(x => x[1])) : null);
   };
   hit.addEventListener("pointermove", move);
   hit.addEventListener("pointerdown", move);
@@ -823,7 +859,7 @@ function lineSpec(o) {
       return f <= l ? [f, l] : null;
     },
     draw(el, win, h) {
-      lineChart(el, { series: o.series(), dots: o.dots ? o.dots() : [], joins: o.joins ? o.joins() : [], win, height: h,
+      lineChart(el, { series: o.series(), dots: o.dots ? o.dots() : [], joins: o.joins ? o.joins() : [], joinText: o.joinText, win, height: h,
         axis: o.axis, fmtVal: o.axis === "pct" ? v => fmtPct(v) : fmtInt, fmtEnd: o.axis === "pct" ? endPct : endCnt,
         end: o.end, area: o.axis !== "pct" });
     },
@@ -893,7 +929,8 @@ function buildSpecs() {
     osm.push(
       lineSpec({ id: "trees", part: "osm", title: T.treesT, axis: "count", end: "value",
         series: () => [{ name: T.treesS, color: C.trees, pts: tiPts("trees") }],
-        sub: () => T.treesSub(OW.until) }),
+        joins: () => IMPORTS, joinText: importText, legend: importLegend,
+        sub: () => [T.treesSub(OW.until), H("a", { href: "https://wiki.openstreetmap.org/wiki/City_tree_registers", text: T.importsBy }), "."] }),
       lineSpec({ id: "mon", part: "osm", title: T.monT, axis: "count", end: "value",
         // la linea (stima) finisce senza punto: il punto in fondo è il valore esatto, con l'etichetta
         series: () => [{ name: T.monLine, color: C.mon, pts: tiPts("monument"), noEnd: true }],
@@ -1054,7 +1091,7 @@ function renderCard(st) {
   const lg = sp.legend ? sp.legend(win) : null;
   st.legend.hidden = !lg;
   if (lg) st.legend.replaceChildren(...lg.map(([t, c, l]) => H("span", {},
-    t === "line" ? H("i", { class: "lk", style: `background:${c}` }) : t === "dot" ? H("i", { class: "ld", style: `background:${c}` }) : t === "jn" ? H("i", { class: "ljn" }) : null, l)));
+    t === "line" ? H("i", { class: "lk", style: `background:${c}` }) : t === "dot" ? H("i", { class: "ld", style: `background:${c}` }) : t === "jn" || t === "jnr" ? H("i", { class: t === "jnr" ? "ljn rem" : "ljn" }) : null, l)));
   sp.draw(st.body, win, st.h);
   const sub = sp.sub(win);
   st.sub.replaceChildren(...[].concat(sub));
@@ -1145,8 +1182,10 @@ addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = inn
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 render(false);
 Promise.all([getJSON("../scripts/regions.json"), getJSON("../data/history.json"), getJSON("../data/inat_history.json").catch(() => null),
-  getJSON("../scripts/inat_linked_seed.json").catch(() => null), getJSON("../data/osm_world.json").catch(() => null)])
-  .then(([regions, hist, inat, seed, ow]) => {
+  getJSON("../scripts/inat_linked_seed.json").catch(() => null), getJSON("../data/osm_world.json").catch(() => null),
+  getJSON("../scripts/tree_imports.json").catch(() => null)])
+  .then(([regions, hist, inat, seed, ow, imp]) => {
+    if (imp) setImports(imp);
     setData(regions, hist, inat, seed);
     if (ow && ow.series && ow.series.trees) setOW(ow);
     STATE = "ok"; readHash();

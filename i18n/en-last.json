@@ -218,8 +218,6 @@
  "chartToTrees": "\"Show the number of trees\"",
  "chartToErrors": "\"Show the errors\"",
  "chartJoin": "(d, names) => `${d}: ${names.join(\", \")} ${names.length > 1 ? \"join\" : \"joins\"}`",
- "chartMonth": "\"Last month; the whole history is in the\"",
- "chartDash": "\"Dashboard\"",
  "chartDashTitle": "\"Open the Dashboard: the whole history and more charts\"",
  "inatChart": "\"Linked observations\"",
  "inatChartTrees": "\"Linked trees\"",
