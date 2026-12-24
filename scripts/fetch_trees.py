@@ -443,16 +443,20 @@ GENUS_NAMES = {k: g for k, v in _GN.items() if len(v) == 1 and _GN_OK.get(k) == 
 # una colonna nella lista; species:en=Plane -> Platanus, che nella lista non ha il nome inglese) valgono da soli
 GENUS_NAMES.update({k: g for k, g in _GN_OK.items() if k not in _GN})
 # nomi dei generi che in alcune regioni o nazioni indicano anche altro (genus_names_except di whitelist.json): lì non
-# danno consigli. {("en", "plane"): {"GB-SCT"}}: in Scozia «plane» è anche Acer pseudoplatanus. Codici ISO di
+# danno consigli, se non per spostare il nome in genus:xx quando genus=* è già quel genere (genus_name_here).
+# {("en", "plane"): {"GB-SCT"}}: in Scozia «plane» è anche Acer pseudoplatanus. Codici ISO di
 # scripts/regions.json, di una regione (GB-SCT) o di una nazione (GB)
 GENUS_NAMES_EXCEPT = {(lang, n.casefold()): set(isos) for lang, d in _WL.get("genus_names_except", {}).items()
                       for n, isos in d.items()}
 
 
-def genus_name_here(key):
-    """Vero se la coppia (lingua, nome) di GENUS_NAMES vale nella regione che si sta aggiornando (REGION_ISO)."""
+def genus_name_here(key, genus=""):
+    """Vero se la coppia (lingua, nome) di GENUS_NAMES vale nella regione che si sta aggiornando (REGION_ISO). Dove il
+    nome indica anche altro (GENUS_NAMES_EXCEPT) vale solo se genus, il genus=* dell'albero, è già quel genere
+    (species:es=Ciprés in Cile con genus=Cupressus)."""
     ex = GENUS_NAMES_EXCEPT.get(key)
-    return not ex or not ({REGION_ISO.upper(), REGION_ISO[:2].upper()} & ex)
+    return (not ex or not ({REGION_ISO.upper(), REGION_ISO[:2].upper()} & ex)
+            or str(genus or "").strip().casefold() == GENUS_NAMES.get(key, "").casefold() != "")
 # nomi comuni delle specie (species_names di whitelist.json, scritti a mano): {("pl", "klon zwyczajny"): "Acer
 # platanoides"}; per questi si propone species=<la specie>
 def kana_forms(n):
@@ -4614,7 +4618,7 @@ def taxon_lang_moves(t, tl):
         lang, v = k[6:], v.strip()
         code, name = re.split(r"[-_]", lang)[0], SP_SUFFIX.sub("", v)
         key = (code, name.casefold())
-        if (gen := GENUS_NAMES.get(key)) and genus_name_here(key):
+        if (gen := GENUS_NAMES.get(key)) and genus_name_here(key, g):
             row = (k, v, "g", gen, f"genus:{lang}", name[:1].upper() + name[1:])
             genera.add(genus_key(gen))
         elif s := SPECIES_NAMES.get((code, v.casefold())):
@@ -4904,7 +4908,7 @@ def species_lang_genus(t, lang):
     for k, v in lang:
         name = SP_SUFFIX.sub("", v.strip())
         key = (re.split(r"[-_]", k[8:])[0], name.casefold())
-        gen = GENUS_NAMES.get(key) if genus_name_here(key) else None
+        gen = GENUS_NAMES.get(key) if genus_name_here(key, g) else None
         if not gen:
             continue
         gkey = "genus:" + k[8:]

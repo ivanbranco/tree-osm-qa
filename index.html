@@ -1179,7 +1179,6 @@ const I18N = {
     chartTreesTip: (d, c) => `${d}: ${c} alberi`,
     chartToTrees: "Mostra il numero di alberi", chartToErrors: "Mostra gli errori",
     chartJoin: (d, names) => `${d}: ${names.length > 1 ? "entrano" : "entra"} ${names.join(", ")}`,
-    chartMonth: "Ultimo mese; tutta la storia è nella", chartDash: "Dashboard",
     chartDashTitle: "Apri la Dashboard: tutta la storia e altri grafici",
     // Andamento della mappa iNat (?inat=): osservazioni collegate a OSM con il campo «OpenStreetMap (OSM)»
     inatChart: "Osservazioni collegate", inatChartTrees: "Alberi collegati", inatChartObjs: "Oggetti OSM collegati",
@@ -2219,7 +2218,6 @@ const I18N = {
     chartTreesTip: (d, c) => `${d}: ${c} trees`,
     chartToTrees: "Show the number of trees", chartToErrors: "Show the errors",
     chartJoin: (d, names) => `${d}: ${names.join(", ")} ${names.length > 1 ? "join" : "joins"}`,
-    chartMonth: "Last month; the whole history is in the", chartDash: "Dashboard",
     chartDashTitle: "Open the Dashboard: the whole history and more charts",
     inatChart: "Linked observations", inatChartTrees: "Linked trees", inatChartObjs: "Linked OSM objects",
     inatChartWorld: "Worldwide",
@@ -6858,7 +6856,6 @@ map.on("load", async () => {
         note.append(" " + L.inatChartSeed, a, ".");
       }
     }
-    note.append(" " + L.chartMonth + " ", Object.assign(document.createElement("a"), { href: dash.href, target: "_blank", rel: "noopener", textContent: L.chartDash }), ".");
     document.getElementById("chart-title").textContent = title;
     // valore disegnato: quota di alberi con errori (%) o numero di alberi; iNat: osservazioni o alberi collegati
     const val = x => INAT_SP ? (trees ? x.e : x.c) : trees ? x.c : x.p;

@@ -1311,8 +1311,6 @@ window.DENDROSM_I18N = {
     // TODO translate
     "fd/onlyTaxon": s => `${s} only`,
     // TODO translate
-    "chartMonth": "Last month; the whole history is in the",
-    // TODO translate
     "chartDashTitle": "Open the Dashboard: the whole history and more charts",
     // TODO translate
     "inatChart": "Linked observations",
