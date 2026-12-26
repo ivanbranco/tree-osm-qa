@@ -1009,6 +1009,7 @@ const mzKey = () => lowKey;
 let openProps = null;   // proprietà dell'albero con la scheda aperta (quello di hashNode), per il menu delle modalità
 let currentIso = "";   // codice ISO della regione caricata (da regions.json), per i consigli che dipendono dal paese
 let currentHigh = null;   // specie da cercare sugli alberi in quota della regione caricata (elevation.high_species di regions.json)
+let currentCal = null;   // calendario delle stagioni della regione caricata ("seasons" di regions.json), se ne ha uno
 // issue dell'indirizzo -> voce del menu degli errori: un errore, g:<gruppo>, only, recent o fotoshi. "" se la voce non
 // esiste (un errore tolto o rinominato) o se la mappa non ha quel menu
 const issueFromHash = v => v && !WORLD && !INAT_SP && (["only", "recent", "fotoshi"].includes(v) || Object.hasOwn(L.issueOpts, v)
@@ -1150,6 +1151,7 @@ const I18N = {
       legIssues: "Almeno un errore",
       legDeciduous: "leaf_cycle=deciduous o semi_deciduous, o stimato",
       legSeasons: "leaf_cycle=deciduous o semi_deciduous, o stimato. Con le stagioni attive l'aspetto segue la data di oggi: foglie da aprile a settembre, colori autunnali a ottobre e novembre, albero spoglio da dicembre a marzo (da zoom 16 solo il contorno). Ogni albero cambia fase fino a 10 giorni prima o dopo. Tutte le fasi con leaf_type=broadleaved; con needleleaved solo quella spoglia. Nell'emisfero sud i mesi si spostano di 6",
+      legSeasonsLeaves: "leaf_cycle=deciduous o semi_deciduous, o stimato. In questa regione le caducifoglie hanno le foglie tutto l'anno, senza colori autunnali né fase spoglia",
       legEvergreen: "leaf_cycle=evergreen o semi_evergreen, o stimato",
       legNoCycle: "leaf_cycle mancante e non stimato",
       legTrunk: "circumference=* o diameter=*",
@@ -2190,6 +2192,7 @@ const I18N = {
       legIssues: "At least one error",
       legDeciduous: "leaf_cycle=deciduous or semi_deciduous, or estimated",
       legSeasons: "leaf_cycle=deciduous or semi_deciduous, or estimated. With the seasons on, the look follows today's date: leaves from April to September, autumn colours in October and November, bare tree from December to March (from zoom 16 only the outline). Each tree changes phase up to 10 days earlier or later. All phases with leaf_type=broadleaved; with needleleaved only the bare one. In the southern hemisphere the months shift by 6",
+      legSeasonsLeaves: "leaf_cycle=deciduous or semi_deciduous, or estimated. In this region deciduous trees keep their leaves all year, with no autumn colours or bare phase",
       legEvergreen: "leaf_cycle=evergreen or semi_evergreen, or estimated",
       legNoCycle: "leaf_cycle missing and not estimated",
       legTrunk: "circumference=* or diameter=*",
@@ -4831,9 +4834,15 @@ map.on("load", async () => {
   // salvata nel browser. Accese, l'icona è divisa in tre (foglie, autunno, spoglio) e il pop-up spiega le fasi; spente,
   // icona, testo e pop-up sono quelli di sempre e le caducifoglie hanno le foglie tutto l'anno.
   const seasonsLi = document.getElementById("leg-deciduous");
+  // pop-up della voce: con le stagioni accese le fasi, oppure, se il calendario della regione caricata ha solo le foglie
+  // (Singapore, Guyana francese), che le caducifoglie le hanno tutto l'anno
+  const seasonsTip = () => {
+    const tip = seasonsLi?.querySelector(".tip"), T = L.legTips;
+    if (tip) tip.textContent = !seasonsOn ? T.legDeciduous : currentCal && !currentCal.autumn && !currentCal.bare ? T.legSeasonsLeaves : T.legSeasons;
+  };
   const applySeasons = () => {
     applyCrowns();
-    const label = seasonsLi.querySelector('[data-i18n="legDeciduous"]'), tip = seasonsLi.querySelector(".tip");
+    const label = seasonsLi.querySelector('[data-i18n="legDeciduous"]');
     // «(stagioni)» sottolineato sia con le stagioni accese sia spente; spente, la sola parola è barrata e grigia
     const txt = L.legSeasons, i = txt.lastIndexOf("("), j = txt.lastIndexOf(")");
     const mode = document.createElement("span"), word = document.createElement("span");
@@ -4841,7 +4850,7 @@ map.on("load", async () => {
     if (!seasonsOn) word.className = "struck";
     mode.replaceChildren("(", word, txt.slice(j));
     label.replaceChildren(txt.slice(0, i), mode);
-    if (tip) tip.textContent = seasonsOn ? L.legTips.legSeasons : L.legTips.legDeciduous;
+    seasonsTip();
     seasonsLi.classList.toggle("plain", !seasonsOn);
   };
   if (seasonsLi) {
@@ -5055,6 +5064,8 @@ map.on("load", async () => {
     current = slug;
     currentIso = metaBy[slug]?.iso || "";
     currentHigh = metaBy[slug]?.elevation?.high_species || null;
+    currentCal = metaBy[slug]?.seasons || null;
+    seasonsTip();                                   // legenda: il pop-up di «Caducifoglia» dipende dal calendario
     document.getElementById("leg-mart").hidden = !martHere();   // martenitsa: voce solo nei paesi e nel periodo
     document.getElementById("dl").hidden = !slug;   // il download serve solo con una regione caricata
     // regione di una nazione divisa: si vedono le regioni vicine; regione-nazione (Bulgaria): si richiude

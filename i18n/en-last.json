@@ -175,6 +175,7 @@
  "legTips/legIssues": "\"At least one error\"",
  "legTips/legDeciduous": "\"leaf_cycle=deciduous or semi_deciduous, or estimated\"",
  "legTips/legSeasons": "\"leaf_cycle=deciduous or semi_deciduous, or estimated. With the seasons on, the look follows today's date: leaves from April to September, autumn colours in October and November, bare tree from December to March (from zoom 16 only the outline). Each tree changes phase up to 10 days earlier or later. All phases with leaf_type=broadleaved; with needleleaved only the bare one. In the southern hemisphere the months shift by 6\"",
+ "legTips/legSeasonsLeaves": "\"leaf_cycle=deciduous or semi_deciduous, or estimated. In this region deciduous trees keep their leaves all year, with no autumn colours or bare phase\"",
  "legTips/legEvergreen": "\"leaf_cycle=evergreen or semi_evergreen, or estimated\"",
  "legTips/legNoCycle": "\"leaf_cycle missing and not estimated\"",
  "legTips/legTrunk": "\"circumference=* or diameter=*\"",

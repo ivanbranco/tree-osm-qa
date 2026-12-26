@@ -1365,4 +1365,8 @@ window.DENDROSM_I18N = {
     // ---- Added in English on 2026-12-23 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
     "sourceValues/tape_measure": "tape measure",
+
+    // ---- Added in English on 2026-12-26 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "legTips/legSeasonsLeaves": "leaf_cycle=deciduous or semi_deciduous, or estimated. In this region deciduous trees keep their leaves all year, with no autumn colours or bare phase",
 };
