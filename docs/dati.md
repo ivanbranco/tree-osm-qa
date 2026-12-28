@@ -113,15 +113,16 @@ The species and the regions can be chosen: in the fields "species" and "regions"
 
 The site news of the [Feed](pannello.md#feed) tab are in two files with the same form, which the page merges, written by `scripts/news.py`:
 
-* `news.json`, in the repository: the species pages, written by `scripts/build_species.py` (it is committed with the pages), and the new pages of the site, added by hand
+* `news.json`, in the repository: the species pages, written by `scripts/build_species.py` (it is committed with the pages), and the new pages of the site and the new tabs of the Dashboard, added by hand
 * `data/news.json`, in the data release: what the Actions update, and the versions of the Every Door plugin
 
 One day per line, the most recent first, for 60 days (`KEEP`), each day with only the keys it needs: `{"2026-12-03": {"new": ["betula-papyrifera", …], "upd": ["platanus-x-hispanica"], "map": 0}}`. The days before 28/12/2026 were filled in from the history of the repository, those of the plugin from the dates in its repository.
 
 * `new` and `upd`: the new species pages and those with new data, by the name of their file. The page of a species that changed name (the old one is now among its synonyms) is in `upd`
 * `page`: the new pages of the site: `list` the full list of species, `dash` the Dashboard. For another page, add it by hand to its day in `news.json`, then its address to `NEWS_URL` and its name to `fd.news` of the texts in `index.html`
+* `tab`: the new tabs of the [Dashboard](dashboard.md), by their name in its address: `rule` the 10-20-30 rule. For another tab, add it by hand to its day in `news.json`, then its name and a short description to `fd.news` of the texts in `index.html` (for this one, `rule` and `ruleSub`)
 * `ed`: the version of the [Every Door plugin](everydoor.md), on the day (UTC) it was uploaded to the [Every Door plugin repository](https://plugins.every-door.app/dendrosm). "Update feed" reads it every day from the list of the plugins, which includes the experimental versions; if it does not answer, the file does not change
-* `list` and `dash`: 1 when "Update raw species list" made the full list again, and when "Update dashboard" read the worldwide numbers again
+* `list` and `dash`: 1 when "Update raw species list" made the full list again, and when "Update dashboard" worked out the worldwide numbers or the cities again
 * `map`: how many trees the monumental trees map has more than before "Update monumental map" (negative: fewer), 0 when they are as many or the difference is not known. The nightly update from the region files is not written here
 
 ### Inside a building
@@ -165,6 +166,16 @@ The page `species/all.html`, linked from the "Full list" box of the list of the 
 * `snapshots` – one per month: `trees` (nodes with `natural=tree`), `monument_trees` (trees with `denotation=natural_monument`), `monument_nodes` (all the nodes with it) and, under `keys`, the trees with each key (Taginfo combinations, exact) and `species|genus`, the trees with `species` or `genus`, a union that Taginfo does not count, from [overpass.ch](https://overpass.ch/) (`OVERPASS_CH_KEY` secret; empty if overpass.ch does not answer). The past cannot be computed again: the file is in the weekly backup ("Back up data")
 
 If Taginfo does not answer, the file stays as it was.
+
+## Cities of the Dashboard
+
+`data/cities.json` holds the most common species, genera and families among the trees of some cities, for the [10-20-30 rule](dashboard.md#10-20-30-rule) of the Dashboard. It is written by `scripts/fetch_cities.py`, run by the "Update dashboard" Action after the worldwide numbers, also when those fail. It counts the trees in the files of the regions (`data/regions/`), as they are at that moment: it asks nothing to Overpass. The past is not kept: every run replaces the previous numbers.
+
+* `scripts/cities.json` – the cities, one per line, a list kept by hand: name in Italian and English, `region` (slug in `scripts/regions.json`) and `rel`, the OSM relation of the municipal boundary. To add a city, add its line: the boundary and the numbers come with the next run. A city whose region has no data yet is skipped, and comes in when the region has them. Where the city is a region by itself (same `rel`: Berlin, Hamburg, London, Singapore, Vienna) all the trees of the region count. Tokyo is the whole metropolis; Santiago, Sydney and Melbourne are only the municipality with that name
+* `data/cities_boundaries.geojson` – the municipal boundaries, from Nominatim, simplified (about 20 m). Only the ones missing from the file are downloaded; if Nominatim does not answer, the cities without a boundary are skipped until the next run
+* `data/cities.json` – for each city: `trees` (without stumps), `known` (the trees with a species), the three most common species (`sp`), genera (`ge`) and families (`fa`) with their number of trees, and `date`, the last update of its region. The three shares are all out of `known`. `min` is the share of trees with a species below which the page does not show the city (50%), `rule` the three limits
+* The species is `species=*` read with the rules of the [raw list of species](#raw-list-of-species): synonyms under the name of the wiki list, subspecies, varieties and cultivars under their species, a name with an error under the name that the map proposes
+* `scripts/families.json` – the family of each genus (about 4,300 genera), from the [World Checklist of Vascular Plants](https://doi.org/10.15468/6h8ucr) (WCVP) of the Royal Botanic Gardens, Kew, licensed under CC BY 4.0. It is written by `scripts/make_families.py` from the file `wcvp_names.csv`, run by hand. The trees of a genus that is not there do not count among those with a species, and `no_family` in `data/cities.json` lists them: in December 2026 they were 120 out of 1.1 million, all with a misspelled genus or a word that is not a genus
 
 ## World map of monumental trees
 
@@ -281,6 +292,7 @@ Median error of the estimate (same measure as for the general bands), with the s
 * **Reference lists** (wiki species and genus lists, Taginfo values) last updated by "Update reference lists" more than 30 days ago, or with no recorded date
 * **Every Door plugin** no longer matching the reference lists or the common names
 * **Worldwide OpenStreetMap numbers** (`data/osm_world.json`) missing or older than 40 days, or a last month without "species or genus"
+* **10-20-30 rule in the cities** (`data/cities.json`) missing or older than 40 days, without a city whose region already has its data, or with a genus of at least 100 trees that is not in `scripts/families.json`
 
 ## Structure
 
@@ -312,12 +324,13 @@ Median error of the estimate (same measure as for the general bands), with the s
 * `.github/workflows/update-species-list.yml` – "Update reference lists" Action: species, genera and `denotation` values (manual only); on the 1st of every month it also runs by itself, only for the [check of the SeedThree species](seedthree.md#checks-in-the-actions), which a manual run does only with the "Also check the SeedThree species" box ticked
 * `.github/workflows/update-world.yml` – "Update monumental map" Action: the whole world, from Overpass (manual only)
 * `scripts/build_species_all.py` and `.github/workflows/update-species-all.yml` – "Update raw species list" Action: the [raw list of species](#raw-list-of-species) (`data/species_all.json`), after "Update reference lists" and by hand
-* `scripts/fetch_osm_world.py` and `.github/workflows/update-dashboard.yml` – "Update dashboard" Action: the [worldwide OpenStreetMap numbers](#worldwide-openstreetmap-numbers) (`data/osm_world.json`), on the 1st of every month and by hand
+* `scripts/fetch_osm_world.py`, `scripts/fetch_cities.py` and `.github/workflows/update-dashboard.yml` – "Update dashboard" Action: the [worldwide OpenStreetMap numbers](#worldwide-openstreetmap-numbers) (`data/osm_world.json`) and the [cities](#cities-of-the-dashboard) (`data/cities.json`), on the 1st of every month and by hand
+* `scripts/make_families.py` – writes `scripts/families.json`, the family of each genus, from the WCVP file (by hand)
 * `seedthree/bake.mjs` – makes the images of the [detailed drawings](seedthree.md) (`seedthree/img/`) from the SeedThree models of the species in `seedthree/species.json`, for the trees of `data/regions` and `data/world`; run locally (`npm run bake`), not by an Action. `scripts/seedthree_report.py` writes the lines on the detailed drawings in the summaries of "Update tree data" (`variants`) and "Update reference lists" (`species`), without changing any file
 * `everydoor/build_plugin.py` – builds the [Every Door plugin](everydoor.md) `everydoor/dendrosm.edp` from the reference lists; `everydoor/fetch_names.py` downloads the common names of the species from Wikidata into `everydoor/names.json`; `everydoor/version.json` holds the plugin version, raised by the build when the content changes
 * `index.html` – the site
 * `i18n/<code>.js` – the texts of the languages translated by volunteers (`i18n/fr.js`), loaded only for that language; `scripts/i18n_missing.py` adds to them, in English and marked `// TODO translate`, the texts still to translate, and marks `// TODO check` the translated ones whose English text changed, comparing with `i18n/en-last.json` (the English texts of its last run) ([Translating DendrOSM](translating.md))
-* `dashboard/index.html` – the [Dashboard](dashboard.md), charts over time (reads `data/osm_world.json`, `data/history.json`, `data/inat_history.json`)
+* `dashboard/index.html` – the [Dashboard](dashboard.md), charts over time and the 10-20-30 rule in the cities (reads `data/osm_world.json`, `data/history.json`, `data/cities.json`, `data/inat_history.json`)
 * `monumental-trees/index.html` – the world map of monumental trees (loads `index.html`); `monumental-trees/favicon.svg` and `favicon.png` are its icon, the same as the tool's but golden; `favicon-inat.svg` and `favicon-inat.png` (half green, half orange) are the icon of the [iNaturalist observations map](mappa.md#inaturalist-observations-to-link)
 * `taginfo.json` – the OSM tags used by the project, in the [Taginfo format](https://wiki.openstreetmap.org/wiki/Taginfo/Projects); if a tag is added or removed in `fetch_trees.py`, it must be updated here too
 

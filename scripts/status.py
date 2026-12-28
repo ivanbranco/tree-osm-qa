@@ -24,6 +24,9 @@ quando c'è, il planet di QLever e i tag dei changeset del feed dall'API di OSM.
 - calcoli locali con QLever (Più isolato, Dentro un edificio, Accesso dell'area) mai fatti, vecchi o fatti su un
   planet di QLever più vecchio di quello di adesso, file di qlever/ diversi da quelli allegati alla release «data»;
 - liste di riferimento (Action «Update reference lists») aggiornate da molto;
+- dati che si rifanno una volta al mese, vecchi o mancanti: elenco completo delle specie, numeri mondiali e città della
+  Dashboard;
+- ± delle circonferenze prese con il telefono diverso dalle prove con il metro (trunk-test/);
 - plugin Every Door non allineato alle liste di riferimento.
 
 Per ogni gruppo: ✓ se è a posto, altrimenti cosa manca e il comando da lanciare.
@@ -516,6 +519,59 @@ def osm_world():
           "Action «Update dashboard» (poi data_release.py download --parts other)" if lines else None)
 
 
+# ---------------------------------------------------------------- città (regola 10-20-30)
+def cities():
+    """Regola 10-20-30 nelle città per la Dashboard (data/cities.json, fetch_cities.py): manca, è più vecchia di 40 giorni
+    (la rifà «Update dashboard» il 1° del mese), non ha città di scripts/cities.json la cui regione ha già i dati, o lascia
+    fuori un genere con almeno 100 alberi che non è in scripts/families.json. Legge la copia di data/ sul PC."""
+    p = ROOT / "data/cities.json"
+    d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if not d.get("updated"):
+        lines = ["data/cities.json manca: la Dashboard non ha le città"]
+    else:
+        lines = [f"fatte più di 40 giorni fa ({d['updated']}, {days(d['updated'])} g)"] if days(d["updated"]) > 40 else []
+        have = {c["slug"] for c in d["cities"]}
+        ready = json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"]
+        missing = [c["name"] for c in json.loads((ROOT / "scripts/cities.json").read_text(encoding="utf-8"))["cities"]
+                   if c["slug"] not in have and c["region"] in ready]
+        if missing:
+            lines.append(f"mancano città la cui regione ha già i dati: {short(missing)}")
+        genera = [f"{g} ({n})" for g, n in d.get("no_family", {}).items() if n >= 100]
+        if genera:
+            lines.append(f"generi senza famiglia con almeno 100 alberi: {short(genera)}; se non sono scritti male vanno "
+                         "aggiunti a scripts/families.json e a EXTRA in scripts/make_families.py")
+    group("Regola 10-20-30 nelle città (Dashboard)", lines,
+          "Action «Update dashboard» (poi data_release.py download --parts other)" if lines else None)
+
+
+# ---------------------------------------------------------------- ± del telefono
+def phone_error():
+    """± delle circonferenze prese con il telefono (MEAS_ERR in index.html, le fasce con pct): devono andare dal tronco più
+    sottile al più grosso confrontati con il metro (trunk-test/measurements.json, dalla versione 2 della pagina di prova) e
+    ognuna deve contenere almeno l'80% delle sue misure. Quante stanno entro il ± è nel titolo."""
+    sys.path.insert(0, str(ROOT / "trunk-test"))
+    import table
+    bands = [tuple(map(float, b)) for b in re.findall(r"from: ([\d.]+), to: ([\d.]+), pct: (\d+)",
+                                                      (ROOT / "index.html").read_text(encoding="utf-8"))]
+    if not bands:
+        group("± del telefono (scheda dell'albero)", ["fasce non trovate in MEAS_ERR (index.html)"])
+        return
+    tests = [(x["tape"], table.from_positions(x["readings"])[0]) for x in
+             json.loads((ROOT / "trunk-test/measurements.json").read_text(encoding="utf-8")) if x["version"] >= 2]
+    tests = [(tape, 100 * abs(phone / tape - 1)) for tape, phone in tests if phone]
+    lo, hi, first, last = min(b[0] for b in bands), max(b[1] for b in bands), min(tests)[0], max(tests)[0]
+    lines = [] if (lo, hi) == (first, last) else [f"tronchi provati da {first} a {last} m, ± mostrato da {lo} a {hi} m"]
+    counts = []
+    for i, (a, b, pct) in enumerate(bands):   # come nella pagina, vale la prima fascia che contiene la misura
+        errs = [e for tape, e in tests if a <= tape <= b and not any(c <= tape <= d for c, d, _ in bands[:i])]
+        ok = sum(e <= pct for e in errs)
+        counts.append(f"{ok} su {len(errs)} entro il {pct:g}%")
+        if ok < 0.8 * len(errs):
+            lines.append(f"da {a} a {b} m solo {counts[-1]}")
+    group(f"± del telefono (scheda dell'albero): {', '.join(counts)}", lines,
+          "aggiornare MEAS_ERR in index.html e «Measurement errors» in docs/scheda.md" if lines else None)
+
+
 # ---------------------------------------------------------------- Every Door
 def everydoor():
     sys.path.insert(0, str(ROOT / "everydoor"))
@@ -545,7 +601,7 @@ def main():
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
     for f in (local_data, inat, pages, year_events, seedthree, translations, regions, edited, qlever_local, panoramax,
-              reference_lists, species_all, osm_world, everydoor):
+              reference_lists, species_all, osm_world, cities, phone_error, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri

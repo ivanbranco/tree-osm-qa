@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Dashboard (issue #129): grafici nel tempo in tre parti, una alla volta. Legge solo file piccoli già pubblicati:
+<!-- Dashboard (issue #129): grafici in quattro parti, una alla volta. Legge solo file piccoli già pubblicati:
      data/osm_world.json (numeri mondiali di OSM, Taginfo e overpass.ch, una volta al mese: scripts/fetch_osm_world.py,
      Action «Update dashboard»), data/history.json (storia delle regioni, come Andamenti), data/inat_history.json e
-     scripts/inat_linked_seed.json (osservazioni iNat collegate), scripts/regions.json (nomi e nazioni). Mai le regioni.
+     scripts/inat_linked_seed.json (osservazioni iNat collegate), scripts/regions.json (nomi e nazioni), data/cities.json
+     (regola 10-20-30 nelle città: scripts/fetch_cities.py, stessa Action). Mai le regioni.
      Progetto e scelte: docs/dashboard.md -->
 <title>Dashboard · DendrOSM</title>
-<meta name="description" content="Trees of OpenStreetMap, the DendrOSM regions and iNaturalist observations over time.">
+<meta name="description" content="Trees of OpenStreetMap, the DendrOSM regions and iNaturalist observations over time, and the 10-20-30 rule in the cities.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DendrOSM">
 <meta property="og:title" content="Dashboard · DendrOSM">
-<meta property="og:description" content="Trees of OpenStreetMap, the DendrOSM regions and iNaturalist observations over time.">
+<meta property="og:description" content="Trees of OpenStreetMap, the DendrOSM regions and iNaturalist observations over time, and the 10-20-30 rule in the cities.">
 <meta property="og:url" content="https://ivanbranco.github.io/tree-osm-qa/dashboard/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -109,12 +110,34 @@
   [data-ord="up"] .o1{fill:#b00020}
   [data-ord="down"] .o2{fill:#1b6b2c}
   [data-ord="up"] .o2,[data-ord="down"] .o1{opacity:.3}
+  /* spiegazione tra il titolo e il grafico, per chi non conosce la regola */
+  .intro{margin:6px 0 10px;font-size:13.5px;max-width:105ch}
+  .intro p{margin:0 0 4px}
+  .intro p+p{color:var(--muted)}
+  /* città: un riquadro con tre barre (specie, genere, famiglia); la tacca scura è il limite della regola */
+  .ct{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px 24px;margin:10px 0 4px}
+  .ctc{min-width:0}
+  .cth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--grid);padding-bottom:3px;margin-bottom:3px}
+  .cth b{font-size:14px;font-weight:600}
+  .cth span{font-size:12px;color:var(--muted);flex:none}
+  .ctr{padding:3px 0 5px}
+  .ctl{display:flex;align-items:baseline;font-size:12.5px;line-height:1.4}
+  .ctl .n{color:var(--muted);flex:none;width:56px}
+  .ctl .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctl .v{font-weight:600;font-variant-numeric:tabular-nums;flex:none;padding-left:6px}
+  .ctb{position:relative;height:8px;margin-top:2px}
+  .ctb i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+  .ctb b{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px #fff}
+  .lsq{display:inline-block;width:14px;height:8px;border-radius:0 3px 3px 0}
+  .llim{display:inline-block;width:2px;height:12px;background:var(--ink)}
   footer{max-width:1140px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
   @media (max-width:899px){ .grid{grid-template-columns:1fr} }
   @media (max-width:600px){
     h1{font-size:24px}
     main{padding:14px 10px 30px}
     .card{padding:10px 10px 8px}
+    .tabs{gap:0}
+    .tabs button{padding:9px 6px;font-size:14.5px}   /* le quattro parti in una riga anche a 360 px */
     .ot{display:none}   /* ordine: solo l'icona, il testo toglierebbe spazio al titolo */
   }
 </style>
@@ -150,9 +173,9 @@ const andList = (xs, and) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).jo
 const I18N = {
   it: {
     other: "English", docTitle: "Dashboard · DendrOSM",
-    lead: "Gli alberi di OpenStreetMap, le regioni di DendrOSM e le osservazioni di iNaturalist nel tempo.",
-    tabs: { osm: "OpenStreetMap", reg: "Regioni", inat: "iNaturalist" },
-    tabLead: { osm: "Per tutto il mondo, dai dati di Taginfo.", inat: "Le osservazioni di iNaturalist collegate agli oggetti di OpenStreetMap." },
+    lead: "Gli alberi di OpenStreetMap, le regioni di DendrOSM e le osservazioni di iNaturalist nel tempo, e la regola 10\u201120\u201130 nelle città.",
+    tabs: { osm: "OpenStreetMap", reg: "Regioni", inat: "iNaturalist", rule: "10-20-30" },
+    tabLead: { osm: "Per tutto il mondo, dai dati di Taginfo.", rule: "Una scelta di città grandi e famose delle regioni di DendrOSM, aggiornata una volta al mese.", inat: "Le osservazioni di iNaturalist collegate agli oggetti di OpenStreetMap." },
     dataOf: d => `Dati ${art("del", d, fmtDate(d))}`,
     from: (i, txt = fmtDM(i)) => art("dal", i, txt), to: (i, txt = fmtDM(i)) => art("al", i, txt),
     on: (i, txt = fmtDM(i)) => art("il", i, txt), of: (i, txt = fmtDate(i)) => art("del", i, txt),
@@ -205,18 +228,28 @@ const I18N = {
     orders: { value: "Valore", up: "Aumento", down: "Calo" },
     orderBtn: (cur, next) => `Ordine: ${cur}. Tocca per «${next}»`,
     smSmall: n => n === 1 ? "La zona con meno di 10.000 alberi è solo nella tabella." : `Le ${n} zone con meno di 10.000 alberi sono solo nella tabella.`,
+    // tab 10-20-30
+    cityT: "Regola 10-20-30", fa: "Famiglia", cityIn: "entro il limite", cityOver: "oltre il limite",
+    cityLims: (a, b, c) => `limite: ${a}% per la specie, ${b}% per il genere, ${c}% per la famiglia`,
+    cityKnown: p => `${p} con la specie`, cityLim: v => `Limite: ${v}%`,
+    cityTop: { sp: "specie più comuni", ge: "generi più comuni", fa: "famiglie più comuni" },
+    cityCols: ["Città", "Alberi", "Con la specie", "Specie più comune", "Quota", "Genere più comune", "Quota", "Famiglia più comune", "Quota", "Dati del"],
+    // la regola, poi come leggere il grafico
+    cityIntro: (a, b, c, min) => [`La regola (Santamour, 1990): tra gli alberi di una città al massimo il ${a}% della stessa specie, il ${b}% dello stesso genere e il ${c}% della stessa famiglia.`,
+      `Le quote sono sugli alberi mappati con la specie, non su tutti gli alberi della città. Si vedono solo le città dove almeno il ${min}% degli alberi mappati ha la specie, da quella che rispetta meglio la regola a quella che la rispetta peggio: prima chi supera meno limiti, poi chi ha le quote più basse rispetto ai limiti.`],
+    cityNone: "Nessuna città ha abbastanza alberi con la specie.", cityMissing: "I dati delle città non ci sono ancora.",
     // tab iNaturalist
     inatT: "Osservazioni collegate a OpenStreetMap", inatObs: "Osservazioni", inatObj: "Oggetti OSM collegati",
     inatSub: "Nel mondo. Osservazioni di iNaturalist con il campo «OpenStreetMap (OSM)», anche non di piante.",
     inatSeed: d => ` Date fino ${art("al", d, fmtDate(d))}: `, inatSeedBy: "registro di sylvain-m",
     dateCol: "Data",
-    foot: 'Fonti: <a href="https://taginfo.openstreetmap.org/">Taginfo</a>, <a href="https://overpass.ch/">overpass.ch</a>, <a href="https://www.inaturalist.org/">iNaturalist</a> e i dati delle regioni di DendrOSM. <a href="https://github.com/ivanbranco/tree-osm-qa/blob/main/docs/dashboard.md">Come sono fatti i grafici</a> (in inglese).',
+    foot: 'Fonti: <a href="https://taginfo.openstreetmap.org/">Taginfo</a>, <a href="https://overpass.ch/">overpass.ch</a>, <a href="https://www.inaturalist.org/">iNaturalist</a>, <a href="https://doi.org/10.15468/6h8ucr">World Checklist of Vascular Plants</a> di Kew (famiglie delle piante, CC BY 4.0) e i dati delle regioni di DendrOSM. <a href="https://github.com/ivanbranco/tree-osm-qa/blob/main/docs/dashboard.md">Come sono fatti i grafici</a> (in inglese).',
   },
   en: {
     other: "Italiano", docTitle: "Dashboard · DendrOSM",
-    lead: "Trees of OpenStreetMap, the DendrOSM regions and iNaturalist observations over time.",
-    tabs: { osm: "OpenStreetMap", reg: "Regions", inat: "iNaturalist" },
-    tabLead: { osm: "Worldwide, from Taginfo data.", inat: "iNaturalist observations linked to OpenStreetMap objects." },
+    lead: "Trees of OpenStreetMap, the DendrOSM regions and iNaturalist observations over time, and the 10\u201120\u201130 rule in the cities.",
+    tabs: { osm: "OpenStreetMap", reg: "Regions", inat: "iNaturalist", rule: "10-20-30" },
+    tabLead: { osm: "Worldwide, from Taginfo data.", rule: "A selection of large and well-known cities in the DendrOSM regions, updated once a month.", inat: "iNaturalist observations linked to OpenStreetMap objects." },
     dataOf: d => `Data of ${fmtDate(d)}`,
     from: (i, txt = fmtDM(i)) => "from " + txt, to: (i, txt = fmtDM(i)) => "to " + txt,
     on: (i, txt = fmtDM(i)) => "on " + txt, of: (i, txt = fmtDate(i)) => "of " + txt,
@@ -267,11 +300,19 @@ const I18N = {
     orders: { value: "Value", up: "Increase", down: "Decrease" },
     orderBtn: (cur, next) => `Sort by: ${cur}. Tap for "${next}"`,
     smSmall: n => n === 1 ? "The area with fewer than 10,000 trees is only in the table." : `The ${n} areas with fewer than 10,000 trees are only in the table.`,
+    cityT: "10-20-30 rule", fa: "Family", cityIn: "within the limit", cityOver: "over the limit",
+    cityLims: (a, b, c) => `limit: ${a}% for the species, ${b}% for the genus, ${c}% for the family`,
+    cityKnown: p => `${p} with species`, cityLim: v => `Limit: ${v}%`,
+    cityTop: { sp: "most common species", ge: "most common genera", fa: "most common families" },
+    cityCols: ["City", "Trees", "With species", "Most common species", "Share", "Most common genus", "Share", "Most common family", "Share", "Data of"],
+    cityIntro: (a, b, c, min) => [`The rule (Santamour, 1990): among the trees of a city, at most ${a}% of the same species, ${b}% of the same genus and ${c}% of the same family.`,
+      `The shares are out of the trees mapped with a species, not out of all the trees of the city. Only the cities where at least ${min}% of the mapped trees have a species are shown, from the one that follows the rule best to the one that follows it worst: first those that exceed fewer limits, then those with the lowest shares compared with the limits.`],
+    cityNone: "No city has enough trees with a species.", cityMissing: "The data of the cities is not there yet.",
     inatT: "Observations linked to OpenStreetMap", inatObs: "Observations", inatObj: "Linked OSM objects",
     inatSub: 'Worldwide. iNaturalist observations with the "OpenStreetMap (OSM)" field, also of non-plants.',
     inatSeed: d => ` Dates up to ${fmtDate(d)}: `, inatSeedBy: "sylvain-m's log",
     dateCol: "Date",
-    foot: 'Sources: <a href="https://taginfo.openstreetmap.org/">Taginfo</a>, <a href="https://overpass.ch/">overpass.ch</a>, <a href="https://www.inaturalist.org/">iNaturalist</a> and the data of the DendrOSM regions. <a href="https://github.com/ivanbranco/tree-osm-qa/blob/main/docs/dashboard.md">How the charts are made</a>.',
+    foot: 'Sources: <a href="https://taginfo.openstreetmap.org/">Taginfo</a>, <a href="https://overpass.ch/">overpass.ch</a>, <a href="https://www.inaturalist.org/">iNaturalist</a>, the <a href="https://doi.org/10.15468/6h8ucr">World Checklist of Vascular Plants</a> of Kew (plant families, CC BY 4.0) and the data of the DendrOSM regions. <a href="https://github.com/ivanbranco/tree-osm-qa/blob/main/docs/dashboard.md">How the charts are made</a>.',
   },
 };
 
@@ -871,6 +912,42 @@ function cmpSmall(el, o) {
   el.replaceChildren(grid);
 }
 
+// ======================================================================= città: regola 10-20-30
+// data/cities.json (scripts/fetch_cities.py): di ogni città gli alberi (trees), quelli con la specie (known) e le specie, i
+// generi e le famiglie più comuni. Le quote sono sugli alberi con la specie; una città si vede solo se sono almeno min %
+// dei suoi alberi (soglia scelta con Ivan, 28/12; le altre restano nel file, e si vedono quando ci arrivano)
+let CITY = null;
+const cityName = c => LANG === "it" ? c.name : c.name_en;
+const cityLevels = () => [["sp", T.sp], ["ge", T.ge], ["fa", T.fa]].map(([k, name], n) => ({ k, name, lim: CITY.rule[n] }));
+const knownPct = c => c.trees ? 100 * c.known / c.trees : 0;
+// quota della voce n di un livello, arrotondata come il testo: una che si scrive «10,0%» non è oltre il 10%
+const cityPct = (c, k, n = 0) => Math.round(1000 * c[k][n][1] / c.known) / 10;
+const pct1 = v => NF(1).format(v) + "%";
+const pctKnown = v => v > 0 && v < 0.1 ? "<" + pct1(0.1) : v > 0 && v < 1 ? pct1(v) : NF(0).format(v) + "%";
+// tooltip di un livello: le prime tre voci (la specie con il nome comune) e il limite
+const cityTip = (c, l) => ev => tipShow(ev, `${cityName(c)}, ${T.cityTop[l.k]}`, c[l.k].map((x, n) => ({ value: pct1(cityPct(c, l.k, n)),
+  label: x[2] && x[2][LANG] ? `${x[0]} (${x[2][LANG]})` : x[0] })), T.cityLim(l.lim));
+// dalla città che rispetta meglio la regola (Ivan, 29/12): prima chi supera meno limiti, poi chi ha in media le quote più
+// basse rispetto ai limiti
+const cityOrder = cs => { const lv = cityLevels(), key = new Map(cs.map(c => { const r = lv.map(l => cityPct(c, l.k) / l.lim);
+  return [c, [r.filter(x => x > 1).length, r.reduce((a, b) => a + b)]]; }));
+  return [...cs].sort((p, q) => key.get(p)[0] - key.get(q)[0] || key.get(p)[1] - key.get(q)[1]); };
+// un riquadro per città, con la barra della specie, del genere e della famiglia più comuni. La scala è la stessa per
+// tutte: le barre si confrontano anche tra una città e l'altra
+function ruleBoxes(el, cs) {
+  if (!cs.length) { el.replaceChildren(H("p", { class: "empty", text: T.cityNone })); return; }
+  const lv = cityLevels(), top = 1.02 * Math.max(lv[2].lim, ...cs.flatMap(c => lv.map(l => cityPct(c, l.k))));
+  el.replaceChildren(H("div", { class: "ct" }, ...cs.map(c => H("div", { class: "ctc" },
+    H("div", { class: "cth" }, H("b", { text: cityName(c) }), H("span", { text: T.cityKnown(pctKnown(knownPct(c))) })),
+    ...lv.map(l => {
+      const v = cityPct(c, l.k), tip = cityTip(c, l);
+      return H("div", { class: "ctr", onpointermove: tip, onpointerdown: tip, onpointerleave: tipHide },
+        H("div", { class: "ctl" }, H("span", { class: "n", text: l.name }), H("span", { class: "m", text: c[l.k][0][0] }), H("span", { class: "v", text: pct1(v) })),
+        H("div", { class: "ctb" }, H("i", { style: `width:${(100 * v / top).toFixed(2)}%;background:${v > l.lim ? C.hl : C.bar}` }),
+          H("b", { style: `left:${(100 * l.lim / top).toFixed(2)}%` })));
+    })))));
+}
+
 // ======================================================================= i grafici della Dashboard
 const periodsFor = span => ["all", ...(span[1] - span[0] > 365 ? ["year"] : []), ...(span[1] - span[0] > 30 ? ["month"] : [])];
 const winOf = (p, span) => p === "all" ? span : [Math.max(span[0], TODAY - (p === "year" ? 365 : 30)), Math.max(span[1], TODAY)];
@@ -1015,6 +1092,17 @@ function buildSpecs() {
       // sotto il grafico solo le zone lasciate fuori (Ivan, 19/12)
       sub: () => small ? T.smSmall(small) : "" };
   };
+  const rule = [];
+  if (CITY) {
+    const lv = cityLevels(), day = c => c.date ? fmtDate(idx(c.date)) : "—";
+    const cs = cityOrder(CITY.cities.filter(c => c.known && Math.round(knownPct(c)) >= CITY.min));   // la quota come è scritta
+    rule.push({ id: "rule", part: "rule", kind: "rule", title: T.cityT, intro: T.cityIntro(...CITY.rule, CITY.min),
+      draw: el => ruleBoxes(el, cs),
+      legend: () => cs.length ? [["sq", C.bar, T.cityIn], ["sq", C.hl, T.cityOver], ["lim", null, T.cityLims(...CITY.rule)]] : null,
+      table: () => ({ cols: T.cityCols, rows: cs.map(c => [cityName(c), fmtInt(c.trees), `${fmtInt(c.known)} (${pctKnown(knownPct(c))})`,
+        ...lv.flatMap(l => [c[l.k][0][0], pct1(cityPct(c, l.k))]), day(c)]) }),
+      sub: () => "" });
+  } else rule.push({ id: "rule", part: "rule", kind: "msg", title: T.cityT, draw: el => el.replaceChildren(H("p", { class: "empty", text: T.cityMissing })), sub: () => "" });
   const seedLink = H("a", { href: "https://sylvain-m.github.io/divers/osm/inaturalist/inat_2_osm_history.html", target: "_blank", rel: "noopener", text: T.inatSeedBy });
   return [
     ...osm,
@@ -1059,6 +1147,7 @@ function buildSpecs() {
       sub: () => T.cmpSub(one, !!U.hl) },
     cmpSpec("cshare", "share"),
     cmpSpec("ccount", "count"),
+    ...rule,
     lineSpec({ id: "inat", part: "inat", title: T.inatT, axis: "count", end: "value",
       series: () => [{ name: T.inatObs, color: C.inat, pts: INATW.map(r => [r[0], r[1]]) },
         { name: T.inatObj, color: C.s1, pts: INATW.map(r => [r[0], r[2]]) }],
@@ -1095,7 +1184,7 @@ function makeCard(spec, h) {
   st.sub = H("p", { class: "sub" });
   st.tbl = H("div", { class: "tbl", hidden: true });
   st.el = H("div", { class: "card" + (spec.wide ? " wide" : ""), id: "c-" + spec.id }, H("div", { class: "card-h" }, st.h3, H("div", { class: "icons" }, st.ord, st.clock, st.tblBtn)),
-    st.legend, st.body, st.sub, st.tbl);
+    spec.intro ? H("div", { class: "intro" }, ...spec.intro.map(t => H("p", { text: t }))) : null, st.legend, st.body, st.sub, st.tbl);
   st.ord.addEventListener("click", () => { ORDER[spec.id] = nextOrder(orderOf(spec.id)); renderCard(st); });
   st.clock.addEventListener("click", () => {
     const ps = st.periods || ["all"], k = ps.indexOf(st.period);
@@ -1132,7 +1221,8 @@ function renderCard(st) {
   const lg = sp.legend ? sp.legend(win) : null;
   st.legend.hidden = !lg;
   if (lg) st.legend.replaceChildren(...lg.map(([t, c, l]) => H("span", {},
-    t === "line" ? H("i", { class: "lk", style: `background:${c}` }) : t === "dot" ? H("i", { class: "ld", style: `background:${c}` }) : t === "jn" || t === "jnr" ? H("i", { class: t === "jnr" ? "ljn rem" : "ljn" }) : null, l)));
+    t === "line" ? H("i", { class: "lk", style: `background:${c}` }) : t === "dot" ? H("i", { class: "ld", style: `background:${c}` }) : t === "jn" || t === "jnr" ? H("i", { class: t === "jnr" ? "ljn rem" : "ljn" })
+      : t === "sq" ? H("i", { class: "lsq", style: `background:${c}` }) : t === "lim" ? H("i", { class: "llim" }) : null, l)));
   sp.draw(st.body, win, st.h);
   const sub = sp.sub(win);
   st.sub.replaceChildren(...[].concat(sub));
@@ -1167,6 +1257,7 @@ function levelCtl() {
 }
 
 // ======================================================================= pagina: una parte alla volta (proposta C)
+const PARTS = ["osm", "reg", "inat", "rule"];
 let TAB = "osm";
 const main = document.getElementById("main");
 function render(keepScroll) {
@@ -1177,7 +1268,7 @@ function render(keepScroll) {
   document.getElementById("lang").textContent = T.other;
   document.getElementById("foot").innerHTML = T.foot;
   CARDS.length = 0;
-  const bar = H("div", { class: "tabs", role: "tablist" }, ...["osm", "reg", "inat"].map(k => H("button", { type: "button", role: "tab",
+  const bar = H("div", { class: "tabs", role: "tablist" }, ...PARTS.map(k => H("button", { type: "button", role: "tab",
     "aria-selected": String(TAB === k), text: T.tabs[k], onclick: () => { TAB = k; render(true); } })));
   main.replaceChildren(H("h1", { text: "Dashboard" }), H("p", { class: "lead", text: T.lead }), bar);
   if (STATE !== "ok") {
@@ -1186,7 +1277,8 @@ function render(keepScroll) {
   }
   const specs = buildSpecs().filter(s => s.part === TAB);
   const cards = specs.map((s, k) => makeCard(s, k === 0 ? 300 : 210));
-  main.append(H("div", { class: "tabhead" }, TAB === "reg" ? levelCtl() : H("p", { text: T.tabLead[TAB] }), H("p", { text: T.dataOf(TODAY) })),
+  const day = TAB !== "rule" ? TODAY : CITY ? idx(CITY.updated) : null;   // le città hanno la data del loro calcolo
+  main.append(H("div", { class: "tabhead" }, TAB === "reg" ? levelCtl() : H("p", { text: T.tabLead[TAB] }), day === null ? null : H("p", { text: T.dataOf(day) })),
     H("div", { class: "big" }, cards[0].el), ...(cards.length > 1 ? [H("div", { class: "grid" }, ...cards.slice(1).map(c => c.el))] : []));
   for (const st of CARDS) renderCard(st);
   if (keepScroll) scrollTo(0, y);
@@ -1203,7 +1295,7 @@ function writeHash() {
 }
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  if (["osm", "reg", "inat"].includes(h.get("tab"))) TAB = h.get("tab");
+  if (PARTS.includes(h.get("tab"))) TAB = h.get("tab");
   const z = h.get("zone") || "";
   if (z.startsWith("g:") && GROUPS[z.slice(2)]) LEVEL = { g: z.slice(2), r: null };
   else if (z.startsWith("r:") && REG[z.slice(2)]) LEVEL = { g: REG[z.slice(2)].g, r: z.slice(2) };
@@ -1224,11 +1316,12 @@ const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); 
 render(false);
 Promise.all([getJSON("../scripts/regions.json"), getJSON("../data/history.json"), getJSON("../data/inat_history.json").catch(() => null),
   getJSON("../scripts/inat_linked_seed.json").catch(() => null), getJSON("../data/osm_world.json").catch(() => null),
-  getJSON("../scripts/tree_imports.json").catch(() => null)])
-  .then(([regions, hist, inat, seed, ow, imp]) => {
+  getJSON("../scripts/tree_imports.json").catch(() => null), getJSON("../data/cities.json").catch(() => null)])
+  .then(([regions, hist, inat, seed, ow, imp, cities]) => {
     if (imp) setImports(imp);
     setData(regions, hist, inat, seed);
     if (ow && ow.series && ow.series.trees) setOW(ow);
+    if (cities && cities.cities && cities.cities.length) CITY = cities;
     STATE = "ok"; readHash();
   })
   .catch(() => { STATE = "error"; })

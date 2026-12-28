@@ -1109,9 +1109,10 @@ const I18N = {
     fd: { title: f => `Feed: ${f}`, f: { all: "tutto", post: "post", cs: "modifiche", tree: "alberi con errori", photo: "foto", obs: "osservazioni" },
       btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche agli alberi: con DendrOSM, con MapComplete (tema trees), con StreetComplete e le altre", tree: "Alberi modificati con errori", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
       kind: { region: "Nuova regione", regions: "Nuove regioni", post: "Post", cs: "Modifiche", tree: "Alberi", photo: "Foto", obs: "iNaturalist",
-        page: "Nuova scheda", pages: "Nuove schede", site: "Nuova pagina", ed: "Nuova versione", upd: "Aggiornamenti" },
+        page: "Nuova scheda", pages: "Nuove schede", site: "Nuova pagina", tab: "Novità nella Dashboard", ed: "Nuova versione", upd: "Aggiornamenti" },
       // novità del sito: nomi con la minuscola, l'iniziale maiuscola la mette il Feed; mapDiff: s è il segno, + o −
       news: { nSp: n => `${fmtN(n)} specie`, plugin: v => `Plugin per Every Door ${v}`, list: "elenco completo delle specie", dash: "Dashboard",
+        rule: "regola 10-20-30 nelle città", ruleSub: "Le specie, i generi e le famiglie più comuni, città per città",
         updPage: s => `scheda di ${s}`, updPages: n => `${fmtN(n)} schede delle specie`, map: "mappa dei monumentali",
         mapDiff: (s, n) => n === 1 ? `${s}1 albero` : `${s}${fmtN(n)} alberi` },
       dosTitle: "Modifiche fatte con DendrOSM", mcTitle: "Modifiche fatte con MapComplete (tema trees)", scTitle: "Modifiche fatte con StreetComplete (tipo di foglia, genere o specie)", otherTitle: "Altre modifiche agli alberi", csTitle: "Modifiche con DendrOSM come fonte o hashtag",inRegions: s => `in ${s}`,
@@ -1674,6 +1675,9 @@ const I18N = {
     sexPhotoAlt: { "Ginkgo biloba": { female: "Semi di Ginkgo biloba", male: "Coni maschili di Ginkgo biloba" }, "Acer negundo": { female: "Fiori femminili di Acer negundo", male: "Infiorescenze maschili di Acer negundo" }, "Populus nigra": { female: "Amenti femminili di Populus nigra", male: "Amenti maschili di Populus nigra" }, "Populus alba": { female: "Amenti femminili di Populus alba", male: "Amenti maschili di Populus alba" }, "Taxus baccata": { female: "Semi di Taxus baccata con l'arillo rosso", male: "Coni maschili di Taxus baccata" } },
     fromDiameter: " (da diameter)",
     measChecked: kv => `Data dell'ultima verifica della misura: ${kv}`,   // suggerimento sulla data dopo una misura (issue #99)
+    // suggerimento sul ± (MEAS_ERR): con il telefono, e con gli altri strumenti (avg = errore medio, se si conosce)
+    measPhone: (lo, hi) => `Errore stimato della misura con il telefono: tra ${lo} e ${hi}`,
+    measErr: (lo, hi, avg) => `Errore stimato della misura: tra ${lo} e ${hi}` + (avg ? `. Errore medio: ${avg}` : ""),
     sources: "Fonti", sourceAll: "generale",   // riga in fondo alla scheda: source:<misura> numerate, poi source=*
     sourceValues: { tape_measure: "metro a nastro" },   // valori di source:<chiave> scritti a parole (gli altri come sono nel tag)
     // riquadro 📏 delle righe Altezza e Diametro chioma in Francia (Scopus, LiDAR HD dell'IGN): i nomi in francese sono
@@ -2163,8 +2167,9 @@ const I18N = {
     fd: { title: f => `Feed: ${f}`, f: { all: "all", post: "posts", cs: "edits", tree: "trees with errors", photo: "photos", obs: "observations" },
       btn: { all: "All", post: "Posts on Mastodon", cs: "Tree edits: with DendrOSM, with MapComplete (trees theme), with StreetComplete and the others", tree: "Edited trees with errors", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
       kind: { region: "New region", regions: "New regions", post: "Post", cs: "Edits", tree: "Trees", photo: "Photos", obs: "iNaturalist",
-        page: "New species page", pages: "New species pages", site: "New page", ed: "New version", upd: "Updates" },
+        page: "New species page", pages: "New species pages", site: "New page", tab: "New in the Dashboard", ed: "New version", upd: "Updates" },
       news: { nSp: n => `${fmtN(n)} species`, plugin: v => `Every Door plugin ${v}`, list: "full list of species", dash: "Dashboard",
+        rule: "10-20-30 rule in the cities", ruleSub: "The most common species, genera and families, city by city",
         updPage: s => `${s} page`, updPages: n => `${fmtN(n)} species pages`, map: "monumental trees map",
         mapDiff: (s, n) => n === 1 ? `${s}1 tree` : `${s}${fmtN(n)} trees` },
       dosTitle: "Edits made with DendrOSM", mcTitle: "Edits made with MapComplete (trees theme)", scTitle: "Edits made with StreetComplete (leaf type, genus or species)", otherTitle: "Other tree edits", csTitle: "Edits with DendrOSM as source or hashtag", inRegions: s => `in ${s}`,
@@ -2666,6 +2671,8 @@ const I18N = {
     sexPhotoAlt: { "Ginkgo biloba": { female: "Ginkgo biloba seeds", male: "Ginkgo biloba male cones" }, "Acer negundo": { female: "Acer negundo female flowers", male: "Acer negundo male inflorescences" }, "Populus nigra": { female: "Populus nigra female catkins", male: "Populus nigra male catkins" }, "Populus alba": { female: "Populus alba female catkins", male: "Populus alba male catkins" }, "Taxus baccata": { female: "Taxus baccata seeds with red arils", male: "Taxus baccata male cones" } },
     fromDiameter: " (from diameter)",
     measChecked: kv => `Date the measurement was last checked: ${kv}`,
+    measPhone: (lo, hi) => `Estimated error of the phone measurement: between ${lo} and ${hi}`,
+    measErr: (lo, hi, avg) => `Estimated error of the measurement: between ${lo} and ${hi}` + (avg ? `. Average error: ${avg}` : ""),
     sources: "Sources", sourceAll: "general",
     sourceValues: { tape_measure: "tape measure" },
     lidar: { link: "measure on LiDAR", label: "Measure on IGN's LiDAR HD, in Scopus",
@@ -7695,9 +7702,10 @@ map.on("load", async () => {
       tree: '<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>',
       photo: '<path d="M1.5 5h3l1.5-2h4l1.5 2h3v8h-13z"/><circle cx="8" cy="8.8" r="2.4"/>',
       obs: '<circle cx="7" cy="7" r="4.3"/><path d="M10.2 10.2l3.6 3.6"/>',
-      // novità del sito: scheda di una specie, pagina, plugin di Every Door (un telefono), aggiornamenti
+      // novità del sito: scheda di una specie, pagina, scheda della Dashboard, plugin di Every Door (un telefono), aggiornamenti
       leaf: '<path d="M3 13.2C2.6 6.6 6.4 3 13.4 2.8c0 7-3.6 10.4-8.6 9.6M3 13.2l5.6-5.8"/>',
       page: '<path d="M4 2.5h5.5l3 3v8H4zM6.3 8h4M6.3 10.6h4"/>',
+      tab: '<path d="M3.2 13.2V8.6M8 13.2V2.8M12.8 13.2V6.2"/>',
       ed: '<path d="M4.7 1.8h6.6v12.4H4.7zM7.2 11.8h1.6"/>',
       upd: '<path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.7M13.4 2.4v3h-3"/>',
     };
@@ -7814,7 +7822,7 @@ map.on("load", async () => {
     const loadFile = () => getJSON(BASE + "data/feed.json").catch(() => ({}));
     const loadDaily = () => getJSON(BASE + "data/feed_daily.json").catch(() => ({}));
     // novità del sito {giorno: {…}} (scripts/news.py), unite per giorno: news.json, nel repository (schede delle specie, pagine
-    // nuove), e data/news.json, scritto dalle Action (plugin di Every Door, dati aggiornati)
+    // nuove, schede nuove della Dashboard), e data/news.json, scritto dalle Action (plugin di Every Door, dati aggiornati)
     const loadNews = async () => {
       const [a, b] = await Promise.all([...["news.json", "data/news.json"].map(f => getJSON(BASE + f).catch(() => ({}))), speciesP]);
       return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(d => [d, { ...a[d], ...b[d] }]));
@@ -7936,6 +7944,7 @@ map.on("load", async () => {
           const [slugs, pages] = [x.new, x.upd].map(a => (a || []).filter(s => SPECIES_LIST[s]));
           if (slugs.length) out.push({ type: "news", date, slugs });
           for (const page of x.page || []) if (NEWS_URL[page]) out.push({ type: "news", date, page });
+          for (const tab of x.tab || []) if (L.fd.news[tab]) out.push({ type: "news", date, tab });
           if (x.ed) out.push({ type: "news", date, ed: x.ed });
           const data = ["list", "dash", "map"].filter(k => x[k] != null);
           if (pages.length || data.length) out.push({ type: "upd", date, pages, data, map: x.map });
@@ -8164,9 +8173,12 @@ map.on("load", async () => {
         }
         case "news": {
           // novità del sito: un tocco apre la pagina in un'altra scheda; più schede nuove lo stesso giorno: quante e, sotto, i
-          // nomi, un tocco mostra o nasconde i link a tutte. Il plugin si apre nell'archivio di Every Door
+          // nomi, un tocco mostra o nasconde i link a tutte. Una scheda nuova della Dashboard si apre su quella scheda (#tab=), il
+          // plugin nell'archivio di Every Door
           const N = L.fd.news, K = L.fd.kind, go = url => () => window.open(url, "_blank", "noopener");
           if (i.page) return row("news", `<div>${esc(cap(N[i.page]))}</div>`, go(BASE + NEWS_URL[i.page]), icon("page"), "", K.site);
+          if (i.tab) return row("news", `<div>${esc(cap(N[i.tab]))}</div><div class="fd-e">${esc(N[i.tab + "Sub"])}</div>`,
+            go(`${BASE}${NEWS_URL.dash}#tab=${i.tab}`), icon("tab"), "", K.tab);
           if (i.ed) return row("news", `<div>${esc(N.plugin(i.ed))}</div>`, go(EVERYDOOR_URL), icon("ed"), "", K.ed);
           const list = i.slugs.map(s => SPECIES_LIST[s]);
           if (list.length === 1) {
@@ -10916,6 +10928,30 @@ function lidarPick(k, pos, txt) {
     onclick="togglePop(this, event)" onkeydown="togglePop(this, event)">📏${txt ? " " + esc(txt) : ""}<span class="tip">${body}</span></span>`;
 }
 
+// Errore delle misure secondo lo strumento scritto in source:<misura>=*: quasi tutte le misure delle prove stanno entro il
+// ± (fonti in docs/scheda.md, «Measurement errors»). Per ogni strumento le fasce, in metri: from e to = misure più piccola
+// e più grande provate, pct = errore in percentuale o m = in metri, avg = errore medio, mon = solo alberi monumentali.
+// Vale la prima fascia che contiene la misura; fuori dalle misure provate non c'è nessun ±
+const PHONE_SRC = "DendrOSM ARCore";
+const MEAS_ERR = new Map([
+  // tronchi misurati anche con il metro (trunk-test/measurements.md, dalla versione 2): da 50 cm in su 32 misure su 33
+  // entro il 5%, sotto 5 su 6 entro il 10%. Da ricontrollare, from e to compresi, quando arrivano misure nuove
+  [`circumference=${PHONE_SRC}`, [{ from: 0.5, to: 3.93, pct: 5 }, { from: 0.32, to: 0.5, pct: 10 }]],
+  // tolleranza dell'inventario forestale USA (almeno il 95% delle misure): 0,1 pollici di diametro ogni 20, cioè 0,8 cm di
+  // circonferenza ogni 1,6 m, qui al centimetro superiore. Dal minimo della guida (1 pollice di diametro) alla fascia del suo
+  // esempio più grande (3,27 m)
+  ["circumference=tape_measure", [{ from: 0.08, to: 1.6, m: 0.01 }, { from: 1.6, to: 3.2, m: 0.02 }, { from: 3.2, to: 4.8, m: 0.03 }]],
+  // studio del 2022 su 127 alberi (Martin): tutti entro 1 m, e l'errore medio è lo stesso a tutte le altezze
+  ["height=Nikon Forestry Pro II (3P)", [{ from: 4.7, to: 25.7, m: 1, avg: 0.5 }]],
+  // manuale di American Forests sui grandi alberi: ±2 piedi, per il metodo a due punti
+  ["height=Nikon Forestry Pro II (2P)", [{ m: 0.6, mon: true }]],
+  // metodo non indicato: il ± più largo dei due, dove valgono entrambi
+  ["height=Nikon Forestry Pro II", [{ from: 4.7, to: 25.7, m: 1, mon: true }]],
+]);
+// errore in metri com'è scritto dopo il ±: «1 cm», «0,6 m»; con IMPERIAL «0.4 in», «2 ft»
+const fmtErr = m => { const [v, u] = m < 0.1 ? (IMPERIAL ? [m / 0.0254, "in"] : [m * 100, "cm"]) : IMPERIAL ? [m / 0.3048, "ft"] : [m, "m"];
+  return `${v.toLocaleString(LOC, { maximumFractionDigits: 1 })} ${u}`; };
+
 function card(p, pos) {
   // nome comune della specie nella lingua del sito (da Wikidata, vedi common_name in fetch_trees.py)
   // varietà e cultivar: il tag se c'è, altrimenti quello che è scritto in species; la riga «Specie» mostra species
@@ -10962,7 +10998,16 @@ function card(p, pos) {
     if (i < 0) return "";
     const t = esc(L.measAge[i](`check_date:${k}=${d}`));
     return ` <span class="mage ${i ? "o" : "y"}" role="img" title="${t}" aria-label="${t}"></span>`; };
-  const mDate = k => p["md_" + k] ? " " + mSpan(k, `(${mYear(k)})`) + mAge(k) : "";
+  // misura presa con uno strumento di MEAS_ERR: l'errore stimato nella stessa parentesi, prima dell'anno, «(±5%, 2026)»,
+  // «(±1 m, 2025)», o solo «(±5%)» senza data; nel suggerimento del ± l'intervallo, al centimetro (in piedi e pollici con
+  // IMPERIAL)
+  const mErr = k => { const v = lenM(p[k]), src = p["src_" + k];
+    const r = v > 0 && MEAS_ERR.get(`${k}=${src}`)?.find(x => v >= (x.from ?? 0) && v <= (x.to ?? Infinity) && (!x.mon || isMon(p)));
+    if (!r) return "";
+    const e = r.pct ? v * r.pct / 100 : r.m, at = m => IMPERIAL ? fmtFtIn(m) : fmtM(Math.round(m * 100) / 100), lo = at(v - e), hi = at(v + e);
+    return `<span title="${esc(src === PHONE_SRC ? L.measPhone(lo, hi) : L.measErr(lo, hi, r.avg && fmtErr(r.avg)))}">±${r.pct ? `${r.pct}%` : fmtErr(r.m)}</span>`; };
+  const mDate = k => { const e = mErr(k), y = p["md_" + k];
+    return (e ? ` <span class="mdate">(${e}${y ? `, ${mSpan(k, mYear(k))}` : ""})</span>` : y ? " " + mSpan(k, `(${mYear(k)})`) : "") + mAge(k); };
   // fonti delle righe (src_<chiave>, da source:<chiave>): in fondo alla scheda la riga «Fonti», con il testo del tag
   // dopo i nomi delle righe che lo hanno («Altezza e chioma: IGN Lidar HD»), nell'ordine delle righe. srcAdd si chiama
   // mentre si scrivono le righe e non scrive niente. I valori di L.sourceValues (tape_measure) sono scritti a parole

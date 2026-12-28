@@ -1,8 +1,11 @@
 name: Update dashboard
 
-# numeri mondiali di OpenStreetMap per la Dashboard (data/osm_world.json, scripts/fetch_osm_world.py): curve di
-# Taginfo, valori esatti del mese (combinazioni di Taginfo) e alberi con species o genus (overpass.ch). Il 1° di ogni
-# mese, o a mano (rilanciata nello stesso mese sostituisce i valori del mese)
+# i dati della Dashboard che si rifanno una volta al mese, il 1° o a mano. Due calcoli indipendenti:
+# - numeri mondiali di OpenStreetMap (data/osm_world.json, scripts/fetch_osm_world.py): curve di Taginfo, valori esatti
+#   del mese (combinazioni di Taginfo) e alberi con species o genus (overpass.ch); rilanciata nello stesso mese
+#   sostituisce i valori del mese
+# - regola 10-20-30 nelle città (data/cities.json, scripts/fetch_cities.py), dai file delle regioni; i confini comunali
+#   non ancora in data/cities_boundaries.geojson si chiedono a Nominatim
 on:
   workflow_dispatch:
   schedule:
@@ -28,18 +31,29 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - run: pip install requests   # fetch_trees.py e update_boundaries.py, usati da fetch_cities.py
+      # «other», dove vanno i file della Dashboard, e le regioni, da cui si contano gli alberi delle città
       - name: Get the current data from the release
+        id: download
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PYTHONUNBUFFERED: "1"
-        run: python scripts/data_release.py download --parts other
+        run: python scripts/data_release.py download --parts regions,other
       - name: Count the trees on Taginfo and overpass.ch
         env:
           OVERPASS_CH_KEY: ${{ secrets.OVERPASS_CH_KEY }}
           PYTHONUNBUFFERED: "1"
         run: python scripts/fetch_osm_world.py
+      # anche se il passo prima non è riuscito (Taginfo che non risponde): quello che si è calcolato si carica lo
+      # stesso, e l'Action resta segnata come fallita
+      - name: Work out the 10-20-30 rule in the cities
+        if: ${{ !cancelled() && steps.download.outcome == 'success' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/fetch_cities.py
       - name: Save the data in the release
         id: upload
+        if: ${{ !cancelled() && steps.download.outcome == 'success' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PYTHONUNBUFFERED: "1"

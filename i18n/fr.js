@@ -1409,4 +1409,10 @@ window.DENDROSM_I18N = {
     // ---- Added in English on 2026-12-28 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
     "cp/hlTaxon": "Highlighted: no correct species or genus",
+
+    // ---- Added in English on 2026-12-28 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "measPhone": (lo, hi) => `Estimated error of the phone measurement: between ${lo} and ${hi}`,
+    // TODO translate
+    "issue/taxon_lang_cv": (kv, cv, nkv) => `${kv} without taxon=*, with taxon:cultivar=${cv}: use ${nkv}`,
 };

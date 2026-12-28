@@ -1,8 +1,8 @@
 # Dashboard
 
-[`dashboard/`](https://ivanbranco.github.io/tree-osm-qa/dashboard/) is a page of charts over time ([issue #129](https://github.com/ivanbranco/tree-osm-qa/issues/129)), in three parts shown one at a time: OpenStreetMap, Regions and iNaturalist. It is opened from the icon of the Trends tab (a chart with an arrow pointing out), which shows only the last month ([Trends](pannello.md#trends)). It is in Italian and English, with the same language choice as the map and the species pages (`#lang=` in the address, then the saved language, then the browser's).
+[`dashboard/`](https://ivanbranco.github.io/tree-osm-qa/dashboard/) is a page of charts ([issue #129](https://github.com/ivanbranco/tree-osm-qa/issues/129)), in four parts shown one at a time: OpenStreetMap, Regions, iNaturalist and 10-20-30. The charts are over time, except the one of the [10-20-30](#10-20-30-rule) part. It is opened from the icon of the Trends tab (a chart with an arrow pointing out), which shows only the last month ([Trends](pannello.md#trends)). It is in Italian and English, with the same language choice as the map and the species pages (`#lang=` in the address, then the saved language, then the browser's).
 
-Every chart has two icons:
+Every chart has two icons (in the 10-20-30 part, only the table):
 
 * the **clock** changes the period: All time → Last year → Last month. Periods equal to "All time" are skipped (a chart that starts less than a year ago has no "Last year"). The period is written next to the clock, and every chart starts again from "All time" when the page is opened
 * the **table** shows the numbers of the chart: one row per year, per month or per day, depending on the period, plus the last day; exact values (dots) have their own columns
@@ -33,8 +33,18 @@ From `data/history.json`, the same data as the Trends tab. The **Area** menu cho
 
 **Observations linked to OpenStreetMap**: worldwide, observations with the "OpenStreetMap (OSM)" field (also of non-plants) and the linked OSM objects, from `data/inat_history.json`. Dates up to 17/12/2026 come from [sylvain-m's log](https://sylvain-m.github.io/divers/osm/inaturalist/inat_2_osm_history.html) (`scripts/inat_linked_seed.json`).
 
+## 10-20-30 rule
+
+The 10-20-30 rule for the trees of a city, proposed by Frank Santamour in 1990 ([Trees for Urban Planting: Diversity, Uniformity, and Common Sense](https://www.agroforestry.org/the-overstory/144-overstory-126-trees-for-urban-planting-diversity-uniformity-and-common-sense)): at most 10% of the same species, 20% of the same genus and 30% of the same family. From `data/cities.json`, once a month ([Cities of the Dashboard](dati.md#cities-of-the-dashboard)), for a list of large and well-known cities in the DendrOSM regions, inside their municipal boundary.
+
+Only the cities where at least 50% of the mapped trees have a species are shown; that share is next to the name of the city. The others are only in `data/cities.json`, and appear on the page when they reach 50%.
+
+The cities go from the one that follows the rule best to the one that follows it worst: first those that exceed fewer of the three limits, then, when equal, those with the lowest shares compared with the limits (the average of the three shares, each divided by its limit).
+
+Each city has three bars: the share of its most common species, genus and family, with their names. The mark on the bar is the limit of the rule; the bar is green within the limit and orange over it. All the bars have the same scale. Hovering over a bar (or touching it) shows the three most common ones, for species with the common name. The three shares are out of the trees mapped with a species, not out of all the trees of the city; stumps do not count, nor do trees with only the genus.
+
 ## Files
 
-The page reads only small files: `data/osm_world.json`, `data/history.json`, `data/inat_history.json`, `scripts/inat_linked_seed.json`, `scripts/tree_imports.json` and `scripts/regions.json`. It never loads the region files. If `data/osm_world.json` is missing, the OpenStreetMap part says so and the other two still work.
+The page reads only small files: `data/osm_world.json`, `data/history.json`, `data/cities.json`, `data/inat_history.json`, `scripts/inat_linked_seed.json`, `scripts/tree_imports.json` and `scripts/regions.json`. It never loads the region files. If `data/osm_world.json` or `data/cities.json` is missing, its part says so and the others still work.
 
-The address keeps the open part and the area: `dashboard/#tab=reg&zone=g:Germania` (a country, with its Italian name in `scripts/regions.json`) or `#tab=reg&zone=r:baviera` (a region slug).
+The address keeps the open part (`#tab=osm`, `reg`, `inat` or `rule`) and the area: `dashboard/#tab=reg&zone=g:Germania` (a country, with its Italian name in `scripts/regions.json`) or `#tab=reg&zone=r:baviera` (a region slug).

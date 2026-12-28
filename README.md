@@ -25,7 +25,7 @@ Map of OpenStreetMap trees (`natural=tree`), divided by region and designed for 
 * **Compares regions**: error ranking, by number or by percentage, and trends over time of errors and number of trees
 * **Finds the record trees**: the Record trees tab shows the tallest tree, the thickest trunk, the most slender and the stockiest tree, the widest crown and the oldest tree, for all the loaded regions, for a country, for a region or for a species, each with its top ten; the three tallest can be compared to scale, and the oldest come with what happened in the world that year
 * **Shows what is new**: the Feed tab lists, day by day, the posts written or boosted by @DendrOSM on Mastodon, the changesets made with DendrOSM, the edited trees with their users, the recently taken tree photos, the new iNaturalist observations to link, the regions added to the map and the site news (new and updated species pages, new pages, versions of the Every Door plugin)
-* **Dashboard**: charts over time of the trees on OpenStreetMap worldwide (species, leaf, measurements, monumental trees), of the DendrOSM regions compared with each other and of the iNaturalist observations linked to OpenStreetMap
+* **Dashboard**: charts over time of the trees on OpenStreetMap worldwide (species, leaf, measurements, monumental trees), of the DendrOSM regions compared with each other and of the iNaturalist observations linked to OpenStreetMap; and the 10-20-30 rule (most common species, genus and family) in large and well-known cities
 * **World map of monumental trees**: all the monumental trees in the world, without the QA part, to share; it also shows the trees of the Italian MASAF list not yet on OpenStreetMap and the Wikidata items of monumental trees that no OSM tree links, and counts how many trees of the MASAF list are already on OpenStreetMap, by region
 * **Every Door plugin**: tree species as shortcuts and the crown legend of the map, for mapping trees on the ground with [Every Door](https://every-door.app/)
 * In Italian and English; other languages can be added by volunteers ([Translating DendrOSM](docs/translating.md))
@@ -42,7 +42,7 @@ A new region can be requested from the menu ("+ Request a new region…") or by 
 * [The map](docs/mappa.md): how trees are drawn, filters, keyboard shortcuts, address parameters and language
 * [The tree card](docs/scheda.md): data, photo, errors and hints, Fix with JOSM, the trunk drawings to scale
 * [The panel tabs](docs/pannello.md): completeness, record trees, error ranking and trends (last month)
-* [Dashboard](docs/dashboard.md): the charts over time, what each one counts and where its data comes from
+* [Dashboard](docs/dashboard.md): the charts, what each one counts and where its data comes from
 * [Data and updates](docs/dati.md): data files, the update Action, the world map and the repository structure
 * [Every Door plugin](docs/everydoor.md): installing it, tree types and icons, species and genus shortcuts
 * [Detailed drawings](docs/seedthree.md): the SeedThree tree models in the comparison windows, and how their images are made
@@ -57,5 +57,7 @@ Data and boundaries © [OpenStreetMap](https://www.openstreetmap.org/copyright) 
 The reference lists (`scripts/species_list.json` and `scripts/genus_list.json`) are derived from the [List of Species](https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species) and [List of Genus, Leaf cycle, Leaf type](https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Genus,_Leaf_cycle,_Leaf_type) pages of the OpenStreetMap Wiki, licensed under [CC BY-SA 2.0](https://wiki.openstreetmap.org/wiki/Wiki_content_license).
 
 The detailed drawings of the comparison windows (`seedthree/img/`) are renders of the tree models of [SeedThree](https://github.com/SkyeShark/SeedThree) by SkyeShark, licensed under the [MIT License](https://github.com/SkyeShark/SeedThree/blob/main/LICENSE). The idea of using SeedThree comes from the [UrbanEye3D](https://github.com/Zkir/UrbanEye3D) plugin for JOSM.
+
+The family of each genus (`scripts/families.json`), used for the 10-20-30 rule in the Dashboard, comes from the [World Checklist of Vascular Plants](https://doi.org/10.15468/6h8ucr) (WCVP) of the Royal Botanic Gardens, Kew, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The list of codes and the data of the monumental trees of Italy (`scripts/masaf_list.json`, `scripts/masaf_trees.json`), used for a check and to show on the monumental trees map the trees not yet on OpenStreetMap, are derived from the MASAF list, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Masaf - Direzione generale dell'economia montana e delle foreste - Difor4 - "dataset AMI - Censimento alberi monumentali d'Italia vs. 11_2024".

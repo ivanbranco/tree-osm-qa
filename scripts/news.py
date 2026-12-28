@@ -1,15 +1,17 @@
 """Novità del sito per la scheda «Feed» (docs/pannello.md): che cosa si è aggiunto o aggiornato, giorno per giorno.
 Due file con la stessa forma, un giorno per riga dal più recente, che la pagina unisce (loadNews in index.html):
 
-- news.json, nel repository: le schede delle specie (le scrive build_species.py) e le pagine nuove del sito, da
-  aggiungere a mano con "page" (il nome e l'indirizzo vanno anche in index.html: L.fd.news e NEWS_URL);
+- news.json, nel repository: le schede delle specie (le scrive build_species.py) e, da aggiungere a mano, le pagine nuove
+  del sito con "page" (il nome e l'indirizzo vanno anche in index.html: L.fd.news e NEWS_URL) e le schede nuove della
+  Dashboard con "tab" (in L.fd.news il nome e la descrizione, <scheda> e <scheda>Sub);
 - data/news.json, nella release «data»: quello che aggiornano le Action.
 
     {"AAAA-MM-GG": {"new": [schede nuove], "upd": [schede con dati nuovi],    slug di species/<slug>.html
                     "page": [pagine nuove],                                   "list" elenco completo, "dash" Dashboard
+                    "tab": [schede nuove della Dashboard],                     il nome in #tab=: "rule" regola 10-20-30
                     "ed": versione del plugin caricata nell'archivio di Every Door,    plugin(), da fetch_feed.py
                     "list": 1 se si è rifatto l'elenco completo delle specie,          build_species_all.py
-                    "dash": 1 se si sono rifatti i numeri mondiali della Dashboard,    fetch_osm_world.py
+                    "dash": 1 se si sono rifatti i dati del mese della Dashboard,      fetch_osm_world.py, fetch_cities.py
                     "map": alberi in più (negativo: in meno) della mappa dei monumentali dopo un aggiornamento di
                            tutto il mondo, 0 se sono gli stessi o non si sa}}          fetch_world.py
 
@@ -35,7 +37,7 @@ def add(path, day=None, **what):
     news = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     d = news.setdefault(day or today.isoformat(), {})
     for k, v in what.items():
-        if k in ("new", "upd", "page"):
+        if k in ("new", "upd", "page", "tab"):
             d[k] = sorted({*d.get(k, []), *v})
         elif k == "map":
             d[k] = d.get(k, 0) + v

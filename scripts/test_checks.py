@@ -19,6 +19,7 @@ fotoshi_metadata_failures la lettura di autore, licenza e giorno di scatto delle
 elenco (update_fotoshi_cache), con una risposta finta e la cache in una cartella temporanea. world_failures prova
 l'aggiornamento della mappa dei monumentali dai file delle regioni (fetch_world.py --from-regions), con file finti in una
 cartella temporanea. news_failures prova le novità del sito per il Feed (news.py), con un archivio di Every Door finto.
+cities_failures prova il calcolo della regola 10-20-30 delle città (fetch_cities.py) e controlla cities.json e families.json.
 
 Quando si aggiunge o si cambia un check: aggiornare CASES. Un codice che checks() può segnalare e che nessun caso
 si aspetta fa fallire il test.
@@ -32,11 +33,13 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fetch_cities as fc   # noqa: E402
 import fetch_trees as ft   # noqa: E402
 import fetch_world as fw   # noqa: E402
 import news   # noqa: E402
@@ -2709,6 +2712,58 @@ def news_failures():
     return failures
 
 
+def cities_failures():
+    """Regola 10-20-30 delle città (fetch_cities.py). tally: un sinonimo, un ibrido scritto con x, una cultivar e un nome
+    in minuscolo contano come la loro specie; il solo genere no; un genere senza famiglia resta fuori dalle tre somme.
+    Area: dentro, fuori, in un buco, nella seconda parte di un confine diviso in due. boundaries: chiede a Nominatim solo
+    i confini che mancano, e se non risponde tiene quelli salvati. Poi i file veri: ogni città di cities.json ha una
+    regione di regions.json, uno slug e una relation suoi; ogni genere di families.json sta in una sola famiglia."""
+    failures = []
+
+    def check(what, got, exp):
+        if got != exp:
+            failures.append(f"FALLITO: città, {what}\n  atteso:  {exp}\n  uscito:  {got}")
+    family = {"Quercus": "Fagaceae", "Platanus": "Platanaceae", "Pinus": "Pinaceae"}
+    sp, ge, fa, missing = fc.tally({"Quercus robur": 5, "Quercus pedunculata": 2, "Quercus robur 'Fastigiata'": 1, "quercus robur": 1,
+                                    "Platanus x acerifolia": 2, "Pinus pinea": 1, "Tilia": 4, "Hedlundia intermedia": 3}, family)
+    check("alberi per specie", dict(sp), {"Quercus robur": 9, "Platanus × acerifolia": 2, "Pinus pinea": 1})
+    check("alberi per genere", dict(ge), {"Quercus": 9, "Platanus": 2, "Pinus": 1})
+    check("alberi per famiglia", dict(fa), {"Fagaceae": 9, "Platanaceae": 2, "Pinaceae": 1})
+    check("generi senza famiglia", dict(missing), {"Hedlundia": 3})
+    ring = lambda x, y, d: [[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]]
+    a = fc.Area({"type": "MultiPolygon", "coordinates": [[ring(0, 0, 10), ring(4, 4, 2)], [ring(20, 0, 5)]]})
+    check("punti nel confine", [a.has(*p) for p in ((1, 1), (9.9, 9.9), (5, 5), (15, 2), (22, 2), (22, 8), (-1, 5))],
+          [True, True, False, False, True, False, False])
+    square = lambda x: {"type": "Polygon", "coordinates": [ring(x, 0, 1)]}
+    feat = lambda rel, x: {"type": "Feature", "properties": {"rel": rel}, "geometry": square(x)}
+    two, asked = [{"slug": "a", "rel": 1}, {"slug": "b", "rel": 2}], []
+
+    def lookup(rels):
+        asked.append(rels)
+        return {r: feat(r, r) for r in rels}
+    with TemporaryDirectory() as tmp, patch.object(fc, "DATA", Path(tmp) / "data"), patch.object(fc, "warn", lambda *x: None):
+        out = Path(tmp)
+        fc.dump(out / fc.BOUNDS, {"features": [feat(1, 1), feat(9, 9)]})   # 9: città tolta dall'elenco
+        with patch.object(fc.ub, "lookup", side_effect=OSError("niente rete")):
+            check("confini senza Nominatim", fc.boundaries(two, out), {1: square(1)})
+        with patch.object(fc.ub, "lookup", lookup), patch.object(fc.ub, "THRESHOLD", 0):
+            check("confine che mancava", fc.boundaries(two, out), {1: square(1), 2: square(2)})
+            check("confini già salvati", (fc.boundaries(two, out), asked), ({1: square(1), 2: square(2)}, [[2]]))
+        check("file dei confini", [f["properties"] for f in fc.load(out / fc.BOUNDS)["features"]], [{"rel": 1, "slug": "a"}, {"rel": 2, "slug": "b"}])
+        # Nominatim che si ferma alla seconda richiesta: i confini della prima restano
+        with patch.object(fc.ub, "lookup", side_effect=[{3: feat(3, 3)}, OSError("niente rete")]), \
+                patch.object(fc.ub, "THRESHOLD", 0), patch.object(fc.ub, "LOOKUP_MAX", 1):
+            check("confini a metà", fc.boundaries([{"slug": "c", "rel": 3}, {"slug": "d", "rel": 4}], out), {3: square(3)})
+    cities = fc.load(fc.HERE / "cities.json")["cities"]
+    regions = {r["slug"] for r in fc.load(fc.HERE / "regions.json")}
+    check("regioni sconosciute in cities.json", [c["slug"] for c in cities if c["region"] not in regions], [])
+    for k in ("slug", "rel"):
+        check(f"{k} doppi in cities.json", [v for v, n in Counter(c[k] for c in cities).items() if n > 1], [])
+    genera = Counter(g for gs in fc.load(fc.HERE / "families.json")["families"].values() for g in gs)
+    check("generi in due famiglie", [g for g, n in genera.items() if n > 1], [])
+    return failures
+
+
 def known_codes():
     """Codici che checks() può segnalare, letti dal codice: flag("…") in checks(), issues.append("…") in
     species_list_mismatches() e out.append(("…", …)) in inat_checks()."""
@@ -2773,6 +2828,7 @@ def main():
     failures += world_failures()
     failures += inat_history_failures()
     failures += news_failures()
+    failures += cities_failures()
     # data dei dati di una risposta di Overpass (osm_base): solo nella forma attesa, altrimenti ""
     for data, want in (({"osm3s": {"timestamp_osm_base": "2026-11-15T10:00:00Z"}}, "2026-11-15T10:00:00Z"),
                        ({"osm3s": {"timestamp_osm_base": "15/11/2026"}}, ""), ({"elements": []}, "")):
