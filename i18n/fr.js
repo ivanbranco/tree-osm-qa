@@ -1415,4 +1415,14 @@ window.DENDROSM_I18N = {
     "measPhone": (lo, hi) => `Estimated error of the phone measurement: between ${lo} and ${hi}`,
     // TODO translate
     "issue/taxon_lang_cv": (kv, cv, nkv) => `${kv} without taxon=*, with taxon:cultivar=${cv}: use ${nkv}`,
+
+    // ---- Added in English on 2026-12-29 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "fd/kind/tab": "New in the Dashboard",
+    // TODO translate
+    "fd/news/rule": "10-20-30 rule in the cities",
+    // TODO translate
+    "fd/news/ruleSub": "The most common species, genera and families, city by city",
+    // TODO translate
+    "measErr": (lo, hi, avg) => `Estimated error of the measurement: between ${lo} and ${hi}` + (avg ? `. Average error: ${avg}` : ""),
 };
