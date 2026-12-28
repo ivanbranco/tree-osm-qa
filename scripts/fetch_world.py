@@ -9,6 +9,8 @@ scheda della mappa mondiale mostra allora, se l'albero ha errori, il solo link �
 Uso: python scripts/fetch_world.py [monumental] [--from-regions]   (senza argomenti: tutte le mappe di MAPS)
 Con --from-regions non si scarica niente da Overpass: gli alberi delle regioni del tool QA aggiornate dopo la mappa si
 prendono dai loro file (l'Action «Update tree data», quindi ogni notte): vedi update_from_regions.
+Un aggiornamento di tutto il mondo si segna in data/news.json, per la scheda «Feed» del sito (news.py); quello dalle
+regioni no.
 I link (image, website, url) non si ricontrollano qui: il check broken_link usa solo la cache dei link del tool QA."""
 import datetime
 import gzip
@@ -23,6 +25,7 @@ import urllib.parse
 import requests
 
 import fetch_trees as ft
+import news
 
 WORLD_DIR = ft.DATA / "world"
 WORLD_INDEX = WORLD_DIR / "index.json"
@@ -1001,6 +1004,7 @@ def update_map(key, index):
     path = WORLD_DIR / f"{key}.geojson.gz"
     print(f"{key}: {len(fc['features'])} alberi ({sum(1 for f in fc['features'] if 'qa' in f['properties'])} "
           f"nelle regioni del tool QA) -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
+    news.add(news.DATA, map=len(fc["features"]) - (prev or len(fc["features"])))
     return True
 
 

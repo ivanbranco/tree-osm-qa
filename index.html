@@ -314,6 +314,7 @@
   .fd-e{color:#777;font-size:12px}
   .fd-e a{color:#333}
   .fd-it a{color:inherit;font-weight:600;text-decoration:none}
+  .fd-n a{font-weight:400}   /* aggiornamenti del sito: la riga è tutta di collegamenti */
   .fd-it a:hover{text-decoration:underline}
   .fd-img{display:block;width:100%;max-height:100px;object-fit:cover;border-radius:3px;margin-top:3px}
   .fd-ph{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:3px}
@@ -959,7 +960,7 @@ const inatLast = () => { try { const s = localStorage.getItem("inatLast"); retur
 // LANGS_READY: le lingue con il link in alto, scelte dalla lingua del browser o dalla scelta salvata: italiano, inglese e
 // quelle con almeno LANG_MIN % di frasi tradotte, tranne LANGS_HIDDEN (es. in attesa di rilettura). Le altre si
 // vedono solo con #lang=fr nell'indirizzo, per chi traduce.
-const LANG_DONE = { fr: 80 };
+const LANG_DONE = { fr: 79 };
 const LANG_MIN = 70, LANGS_HIDDEN = [];
 const LANGS = ["it", "en", ...Object.keys(LANG_DONE)];
 const LANGS_READY = ["it", "en", ...Object.keys(LANG_DONE).filter(l => LANG_DONE[l] >= LANG_MIN && !LANGS_HIDDEN.includes(l))];
@@ -1107,7 +1108,12 @@ const I18N = {
     feed: "Feed",
     fd: { title: f => `Feed: ${f}`, f: { all: "tutto", post: "post", cs: "modifiche", tree: "alberi con errori", photo: "foto", obs: "osservazioni" },
       btn: { all: "Tutto", post: "Post su Mastodon", cs: "Modifiche agli alberi: con DendrOSM, con MapComplete (tema trees), con StreetComplete e le altre", tree: "Alberi modificati con errori", photo: "Foto degli alberi scattate di recente", obs: "Osservazioni iNaturalist da collegare" },
-      kind: { region: "Nuova regione", regions: "Nuove regioni", post: "Post", cs: "Modifiche", tree: "Alberi", photo: "Foto", obs: "iNaturalist" },
+      kind: { region: "Nuova regione", regions: "Nuove regioni", post: "Post", cs: "Modifiche", tree: "Alberi", photo: "Foto", obs: "iNaturalist",
+        page: "Nuova scheda", pages: "Nuove schede", site: "Nuova pagina", ed: "Nuova versione", upd: "Aggiornamenti" },
+      // novità del sito: nomi con la minuscola, l'iniziale maiuscola la mette il Feed; mapDiff: s è il segno, + o −
+      news: { nSp: n => `${fmtN(n)} specie`, plugin: v => `Plugin per Every Door ${v}`, list: "elenco completo delle specie", dash: "Dashboard",
+        updPage: s => `scheda di ${s}`, updPages: n => `${fmtN(n)} schede delle specie`, map: "mappa dei monumentali",
+        mapDiff: (s, n) => n === 1 ? `${s}1 albero` : `${s}${fmtN(n)} alberi` },
       dosTitle: "Modifiche fatte con DendrOSM", mcTitle: "Modifiche fatte con MapComplete (tema trees)", scTitle: "Modifiche fatte con StreetComplete (tipo di foglia, genere o specie)", otherTitle: "Altre modifiche agli alberi", csTitle: "Modifiche con DendrOSM come fonte o hashtag",inRegions: s => `in ${s}`,
       errTrees: n => n === 1 ? "1 albero modificato con errori" : `${fmtN(n)} alberi modificati con errori`,
       moreErr: n => n === 1 ? "e 1 altro" : `e altri ${fmtN(n)}`,
@@ -2150,7 +2156,11 @@ const I18N = {
     feed: "Feed",
     fd: { title: f => `Feed: ${f}`, f: { all: "all", post: "posts", cs: "edits", tree: "trees with errors", photo: "photos", obs: "observations" },
       btn: { all: "All", post: "Posts on Mastodon", cs: "Tree edits: with DendrOSM, with MapComplete (trees theme), with StreetComplete and the others", tree: "Edited trees with errors", photo: "Recently taken tree photos", obs: "iNaturalist observations to link" },
-      kind: { region: "New region", regions: "New regions", post: "Post", cs: "Edits", tree: "Trees", photo: "Photos", obs: "iNaturalist" },
+      kind: { region: "New region", regions: "New regions", post: "Post", cs: "Edits", tree: "Trees", photo: "Photos", obs: "iNaturalist",
+        page: "New species page", pages: "New species pages", site: "New page", ed: "New version", upd: "Updates" },
+      news: { nSp: n => `${fmtN(n)} species`, plugin: v => `Every Door plugin ${v}`, list: "full list of species", dash: "Dashboard",
+        updPage: s => `${s} page`, updPages: n => `${fmtN(n)} species pages`, map: "monumental trees map",
+        mapDiff: (s, n) => n === 1 ? `${s}1 tree` : `${s}${fmtN(n)} trees` },
       dosTitle: "Edits made with DendrOSM", mcTitle: "Edits made with MapComplete (trees theme)", scTitle: "Edits made with StreetComplete (leaf type, genus or species)", otherTitle: "Other tree edits", csTitle: "Edits with DendrOSM as source or hashtag", inRegions: s => `in ${s}`,
       errTrees: n => n === 1 ? "1 edited tree with errors" : `${fmtN(n)} edited trees with errors`,
       moreErr: n => n === 1 ? "and 1 more" : `and ${fmtN(n)} more`,
@@ -3788,9 +3798,13 @@ const historyP = WORLD ? Promise.resolve(null) : getJSON("data/history.json").ca
 // storico delle osservazioni collegate a OSM (Andamento della mappa iNat): {world: [[data, oss, oggetti]], regions: {…}}
 const inatHistP = INAT_SP ? getJSON("data/inat_history.json").catch(() => null) : Promise.resolve(null);
 // pagine delle specie (species/, scripts/build_species.py): {nome in minuscolo: slug}. Finché l'elenco non è arrivato
-// (o se manca) nelle schede degli alberi la specie non è un link
-let SPECIES_PAGES = {};
-getJSON(BASE + "species/index.json").then(d => { SPECIES_PAGES = d.pages || {}; }).catch(() => {});
+// (o se manca) nelle schede degli alberi la specie non è un link. SPECIES_LIST: {slug: voce dell'elenco, con nome e nomi
+// comuni}, per le novità del Feed (loadNews aspetta speciesP)
+let SPECIES_PAGES = {}, SPECIES_LIST = {};
+const speciesP = getJSON(BASE + "species/index.json").then(d => {
+  SPECIES_PAGES = d.pages || {};
+  SPECIES_LIST = Object.fromEntries((d.list || []).map(x => [x.slug, x]));
+}).catch(() => {});
 // nomi comuni delle specie nella lingua del sito: data/species-names/<lingua>.json = { QID: nome } (save_species_names
 // in fetch_trees.py), per il QID "sp_q" degli alberi. Le regioni e le mappe si mostrano dopo che è arrivata (o è
 // mancata: una lingua senza tabella non ha nomi comuni, resta il nome scientifico)
@@ -7597,9 +7611,12 @@ map.on("load", async () => {
   // giorno, utente e regione (groupTrees); con il loro pulsante uno per riga. I pulsanti in alto filtrano un tipo alla volta.
   // Regioni aggiunte alla mappa («region»): solo in «Tutto» e senza regione caricata, senza un loro pulsante; il giorno è
   // la prima riga della regione nello storico (HIST, data/history.json), scritta al suo primo scaricamento.
+  // Novità del sito (loadNews, scripts/news.py), come le regioni solo in «Tutto» e senza regione caricata: schede delle
+  // specie e pagine nuove, versioni del plugin di Every Door («news», una riga per novità) e quello che si è aggiornato
+  // («upd», una riga al giorno, in grigio).
   // Nella mappa monumentale (WORLD) solo post e foto degli alberi della mappa, per mese di scatto: renderWorld.
   {
-    const FEED_DAYS = 30, FEED_PAGE = 30, FEED_TTL = 10 * 60e3, FEED_INAT_MAX = 200;
+    const FEED_DAYS = 30, FEED_PAGE = 30, FEED_TTL = 10 * 60e3, FEED_RETRY = 60e3, FEED_INAT_MAX = 200;
     const FEED_OSMCHA = ["02a115fa-24fc-4f8e-a3d7-9c5d168e3cc7", "25c888a4-2b02-4df2-8f43-1f6258e39dc1",
       "4639f48a-f2c9-447c-876d-c29dfee976b9"]   // hashtag, fonte con l'indirizzo del sito, fonte con «DendrOSM»
       .map(id => `https://osmcha.org/api/v1/aoi/${id}/changesets/feed/`);
@@ -7622,8 +7639,8 @@ map.on("load", async () => {
     const CS_ORDER = [0, 1, 3, 2], csRank = kind => CS_ORDER.indexOf(kind);
     const FEED_MASTODON = "https://en.osm.town", FEED_ACCOUNT = "DendrOSM";
     const FEED_TYPES = ["all", "post", "cs", "tree", "photo", "obs"];   // i pulsanti
-    const FEED_ORDER = ["region", "post", "cs", "tree", "photo", "obs"];   // le voci di uno stesso giorno
-    const FEED_COL = { region: "#00796b", post: "#6364ff", cs: "#1a5fb4", tree: "#c62828", photo: "#c2571a", obs: "#74ac00" };
+    const FEED_ORDER = ["post", "region", "news", "upd", "photo", "cs", "tree", "obs"];   // le voci di uno stesso giorno (scelta di Ivan, 28/12/2026)
+    const FEED_COL = { region: "#00796b", news: "#00796b", upd: "#78909c", post: "#6364ff", cs: "#1a5fb4", tree: "#c62828", photo: "#c2571a", obs: "#74ac00" };
     const FEED_ICON = {
       all: '<path d="M3 4h10M3 8h10M3 12h10"/>',
       region: '<path d="M8 3v10M3 8h10"/>',
@@ -7632,7 +7649,14 @@ map.on("load", async () => {
       tree: '<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>',
       photo: '<path d="M1.5 5h3l1.5-2h4l1.5 2h3v8h-13z"/><circle cx="8" cy="8.8" r="2.4"/>',
       obs: '<circle cx="7" cy="7" r="4.3"/><path d="M10.2 10.2l3.6 3.6"/>',
+      // novità del sito: scheda di una specie, pagina, plugin di Every Door (un telefono), aggiornamenti
+      leaf: '<path d="M3 13.2C2.6 6.6 6.4 3 13.4 2.8c0 7-3.6 10.4-8.6 9.6M3 13.2l5.6-5.8"/>',
+      page: '<path d="M4 2.5h5.5l3 3v8H4zM6.3 8h4M6.3 10.6h4"/>',
+      ed: '<path d="M4.7 1.8h6.6v12.4H4.7zM7.2 11.8h1.6"/>',
+      upd: '<path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.7M13.4 2.4v3h-3"/>',
     };
+    const NEWS_URL = { list: "species/all.html", dash: "dashboard/", map: "monumental-trees/" };   // pagine di news.json (news.py)
+    const NEWS_NAMES = 3;   // schede aggiornate in un giorno scritte per nome; se sono di più, solo quante
     const FEED_PHOTOS_ROW = 8;   // miniature in una voce di foto (l'ultima casella dice quante altre)
     const icon = t => `<svg viewBox="0 0 16 16" aria-hidden="true">${FEED_ICON[t]}</svg>`;
     const box = document.getElementById("feed-box"), bar = document.getElementById("feed-bar"), el = document.getElementById("feed");
@@ -7656,20 +7680,24 @@ map.on("load", async () => {
     // (formatRange di Chrome in italiano scrive «05–27 nov»: lo zero davanti al giorno si toglie)
     const dayRange = (a, b) => a === b ? dayShort(a) : !dayFmt.formatRangeToParts ? `${dayShort(a)} – ${dayShort(b)}`
       : dayFmt.formatRangeToParts(dayDate(a), dayDate(b)).map(x => x.type === "day" ? String(Number(x.value)) : x.value).join("");
-    const monthName = m => { const s = dayDate(m + "-01").toLocaleDateString(LOC, { month: "long", year: "numeric" }); return s.charAt(0).toLocaleUpperCase(LOC) + s.slice(1); };
+    const cap = s => s.charAt(0).toLocaleUpperCase(LOC) + s.slice(1);
+    const monthName = m => cap(dayDate(m + "-01").toLocaleDateString(LOC, { month: "long", year: "numeric" }));
     // elenco di nomi tagliato tra un nome e l'altro: «A, B, C, …» se tutto supera max caratteri
     const nameList = (names, max) => {
       let s = "";
       for (const n of names) { const next = s ? s + ", " + n : n; if (next.length > max && s) return s + ", …"; s = next; }
       return s;
     };
-    // fonti dal vivo: una richiesta per fonte, ripetuta solo dopo FEED_TTL (o dopo un errore, alla prossima apertura)
+    // fonti dal vivo: una richiesta per fonte, ripetuta solo dopo FEED_TTL. Una fonte che non risponde (noReply) si richiede
+    // la prima volta che il Feed si ridisegna dopo FEED_RETRY: ogni risposta lo ridisegna, quindi senza l'attesa le
+    // richieste a vuoto si ripeterebbero di continuo
     const src = {};
+    const noReply = s => { s.err = true; s.t = Date.now(); };
     const live = (key, fn) => {
       const s = src[key];
-      if (s && (!s.done || (!s.err && Date.now() - s.t < FEED_TTL))) return s;
+      if (s && (!s.done || Date.now() - s.t < (s.err ? FEED_RETRY : FEED_TTL))) return s;
       const n = src[key] = { t: Date.now(), done: false, err: false, data: s && s.data };
-      fn().then(d => { n.data = d; }, () => { n.err = true; }).then(() => { n.done = true; render(); });
+      fn().then(d => { n.data = d; }, () => noReply(n)).then(() => { n.done = true; render(); });
       return n;
     };
     const loadCs = async () => {
@@ -7730,14 +7758,21 @@ map.on("load", async () => {
           const p = await postPage(postOld.next || src.post.data.next);
           postOld.list.push(...p.list);
           if (p.next) postOld.next = p.next; else postOld.end = true;
+          src.post.err = false;   // ha risposto, anche se prima no
         }
-      } catch (e) { src.post.err = true; }
+      } catch (e) { noReply(src.post); }
       postOld.busy = false; render();
     };
     // file di save_feed (vedi sopra); prima del primo aggiornamento con il feed non ci sono: niente alberi né foto
     // (data/feed.json), alberi per giorno senza utente (data/feed/<regione>.json)
     const loadFile = () => getJSON(BASE + "data/feed.json").catch(() => ({}));
     const loadDaily = () => getJSON(BASE + "data/feed_daily.json").catch(() => ({}));
+    // novità del sito {giorno: {…}} (scripts/news.py), unite per giorno: news.json, nel repository (schede delle specie, pagine
+    // nuove), e data/news.json, scritto dalle Action (plugin di Every Door, dati aggiornati)
+    const loadNews = async () => {
+      const [a, b] = await Promise.all([...["news.json", "data/news.json"].map(f => getJSON(BASE + f).catch(() => ({}))), speciesP]);
+      return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(d => [d, { ...a[d], ...b[d] }]));
+    };
     const loadRegionFile = slug => getJSON(`${BASE}data/feed/${encodeURIComponent(slug)}.json`).catch(() => null);
     const undelta = a => { let x = 0; return a.map((d, i) => (x = i ? x + d : d)); };
     // osservazioni della regione slug, delle specie taxa, caricate negli ultimi FEED_DAYS giorni (le più recenti
@@ -7848,6 +7883,17 @@ map.on("load", async () => {
           added.get(k).slugs.push(slug);
         }
         out.push(...added.values());
+        // novità del sito, anche con una nazione aperta: le schede nuove di un giorno insieme, le altre una per riga, gli
+        // aggiornamenti in una riga. Le schede tolte o rinominate dopo non ci sono (SPECIES_LIST)
+        for (const [date, x] of Object.entries(live("news", loadNews).data || {})) {
+          if (date < cut) continue;
+          const [slugs, pages] = [x.new, x.upd].map(a => (a || []).filter(s => SPECIES_LIST[s]));
+          if (slugs.length) out.push({ type: "news", date, slugs });
+          for (const page of x.page || []) if (NEWS_URL[page]) out.push({ type: "news", date, page });
+          if (x.ed) out.push({ type: "news", date, ed: x.ed });
+          const data = ["list", "dash", "map"].filter(k => x[k] != null);
+          if (pages.length || data.length) out.push({ type: "upd", date, pages, data, map: x.map });
+        }
       }
       live("post", loadPosts);
       for (const x of postsAll().list) if (allPosts || x.date >= cut) out.push({ type: "post", ...x });
@@ -8051,6 +8097,13 @@ map.on("load", async () => {
       d.onkeydown = e => { if (e.key === "Enter" && e.target === d) act(); };
       return d;
     };
+    // apre o chiude l'elenco di una riga d (nomi degli utenti, schede nuove): si ridisegna solo lei
+    const flip = (i, key, d) => {
+      if (!photoOpen.delete(key)) photoOpen.add(key);
+      const n = entry(i);
+      d.replaceWith(n); n.focus({ preventScroll: true });
+    };
+    const newsLink = (url, txt) => `<a href="${BASE}${url}" target="_blank" rel="noopener">${esc(txt)}</a>`;
     const entry = i => {
       switch (i.type) {
         case "region": {
@@ -8062,6 +8115,33 @@ map.on("load", async () => {
               () => selectRegion(i.slugs[0]));
           return row("region", `<div>${esc(groupName(g))}</div><div class="fd-e">${esc(nameList(i.slugs.map(regionName).sort((a, b) => a.localeCompare(b, LOC)), 80))}</div>`,
             () => openCountry(g), null, "", L.fd.kind.regions);
+        }
+        case "news": {
+          // novità del sito: un tocco apre la pagina in un'altra scheda; più schede nuove lo stesso giorno: quante e, sotto, i
+          // nomi, un tocco mostra o nasconde i link a tutte. Il plugin si apre nell'archivio di Every Door
+          const N = L.fd.news, K = L.fd.kind, go = url => () => window.open(url, "_blank", "noopener");
+          if (i.page) return row("news", `<div>${esc(cap(N[i.page]))}</div>`, go(BASE + NEWS_URL[i.page]), icon("page"), "", K.site);
+          if (i.ed) return row("news", `<div>${esc(N.plugin(i.ed))}</div>`, go(EVERYDOOR_URL), icon("ed"), "", K.ed);
+          const list = i.slugs.map(s => SPECIES_LIST[s]);
+          if (list.length === 1) {
+            const common = LANG === "it" ? list[0].it : list[0].en;
+            return row("news", `<div><i>${esc(list[0].name)}</i></div>${common ? `<div class="fd-e">${esc(common)}</div>` : ""}`,
+              go(`${BASE}species/${list[0].slug}.html`), icon("leaf"), "", K.page);
+          }
+          const key = "sp|" + i.date, open = photoOpen.has(key);
+          const d = row("news", `<div>${esc(N.nSp(list.length))}</div><div class="fd-e">${open ? list.map(x => newsLink(`species/${x.slug}.html`, x.name)).join(", ")
+            : esc(nameList(list.map(x => x.name), 70))}</div>`, () => flip(i, key, d), icon("leaf"), "", K.pages);
+          d.setAttribute("aria-expanded", open);
+          return d;
+        }
+        case "upd": {
+          // quello che si è aggiornato in un giorno, ognuno con il suo link: le schede con dati nuovi (per nome fino a
+          // NEWS_NAMES), l'elenco completo, la Dashboard, la mappa dei monumentali (con quanti alberi in più o in meno)
+          const N = L.fd.news;
+          const parts = [...(i.pages.length > NEWS_NAMES ? [["species/index.html", N.updPages(i.pages.length)]]
+            : i.pages.map(s => [`species/${s}.html`, N.updPage(SPECIES_LIST[s].name)])),
+            ...i.data.map(k => [NEWS_URL[k], k === "map" && i.map ? `${N.map} (${N.mapDiff(i.map > 0 ? "+" : "−", Math.abs(i.map))})` : N[k]])];
+          return row("upd", `<div class="fd-n">${parts.map(([url, txt], k) => newsLink(url, k ? txt : cap(txt))).join(", ")}</div>`);
         }
         case "post":
           return row("post", `<div>${i.own ? "" : `<b>@${esc(i.user)}</b> `}${esc(i.text.length > 110 ? i.text.slice(0, 109).trimEnd() + "…" : i.text)}</div>`
@@ -8076,11 +8156,7 @@ map.on("load", async () => {
             for (const c of i.list) if (us.has(c.user)) us.get(c.user).n++; else us.set(c.user, { id: c.id, n: 1 });
             const names = () => ": " + [...us].sort((a, b) => b[1].n - a[1].n).map(([u, x]) => `<a href="https://www.openstreetmap.org/changeset/${x.id}" target="_blank" rel="noopener">${esc(u)}</a>${x.n > 1 ? ` (${fmtN(x.n)})` : ""}`).join(", ");
             const d = row("cs", `<div><b>StreetComplete</b>: ${esc(L.fd.changesets(i.list.length))} ${esc(L.fd.byUsers(us.size))}</div>`
-              + `<div class="fd-e">Specify leaf types${open ? names() : ""}</div>`, () => {
-              if (open) photoOpen.delete(key); else photoOpen.add(key);
-              const n = entry(i);
-              d.replaceWith(n); n.focus({ preventScroll: true });
-            }, scLogo);
+              + `<div class="fd-e">Specify leaf types${open ? names() : ""}</div>`, () => flip(i, key, d), scLogo);
             d.setAttribute("aria-expanded", open);
             return d;
           }
@@ -8203,7 +8279,7 @@ map.on("load", async () => {
           postOld.list.push(...p.list);
           if (p.next) postOld.next = p.next; else postOld.end = true;
         }
-      } catch (e) { src.post.err = true; }
+      } catch (e) { noReply(src.post); }
       postOld.busy = false; render();
     };
     // un blocco di foto del mese m (dalla più recente): etichetta con i giorni, miniature, «+N»

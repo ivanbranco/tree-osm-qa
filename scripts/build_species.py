@@ -18,7 +18,8 @@ la pagina, e species/<slug>.mon.json con i monumentali della specie ([lon, lat, 
 solo quando si accende la casella «Monumentali». I contorni delle regioni li carica la pagina da
 data/regions_boundaries.geojson. Alla fine riscrive species/index.json e species/records.json (write_index) con tutte le
 schede della cartella: records.json lo legge species/records.html, il confronto dei record di tutte le specie (pagina
-scritta a mano, collegata dall'elenco delle specie e dalla sezione «Alberi da record» delle schede).
+scritta a mano, collegata dall'elenco delle specie e dalla sezione «Alberi da record» delle schede). Le schede nuove e
+quelle con dati nuovi le segna in news.json (news.py), per la scheda «Feed» del sito: va committato con le schede.
 """
 import collections
 import gzip
@@ -34,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import fetch_trees as ft  # noqa: E402
+import news  # noqa: E402
 
 OUT_DIR = ROOT / "species"
 SITE = "https://ivanbranco.github.io/tree-osm-qa/"      # indirizzo del sito, per l'anteprima sui social (og:url)
@@ -506,7 +508,10 @@ def write_index():
       nome è quello della lista wiki, come sp_key degli alberi;
     - "list": una voce per scheda, in ordine di nome, per l'elenco species/index.html (pagina scritta a mano): nome,
       slug, nomi comuni, sinonimi, alberi, monumentali, tipo di foglia e ciclo, foto (quella della scheda in inglese).
-    Scrive anche species/records.json (records_index), per la pagina species/records.html."""
+    Scrive anche species/records.json (records_index), per la pagina species/records.html, e in news.json le schede nuove
+    e quelle con dati nuovi rispetto ai due file di prima (news.page_changes)."""
+    old = ft.load_json(OUT_DIR / "index.json", "list")
+    old_dates = {r["slug"]: r.get("updated") for r in ft.load_json(OUT_DIR / "records.json", "list")}
     pages, rows, recs, reg_names = {}, [], [], {}
     for p in sorted(OUT_DIR.glob("*.html")):
         d = page_data(p)
@@ -528,6 +533,10 @@ def write_index():
                                         encoding="utf-8")
     print(f"species/index.json: {len(pages)} pagine")
     records_index(recs, reg_names)
+    new, upd = news.page_changes(old, old_dates, rows, {r["slug"]: r.get("updated") for r in recs}) if old else ([], [])
+    if new or upd:
+        news.add(news.SITE, new=new, upd=upd)
+        print(f"news.json: {len(new)} schede nuove, {len(upd)} con dati nuovi (scheda «Feed» del sito)")
 
 
 # primati della scheda (REC di species_template.html), nello stesso ordine

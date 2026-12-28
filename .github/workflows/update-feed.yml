@@ -1,8 +1,8 @@
 name: Update feed
 
 # Parti del feed che si aggiornano ogni giorno in tutto il mondo (scripts/fetch_feed.py): changeset dai feed RSS di
-# OSMCha, conservati per 30 giorni, e osservazioni di iNaturalist da collegare caricate ogni giorno, per regione.
-# Una ventina di richieste, meno di un minuto. Automatica come «Update tree data» con "edited" (alle 05:23, legge
+# OSMCha, conservati per 30 giorni, osservazioni di iNaturalist da collegare caricate ogni giorno, per regione, e
+# versione del plugin nell'archivio di Every Door (scripts/news.py). Una ventina di richieste, meno di un minuto. Automatica come «Update tree data» con "edited" (alle 05:23, legge
 # questo file); le altre si lanciano a mano.
 on:
   schedule:

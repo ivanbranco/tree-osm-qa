@@ -18,7 +18,7 @@ elenco di Fotoshi finto (candidati già collegati da un albero OSM, foto e credi
 fotoshi_metadata_failures la lettura di autore, licenza e giorno di scatto delle foto degli alberi OSM dallo stesso
 elenco (update_fotoshi_cache), con una risposta finta e la cache in una cartella temporanea. world_failures prova
 l'aggiornamento della mappa dei monumentali dai file delle regioni (fetch_world.py --from-regions), con file finti in una
-cartella temporanea.
+cartella temporanea. news_failures prova le novità del sito per il Feed (news.py), con un archivio di Every Door finto.
 
 Quando si aggiunge o si cambia un check: aggiornare CASES. Un codice che checks() può segnalare e che nessun caso
 si aspetta fa fallire il test.
@@ -39,6 +39,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_trees as ft   # noqa: E402
 import fetch_world as fw   # noqa: E402
+import news   # noqa: E402
 import update_fotoshi_candidates as ufc   # noqa: E402
 
 POS = [12.0, 42.0]          # posizione degli alberi finti ([lon, lat])
@@ -2649,6 +2650,47 @@ def inat_history_failures():
     return [] if got == want else [f"FALLITO: storico iNat delle regioni non contate\n  atteso:  {want}\n  uscito:  {got}"]
 
 
+def news_failures():
+    """Novità del sito per il Feed. news.add: nello stesso giorno gli elenchi si uniscono, "map" si somma, una scheda nuova
+    non è anche aggiornata; i giorni più vecchi di KEEP spariscono; lo stesso lancio due volte non cambia il file.
+    news.page_changes: b nuova, c con dati nuovi, d con il nome cambiato (era tra i suoi sinonimi) aggiornata, a uguale.
+    news.plugin: la versione nel giorno del caricamento, anche se è sperimentale; se l'archivio non risponde, non ha il
+    plugin o la versione è troppo vecchia il file resta com'è."""
+    failures = []
+
+    def check(what, got, exp):
+        if got != exp:
+            failures.append(f"FALLITO: novità del sito, {what}\n  atteso:  {exp}\n  uscito:  {got}")
+    today = datetime.date.today()
+    ago = lambda n: (today - datetime.timedelta(days=n)).isoformat()
+    answer = lambda *plugins: {"return_value": io.BytesIO(json.dumps(plugins).encode())}
+    mine = {"id": "dendrosm", "version": "8.1", "updated": f"{ago(5)} 17:41:07.919616", "experimental": True}
+    with TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        path = Path(tmp) / "data" / "news.json"
+        read = lambda: json.loads(path.read_text(encoding="utf-8"))
+        news.add(path, ago(news.KEEP + 1), page=["vecchia"])
+        check("giorno troppo vecchio", read(), {})
+        news.add(path, ago(news.KEEP), page=["dash"])
+        news.add(path, upd=["b", "a"], map=30)
+        news.add(path, new=["c", "b"], upd=["d"], map=-37, list=1)
+        want = {ago(0): {"new": ["b", "c"], "upd": ["a", "d"], "map": -7, "list": 1}, ago(news.KEEP): {"page": ["dash"]}}
+        check("due lanci nello stesso giorno", read(), want)
+        check("ordine dei giorni", list(read()), [ago(0), ago(news.KEEP)])
+        for what, reply in (("versione del plugin", answer({"id": "altro"}, mine)), ("stessa versione due volte", answer(mine)),
+                            ("archivio senza il plugin", answer({"id": "altro"})), ("risposta senza data", answer({**mine, "updated": None})),
+                            ("versione troppo vecchia", answer({**mine, "updated": f"{ago(news.KEEP + 9)} 10:00:00"})),
+                            ("archivio che non risponde", {"side_effect": OSError("niente rete")})):
+            with patch.object(news.urllib.request, "urlopen", **reply):
+                news.plugin(path)
+            check(what, read(), {**want, ago(5): {"ed": "8.1"}})
+    old = [{"slug": s, "name": n} for s, n in (("a", "Acer uno"), ("c", "Celtis tre"), ("v", "Sorbus vecchia"))]
+    rows = [*old[:2], {"slug": "b", "name": "Betula due", "syn": ["Betula altra"]}, {"slug": "d", "name": "Hedlundia nuova", "syn": ["Sorbus Vecchia"]}]
+    check("schede nuove e con dati nuovi", news.page_changes(old, {"a": "2026-12-01", "c": "2026-12-01", "v": "2026-12-01"}, rows,
+                                                             {"a": "2026-12-01", "b": "2026-12-05", "c": "2026-12-05", "d": "2026-12-05"}),
+          (["b"], ["c", "d"]))
+    return failures
+
+
 def known_codes():
     """Codici che checks() può segnalare, letti dal codice: flag("…") in checks(), issues.append("…") in
     species_list_mismatches() e out.append(("…", …)) in inat_checks()."""
@@ -2712,6 +2754,7 @@ def main():
     failures += fotoshi_metadata_failures()
     failures += world_failures()
     failures += inat_history_failures()
+    failures += news_failures()
     # data dei dati di una risposta di Overpass (osm_base): solo nella forma attesa, altrimenti ""
     for data, want in (({"osm3s": {"timestamp_osm_base": "2026-11-15T10:00:00Z"}}, "2026-11-15T10:00:00Z"),
                        ({"osm3s": {"timestamp_osm_base": "15/11/2026"}}, ""), ({"elements": []}, "")):

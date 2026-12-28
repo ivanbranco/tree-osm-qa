@@ -21,6 +21,8 @@ Scrive data/feed_daily.json:
   rileggono gli ultimi INAT_REREAD giorni (un'osservazione caricata in ritardo o collegata nel frattempo cambia il
   numero); i giorni prima restano come erano. Il conteggio non guarda se c'è un albero della specie vicino (lo fa la
   mappa a regione aperta).
+
+Segna anche in data/news.json l'ultima versione del plugin caricata nell'archivio di Every Door (news.plugin).
 """
 import datetime
 import json
@@ -33,6 +35,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_inat_todo as fi   # noqa: E402  (INAT_TAXA, filtri, regioni e richieste all'API di iNaturalist)
+import news   # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 OUT = DATA / "feed_daily.json"
@@ -149,6 +152,7 @@ def main():
     obs.sort(key=lambda r: (r[0], r[3], r[1], r[2]), reverse=True)
     write({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "cs": cs, "obs": obs})
     print(f"OSMCha: {new} changeset nuovi, {len(cs)} negli ultimi {DAYS} giorni")
+    news.plugin()
 
 
 if __name__ == "__main__":

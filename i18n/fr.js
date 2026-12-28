@@ -1375,4 +1375,30 @@ window.DENDROSM_I18N = {
     "fd/kind/region": "New region",
     // TODO translate
     "fd/kind/regions": "New regions",
+
+    // ---- Added in English on 2026-12-28 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "fd/kind/page": "New species page",
+    // TODO translate
+    "fd/kind/pages": "New species pages",
+    // TODO translate
+    "fd/kind/site": "New page",
+    // TODO translate
+    "fd/kind/ed": "New version",
+    // TODO translate
+    "fd/kind/upd": "Updates",
+    // TODO translate
+    "fd/news/nSp": n => `${fmtN(n)} species`,
+    // TODO translate
+    "fd/news/plugin": v => `Every Door plugin ${v}`,
+    // TODO translate
+    "fd/news/list": "full list of species",
+    // TODO translate
+    "fd/news/updPage": s => `${s} page`,
+    // TODO translate
+    "fd/news/updPages": n => `${fmtN(n)} species pages`,
+    // TODO translate
+    "fd/news/map": "monumental trees map",
+    // TODO translate
+    "fd/news/mapDiff": (s, n) => n === 1 ? `${s}1 tree` : `${s}${fmtN(n)} trees`,
 };

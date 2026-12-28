@@ -2,8 +2,9 @@
 """Elenco «raw» di tutte le specie e i generi degli alberi delle regioni (pagina species/all.html, collegata dal piè di
 pagina dell'elenco delle schede, species/index.html).
 
-Legge data/regions/*.geojson.gz e scrive data/species_all.json (parte «other» della release). Lo lancia l'Action
-«Update raw species list» una volta al mese, dopo «Update reference lists», o a mano. Sul PC:
+Legge data/regions/*.geojson.gz e scrive data/species_all.json (parte «other» della release) e una riga in data/news.json,
+per la scheda «Feed» (news.py). Lo lancia l'Action «Update raw species list» una volta al mese, dopo «Update reference
+lists», o a mano. Sul PC:
 
     python.exe -I scripts\\build_species_all.py
 
@@ -43,6 +44,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import fetch_trees as ft  # noqa: E402
+import news  # noqa: E402
 
 OUT = ft.DATA / "species_all.json"
 SPECIES_INDEX = ROOT / "species" / "index.json"
@@ -546,6 +548,7 @@ def main():
     data = {"date": datetime.date.today().isoformat(), "regions": n_regions, "trees": total,
             "genera": out_genera, "other": other_rows}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    news.add(news.DATA, list=1)
     n_sp = sum(1 for g in out_genera for r in g["rows"] if r["t"] == "s")
     print(f"{OUT.name}: {len(out_genera)} generi, {n_sp} specie, {len(other_rows)} altri valori, {total} alberi, "
           f"{OUT.stat().st_size // 1024} KB")

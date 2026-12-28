@@ -16,7 +16,7 @@ Fonti (scelte di Ivan, 18/12/2026):
 I valori esatti si aggiungono a "snapshots", uno al mese (se l'Action si rilancia nello stesso mese, sostituisce quello
 del mese): dal primo in poi la Dashboard li usa al posto della stima. Il passato non si rifà: il file è nella copia di
 riserva settimanale («Back up data»). Se Taginfo non risponde il file resta com'era; se non risponde overpass.ch, il
-mese ha «specie o genere» vuoto.
+mese ha «specie o genere» vuoto. L'aggiornamento si segna in data/news.json, per la scheda «Feed» (news.py), non con --out.
 """
 import datetime
 import json
@@ -29,6 +29,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import news   # noqa: E402
+
 OUT = ROOT / "data" / "osm_world.json"
 TAGINFO = "https://taginfo.openstreetmap.org/api/4/"
 UA = "tree-osm-qa (fetch_osm_world.py)"
@@ -161,6 +164,8 @@ def main(argv):
     data = {"updated": until, "series": series, "snapshots": sorted(snaps, key=lambda s: s["date"])}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    if out == OUT:
+        news.add(news.DATA, dash=1)
     print(f"{out}: {out.stat().st_size // 1024} kB, curve fino al {until} ({len(series['trees'])} punti), "
           f"{len(data['snapshots'])} mesi di valori esatti; alberi {snap['trees']}, specie o genere "
           f"{snap['keys']['species|genus']}")
