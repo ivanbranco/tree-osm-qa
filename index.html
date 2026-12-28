@@ -1226,9 +1226,10 @@ const I18N = {
       lics: ["licenza aperta", "licenza sconosciuta", "licenza non aperta"],
       licTitle: ["", "Evidenzia sulla mappa gli alberi con foto solo di licenza sconosciuta", "Evidenzia sulla mappa gli alberi con foto solo di licenza non aperta"],
       hlLic: ["", "Evidenziati: foto di licenza sconosciuta", "Evidenziati: foto di licenza non aperta"],
-      // voce «Specie o genere»: taxa nell'ordine delle parti della barra (verde species, giallo solo genus)
+      // voce «Specie o genere»: taxa nell'ordine delle parti della barra (verde species, giallo solo genus); hlTaxon:
+      // alberi senza species né genus, o con un errore nel nome (okName)
       taxa: ["specie", "solo genere", ""], taxTitle: ["", "Evidenzia sulla mappa gli alberi con il solo genere", ""],
-      hlGenus: "Evidenziati: solo genere",
+      hlGenus: "Evidenziati: solo genere", hlTaxon: "Evidenziati: senza specie o genere corretti",
       // voce «Foto in <stagione>» (mappa dei monumentali; tool QA in modalità Expert): seasons per trimestre meteorologico (dicembre–febbraio…)
       // nell'emisfero nord; seasonParts nell'ordine delle parti della barra (verde, giallo)
       seasons: ["inverno", "primavera", "estate", "autunno"], season: s => `Foto in ${s}`,
@@ -1249,7 +1250,7 @@ const I18N = {
       tips: {
         access: k => `${k("access")}: chi può arrivare all'albero, ad esempio yes (tutti), private (solo con il permesso del proprietario), customers (solo i clienti). Conta anche un albero senza ${k("access")} dentro un'area (parco, giardino, proprietà) che ce l'ha: vale quello dell'area, o il suo ${k("foot")}, come nella riga «Accesso» della scheda. I colori della barra dicono il valore: verde aperto a tutti (yes, permissive, public, designated), giallo gli altri valori (customers, residents, più valori insieme…), arancione chiuso (private, no). Toccando una parte della barra, o la sua voce sotto, si evidenziano quegli alberi.`,
         sex: (k, g, s) => `${k("sex")}: male o female. Vale per le specie dioiche, con fiori maschili e femminili su alberi diversi: la barra conta solo gli alberi di queste specie nella vista (generi ${g}; specie ${s}) e si vede solo se ce n'è almeno uno. Si riconosce dai fiori e dai frutti, nella loro stagione.`,
-        species: k => `${k("species")}: il nome scientifico, genere ed epiteto (es. Quercus robur). Si riconosce da foglie, corteccia, fiori e frutti, o da un cartellino sul posto. Se si conosce solo il genere, va in ${k("genus")}: conta anche un albero con il solo genere. I colori della barra: verde con la specie, giallo con il solo genere. Toccando la parte gialla, o «solo genere» sotto la barra, si evidenziano quegli alberi.`,
+        species: k => `${k("species")}: il nome scientifico, genere ed epiteto (es. Quercus robur). Si riconosce da foglie, corteccia, fiori e frutti, o da un cartellino sul posto. Se si conosce solo il genere, va in ${k("genus")}: conta anche un albero con il solo genere. Un nome con un errore (es. species=Quercus sp.) non conta. I colori della barra: verde con la specie, giallo con il solo genere. Toccando la parte gialla, o «solo genere» sotto la barra, si evidenziano quegli alberi.`,
         leaf_type: k => `${k("leaf_type")}: broadleaved (latifoglia), needleleaved (aghifoglia), palm (palma) o leafless (senza foglie). Si vede guardando le foglie. Conta anche un albero senza ${k("leaf_type")} con una specie o un genere per cui la lista della wiki OSM dà il valore.`,
         leaf_cycle: k => `${k("leaf_cycle")}: deciduous (perde le foglie per una parte dell'anno) o evergreen (le tiene tutto l'anno); ci sono anche semi_deciduous e semi_evergreen. Si vede sul posto nella stagione fredda o secca. Conta anche un albero senza ${k("leaf_cycle")} con una specie o un genere per cui la lista della wiki OSM dà un solo valore.`,
         height: k => `${k("height")}: in metri, dal suolo al punto più alto della chioma (es. height=12). Si misura con un ipsometro, un clinometro o un telemetro laser.`,
@@ -2268,7 +2269,7 @@ const I18N = {
       licTitle: ["", "Highlight on the map the trees with photos of unknown licence only", "Highlight on the map the trees with photos of non-open licence only"],
       hlLic: ["", "Highlighted: photos of unknown licence", "Highlighted: photos of non-open licence"],
       taxa: ["species", "genus only", ""], taxTitle: ["", "Highlight on the map the trees with only the genus", ""],
-      hlGenus: "Highlighted: genus only",
+      hlGenus: "Highlighted: genus only", hlTaxon: "Highlighted: no correct species or genus",
       seasons: ["winter", "spring", "summer", "autumn"], season: s => `Photo in ${s}`,
       seasonParts: ["last 5 years", "older", ""], seasonTitle: ["", "Highlight on the map the trees with photos of this season only from more than 5 years ago", ""],
       hlSeason: s => `Highlighted: no photo in ${s}`, hlSeasonOld: s => `Highlighted: photos in ${s} from more than 5 years ago`,
@@ -2286,7 +2287,7 @@ const I18N = {
       tips: {
         access: k => `${k("access")}: who can reach the tree, for example yes (everyone), private (only with the owner's permission), customers (customers only). A tree without ${k("access")} inside an area (park, garden, property) that has it counts too: the area's value applies, or its ${k("foot")}, as in the «Access» row of the tree card. The colours of the bar tell the value: green open to all (yes, permissive, public, designated), yellow other values (customers, residents, several values together…), orange closed (private, no). Tapping a part of the bar, or its entry below, highlights those trees.`,
         sex: (k, g, s) => `${k("sex")}: male or female. It applies to dioecious species, with male and female flowers on separate trees: the bar counts only the trees of these species in view (genera ${g}; species ${s}) and appears only if there is at least one. It is recognised from flowers and fruits, in their season.`,
-        species: k => `${k("species")}: the scientific name, genus and epithet (e.g. Quercus robur). It is recognised from leaves, bark, flowers and fruits, or from a label on site. If only the genus is known, it goes in ${k("genus")}: a tree with only the genus counts too. The colours of the bar: green with the species, yellow with only the genus. Tapping the yellow part, or «genus only» below the bar, highlights those trees.`,
+        species: k => `${k("species")}: the scientific name, genus and epithet (e.g. Quercus robur). It is recognised from leaves, bark, flowers and fruits, or from a label on site. If only the genus is known, it goes in ${k("genus")}: a tree with only the genus counts too. A name with an error (e.g. species=Quercus sp.) does not count. The colours of the bar: green with the species, yellow with only the genus. Tapping the yellow part, or «genus only» below the bar, highlights those trees.`,
         leaf_type: k => `${k("leaf_type")}: broadleaved, needleleaved, palm or leafless. It can be seen by looking at the leaves. A tree without ${k("leaf_type")} counts too if the OSM wiki list gives the value for its species or genus.`,
         leaf_cycle: k => `${k("leaf_cycle")}: deciduous (loses its leaves for part of the year) or evergreen (keeps them all year); there are also semi_deciduous and semi_evergreen. It can be seen on site in the cold or dry season. A tree without ${k("leaf_cycle")} counts too if the OSM wiki list gives a single value for its species or genus.`,
         height: k => `${k("height")}: in metres, from the ground to the highest point of the crown (e.g. height=12). It is measured with a hypsometer, a clinometer or a laser rangefinder.`,
@@ -5524,9 +5525,26 @@ map.on("load", async () => {
   const ACC_HL = [["in", ACC_E, ["literal", ACCESS_OPEN]],
     ["all", ["!=", ACC_E, ""], ["!", ["in", ACC_E, ["literal", ACCESS_OPEN.concat(ACCESS_CLOSED)]]]],
     ["in", ACC_E, ["literal", ACCESS_CLOSED]]];
+  // Voce «Specie o genere»: contano solo i nomi corretti. Un valore di species o genus con un errore (species="Quercus
+  // sp.", "Quercus", "quercus robur"…) vale come se mancasse. Gli errori sul valore sono quelli il cui codice comincia
+  // con il nome del tag (BAD_NAME) e quelli di BAD_KEYS, comuni ai due tag: la proprietà dice quali (fetch_trees.py).
+  // Non gli errori che confrontano il nome con un altro tag o un'altra fonte (genus_mismatch, species_lang_mismatch,
+  // wikidata_mismatch, inat_species…): non dicono quale dei due è sbagliato, e il nome è scritto bene
+  const BAD_NAME = { species: /^species(?!_lang_)/, genus: /^genus(?!_mismatch)/ };
+  const BAD_KEYS = { underscore: "und_keys", multiple_values: "mv_keys", tag_in_value: "eq_keys", not_latin: "nl_keys",
+    placeholder_value: "ph_keys", stump_taxon: "st_keys" };
+  const badCodes = k => Object.keys(L.issueOpts).filter(c => BAD_NAME[k].test(c)).map(c => `|${c}|`);
+  // okName(k)(p): il nome in k c'è ed è corretto; noName(k): il contrario, come filtro di MapLibre
+  const okName = k => { const has = hasTag(k), codes = badCodes(k), keyed = Object.entries(BAD_KEYS);
+    return p => has(p) && (p.issues === "|" || !(codes.some(c => p.issues.includes(c))
+      || keyed.some(([c, q]) => p.issues.includes(`|${c}|`) && `;${p[q]};`.includes(`;${k};`)))); };
+  const noName = k => ["any", noTag(k), ...badCodes(k).map(c => ["in", c, ["get", "issues"]]),
+    ...Object.entries(BAD_KEYS).map(([c, q]) => ["all", ["in", `|${c}|`, ["get", "issues"]],
+      ["in", `;${k};`, ["concat", ";", ["coalesce", ["get", q], ""], ";"]]])];
+  const okSpecies = okName("species"), okGenus = okName("genus");
   const COMP = {
     // issue #73: basta anche il solo genere
-    species: { has: p => hasTag("species")(p) || hasTag("genus")(p), miss: ["all", noTag("species"), noTag("genus")] },
+    species: { has: p => okSpecies(p) || okGenus(p), miss: ["all", noName("species"), noName("genus")], hlText: L.cp.hlTaxon },
     // leaf_type e leaf_cycle: conta anche il valore che le liste wiki danno per species o genus (lt, lc di
     // fetch_trees.py, solo quando il tag manca), non quello ricavato da taxon; lt=palm senza lts non è un valore della
     // lista (is_palm)
@@ -5574,8 +5592,9 @@ map.on("load", async () => {
   OLD_HL.lic0 = { label: COMP.photo.label, miss: ["all", ["!", PHOTO_E.open], ["!", PHOTO_E.web], ["!", noTag("inat_lic")]], hlText: L.cp.hlLic[2] };
   // evidenziazione per classe di accesso (barra della voce «Accesso»): "acc0" aperti, "acc1" limitati o altro, "acc2" chiusi
   ACC_HL.forEach((miss, i) => { OLD_HL["acc" + i] = { label: COMP.access.label, miss, hlText: L.cp.hlAcc[i] }; });
-  // evidenziazione degli alberi con il solo genere (parte gialla della voce «Specie o genere»)
-  OLD_HL.genusOnly = { label: COMP.species.label, miss: ["all", noTag("species"), ["!", noTag("genus")]], hlText: L.cp.hlGenus };
+  // evidenziazione degli alberi con il solo genere (parte gialla della voce «Specie o genere»), anche quelli con una
+  // specie sbagliata e il genere corretto
+  OLD_HL.genusOnly = { label: COMP.species.label, miss: ["all", noName("species"), ["!", noName("genus")]], hlText: L.cp.hlGenus };
   // evidenziazione degli alberi con foto della stagione solo di più di 5 anni fa (parte gialla di «Foto in <stagione>»)
   OLD_HL.seasonOld = { label: COMP.season.label, miss: ["all", hasT(SEASON_K), ["<", ["to-string", ["get", SEASON_K]], SEASON_CUT]],
     hlText: L.cp.hlSeasonOld(seasonName()) };
@@ -5777,7 +5796,7 @@ map.on("load", async () => {
         const a = ag[k];
         if (k === "photo") { a[3]++; a[2 - photoLic(p)]++; }
         else if (k === "access") { a[3]++; a[accClass(accValue(p))]++; }
-        else if (k === "species") { a[3]++; a[hasTag("species")(p) ? 0 : 1]++; }   // verde species, giallo solo genus
+        else if (k === "species") { a[3]++; a[okSpecies(p) ? 0 : 1]++; }   // verde species, giallo solo genus
         else if (k === "season") { a[3]++; a[String(p[SEASON_K]) >= SEASON_CUT ? 0 : 1]++; }   // verde ultimi 5 anni
         else if (a) { const t = measDate(p, k === "circumference" ? trunkKey(p) : k);
           if (t) a[3]++; a[!before(t, AGE_CUT[0]) ? 0 : !before(t, AGE_CUT[1]) ? 1 : 2]++; } } });

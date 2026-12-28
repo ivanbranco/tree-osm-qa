@@ -8,7 +8,8 @@
      su Android (WebXR), da confrontare con il metro su una decina di alberi. Se l'errore supera spesso il 10% (LIMIT) la
      cartella si toglie; se va bene restano da fare l'altezza di 1,30 m da terra e i testi IT/EN.
      Com'è andata finora: report.md.
-     Chi misura porta una freccia sui bordi del tronco da tre lati diversi. La circonferenza si calcola in due modi, per capire
+     Chi misura porta una freccia sui bordi del tronco da tre lati diversi; un radar in basso, il tronco visto dall'alto, gli dice
+     dov'è e dove fare la prossima lettura (parte «radar»). La circonferenza si vede solo alla fine e si calcola in due modi, per capire
      quale funziona (parte «calcolo» dello script): dalle posizioni del telefono nelle tre letture, oppure dalla distanza dal
      tronco stimata dal telefono (depth-sensing). Il primo non usa quella distanza, che nelle prove in casa cambiava molto da
      una lettura all'altra. Alla fine i bordi si ritoccano sulle foto delle letture (camera-access, facoltativo: se Chrome non le
@@ -63,36 +64,41 @@
 
   /* realtà aumentata: il riquadro sopra la fotocamera. La freccia sul tronco non è qui ma in WebGL (drawArrow), così cade
      esattamente dove la mette la fotocamera anche se il riquadro non copre tutto lo schermo (tacca, bordi) */
-  #ar{position:fixed;inset:0;z-index:1000;visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;
-      color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+  #ar{position:fixed;inset:0;z-index:1000;visibility:hidden;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
   #ar.on{visibility:visible}
   #drag{position:absolute;inset:0;touch-action:none}
+  /* con il permesso della fotocamera Chrome lascia apposta la barra di stato del telefono (ora, batteria) sopra la pagina, che non
+     può nasconderla né sapere quanto è alta (env() non la conta). Lì i tocchi vanno al telefono: avvisi ed «Esci» stanno sotto.
+     Sul Pixel 9 le icone hanno il centro a 38 px dal bordo */
+  #top{position:absolute;top:max(80px,env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:12px;align-items:flex-start;justify-content:flex-end;pointer-events:none}
+  #hint{flex:1;padding:10px 12px;border-radius:10px;background:#000c;font-size:17px;line-height:1.3}
+  #hint:empty{visibility:hidden}
+  #exit{padding:0 18px;pointer-events:auto}
+  /* i tasti stanno sopra il radar perché in basso compaiono gli avvisi del telefono (come si esce dallo schermo intero), che la
+     pagina non può spostare: su Android stanno circa tra 48 e 112 px dal fondo e coprivano «Misura» */
+  #low{position:absolute;left:0;right:0;bottom:0;padding:12px 14px max(24px,env(safe-area-inset-bottom));background:#000c}
   /* lontano dalla freccia: vicino coprirebbe i bordi di un tronco sottile */
   #mark{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;background:#000a;padding:1px 6px;border-radius:4px;pointer-events:none}
-  .bar{position:relative;background:#000b}
-  /* con il permesso della fotocamera Chrome lascia apposta la barra di stato del telefono (ora, batteria) sopra la pagina, che non
-     può nasconderla né sapere quanto è alta (env() non la conta). Lì i tocchi vanno al telefono: consigli e «Fine» stanno sotto,
-     mentre il fondo scuro arriva fino in cima e fa leggere le icone. Sul Pixel 9 le icone hanno il centro a 38 px dal bordo */
-  .bar.top{display:flex;gap:12px;align-items:center;padding:max(80px,env(safe-area-inset-top)) 14px 12px}
-  #hint{flex:1;font-size:17px;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
-  /* i tasti stanno sopra i numeri perché in basso compaiono gli avvisi del telefono (come si esce dallo schermo intero), che la
-     pagina non può spostare: su Android stanno circa tra 48 e 112 px dal fondo e coprivano «Misura» */
-  .bar.bottom{padding:12px 14px max(24px,env(safe-area-inset-bottom))}
-  .keys{display:flex;gap:10px;margin-bottom:8px}
-  .now{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
-  #ar-k{display:block;font-size:15px}
-  #ar-c{display:block;font-size:40px;font-weight:700;line-height:1.15}
-  #ar-v{font-size:17px;text-align:right}
-  #ar-v span{display:block;white-space:pre-line}
-  #ar .near{color:#ff8a80;font-weight:650}
-  #ar .far{color:#ffa726;font-weight:650}       /* solo arancione: con un tronco molto grosso può servire stare più lontano */
-  #ar-list{font-size:15px;min-height:1.5em;font-variant-numeric:tabular-nums}
-  #ar button{min-height:56px;border:1px solid #fff6;border-radius:10px;background:#0008;color:#fff;font-size:18px;touch-action:none}
-  #end{padding:0 18px}
-  .keys button{width:64px;font-size:28px}
-  #ar #shoot{flex:1;background:var(--green);border-color:#fff;font-size:20px;font-weight:650}
-  #ar #shoot:disabled{opacity:.45}
+  .keys{display:flex;gap:10px;margin-bottom:10px}
+  .now{display:flex;gap:16px;align-items:center;font-size:15px}
+  .now>div{flex:1}
+  #radar{flex:none;width:min(200px,27vh);height:min(200px,27vh)}
+  #ar-d{display:block;font-size:36px;font-weight:650;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #ar-d.near{color:#ff8a80}
+  #ar-d.far{color:#ffa726}                      /* solo arancione: con un tronco molto grosso può servire stare più lontano */
+  /* chiari sul fondo scuro: scuri con un bordo sottile, come nelle prime versioni, quasi non si vedevano */
+  #ar button{min-height:56px;border:0;border-radius:10px;background:#eef2ee;color:#14210f;font-size:18px;font-weight:600;touch-action:none}
+  #ar .keys button{width:64px;font-size:34px;line-height:1}
+  #ar #shoot{flex:1;border:2px solid #fff;background:#2a8540;color:#fff;font-size:20px;font-weight:650}
+  #ar #shoot:disabled{border-color:#7f9184;background:#3d4a40;color:#dfe5e0}
   #ar #shoot.ok{background:#fff;color:var(--green)}
+  /* compare quando le letture bastano, accanto al radar, dove si sta guardando. «inherit» e non «visible»: chiusa la realtà
+     aumentata resterebbe sopra la pagina */
+  #ar #end{visibility:hidden;width:100%;margin-top:12px}
+  #ar #end.ready{visibility:inherit;animation:pop .35s}
+  #ar #end.on{background:#7be093;color:#0d2b14}
+  @keyframes pop{from{transform:scale(.5);opacity:0}}
+  @media (prefers-reduced-motion:reduce){#ar #end.ready{animation:none}}
 
   /* ritocco dei bordi sulle foto, al posto della pagina: una foto per lettura, tre in una schermata */
   #fix{max-width:640px;margin:0 auto;padding:14px 12px 20px}
@@ -119,8 +125,10 @@
       <li>Tieni il telefono in verticale e spostati finché <b>il tronco riempie circa metà della larghezza dello schermo</b>: più è piccolo sullo schermo, meno la misura è precisa. All'inizio la freccia rossa è lunga proprio metà schermo. Con un tronco grosso puoi arrivare anche a tre quarti, ma cambia poco; resta sempre tra mezzo metro e 5 metri. Un tronco sotto i 60 cm di circonferenza riempirà meno di metà schermo, e <b>sotto i 40 cm è meglio il metro</b>: lì la pagina può sbagliare di diversi centimetri.</li>
       <li>Muovi piano il telefono a destra e a sinistra finché compare la distanza.</li>
       <li>Porta la freccia sul punto segnato. Trascina il dito per allungarla o accorciarla, finché le due punte toccano esattamente i bordi del tronco. Per i ritocchi usa − e +. Se il tronco pende di lato, gira il telefono finché la freccia lo attraversa ad angolo retto.</li>
-      <li>Tieni fermo il telefono e premi «Misura». Poi, senza premere «Fine», gira attorno al tronco e ripeti da altri due lati, a un terzo di giro l'uno dall'altro. Con un tronco molto grosso fanne quattro o cinque. Se premi due volte dallo stesso lato vale la seconda lettura.</li>
-      <li>Premi «Fine». Compare la foto di ogni lettura, con la freccia sopra: trascina il dito nella metà sinistra o destra della foto finché quella punta tocca il bordo della corteccia, poi premi «Fatto». Il ritocco c'è solo se hai dato a Chrome il permesso della fotocamera.</li>
+      <li>Tieni fermo il telefono e premi «Misura». Poi segui il disegno in basso, che è il tronco visto dall'alto: tu sei il pallino bianco e blu, e il numero è il posto della prossima lettura. Quando ci arrivi, attorno al numero compare un anello blu. Le letture fatte diventano verdi, con accanto la distanza.</li>
+      <li>I primi tre numeri sono a un terzo di giro l'uno dall'altro. <b>Se dietro al tronco non si passa, per esempio perché c'è un muro</b>, comincia da un lato, vicino al muro, e fai la seconda lettura sul cerchio piccolo a metà strada: quella diventa la 2, e il posto che aveva il 2 diventa il 3. Nelle prove fatte finora la precisione è la stessa. Se premi due volte dallo stesso lato vale la seconda lettura.</li>
+      <li>Alla terza lettura compare «Fine». Se non compare, due letture sono quasi una di fronte all'altra e vedono gli stessi due bordi: fai anche quella con il numero. Se non puoi, premi «Esci»: il conto si fa con le letture che hai. <b>Se il tronco è ovale, irregolare o molto grosso continua fino a sei</b>, sempre seguendo i numeri.</li>
+      <li>Dopo «Fine» compare la foto di ogni lettura, con la freccia sopra: trascina il dito nella metà sinistra o destra della foto finché quella punta tocca il bordo della corteccia, poi premi «Fatto». Il ritocco c'è solo se hai dato a Chrome il permesso della fotocamera.</li>
       <li>Misura con il metro nello stesso punto e scrivi la circonferenza in metri. Meglio dopo e non prima, così il numero non ti influenza.</li>
     </ol>
     <p>La pagina calcola la circonferenza in due modi, e il metro dirà quale funziona:</p>
@@ -147,29 +155,35 @@
 
 <div id="ar">
   <div id="drag"></div>
-  <div class="bar top"><div id="hint" role="status"></div><button id="end" type="button">Fine</button></div>
-  <div class="bar bottom">
+  <div id="top"><div id="hint" role="status"></div><button id="exit" type="button">Esci</button></div>
+  <div id="low">
     <div id="mark">la freccia va a 1,30 m da terra</div>
     <div class="keys">
       <button id="minus" type="button" aria-label="Accorcia la freccia">−</button>
       <button id="shoot" type="button" disabled>Misura</button>
       <button id="plus" type="button" aria-label="Allunga la freccia">+</button>
     </div>
-    <div class="now"><div><span id="ar-k">circonferenza</span><output id="ar-c">–</output></div><div id="ar-v"><span id="ar-d"></span><span id="ar-w"></span></div></div>
-    <div id="ar-list"></div>
+    <div class="now">
+      <svg id="radar" viewBox="0 0 176 176" role="img"></svg>
+      <div>distanza<output id="ar-d">–</output><button id="end" type="button">Fine</button></div>
+    </div>
   </div>
 </div>
 
 <script>
 "use strict";
-const VERSION = 4;                 // da aumentare quando cambia la freccia o il calcolo: è «Tool version» nella tabella delle
-                                   // misure. La 1 aveva due linee gialle e lo sfondo scurito, e non si salvava negli alberi (v);
-                                   // la 2 non aveva il ritocco sulle foto; la 3 lo faceva su due immagini per lettura, una per
-                                   // bordo, ingrandite 4 volte: non si capiva che cosa si stava guardando
+const VERSION = 5;                 // da aumentare quando cambia la freccia, il calcolo o come si scelgono i lati: è «Tool version»
+                                   // nella tabella delle misure. La 1 aveva due linee gialle e lo sfondo scurito, e non si salvava
+                                   // negli alberi (v); la 2 non aveva il ritocco sulle foto; la 3 lo faceva su due immagini per
+                                   // lettura, una per bordo, ingrandite 4 volte: non si capiva che cosa si stava guardando; la 4 al
+                                   // posto del radar aveva consigli scritti e la circonferenza provvisoria
 const LIMIT = .10;                 // errore oltre il quale un albero conta come sbagliato
 const SIDES = 3;                   // letture da lati diversi, a un terzo di giro l'una dall'altra: simulando un tronco ovale di
                                    // 1,2 × 0,8 m, dalle posizioni l'errore tipico è 4,5% con due lati e 2% con tre; dalla
                                    // distanza, da un lato solo, arriva al 29%
+const MANY = 6;                    // letture consigliate se il tronco è ovale, irregolare o molto grosso, una ogni sesto di giro: sono
+                                   // i posti del radar. Simulando un ovale 1,2 l'errore resta nove volte su dieci sotto il 3,4%, contro
+                                   // il 4,8% con tre; con quattro è 4,9%, con cinque 4,2%
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (v, d = 2) => v.toLocaleString("it", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -326,7 +340,7 @@ function render() {
       <h2>Albero ${t.n}<button class="link" type="button" data-do="delete">Elimina</button></h2>
       <div class="row"><label for="note${t.n}">Nota</label><input id="note${t.n}" data-f="note" value="${esc(t.note || "")}" placeholder="node/…, luce, edera…" autocomplete="off"></div>
       <p class="what">Circonferenza${n < SIDES ? ` <small>· letture ${n} su ${SIDES}</small>` : ""}</p>
-      <div class="row">${value(METHODS[0], "servono letture da lati diversi, senza premere «Fine» tra l'una e l'altra")}</div>
+      <div class="row">${value(METHODS[0], "servono letture da lati diversi, senza uscire tra l'una e l'altra")}</div>
       ${beforeZoom(t.readings) ? `<div class="row">${value(METHODS[1], "")}</div>` : ""}
       <div class="row">${value(METHODS[2], "–")}
         <div class="chips">${t.readings.map((r, i) => `<button type="button" data-do="drop" data-i="${i}" aria-label="Togli la lettura ${num(r.c)} m">${num(r.c)} ✕</button>`).join("")}</div></div>
@@ -462,7 +476,8 @@ async function start(tree) {
     width = .5;                                                   // riparte da metà schermo: prima ci si sposta, poi si ritocca
     ar = { session, gl, fill, takePhoto, space, touched: false, tree: tree || { n: Math.max(0, ...store.trees.map(t => t.n)) + 1, v: VERSION, readings: [] },
            s: Date.now(),                                         // misura in corso: unisce le letture con le stesse coordinate
-           seen: [], live: null, tracked: false, level: true, failing: false, shown: 0, noteUntil: 0,
+           seen: [], live: null, liveAt: performance.now(), tracked: false, level: true, failing: false, shown: 0, noteUntil: 0,
+           pose: null, aim: null, fullAt: 0, drawn: 0,            // radar: ultima posa, posto con il numero, da quando le letture bastano
            pressed: 0,                                            // ora di «Misura», finché un fotogramma non salva la lettura
            photos: new Map(),                                     // lettura -> foto, per il ritocco alla fine
            error: null, photoError: null };                       // gli ultimi errori, da mostrare anche dopo la chiusura
@@ -470,12 +485,12 @@ async function start(tree) {
       if (!ar) return;
       const lost = saved().length;
       ar.s = Date.now();
-      listReadings();
+      ar.seen = [];                                               // le distanze recenti hanno le coordinate di prima
       if (lost) note("Il telefono ha perso la posizione: rifai le letture di questo albero da capo");
     });
     $("hint").textContent = "";
+    show();                                                       // al posto di quello che era rimasto dalla misura precedente
     $("ar").classList.add("on");
-    listReadings();
     session.requestAnimationFrame(onFrame);
   } catch (e) {
     if (session) session.end().catch(() => {});
@@ -524,6 +539,7 @@ function step(frame) {
   const vp = layer.getViewport(view), P = view.projectionMatrix, M = view.transform.matrix;
   gl.viewport(vp.x, vp.y, vp.width, vp.height);
   drawArrow(fill, -P[8], -P[9]);
+  ar.pose = poseOf(M);
   const axis = axisOf(M);
   ar.level = !!axis;
   if (!axis) { ar.seen = []; return; }
@@ -542,8 +558,9 @@ function step(frame) {
   ar.live = {
     c: circumference(d, sinOf(width, P, axis)), d, w: width, spread: Math.max(spreadOf(now, d), median(ar.seen.map(s => s.spread))),
     frames: ar.seen.length, tilt: Math.asin(-axis[1]) * 180 / Math.PI, proj: [P[0], P[5]], prof: last.prof, map: last.map,
-    s: ar.s, m: poseOf(M),
+    s: ar.s, m: ar.pose,
   };
+  ar.liveAt = t;
   if (ar.pressed) { ar.pressed = 0; record(ar.live, view); }
 }
 
@@ -639,52 +656,138 @@ function drawArrow(fill, cx, cy) {
   fill(shape(0), [1, .08, .08]);
 }
 
+const saved = () => ar.tree.readings.filter(r => r.s === ar.s);   // letture di questa misura
+const note = text => { $("hint").textContent = text; ar.noteUntil = performance.now() + 4000; };   // al posto degli avvisi
 // il tronco è piccolo sullo schermo e ci si può ancora avvicinare: lo stesso errore sulle punte pesa di più
 const small = v => v.w < SMALL && v.d > NEAR + .1;
-function hint(v) {
+// in alto, solo se qualcosa non va: dove andare lo dice il radar, e i consigli scritti chi misura non li guardava. La
+// circonferenza non si mostra, perché potrebbe influenzare le letture successive
+function warning(v) {
   if (ar.failing) return `Errore: ${ar.error.name}: ${ar.error.message}`;
-  if (!ar.level) return "Tieni il telefono più dritto";
-  if (!ar.tracked) return "Muovi piano il telefono: la realtà aumentata sta partendo";
-  const done = saved();
-  if (done.length >= SIDES) return "Letture finite: premi «Fine»";
-  if (!v) return "Inquadra il tronco e muovi piano il telefono a destra e a sinistra";
-  const turn = done.length ? Math.round(Math.min(...done.map(r => between(r, v)))) : 120;
-  if (turn < SAME) return "Gira attorno al tronco di un terzo di giro. Se premi ancora da qui, rifai questa lettura";
-  if (turn < 90) return `Gira attorno al tronco: sei a ${turn}° dalla lettura più vicina, ne servono circa 120`;
+  if (!v) return performance.now() - ar.liveAt < 1000 ? ""          // camminando la distanza manca spesso per un attimo
+    : !ar.tracked ? "Muovi piano il telefono: sta cercando la sua posizione"
+    : !ar.level ? "Tieni il telefono più dritto" : "Inquadra il tronco e muovi piano il telefono a destra e a sinistra";
   if (v.d < NEAR) return "Sei a meno di mezzo metro: allontanati un po'";
   if (v.d > FAR) return "Sei a più di 5 metri: avvicinati, se puoi";
-  if (small(v)) return "Avvicinati: il tronco deve riempire circa metà dello schermo";
-  if (!ar.touched && !done.length) return "Spostati finché il tronco riempie più o meno la freccia, poi regolala con il dito";
-  if (v.spread > .1) return "La distanza non è stabile: muovi piano il telefono di lato";
-  return "Porta le punte della freccia sui bordi del tronco, tieni fermo e premi «Misura»";
+  // la freccia parte da metà schermo: finché non è stata regolata non dice niente sul tronco
+  const done = saved();
+  if ((ar.touched || done.length) && (fromPositions(done) || v.c) < THIN) return `Tronco sottile: sotto i ${num(THIN * 100, 0)} cm è meglio il metro`;
+  return small(v) ? "Avvicinati: il tronco deve riempire circa metà dello schermo" : "";
 }
-const saved = () => ar.tree.readings.filter(r => r.s === ar.s);   // letture di questa misura
-const note = text => { $("hint").textContent = text; ar.noteUntil = performance.now() + 4000; };   // al posto dei consigli
 function show() {
   const t = performance.now(), v = ar.live;
-  if (t - ar.shown < 150) return;
-  ar.shown = t;
-  // finché le letture non bastano, le posizioni si calcolano anche con quella che si sta per fare
-  const done = saved(), c = fromPositions(done.length < SIDES && v ? [...done, v] : done), value = c || (v && v.c);
-  // la freccia parte da metà schermo: finché non è stata regolata la circonferenza non dice niente sul tronco
-  const thin = !!value && value < THIN && (ar.touched || done.length > 0);
-  $("ar-k").textContent = thin ? "tronco sottile: meglio il metro" : "circonferenza" + (c ? " dalle posizioni" : value ? " dalla distanza" : "");
-  $("ar-k").className = thin ? "far" : "";
-  $("ar-c").textContent = value ? num(value) + " m" : "–";
-  // fuori dai limiti è solo un avviso: «Misura» resta acceso, perché il calcolo dalle posizioni non usa la distanza
-  const near = !!v && v.d < NEAR, far = !!v && v.d > FAR;
-  $("ar-d").textContent = v ? `distanza ${num(v.d)} m${near ? "\ntroppo vicino" : far ? "\ntroppo lontano" : ""}` : "";
-  $("ar-d").className = near ? "near" : far ? "far" : "";
-  $("ar-w").textContent = v ? `${Math.round(v.w * 100)}% dello schermo` : "";
-  $("ar-w").className = v && small(v) ? "far" : "";
-  $("shoot").disabled = !v;
-  if (t > ar.noteUntil) $("hint").textContent = hint(v);
+  if (t - ar.shown > 150) {                                         // più spesso la distanza non si leggerebbe
+    ar.shown = t;
+    $("ar-d").textContent = v ? num(v.d) + " m" : "–";
+    // fuori dai limiti è solo un avviso: «Misura» resta acceso, perché il calcolo dalle posizioni non usa la distanza
+    $("ar-d").className = !v ? "" : v.d < NEAR ? "near" : v.d > FAR || small(v) ? "far" : "";
+    $("shoot").disabled = !v;
+    if (t > ar.noteUntil) $("hint").textContent = warning(v);
+  }
+  if (t - ar.drawn > 60) { ar.drawn = t; drawRadar(v, t); }
 }
-function listReadings() {
-  const n = saved().length;
-  $("ar-list").textContent = `Albero ${ar.tree.n} · letture ${n}${n > SIDES ? "" : ` su ${SIDES}`}`;
+
+// ============================================================================================================ radar
+// Il tronco visto dall'alto, nella barra in basso: chi misura, le letture fatte e i posti per le prossime. g = gradi attorno al
+// tronco dalla prima lettura, che sta sempre in basso; crescono andando a destra.
+// I posti sono MANY, allineati alle letture fatte. Da due posti opposti si vedono gli stessi due bordi, quindi le prime tre
+// letture devono venire da tre direzioni diverse (k % SIDES) e non per forza da tutto intorno: con un muro dietro al tronco ne
+// bastano tre a un sesto di giro, e la precisione è la stessa. Il numero però sta a un terzo, perché con i numeri a un sesto si
+// è portati a farne sempre sei; chi dopo la 1 si ferma prima, a un sesto, fa lì la 2, e il posto a un terzo diventa il 3
+const STEP = 360 / MANY;           // gradi tra due posti vicini
+const HERE = 10;                   // gradi dal numero entro cui si è nel posto giusto
+const MIDDLE = 88, RING = 46;      // nel disegno, 176 × 176: il centro, e quanto dista dal centro la prima lettura
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rad = g => g * Math.PI / 180, degrees = (y, x) => Math.atan2(y, x) * 180 / Math.PI;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mod = (a, n) => (a % n + n) % n, wrap = a => mod(a + 180, 360) - 180;
+
+// centro del tronco visto dall'alto, [x, z]
+function centreOf(done, v) {
+  const lineOf = ({ m }) => { const h = Math.hypot(m[6], m[8]); return [m[9], m[11], -m[6] / h, -m[8] / h]; };   // da dove e verso dove si guardava
+  const away = ({ d, c }) => d + c / 2 / Math.PI;                    // distanza stimata tra telefono e centro
+  if (done.length === 1 && v) {
+    // con una lettura sola è dove la sua linea incrocia quella di adesso, ma solo se adesso si sta inquadrando il tronco, cioè se
+    // l'incrocio è lontano quanto la distanza stimata
+    const [x1, z1, a1, b1] = lineOf(done[0]), [x, z, a, b] = lineOf(v), k = a1 * b - b1 * a;
+    const t1 = ((x - x1) * b - (z - z1) * a) / k, t = ((x - x1) * b1 - (z - z1) * a1) / k;
+    if (Math.abs(k) > .4 && t1 > 0 && t > 0 && Math.abs(Math.log(t / away(v))) < .25) return [x + t * a, z + t * b];
+  }
+  // altrimenti è il punto più vicino a tutte le linee (minimi quadrati). Lungo ogni linea conta poco, il 2%, anche la distanza
+  // stimata: da sola qualche volta sbaglia del 30%, ma con una lettura o con due opposte non c'è altro
+  let p = 0, q = 0, r = 0, e = 0, f = 0;
+  for (const one of done) {
+    const [x, z, a, b] = lineOf(one), aa = 1 - .98 * a * a, ab = -.98 * a * b, bb = 1 - .98 * b * b, X = x + a * away(one), Z = z + b * away(one);
+    p += aa; q += ab; r += bb;
+    e += aa * X + ab * Z;
+    f += ab * X + bb * Z;
+  }
+  const D = p * r - q * q;
+  return [(r * e - q * f) / D, (p * f - q * e) / D];
 }
-// la conferma è anche sul tasto: se arriva una telefonata, vibrazione e consigli in alto possono passare inosservati
+// chi misura (me) e le letture: g, e R = distanza dal centro nel disegno
+function around(v) {
+  const done = saved();
+  if (!done.length) return { me: { g: 0, R: RING }, reads: [] };
+  const [x, z] = centreOf(done, v), first = done[0].m, sight = m => degrees(m[6], m[8]) - degrees(first[6], first[8]);
+  const far = m => Math.hypot(m[9] - x, m[11] - z), R = m => clamp(RING * far(m) / far(first), 30, 66), side = m => degrees(m[9] - x, m[11] - z);
+  // se si inquadra il tronco vale la direzione in cui guarda il telefono, che nelle misure vere sbaglia al massimo di 2°. Se è
+  // diversa dalla posizione si sta guardando altrove, per esempio mentre si cammina, e vale la posizione
+  const g = side(ar.pose) - side(first), more = wrap(sight(ar.pose) - g);
+  return { me: { g: wrap(g + more * clamp(2 - Math.abs(more) / 8, 0, 1)), R: R(ar.pose) },
+           reads: done.map(r => ({ g: wrap(sight(r.m)), R: R(r.m), d: r.d })) };
+}
+// I posti: il numero k sta a off + k · STEP gradi. taken = già usati, big = da disegnare grandi, to = quello con il numero della
+// prossima lettura; full = le letture bastano, even = sono anche uniformi, cioè tre o sei
+function places(reads, g) {
+  const sum = f => reads.reduce((t, r) => t + f(rad(MANY * r.g)), 0), off = degrees(sum(Math.sin), sum(Math.cos)) / MANY;
+  const all = Array.from({ length: MANY }, (_, k) => k), taken = new Set(reads.map(r => mod(Math.round((r.g - off) / STEP), MANY)));
+  const seen = all.slice(0, SIDES).map(side => all.filter(k => taken.has(k) && k % SIDES === side).length);
+  const full = seen.every(Boolean), even = full && new Set(seen).size === 1;
+  const free = all.filter(k => !taken.has(k) && (full || !seen[k % SIDES]));
+  // a un sesto di giro da una lettura: finché non bastano, il numero ci va solo se gli altri posti sono più lontani di 75°
+  const halfway = k => !full && (taken.size ? taken.has((k + 1) % MANY) || taken.has((k + MANY - 1) % MANY) : k % 2 > 0);
+  const turn = k => wrap(off + STEP * k - g), cost = k => Math.abs(turn(k)) + (halfway(k) ? 75 : 0), least = Math.min(...free.map(cost));
+  // il numero resta dov'è finché un altro posto non è più vicino di 15°; a parità si continua nel verso preso, all'inizio a destra
+  const n = reads.length, way = n > 1 && wrap(reads[n - 1].g - reads[n - 2].g) < 0 ? -1 : 1, onward = k => turn(k) * way > 0;
+  if (!free.includes(ar.aim) || cost(ar.aim) >= least + 15)
+    ar.aim = free.filter(k => cost(k) < least + 10).sort((a, b) => onward(b) - onward(a) || cost(a) - cost(b))[0] ?? null;
+  return { off, all, taken, full, even, turn, to: ar.aim, big: free.filter(k => !halfway(k)) };
+}
+function drawRadar(v, t) {
+  const { me, reads } = around(v), { off, all, taken, full, even, turn, to, big } = places(reads, me.g), n = reads.length;
+  ar.fullAt = full ? ar.fullAt || t : 0;
+  const grown = calm ? 1 : Math.min(1, (t - ar.fullAt) / 400);      // quando bastano, i posti piccoli diventano grandi
+  const here = to != null && Math.abs(turn(to)) <= HERE;
+  const at = (g, r) => [MIDDLE + r * Math.sin(rad(g)), MIDDLE + r * Math.cos(rad(g))].map(x => round(x, 1));
+  const write = ([x, y], size, color, text) => `<text x="${x}" y="${round(y + size * .35, 1)}" text-anchor="middle" font-size="${size}" font-weight="600" fill="${color}">${text}</text>`;
+  const dot = ([x, y], r, look) => `<circle cx="${x}" cy="${y}" r="${round(r, 1)}" ${look}/>`;
+  const { g, R } = me, mine = at(g, R), trunk = 13, touch = Math.asin(trunk / R) * 180 / Math.PI, long = Math.sqrt(R * R - trunk * trunk);
+  // quello che si vede da qui: dal telefono ai due bordi del tronco
+  const view = [-1, 1].map(s => at(g + 180 + s * touch, long).map((x, i) => round(x + mine[i] - MIDDLE, 1)));
+  let out = dot([MIDDLE, MIDDLE], R, 'fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 3"')
+    + `<polygon points="${[mine, ...view].join(" ")}" fill="#fff" fill-opacity=".25"/>` + dot([MIDDLE, MIDDLE], trunk, 'fill="#8a5f3c" stroke="#d3a878"');
+  for (const k of all) if (k !== to && !taken.has(k))
+    out += dot(at(off + STEP * k, R), !big.includes(k) ? 5 : full ? 5 + 5.5 * grown : 10.5, 'fill="#1d2319" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"');
+  if (to != null) {
+    const p = at(off + STEP * to, R);
+    out += dot(p, 10.5, here ? 'fill="#fff"' : 'fill="#1d2319" stroke="#fff" stroke-width="2"') + write(p, 13, here ? "#111" : "#fff", n + 1);
+  }
+  reads.forEach((r, i) => {
+    const p = at(r.g, r.R), s = Math.abs(Math.sin(rad(r.g))), c = Math.abs(Math.cos(rad(r.g))), gap = 21 + 5 * s;
+    const outside = (r.R + gap) * s + 10 < MIDDLE && (r.R + gap) * c + 6 < MIDDLE;   // la distanza, fuori dal cerchio se ci sta
+    out += dot(p, 10.5, 'fill="#7be093"') + write(p, 13, "#0d2b14", i + 1) + write(at(r.g, outside ? r.R + gap : r.R - gap), 12.5, "#fff", num(r.d, 1));
+  });
+  // sopra un numero chi misura diventa un anello, per lasciarlo leggere
+  const over = here || reads.some(r => Math.abs(wrap(r.g - g)) < 8 && Math.abs(r.R - R) < 5);
+  $("radar").innerHTML = out + dot(mine, over ? 15 : 7, `fill="${over ? "none" : "#fff"}" stroke="#378add" stroke-width="3"`);
+  $("radar").setAttribute("aria-label", `Il tronco visto dall'alto. Letture fatte: ${n}. `
+    + (to == null ? "Posti finiti" : here ? `Sei nel posto ${n + 1}` : `Il posto ${n + 1} è a ${Math.round(Math.abs(turn(to)))} gradi da te`));
+  $("end").classList.toggle("ready", full);
+  $("end").classList.toggle("on", even);
+  $("exit").style.visibility = full ? "hidden" : "";                // c'è «Fine», che fa la stessa cosa
+}
+
+// la conferma è sul tasto: se arriva una telefonata la vibrazione può passare inosservata
 let flash = 0;
 function confirmOnButton(text) {
   $("shoot").textContent = text;
@@ -707,14 +810,11 @@ function record(v, view) {
   ar.photos.delete(same);
   if (shot) ar.photos.set(reading, shot);
   save();
-  listReadings();
+  ar.aim = null;                                                    // il numero si sceglie di nuovo
   if (navigator.vibrate) navigator.vibrate(40);
   confirmOnButton(same ? "Rifatta ✓" : "Salvata ✓");
-  const n = saved().length;
-  note((same ? "Lettura rifatta dallo stesso lato. " : `Lettura ${n} salvata. `)
-    + (n < SIDES ? "Senza premere «Fine», gira attorno al tronco di un terzo di giro" : "Premi «Fine»"));
 }
-$("end").onclick = () => { if (ar) ar.session.end(); };
+$("end").onclick = $("exit").onclick = () => { if (ar) ar.session.end(); };
 $("new").onclick = () => start(null);
 
 const setWidth = w => { width = Math.min(.96, Math.max(.04, w)); if (ar) ar.touched = true; };

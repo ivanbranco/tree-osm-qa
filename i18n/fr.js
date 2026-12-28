@@ -104,7 +104,7 @@ window.DENDROSM_I18N = {
       dio: "Plantes dioïques", sex: "Sexe", hlSex: "En évidence : dioïques sans sex=*",
       tips: {
         sex: (k, g, s) => `${k("sex")} : male ou female. Vaut pour les espèces dioïques, à fleurs mâles et femelles sur des arbres différents : la barre ne compte que les arbres de ces espèces visibles (genres ${g} ; espèces ${s}) et ne s'affiche que s'il y en a au moins un. On le reconnaît aux fleurs et aux fruits, pendant leur saison.`,
-        // TODO check "cp/tips/species": the English text changed and is now: k => `${k("species")}: the scientific name, genus and epithet (e.g. Quercus robur). It is recognised from leaves, bark, flowers and fruits, or from a label on site. If only the genus is known, it goes in ${k("genus")}: a tree with only the genus counts too. The colours of the bar: green with the species, yellow with only the genus. Tapping the yellow part, or «genus only» below the bar, highlights those trees.`
+        // TODO check "cp/tips/species": the English text changed and is now: k => `${k("species")}: the scientific name, genus and epithet (e.g. Quercus robur). It is recognised from leaves, bark, flowers and fruits, or from a label on site. If only the genus is known, it goes in ${k("genus")}: a tree with only the genus counts too. A name with an error (e.g. species=Quercus sp.) does not count. The colours of the bar: green with the species, yellow with only the genus. Tapping the yellow part, or «genus only» below the bar, highlights those trees.`
         species: k => `${k("species")} : le nom scientifique, genre et épithète (ex. Quercus robur). On le reconnaît aux feuilles, à l'écorce, aux fleurs et aux fruits, ou à une étiquette sur place. Si l'on ne connaît que le genre, il va dans ${k("genus")} : un arbre avec le seul genre compte aussi.`,
         // TODO check "cp/tips/leaf_type": the English text changed and is now: k => `${k("leaf_type")}: broadleaved, needleleaved, palm or leafless. It can be seen by looking at the leaves. A tree without ${k("leaf_type")} counts too if the OSM wiki list gives the value for its species or genus.`
         leaf_type: k => `${k("leaf_type")} : broadleaved (feuillu), needleleaved (conifère), palm (palmier) ou leafless (sans feuilles). Se voit en regardant les feuilles.`,
@@ -1405,4 +1405,8 @@ window.DENDROSM_I18N = {
     // ---- Added in English on 2026-12-28 by scripts/i18n_missing.py: replace the English text with the translation ----
     // TODO translate
     "issue/leaf_swap": (k, v, o, use, rm) => `${k}=${v} is a value of ${o}` + (use.length ? `: use ${use.join(" and ")}` : "") + (rm ? ` without ${rm}` : ""),
+
+    // ---- Added in English on 2026-12-28 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "cp/hlTaxon": "Highlighted: no correct species or genus",
 };

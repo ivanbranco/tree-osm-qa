@@ -176,10 +176,11 @@ def table(items):
         "- **Error**: difference from the tape; in bold if over 10%. The typical error is the median, ignoring the sign.",
         "- **Phone to bark**: nearest and farthest reading, worked out from the positions.",
         "- **ARCore**: version of Google Play Services for AR on the phone. The page cannot read it, so it is there only if whoever measured wrote it.",
-        "- **Tool version**: version of the DendrOSM test page. It changes when the drawing on the trunk or the calculation change. "
+        "- **Tool version**: version of the DendrOSM test page. It changes when the drawing on the trunk, the calculation or the guide to the next reading changes. "
         "Version 1 has two yellow lines on a darkened background, version 2 a red arrow that starts at half the width of the screen; "
         "in version 3 the tips of the arrow are also adjusted at the end, on two photos per reading enlarged four times; "
-        "in version 4 on one photo per reading, which shows the whole trunk.",
+        "in version 4 on one photo per reading, which shows the whole trunk; "
+        "in version 5 a small map, with the trunk seen from above, shows where to take the next reading, instead of written advice.",
         "",
         f"| # | Date | By | Phone | Browser | ARCore | Tool version | OSM node | Phone to bark (m) | Tape (m) | From positions (m) | Error |{' Before the photos |' if zoom else ''} From distance (m) | Error | Notes |",
         f"|--:|---|---|---|---|---|--:|---|--:|--:|--:|--:|{'--:|' if zoom else ''}--:|--:|---|",
