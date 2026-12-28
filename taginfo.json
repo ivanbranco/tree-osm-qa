@@ -76,6 +76,7 @@
     {"key": "taxon:subspecies", "object_types": ["node"], "description": "Shown in the info panel; suggested by hints."},
     {"key": "taxon:variety", "object_types": ["node"], "description": "Used for rendering and the info panel; suggested by hints."},
     {"key": "taxon:cultivar", "object_types": ["node"], "description": "Used for rendering and the info panel; suggested by hints."},
+    {"key": "taxon:cultivar:en", "object_types": ["node"], "description": "Suggested by a QA check (also the other languages)."},
     {"key": "taxon:variety:wikidata", "object_types": ["node"], "description": "Shown in the info panel; used for QA checks."},
     {"key": "taxon:cultivar:wikidata", "object_types": ["node"], "description": "Shown in the info panel; used for QA checks."},
     {"key": "variety", "object_types": ["node"], "description": "Used for rendering and the info panel."},

@@ -1917,6 +1917,8 @@ const I18N = {
       // kind: g = nome di un genere, s = nome di una specie (tx_lang_mv, fetch_trees.py)
       // il nome n è già in nkv: non si ripete
       taxon_lang_mv: (kv, kind, n, nkv, add) => `${kv} senza taxon=*: usare ${nkv}` + (add ? ` e ${add}` : ""),
+      // kind c: nome della cultivar cv (taxon:cultivar=*)
+      taxon_lang_cv: (kv, cv, nkv) => `${kv} senza taxon=*, con taxon:cultivar=${cv}: usare ${nkv}`,
       // lang: codice della lingua del nome (g_common_lang, fetch_trees.py), "" se è lo stesso in più lingue
       genus_common_name: (g, n, lang, kv, s) => `genus=${g} è un nome comune${lang ? ` in ${langName(lang)}` : ""}: usare genus=${n}` + (kv ? ` e ${kv}` : "")
         + (s ? `; ${n} ha una sola specie: aggiungere species=${s}` : ""),
@@ -2892,6 +2894,7 @@ const I18N = {
       species_lang_only: kv => `${kv} is present but species=* (the scientific name) is missing`,
       taxon_lang_only: kv => `${kv} is present without taxon=*: the common name goes in species:xx or genus:xx, together with species=* or genus=*`,
       taxon_lang_mv: (kv, kind, n, nkv, add) => `${kv} without taxon=*: use ${nkv}` + (add ? ` and ${add}` : ""),
+      taxon_lang_cv: (kv, cv, nkv) => `${kv} without taxon=*, with taxon:cultivar=${cv}: use ${nkv}`,
       genus_common_name: (g, n, lang, kv, s) => `genus=${g} is a common name${lang ? ` in ${langName(lang)}` : ""}: use genus=${n}` + (kv ? ` and ${kv}` : "")
         + (s ? `; ${n} has a single species: add species=${s}` : ""),
       genus_typo: (g, s) => `genus=${g} is not in the lists of genera: perhaps ${s}?`,
@@ -9371,12 +9374,12 @@ const issueBase = (i, p) => {
        p.dr_lh != null ? T.drH(fmtM(p.height), fmtM(p.dr_lh)) : ""].filter(Boolean).join(L.cmp.and));
     case "wikipedia_is_taxon": return T[i](p.wp_v ?? "", p.wp_tx, !!p.wp_genus);   // wp_v, wp_tx, wp_genus: fetch_trees.py
     // tx_lang: righe "taxon:xx=valore"; tx_lang_mv: righe "taxon:it=pino|g|Pinus|genus:it=Pino" per i nomi che si
-    // possono scrivere in genus:xx o species:xx; tx_lang_add: "genus=…" o "species=…" da aggiungere (fetch_trees.py)
+    // possono scrivere in genus:xx, species:xx o (tipo c) taxon:cultivar:xx; tx_lang_add: "genus=…" o "species=…" da aggiungere (fetch_trees.py)
     case "taxon_lang_only": {
       const mv = new Map(txLangRows(p).map(([kv, kind, n, nkv]) => [kv, [kind, n, nkv]]));
       const add = String(p.tx_lang_add || ""), addKind = add.startsWith("species=") ? "s" : add ? "g" : "";
       return String(p.tx_lang || "").split("\n").filter(Boolean).map(kv => { const m = mv.get(kv);
-        return m ? T.taxon_lang_mv(kv, m[0], m[1], m[2], m[0] === addKind ? add : "") : T[i](kv); }).join("\n");
+        return m && m[0] === "c" ? T.taxon_lang_cv(kv, m[1], m[2]) : m ? T.taxon_lang_mv(kv, m[0], m[1], m[2], m[0] === addKind ? add : "") : T[i](kv); }).join("\n");
     }
     // g_common, g_common_lang, g_common_kv (genus:xx con il nome comune, se manca): fetch_trees.py; senza species, la
     // specie di un genere con una sola specie (MONOTYPIC)
@@ -10760,13 +10763,15 @@ const FIXES = {
     if (added.size === 1 && ssp && ssp.startsWith([...added][0] + " ")) out.push(["taxon:subspecies", ssp, "add taxon:subspecies", true]);
     return out;
   }, ""],
-  // taxon:xx senza taxon (righe tx_lang_mv, come in issueText): taxon:xx si toglie e diventa genus:xx o species:xx,
+  // taxon:xx senza taxon (righe tx_lang_mv, come in issueText): taxon:xx si toglie e diventa genus:xx, species:xx
+  // o, per il nome di una cultivar (tipo c), taxon:cultivar:xx,
   // più il genus o la species che mancano (tx_lang_add) e, per una species, i tag che ne derivano (tx_lang_wd,
   // tx_lang_lt, tx_lang_lc). taxon:xx e genus:xx/species:xx non sono tra le proprietà della feature: il vecchio valore
   // (quinto elemento) viene dalla riga
   taxon_lang_only: [p => {
     const w = "name in genus:xx or species:xx instead of taxon:xx";
-    const out = txLangRows(p).flatMap(([kv, , , nkv]) => { const i = kv.indexOf("="), j = nkv.indexOf("=");
+    const out = txLangRows(p).flatMap(([kv, kind, , nkv]) => { const i = kv.indexOf("="), j = nkv.indexOf("=");
+        const w = kind === "c" ? "name in taxon:cultivar:xx instead of taxon:xx" : "name in genus:xx or species:xx instead of taxon:xx";
         return [[kv.slice(0, i), REMOVE, w, false, kv.slice(i + 1)], [nkv.slice(0, j), nkv.slice(j + 1), w, true]]; });
     const add = String(p.tx_lang_add || ""), j = add.indexOf("=");
     if (out.length && j > 0) {

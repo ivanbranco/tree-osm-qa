@@ -4602,17 +4602,20 @@ def lang_name_caps(t):
 
 
 def taxon_lang_moves(t, tl):
-    """Nomi di taxon_lang_only (tl) che si possono scrivere in genus:xx o species:xx: (righe, tag).
+    """Nomi di taxon_lang_only (tl) che si possono scrivere in genus:xx, species:xx o taxon:cultivar:xx: (righe, tag).
     righe = [(chiave, valore, tipo, nome, "chiave nuova=valore nuovo")], tipo "g" se il valore è il nome comune di un
     genere (GENUS_NAMES, nome = il genere; va in genus:xx con l'iniziale maiuscola e senza «sp.»), "s" se è il nome di
     una specie (SPECIES_NAMES, nome = la specie; va in species:xx, scritto come nella lista). Un nome che non è nelle
-    liste non ha righe, anche con species=*: può essere il nome di un cultivar (taxon:it=Runsè su Malus domestica).
+    liste ha una riga solo con species=* e taxon:cultivar=*: tipo "c", nome = la cultivar, va in taxon:cultivar:xx com'è
+    scritto (taxon:fr=If d'Irlande su Taxus baccata 'Fastigiata'). Senza taxon:cultivar niente, anche con species=*: può
+    essere il nome di una cultivar non indicata (taxon:it=Runsè su Malus domestica).
     tag = "species=…" o "genus=…" da aggiungere perché manca, o "".
     Una riga non c'è se il tag nuovo ha già un altro valore; nessuna riga se i nomi indicano generi o specie diversi
     tra loro o da genus e species."""
     sp, g = str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()
     if ";" in sp or ";" in g:
         return [], ""
+    cv = str(t.get("taxon:cultivar") or "").strip()
     rows, genera, specs = [], {genus_key(x) for x in (g, sp) if x}, {binomial(sp)} if sp else set()
     for k, v in tl:
         lang, v = k[6:], v.strip()
@@ -4625,6 +4628,8 @@ def taxon_lang_moves(t, tl):
             row = (k, v, "s", s, f"species:{lang}", SPECIES_NAME_FORM.get((code, v.casefold())) or v)
             genera.add(genus_key(s))
             specs.add(binomial(s))
+        elif sp and cv and v:
+            row = (k, v, "c", cv, f"taxon:cultivar:{lang}", v)
         else:
             continue
         if (cur := str(t.get(row[4]) or "").strip()) and cur.casefold() != row[5].casefold():
@@ -5413,8 +5418,8 @@ def checks(t, pos, osm_id=None):
              **({"sp_lang_gx": "\n".join(f"{k}={v}|{g}" for k, v, g in gx)} if gx else {}),
              **({"sp_lang_gkx": "\n".join(f"{k}={v}|{g}|{x}" for k, v, g, x in gkx)} if gkx else {}))
     if tl := taxon_lang_only(t):        # "taxon:en=Oak" separati da "\n" (i valori possono contenere ";")
-        # tx_lang_mv: righe "taxon:it=pino|g|Pinus|genus:it=Pino" per i nomi che si possono scrivere in genus:xx o
-        # species:xx (taxon_lang_moves; tipo g o s); tx_lang_add: "species=…" o "genus=…" da aggiungere con loro.
+        # tx_lang_mv: righe "taxon:it=pino|g|Pinus|genus:it=Pino" per i nomi che si possono scrivere in genus:xx,
+        # species:xx o taxon:cultivar:xx (taxon_lang_moves; tipo g, s o c); tx_lang_add: "species=…" o "genus=…" da aggiungere con loro.
         # tx_lang_wd, tx_lang_lt, tx_lang_lc: species:wikidata, leaf_type e leaf_cycle che mancano per quella species
         mv, add = taxon_lang_moves(t, tl)
         if add.startswith("species="):
