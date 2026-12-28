@@ -101,12 +101,21 @@
   .smd .up{color:#b00020}
   .smd .dn{color:#1b6b2c}
   .smd .dz{color:var(--muted);font-weight:600}
+  /* negli ordini per aumento e per calo il numero in grassetto è la variazione, quello che ordina */
+  .byd .smv{font-weight:400}
+  .byd .mag{font-weight:600;color:var(--ink)}
+  /* icona dell'ordine: acceso il triangolo dell'ordine scelto, tutti e due grigi per valore */
+  .oic path{fill:currentColor}
+  [data-ord="up"] .o1{fill:#b00020}
+  [data-ord="down"] .o2{fill:#1b6b2c}
+  [data-ord="up"] .o2,[data-ord="down"] .o1{opacity:.3}
   footer{max-width:1140px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
   @media (max-width:899px){ .grid{grid-template-columns:1fr} }
   @media (max-width:600px){
     h1{font-size:24px}
     main{padding:14px 10px 30px}
     .card{padding:10px 10px 8px}
+    .ot{display:none}   /* ordine: solo l'icona, il testo toglierebbe spazio al titolo */
   }
 </style>
 </head>
@@ -193,6 +202,8 @@ const I18N = {
     ownScale: "Ogni grafico ha la sua scala",
     smCols: ["Zona", "Alberi", "Dal", "All'inizio", "Alla fine", "Variazione"],
     up: "in aumento", down: "in calo",
+    orders: { value: "Valore", up: "Aumento", down: "Calo" },
+    orderBtn: (cur, next) => `Ordine: ${cur}. Tocca per «${next}»`,
     smSmall: n => n === 1 ? "La zona con meno di 10.000 alberi è solo nella tabella." : `Le ${n} zone con meno di 10.000 alberi sono solo nella tabella.`,
     // tab iNaturalist
     inatT: "Osservazioni collegate a OpenStreetMap", inatObs: "Osservazioni", inatObj: "Oggetti OSM collegati",
@@ -253,6 +264,8 @@ const I18N = {
     ownScale: "Each chart has its own scale",
     smCols: ["Area", "Trees", "From", "At the start", "At the end", "Change"],
     up: "rising", down: "falling",
+    orders: { value: "Value", up: "Increase", down: "Decrease" },
+    orderBtn: (cur, next) => `Sort by: ${cur}. Tap for "${next}"`,
     smSmall: n => n === 1 ? "The area with fewer than 10,000 trees is only in the table." : `The ${n} areas with fewer than 10,000 trees are only in the table.`,
     inatT: "Observations linked to OpenStreetMap", inatObs: "Observations", inatObj: "Linked OSM objects",
     inatSub: 'Worldwide. iNaturalist observations with the "OpenStreetMap (OSM)" field, also of non-plants.',
@@ -784,28 +797,41 @@ function cmpTipRows(p, col, metric) {
 const updNote = (u, i) => i > u.upd ? T.lastUpd(fmtDate(u.upd)) : null;
 // dal valore più alto dell'ultimo giorno, quello scritto accanto al nome (la quota nel grafico della quota, il numero
 // in quello del numero); a parità resta l'ordine per alberi. L'ultimo giorno è oggi in tutti i periodi, quindi
-// l'orologio non cambia l'ordine
+// l'orologio non cambia questo ordine
 const lastVal = (u, b, metric) => { const p = lastOf(u.pts, b); return !p ? -1 : metric === "share" ? (p[1] ? 100 * p[2] / p[1] : 0) : p[2]; };
 const byLast = (us, b, metric) => us.sort((p, q) => lastVal(q, b, metric) - lastVal(p, b, metric));
 // variazione nel periodo sotto il nome: triangolo rosso in su se gli errori aumentano, verde in giù se calano (proposta
 // di Ivan, 18/12), poi il valore senza segno; il verso del triangolo dice la direzione anche senza i colori.
 // Arrotondata come il testo: una variazione che si scrive 0 non ha il triangolo
+const roundDelta = (metric, d) => metric === "share" ? Math.round(d * 100) / 100 : Math.round(d);
 function deltaKids(o, d) {
-  const r = o.metric === "share" ? Math.round(d * 100) / 100 : Math.round(d);
-  if (!r) return [H("span", { class: "dz", text: "=" }), " " + o.fmtMag(0)];
-  return [H("span", { class: r > 0 ? "up" : "dn", "aria-label": r > 0 ? T.up : T.down, text: r > 0 ? "▲" : "▼" }), " " + o.fmtMag(Math.abs(r))];
+  const r = roundDelta(o.metric, d), mag = H("span", { class: "mag", text: o.fmtMag(Math.abs(r)) });
+  if (!r) return [H("span", { class: "dz", text: "=" }), " ", mag];
+  return [H("span", { class: r > 0 ? "up" : "dn", "aria-label": r > 0 ? T.up : T.down, text: r > 0 ? "▲" : "▼" }), " ", mag];
+}
+// ordini dei piccoli grafici (idea di Ivan, 28/12): per valore (byLast), per aumento (dal triangolo rosso più alto al
+// verde più alto) e per calo (la stessa lista al contrario). Conta la variazione scritta accanto al triangolo, non quella
+// in percentuale (una zona passata da 1 a 23 alberi con errori sarebbe la prima). A parità resta l'ordine per valore. La
+// variazione è quella del periodo, quindi in questi due casi l'orologio cambia anche l'ordine
+const ORDERS = ["value", "up", "down"];
+function sortUnits(us, b, metric, order) {
+  byLast(us, b, metric);
+  if (order === "value") return;
+  const d = u => roundDelta(metric, u.vis[u.vis.length - 1][1] - u.vis[0][1]);
+  us.sort((p, q) => d(q) - d(p));
+  if (order === "down") us.reverse();
 }
 function cmpSmall(el, o) {
   const W = Math.max(240, el.clientWidth), [a, b] = o.win, gap = 12;
   const cols = Math.max(2, Math.floor((W + gap) / (150 + gap))), cw = (W - (cols - 1) * gap) / cols, sw = Math.max(60, Math.floor(cw - 12)), mh = 46;
   const us = o.units.map(u => ({ ...u, vis: clip(u.ser, a, b) })).filter(u => u.vis.length);
   if (!us.length) { el.replaceChildren(H("p", { class: "empty", text: T.empty })); return; }
-  byLast(us, b, o.metric);
+  sortUnits(us, b, o.metric, o.order);
   // numero: in scala logaritmica tra la zona con meno errori e quella con più (vanno da decine a decine di migliaia)
   const lv = us.map(u => Math.log10(1 + Math.max(0, lastVal(u, b, "count")))), l0 = Math.min(...lv), l1 = Math.max(...lv);
   const cntCol = v => rgYR(l1 > l0 ? (Math.log10(1 + Math.max(0, v)) - l0) / (l1 - l0) : 0.5);
   const top = o.shared ? sharedTop(us, o.win) : null;
-  const grid = H("div", { class: "sm", style: `grid-template-columns:repeat(${cols},minmax(0,1fr));gap:8px ${gap}px` });
+  const grid = H("div", { class: o.order === "value" ? "sm" : "sm byd", style: `grid-template-columns:repeat(${cols},minmax(0,1fr));gap:8px ${gap}px` });
   for (const u of us) {
     const f = u.vis[0], l = u.vis[u.vis.length - 1], vs = u.vis.map(p => p[1]);
     let lo = 0, hi = top;
@@ -970,11 +996,11 @@ function buildSpecs() {
     const fmtV = isShare ? v => fmtPct(v) : fmtInt, fmtE = isShare ? endPct : endCnt;
     const fmtD = isShare ? v => T.points(`${v > 0 ? "+" : v < 0 ? "−" : "±"}${NF(2).format(Math.abs(v))}`) : v => v ? fmtSigned(v) : "±0";
     const units = () => CUS.map(u => ({ ...u, ser: u.pts.map(p => [p[0], val(p)]) }));
-    return { id, part: "reg", kind: "cmp", wide: true,
+    return { id, part: "reg", kind: "cmp", wide: true, orders: CUS.length > 1,
       title: isShare ? T.cshareT(one) : T.ccountT(one),
       span: () => CUS.length ? [Math.min(...CUS.map(u => u.start)), TODAY] : null,
       // ogni grafichino con la sua scala (Ivan, 19/12: con una scala comune gli ultimi erano linee piatte)
-      draw(el, win) { cmpSmall(el, { units: units(), win, metric, fmtEnd: fmtE, shared: false,
+      draw(el, win) { cmpSmall(el, { units: units(), win, metric, order: orderOf(id), fmtEnd: fmtE, shared: false,
         fmtMag: isShare ? v => T.points(NF(2).format(v)) : fmtInt }); },
       legend: () => [["note", null, T.ownScale]],
       table(win) {
@@ -1045,9 +1071,13 @@ function buildSpecs() {
 // ======================================================================= riquadri dei grafici
 const CARDS = [];
 const PERIOD = {};          // periodo scelto per ogni grafico (riparte da «Sempre» a ogni apertura della pagina)
+const ORDER = {};           // lo stesso per l'ordine dei due confronti tra le zone (riparte da «Valore»)
+const orderOf = id => ORDER[id] || "value", nextOrder = k => ORDERS[(ORDERS.indexOf(k) + 1) % ORDERS.length];
 const ICON_CLOCK = () => { const s = S("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" });
   s.append(S("circle", { cx: 8, cy: 8, r: 6.3, fill: "none", stroke: "currentColor", "stroke-width": 1.4 }),
     S("path", { d: "M8 4.4V8l2.6 1.6", fill: "none", stroke: "currentColor", "stroke-width": 1.4, "stroke-linecap": "round", "stroke-linejoin": "round" })); return s; };
+const ICON_ORDER = () => { const s = S("svg", { width: 16, height: 16, viewBox: "0 0 16 16", class: "oic", "aria-hidden": "true" });
+  s.append(S("path", { class: "o1", d: "M8 1.6 12.4 7H3.6Z" }), S("path", { class: "o2", d: "M8 14.4 3.6 9h8.8Z" })); return s; };
 const ICON_TABLE = () => { const s = S("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" });
   s.append(S("rect", { x: 2, y: 2.5, width: 12, height: 11, rx: 1.5, fill: "none", stroke: "currentColor", "stroke-width": 1.3 }),
     S("path", { d: "M2 6.3h12M2 9.9h12M6.5 2.5v11", stroke: "currentColor", "stroke-width": 1.3 })); return s; };
@@ -1055,6 +1085,8 @@ const ICON_TABLE = () => { const s = S("svg", { width: 16, height: 16, viewBox: 
 function makeCard(spec, h) {
   const st = { spec, h, period: PERIOD[spec.id] || "all", tableOpen: false };
   st.h3 = H("h3", { text: spec.title });
+  st.ordTxt = H("span", { class: "ot" });
+  st.ord = H("button", { type: "button", class: "ib", hidden: !spec.orders }, st.ordTxt, ICON_ORDER());
   st.clockTxt = H("span");
   st.clock = H("button", { type: "button", class: "ib" }, st.clockTxt, ICON_CLOCK());
   st.tblBtn = H("button", { type: "button", class: "ib", title: T.tableTitle, "aria-label": T.tableAria, "aria-pressed": "false", hidden: !spec.table }, ICON_TABLE());
@@ -1062,8 +1094,9 @@ function makeCard(spec, h) {
   st.body = H("div", { class: "chart" });
   st.sub = H("p", { class: "sub" });
   st.tbl = H("div", { class: "tbl", hidden: true });
-  st.el = H("div", { class: "card" + (spec.wide ? " wide" : ""), id: "c-" + spec.id }, H("div", { class: "card-h" }, st.h3, H("div", { class: "icons" }, st.clock, st.tblBtn)),
+  st.el = H("div", { class: "card" + (spec.wide ? " wide" : ""), id: "c-" + spec.id }, H("div", { class: "card-h" }, st.h3, H("div", { class: "icons" }, st.ord, st.clock, st.tblBtn)),
     st.legend, st.body, st.sub, st.tbl);
+  st.ord.addEventListener("click", () => { ORDER[spec.id] = nextOrder(orderOf(spec.id)); renderCard(st); });
   st.clock.addEventListener("click", () => {
     const ps = st.periods || ["all"], k = ps.indexOf(st.period);
     st.period = ps[(k + 1) % ps.length]; PERIOD[spec.id] = st.period;
@@ -1087,6 +1120,14 @@ function renderCard(st) {
     const next = st.periods[(st.periods.indexOf(st.period) + 1) % st.periods.length];
     st.clock.title = T.clock(T.periods[st.period], T.periods[next]);
     st.clock.setAttribute("aria-label", st.clock.title);
+  }
+  // ordine: come l'orologio, a ogni tocco quello dopo (Ivan, 28/12, tra tre aspetti provati)
+  if (sp.orders) {
+    const k = orderOf(sp.id);
+    st.ord.dataset.ord = k;
+    st.ordTxt.textContent = T.orders[k];
+    st.ord.title = T.orderBtn(T.orders[k], T.orders[nextOrder(k)]);
+    st.ord.setAttribute("aria-label", st.ord.title);
   }
   const lg = sp.legend ? sp.legend(win) : null;
   st.legend.hidden = !lg;

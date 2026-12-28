@@ -1401,4 +1401,8 @@ window.DENDROSM_I18N = {
     "fd/news/map": "monumental trees map",
     // TODO translate
     "fd/news/mapDiff": (s, n) => n === 1 ? `${s}1 tree` : `${s}${fmtN(n)} trees`,
+
+    // ---- Added in English on 2026-12-28 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "issue/leaf_swap": (k, v, o, use, rm) => `${k}=${v} is a value of ${o}` + (use.length ? `: use ${use.join(" and ")}` : "") + (rm ? ` without ${rm}` : ""),
 };

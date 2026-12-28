@@ -779,6 +779,11 @@ CASES = [
     # --- leaf_type e leaf_cycle ---
     ("leaf_type", {"natural": "tree", "leaf_type": "broad"}, ["leaf_type"]),
     ("leaf_cycle", {"natural": "tree", "leaf_cycle": "decidous"}, ["leaf_cycle"]),
+    # valori dell'altro tag: stessi errori, il messaggio e la correzione li fa index.html (leafSwap)
+    ("leaf_type con un valore di leaf_cycle", {"natural": "tree", "leaf_type": "deciduous"}, ["leaf_type"]),
+    ("leaf_cycle con un valore di leaf_type", {"natural": "tree", "leaf_cycle": "broadleaved"}, ["leaf_cycle"]),
+    ("leaf_type e leaf_cycle scambiati", {**OAK, "leaf_type": "deciduous", "leaf_cycle": "broadleaved"},
+     ["leaf_type", "leaf_cycle"]),
     ("leaf_type_mismatch dalla specie", {**OAK, "leaf_type": "needleleaved"}, ["leaf_type_mismatch"]),
     ("leaf_type_mismatch dal genere", {"natural": "tree", "genus": "Pinus", "leaf_type": "broadleaved"},
      ["leaf_type_mismatch"]),
@@ -2265,6 +2270,10 @@ def feature_failures():
                 and "t" not in palm_nolist.get("lgk", "")),
                ("palma: genere da species (Cryosophila)", ft.to_feature(node(9032, {"natural": "tree",
                 "species": "Cryosophila kalbreyeri"}))["properties"].get("lt") == "palm"),
+               # valori scambiati: lt e lc dalle liste, che leafSwap (index.html) usa per la correzione
+               ("leaf_type e leaf_cycle scambiati: lt e lc dalla specie", (lambda q: q.get("lt") == "broadleaved"
+                and q.get("lc") == "deciduous")(ft.to_feature(node(9033, {**OAK, "leaf_type": "deciduous",
+                                                                          "leaf_cycle": "broadleaved"}))["properties"])),
                # foglie stimate da taxon senza species né genus (leaf_tags); non con un genus diverso
                ("taxon specie: lt e lc dalla specie", (lambda q: q.get("lt") == "broadleaved" and q.get("lc") == "deciduous"
                 and "lg" not in q)(ft.to_feature(node(9013, {"natural": "tree", "taxon": "Quercus robur"}))["properties"])),

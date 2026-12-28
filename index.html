@@ -2033,6 +2033,9 @@ const I18N = {
       wikidata_expected: (wd, sp, exp) => `species:wikidata=${wd} non corrisponde a ${sp} (atteso ${exp})`,
       leaf_type_mismatch: (v, f, e) => `leaf_type=${v}, ma per ${f} la lista wiki indica ${e}`,
       leaf_cycle_mismatch: (v, f, e) => `leaf_cycle=${v}, ma per ${f} la lista wiki indica ${e}`,
+      // leaf_type con un valore di leaf_cycle o il contrario: k=v è il tag sbagliato, o l'altro tag; use: i tag giusti
+      // (leafSwap), nessuno se la correzione non è certa; rm: il tag da togliere, se resta senza valore
+      leaf_swap: (k, v, o, use, rm) => `${k}=${v} è un valore di ${o}` + (use.length ? `: usare ${use.join(" e ")}` : "") + (rm ? ` senza ${rm}` : ""),
       // fix: genus corretto (gm_fix, fetch_trees.py), se genus sembra il genere di species scritto male
       genus_mismatch: (g, sp, fix) => `genus (${g}) diverso dal genere della species (${sp})` + (fix ? `: genus=${fix}` : ""),
       // k: "species" o "genus", n: il nome scientifico (nm_tx, fetch_trees.py); tag, v: il tag diverso e il suo valore
@@ -2991,6 +2994,7 @@ const I18N = {
       wikidata_expected: (wd, sp, exp) => `species:wikidata=${wd} does not match ${sp} (expected ${exp})`,
       leaf_type_mismatch: (v, f, e) => `leaf_type=${v}, but the wiki list gives ${e} for ${f}`,
       leaf_cycle_mismatch: (v, f, e) => `leaf_cycle=${v}, but the wiki list gives ${e} for ${f}`,
+      leaf_swap: (k, v, o, use, rm) => `${k}=${v} is a value of ${o}` + (use.length ? `: use ${use.join(" and ")}` : "") + (rm ? ` without ${rm}` : ""),
       genus_mismatch: (g, sp, fix) => `genus (${g}) differs from the genus of species (${sp})` + (fix ? `: genus=${fix}` : ""),
       name_taxon_missing: (nm, k, n, tag, v, sci) => `name=${nm} is the ${sci ? "scientific" : "common"} name of a ${k === "genus" ? "genus" : "species"}, but ${k}=* is missing: ${k}=${n}`,
       name_taxon_mismatch: (nm, k, n, tag, v, sci) => sci ? `name=${nm} is the scientific name of a ${k === "genus" ? "genus" : "species"}, but ${tag}=${v}`
@@ -3382,9 +3386,28 @@ const radius = (prop, minPx, div = 1) => ["interpolate", ["exponential", 2], ["z
 const monTag = p => String(p.monument || "").split(";").some(v => v.trim() === "tree");
 const isMon = p => !!p.imp || !!p.mg || monTag(p) || String(p.denotation || "").split(";").some(v => v.trim() === "natural_monument");
 const leafOf = p => p.lt || p.leaf_type;   // lt = leaf_type stimato dalle liste quando il tag manca; palm per le palme, anche con un altro leaf_type (#55)
-// leaf_type da proporre quando manca: lt, ma palm non si propone mai (#55: tollerato, non suggerito); per le palme
+// leaf_type delle liste wiki da proporre: lt, ma palm non si propone mai (#55: tollerato, non suggerito); per le palme
 // si propone il valore delle liste (lts, di solito broadleaved), se c'è
-const ltSuggest = p => p.leaf_type ? null : p.lt === "palm" ? p.lts : p.lt;
+const ltList = p => p.lt === "palm" ? p.lts : p.lt;
+// leaf_type e leaf_cycle da proporre quando mancano. Non se il valore c'è ma è nell'altro tag (leaf_type=deciduous senza
+// leaf_cycle): quello è un errore, con la sua correzione (leafSwap)
+const ltSuggest = p => p.leaf_type || LEAF_TYPES.includes(p.leaf_cycle) ? null : ltList(p);
+const lcSuggest = p => p.leaf_cycle || LEAF_CYCLES.includes(p.leaf_type) ? null : p.lc;
+// leaf_type con un valore di leaf_cycle (leaf_type=deciduous) o il contrario (leaf_cycle=broadleaved): i due tag come
+// vanno scritti, { leaf_type, leaf_cycle }, per il messaggio dell'errore e la correzione con JOSM. Ogni valore va nel suo
+// tag; il tag che resterebbe senza valore prende quello delle liste wiki per la specie o il genere, o si toglie ("").
+// {} se non ci sono valori scambiati o se la correzione non è certa: i due tag si contraddicono (leaf_type=evergreen con
+// leaf_cycle=deciduous), l'altro tag ha un altro valore non valido, il valore è diverso da quello delle liste, o è palm
+const leafSwap = p => {
+  const c = LEAF_CYCLES.includes(p.leaf_type) ? p.leaf_type : "", t = LEAF_TYPES.includes(p.leaf_cycle) ? p.leaf_cycle : "";
+  if (!c && !t) return {};
+  // un solo valore nel tag sbagliato: l'altro tag deve mancare o dire già la stessa cosa
+  if ((!t && p.leaf_cycle && p.leaf_cycle !== c) || (!c && p.leaf_type && p.leaf_type !== t)) return {};
+  // confronto con le liste come in leaf_type_mismatch e leaf_cycle_mismatch: leafless no, semi_ vale come il valore pieno
+  const lt = ltList(p), lc = p.lc, full = v => v.replace("semi_", "");
+  if (t === "palm" || (t && t !== "leafless" && lt && t !== lt) || (c && lc && full(c) !== full(lc))) return {};
+  return { leaf_type: t || lt || "", leaf_cycle: c || lc || "" };
+};
 // Alberi di Natale (xmas:feature=tree, #7): dall'8 dicembre al 6 gennaio, nella data di chi guarda, chioma
 // aghifoglia con lucine colorate e stella. #xmas=1 nell'indirizzo li mostra anche fuori periodo (per provarli).
 // Nella mappa delle osservazioni di iNaturalist (INAT_SP) niente decorazioni: distraggono
@@ -3585,6 +3608,7 @@ const SEASON_SHIFT = 10;
 const AUTUMN_TONES = [["#e3b524", 0.35], ["#dd8a1f", 0.3], ["#b5502a", 0.15], ["#9a6b3a", 0.2]];
 const SEASON_FORCE = { leaves: "l", autumn: "a", bare: "b" }[hashParams().get("season")] || null;
 const LEAF_CYCLES = ["deciduous", "semi_deciduous", "evergreen", "semi_evergreen"];
+const LEAF_TYPES = ["broadleaved", "needleleaved", "leafless", "palm"];   // come LEAF_TYPE in fetch_trees.py
 const cycleOf = p => LEAF_CYCLES.includes(p.leaf_cycle) ? p.leaf_cycle : p.lc || "";   // come CYCLE sulla mappa
 const isDeciduous = p => { if (p.stump) return false; const c = cycleOf(p); return c === "deciduous" || c === "semi_deciduous"; };
 const inMonths = (r, m) => !!r && (r[0] <= r[1] ? m >= r[0] && m <= r[1] : m >= r[0] || m <= r[1]);
@@ -9361,6 +9385,12 @@ const issueBase = (i, p) => {
     case "wikidata_mismatch": return p.exp_sp ? T.wikidata_other(p.sp_wd, p.exp_sp, p.species) : T.wikidata_expected(p.sp_wd, p.species, p.exp_wd);
     case "leaf_type_mismatch": return T[i](p.leaf_type, expFor(p), p.exp_lt);
     case "leaf_cycle_mismatch": return T[i](p.leaf_cycle, expFor(p), expLc(p));
+    // un valore dell'altro tag (leaf_type=deciduous, leaf_cycle=broadleaved): il messaggio lo dice, con i tag giusti (leafSwap)
+    case "leaf_type": case "leaf_cycle": {
+      const [o, vals] = i === "leaf_type" ? ["leaf_cycle", LEAF_CYCLES] : ["leaf_type", LEAF_TYPES];
+      if (!vals.includes(p[i])) return T[i];
+      const kv = Object.entries(leafSwap(p));
+      return T.leaf_swap(i, p[i], o, kv.filter(([, v]) => v).map(([k, v]) => `${k}=${v}`), (kv.find(([, v]) => !v) || [])[0]); }
     case "genus_mismatch": return T[i](p.genus, p.species, p.gm_fix);   // gm_fix: fetch_trees.py
     // nm_tx: "species|nome" o "genus|nome"; nm_tag: il tag diverso (fetch_trees.py)
     case "name_taxon_missing": case "name_taxon_mismatch": {
@@ -10473,7 +10503,7 @@ const HINT_FIXES = [
         ["leaf_type", p.sp_base_lt, "add leaf_type"], ["leaf_cycle", p.sp_base_lc, "add leaf_cycle"]]; }, ""],
   [p => p.stump || p["masaf:criteria"] ? [] : [["masaf:criteria", p.hint_mc]], "add masaf:criteria"],
   [p => p.stump ? [] : [["leaf_type", ltSuggest(p)]], "add leaf_type"],
-  [p => p.stump ? [] : [["leaf_cycle", !p.leaf_cycle && p.lc]], "add leaf_cycle"],
+  [p => p.stump ? [] : [["leaf_cycle", lcSuggest(p)]], "add leaf_cycle"],
   // wikimedia_commons sostituisce image (non vanno insieme): solo con un valore solo in image
   [p => { const f = !String(p.image || "").includes(";") && commonsOfImage(p);
     return f ? [["wikimedia_commons", f], ["image", REMOVE]] : []; }, "replace image with wikimedia_commons"],
@@ -10490,6 +10520,14 @@ const spFixExtras = p => [["species:wikidata", p.sp_fix_wd, "add species:wikidat
 const kvFix = (kv, why = "common name of the genus in genus:xx") => {
   const s = String(kv || ""), j = s.indexOf("=");
   return j > 0 ? [[s.slice(0, j), s.slice(j + 1), why, true]] : []; };
+// leaf_type e leaf_cycle con i valori scambiati (leafSwap), per i due errori. Un valore che non è già sull'albero viene
+// dalle liste wiki, e il suo commento è quello del consiglio («add leaf_type»)
+const leafSwapFix = p => {
+  const inType = LEAF_CYCLES.includes(p.leaf_type), inCycle = LEAF_TYPES.includes(p.leaf_cycle);
+  const w = inType && inCycle ? "swap the values of leaf_type and leaf_cycle"
+    : inType ? "leaf cycle in leaf_cycle instead of leaf_type" : "leaf type in leaf_type instead of leaf_cycle";
+  return Object.entries(leafSwap(p)).map(([k, v]) =>
+    [k, v || REMOVE, v && v !== p.leaf_type && v !== p.leaf_cycle ? `add ${k}` : w, true]); };
 const FIXES = {
   // con anche un refuso nel nome (sp_fix) la species corretta è quella della lista, la stessa di species_typo
   species_author: [p => [["species", p.sp_fix || p.sp_clean], ...spFixExtras(p)], "remove the author name from species"],
@@ -10599,6 +10637,9 @@ const FIXES = {
     "remove species or genus meaning stump"],
   // un ceppo non ha chioma: diameter_crown si toglie
   stump_crown: [p => p.diameter_crown != null ? [["diameter_crown", REMOVE]] : [], "remove diameter_crown from a stump"],
+  // un valore dell'altro tag (leafSwapFix): con tutti e due i tag scambiati ci sono i due errori, con le stesse righe
+  leaf_type: [leafSwapFix, ""],
+  leaf_cycle: [leafSwapFix, ""],
   // name=* nome comune di una specie o di un genere, senza tag del taxon (nm_tx, fetch_trees.py): si aggiunge species
   // (con species:wikidata, leaf_type e leaf_cycle che mancano: nm_wd, nm_lt, nm_lc) o genus; name resta. Per
   // name_taxon_mismatch nessuna correzione: non si sa quale dei due tag è giusto
@@ -11889,11 +11930,12 @@ function hints(p, pos) {
       .filter(s => !g || s.split(" ")[0] === g);
     if (cand.length) out.push(H.highNoSpecies(fmtRec(p.elev, { maximumFractionDigits: 0 }), cand.join(", ")));
   }
-  // leaf_type / leaf_cycle mancanti (non sbagliati: quelli sono errori), stimati dalle liste della wiki
+  // leaf_type / leaf_cycle mancanti (non sbagliati, né scritti nell'altro tag: quelli sono errori), stimati dalle liste
+  // della wiki
   // I valori presi dal genere (lg, lgk: specie non nella lista, fetch_trees.py) si attribuiscono al genere, gli altri
   // alla specie: due consigli solo se la specie dà un valore e il genere l'altro
   // sp_clean: senza autore; taxon: senza species né genus le stime vengono da taxon (leaf_tags in fetch_trees.py)
-  const name = p.sp_clean || p.species || p.genus || p.taxon, lt = ltSuggest(p), lc = !p.leaf_cycle && p.lc;
+  const name = p.sp_clean || p.species || p.genus || p.taxon, lt = ltSuggest(p), lc = lcSuggest(p);
   const lgk = p.lg ? String(p.lgk || "") : "";
   for (const [n, g] of [[name, false], [p.lg, true]]) {
     const tags = [lt && lgk.includes("t") === g && `leaf_type=${lt}`, lc && lgk.includes("c") === g && `leaf_cycle=${lc}`].filter(Boolean);

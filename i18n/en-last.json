@@ -1214,6 +1214,7 @@
  "issue/wikidata_expected": "(wd, sp, exp) => `species:wikidata=${wd} does not match ${sp} (expected ${exp})`",
  "issue/leaf_type_mismatch": "(v, f, e) => `leaf_type=${v}, but the wiki list gives ${e} for ${f}`",
  "issue/leaf_cycle_mismatch": "(v, f, e) => `leaf_cycle=${v}, but the wiki list gives ${e} for ${f}`",
+ "issue/leaf_swap": "(k, v, o, use, rm) => `${k}=${v} is a value of ${o}` + (use.length ? `: use ${use.join(\" and \")}` : \"\") + (rm ? ` without ${rm}` : \"\")",
  "issue/genus_mismatch": "(g, sp, fix) => `genus (${g}) differs from the genus of species (${sp})` + (fix ? `: genus=${fix}` : \"\")",
  "issue/name_taxon_missing": "(nm, k, n, tag, v, sci) => `name=${nm} is the ${sci ? \"scientific\" : \"common\"} name of a ${k === \"genus\" ? \"genus\" : \"species\"}, but ${k}=* is missing: ${k}=${n}`",
  "issue/name_taxon_mismatch": "(nm, k, n, tag, v, sci) => sci ? `name=${nm} is the scientific name of a ${k === \"genus\" ? \"genus\" : \"species\"}, but ${tag}=${v}`\n        : `name=${nm} is the common name of ${n}, but ${tag}=${v}`",
