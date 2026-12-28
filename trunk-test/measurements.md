@@ -14,9 +14,9 @@ The [report](report.md) explains in words what came out; the complete readings a
 | 3 | From positions | 7 | 1.9% | −2.0% | 0 |
 | 3 | From positions, before the photos | 7 | 3.7% | −2.3% | 0 |
 | 3 | From distance | 7 | 4.7% | +2.1% | 1 |
-| 4 | From positions | 2 | 0.6% | +0.6% | 0 |
-| 4 | From positions, before the photos | 2 | 1.0% | +0.7% | 0 |
-| 4 | From distance | 2 | 22.5% | +11.6% | 2 |
+| 4 | From positions | 3 | 0.3% | +0.3% | 0 |
+| 4 | From positions, before the photos | 3 | 0.6% | +0.7% | 0 |
+| 4 | From distance | 3 | 10.9% | +7.6% | 2 |
 
 - **From positions**: from how far the phone moved between readings taken from different sides.
 - **Before the photos**: error of the same readings before the tips of the arrow were adjusted on the photos, the last step since version 3.
@@ -70,3 +70,4 @@ The [report](report.md) explains in words what came out; the complete readings a
 | 40 | 2026-12-23 | ivanbranco | Pixel 9 | Chrome 159 | 1.58.263130293 | 3 | [10982993735](https://www.openstreetmap.org/node/10982993735) | 1.1–1.2 | 1.37 | 1.33 | −3.1% | −4.3% | 1.31 | −4.7% | Sweetgum, slightly leaning, repeated |
 | 41 | 2026-12-24 | ivanbranco | Pixel 9 | Chrome 159 | 1.58.263130293 | 4 | [2532059495](https://www.openstreetmap.org/node/2532059495) | 0.5–0.6 | 0.53 | 0.53 | +0.9% | +1.7% | 0.47 | **−10.9%** | Broadleaved tree, fog |
 | 42 | 2026-12-24 | ivanbranco | Pixel 9 | Chrome 159 | 1.58.263130293 | 4 | [2504780885](https://www.openstreetmap.org/node/2504780885) | 0.6–0.7 | 0.71 | 0.71 | +0.3% | −0.2% | 0.95 | **+34.2%** | Hackberry, fog |
+| 43 | 2026-12-27 | ivanbranco | Pixel 9 | Chrome 159 | 1.58.263130293 | 4 | [14526070192](https://www.openstreetmap.org/node/14526070192) | 1.2–1.4 | 1.50 | 1.50 | −0.3% | +0.6% | 1.49 | −0.6% | Oak |
