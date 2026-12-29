@@ -1046,10 +1046,11 @@ function lineSpec(o) {
       for (const d of o.dots ? o.dots() : []) { f = Math.min(f, d.idx); l = Math.max(l, d.idx); }
       return f <= l ? [f, l] : null;
     },
+    // un anno aperto da solo è sempre senza velo: l'avrebbero solo il 2008, il 2009 e il 2010, che partono da zero (Ivan, 30/12)
     draw(el, win, h, onYear) {
       lineChart(el, { series: o.series(), dots: o.dots ? o.dots() : [], joins: o.joins ? o.joins(win) : [], joinText: o.joinText, win, height: h,
         axis: o.axis, fmtVal: o.axis === "pct" ? v => fmtPct(v) : fmtInt, fmtEnd: o.axis === "pct" ? endPct : endCnt,
-        end: o.end, area: o.axis !== "pct", onYear });
+        end: o.end, area: o.axis !== "pct" && (!o.years || manyYears(win)), onYear });
     },
     // una riga per anno, per mese o per giorno secondo il periodo, più l'ultimo giorno; i valori esatti (punti) in
     // colonne a parte, nei loro giorni
