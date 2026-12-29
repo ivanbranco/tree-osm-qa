@@ -589,8 +589,16 @@
   #gal .hd360[aria-pressed="true"]{background:#2f6b3a;cursor:default}
   #gal .hd360.wait{cursor:progress;animation:hdwait 1s ease-in-out infinite alternate}
   @keyframes hdwait{to{opacity:.45}}
-  #gal .pnlm-hotspot-base.pano-tree{width:24px;height:24px;border:3px solid #fff;border-radius:50%;background:none;
+  #gal .pnlm-hotspot-base.pano-tree,.tree-mark{width:24px;height:24px;border:3px solid #fff;border-radius:50%;background:none;
     box-shadow:0 0 0 2px #2f6b3a,0 0 6px #000;box-sizing:border-box}
+  /* lo stesso cerchio sulle foto piatte con un riquadro sull'albero (treeMark: --tx e --ty, il centro del riquadro in
+     frazioni della foto; --tr, larghezza / altezza della foto). Nella scheda la foto alta si ritaglia tenendo l'albero in
+     vista (object-position: lo stesso punto della foto e del ritaglio); nella galleria la foto è intera, al centro di .main */
+  .tree-mark{position:absolute;left:calc(var(--tx)*100%);top:calc(var(--ty)*100%);translate:-50% -50%;pointer-events:none}
+  .card .photo:has(>.tree-mark) img{object-position:50% calc(var(--ty)*100%)}
+  #gal .main:has(>.tree-mark){container-type:size}
+  #gal .main:has(>.tree-mark) img{width:100%;height:100%}
+  #gal .tree-mark{left:calc(50% + (var(--tx) - .5)*min(100cqw,100cqh*var(--tr)));top:calc(50% + (var(--ty) - .5)*min(100cqh,100cqw/var(--tr)))}
   #gal .thumbs button{position:relative}
   #gal .b360{position:absolute;left:2px;bottom:2px;font:600 10px/1 system-ui,sans-serif;background:#000b;color:#fff;padding:2px 4px;border-radius:3px}
   #gal .main .credit{position:absolute;right:4px;bottom:4px;max-width:calc(100% - 8px);box-sizing:border-box;background:#000a;color:#fff;
@@ -9761,7 +9769,8 @@ function creditName(md) {
 
 // Completa la foto della scheda già aperta: per una categoria di Commons cerca il primo file; per i file di Commons
 // chiede autore e licenza e li scrive in sovrimpressione ("Autore (CC BY-SA 4.0)", con il link alla pagina del file);
-// lo stesso per le foto di Panoramax (API di Panoramax, link alla foto)
+// lo stesso per le foto di Panoramax (API di Panoramax, link alla foto), con il cerchio sull'albero se la foto ha un
+// riquadro che lo indica (treeMark)
 // root: la scheda (la sua foto, non quelle dei consigli: .later, completate solo quando si aprono) o una .photo
 async function fillPhoto(root) {
   const box = root && (root.classList.contains("photo") ? root : root.querySelector(".photo:not(.later)"));
@@ -9798,6 +9807,7 @@ async function fillPhoto(root) {
         const [author, lic] = panoCredit(f), a = box.querySelector(".credit");
         setCredit(a, author, lic);
         if (author || lic) a.insertAdjacentHTML("afterbegin", PANORAMAX_ICON);   // come il simbolo di Fotoshi
+        treeMark(box.querySelector("img"), panoBox(f, box.querySelector(".gal-pick")?.dataset.id));
       }
     }
   } catch (e) { if (box.dataset.cat && box.querySelector("img").hidden) box.remove(); }
@@ -9810,6 +9820,29 @@ function panoCredit(f) {
   const author = (who.length ? who : prov.map(p => p.name).filter(Boolean).slice(0, 1)).join(", ");
   const lic = String(f.properties?.license || "").replace(/^CC-/, "CC ").replace(/-(\d)/, " $1");   // CC-BY-SA-4.0 -> CC BY-SA 4.0
   return [author, lic];
+}
+// riquadro disegnato su Panoramax attorno all'albero (annotazione con osm=node/<id>) nella feature f della loro API di
+// ricerca: { x, y: centro, w: larghezza, in frazioni della foto dall'angolo in alto a sinistra, r: larghezza / altezza della
+// foto }; null se non c'è, anche con osm=node/<id> sulla foto intera (semantics)
+function panoBox(f, id) {
+  const pr = f.properties || {}, dim = pr["pers:interior_orientation"]?.sensor_array_dimensions;
+  const pts = (pr.annotations || []).find(a => (a.semantics || []).some(s => s.key === "osm" && s.value === `node/${id}`))?.shape?.coordinates?.[0];
+  if (!pts?.length || !dim?.[0] || !dim?.[1]) return null;
+  const xs = pts.map(c => c[0] / dim[0]), ys = pts.map(c => c[1] / dim[1]), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  return { x: (x0 + x1) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, w: x1 - x0, r: dim[0] / dim[1] };
+}
+// cerchio sull'albero al centro del riquadro b (panoBox) sulla foto piatta img della scheda o della galleria, quando la
+// foto è arrivata: una foto può mostrare più alberi, e così si vede qual è quello della scheda. Niente cerchio se le
+// proporzioni della foto non sono quelle delle dimensioni date dall'API: nelle foto girate di 90° dai dati EXIF l'API dà
+// le dimensioni prima della rotazione, e il centro cadrebbe nel punto sbagliato
+function treeMark(img, b) {
+  if (!img || !b) return;
+  const put = () => {
+    if (Math.abs(img.naturalWidth / img.naturalHeight / b.r - 1) > 0.02) return;
+    for (const [k, v] of [["--tx", b.x], ["--ty", b.y], ["--tr", b.r]]) img.parentNode.style.setProperty(k, v);
+    img.insertAdjacentHTML("afterend", '<i class="tree-mark"></i>');
+  };
+  if (img.complete && img.naturalWidth) put(); else img.addEventListener("load", put, { once: true });
 }
 
 // ---- Galleria delle foto dell'albero: tutte le foto delle fonti che la scheda conosce, dalla più
@@ -10008,10 +10041,12 @@ const galSeason = (date, lat) => {
   if (lat < 0) m = (m + 5) % 12 + 1;
   return m === 12 || m <= 2 ? "winter" : m <= 5 ? "spring" : m <= 8 ? "summer" : "autumn";
 };
-// autore, licenza, data e vista a 360° di una foto di Panoramax x dalla sua feature f dell'API di ricerca
+// autore, licenza, data, riquadro sull'albero (box) e vista a 360° di una foto di Panoramax x dalla sua feature f dell'API
+// di ricerca
 function galPanoFill(x, f, t) {
   const [author, lic] = panoCredit(f);
-  Object.assign(x, { author, lic, date: galDate(f.properties?.datetime), done: 1, bytes: Number(f.properties?.["original_file:size"]) || 0 });
+  Object.assign(x, { author, lic, date: galDate(f.properties?.datetime), done: 1, bytes: Number(f.properties?.["original_file:size"]) || 0,
+    box: panoBox(f, t.p.id) });
   if (String(f.properties?.["pers:interior_orientation"]?.field_of_view) === "360")
     Object.assign(x, { s360: 1, view: { ...panoView(f, t), sd: x.big, hd: x.orig } });
 }
@@ -10104,13 +10139,8 @@ const loadPannellum = () => pnlmLoad ||= new Promise((ok, ko) => {
 function panoView(f, t) {
   const pr = f.properties || {}, az = Number(pr["view:azimuth"]) || 0;
   const out = { yaw: 0, pitch: 10, hfov: 90, az, size: Number(pr["original_file:size"]) || 0 };   // size: byte della foto HD
-  const ann = (pr.annotations || []).find(a => (a.semantics || []).some(s => s.key === "osm" && s.value === `node/${t.p.id}`));
-  const dim = pr["pers:interior_orientation"]?.sensor_array_dimensions, pts = ann?.shape?.coordinates?.[0];
-  if (pts?.length && dim?.[0] && dim?.[1]) {
-    const xs = pts.map(c => c[0]), ys = pts.map(c => c[1]), [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    return { ...out, yaw: ((x0 + x1) / 2 / dim[0] - 0.5) * 360, pitch: (0.5 - (y0 + y1) / 2 / dim[1]) * 180,
-      hfov: Math.min(110, Math.max(50, (x1 - x0) / dim[0] * 540)), mark: true };
-  }
+  const b = panoBox(f, t.p.id);
+  if (b) return { ...out, yaw: (b.x - 0.5) * 360, pitch: (0.5 - b.y) * 180, hfov: Math.min(110, Math.max(50, b.w * 540)), mark: true };
   const [plon, plat] = f.geometry?.coordinates || [], [lon, lat] = (t.pos || []).map(Number);
   if (plon == null || !isFinite(lon)) return out;
   const r = Math.PI / 180, dx = (lon - plon) * Math.cos(plat * r) * 111320, dy = (lat - plat) * 110540;
@@ -10231,7 +10261,7 @@ function galRender() {
     + `</div><div class="when">${esc(when)}</div>` + chips
     + (tropics ? `<p class="note">${esc(G.tropics)}</p>` : chips ? `<p class="note">${esc(G.seasonNote)}</p>` : "");
   document.querySelector('#gal .thumbs [aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  if (pano) galPano(it);
+  if (pano) galPano(it); else treeMark(document.querySelector("#gal .main img"), it?.box);
 }
 // passa alla foto d (+1, -1) tra quelle del filtro, in giro
 function galGo(d) {
