@@ -9,6 +9,7 @@ solo se "known" è almeno MIN_SHARE % di "trees"; nel file ci sono tutte.
 
     {"updated": "AAAA-MM-GG", "min": 50, "rule": [10, 20, 30],
      "cities": [{"slug", "name", "name_en", "region", "date": <aggiornamento della regione>, "trees": n, "known": n,
+                 "box": [ovest, sud, est, nord] degli alberi (tree_box): il nome della città ci apre la mappa,
                  "sp": [[nome, alberi, {"it": nome comune, "en": …}], …], "ge": [[nome, alberi], …], "fa": [[nome, alberi], …]}],
      "no_family": {genere: alberi}}
 
@@ -114,13 +115,24 @@ def boundaries(cities, out):
     return have
 
 
+def tree_box(pts):
+    """Riquadro [ovest, sud, est, nord] degli alberi [(lon, lat)] di una città, o None se non ce ne sono. Senza l'1% più
+    esterno di ogni lato: pochi alberi su un'isola lontana (Amburgo, Tokyo) allargherebbero la vista a tutto il mare in
+    mezzo. Dagli alberi e non dal confine, che può comprendere il mare: per Tokyo ne è la parte più grande."""
+    if not pts:
+        return None
+    k = len(pts) // 100
+    (w, e), (s, n) = ((v[k], v[-1 - k]) for v in map(sorted, zip(*pts)))
+    return [round(c, 4) for c in (w, s, e, n)]
+
+
 def count(job):
-    """Una regione: {città: [alberi, Counter dei valori di species]}. Geometria None = tutta la regione."""
+    """Una regione: {città: (alberi, Counter dei valori di species, tree_box)}. Geometria None = tutta la regione."""
     region, cities = job
     with gzip.open(DATA / "regions" / f"{region}.geojson.gz", "rt", encoding="utf-8") as fh:
         feats = json.load(fh)["features"]
     areas = [(slug, Area(g) if g else None) for slug, g in cities]
-    res = {slug: [0, Counter()] for slug, _ in cities}
+    res = {slug: ([], Counter()) for slug, _ in cities}
     for f in feats:
         p = f["properties"]
         if p.get("stump") or f["geometry"]["type"] != "Point":
@@ -128,11 +140,11 @@ def count(job):
         x, y = f["geometry"]["coordinates"][:2]
         for slug, a in areas:
             if a is None or a.has(x, y):
-                res[slug][0] += 1
+                res[slug][0].append((x, y))
                 if p.get("species"):
                     res[slug][1][str(p["species"]).strip()] += 1
                 break
-    return res
+    return {slug: (len(pts), values, tree_box(pts)) for slug, (pts, values) in res.items()}
 
 
 NAMES = {}      # chiave della specie -> nome mostrato
@@ -193,7 +205,7 @@ def main(argv=None):
     by_slug, no_family, rows = {c["slug"]: c for c in cities}, Counter(), []
     with cf.ProcessPoolExecutor(WORKERS) as ex:
         for res in ex.map(count, big):      # qui si leggono i nomi delle specie, intanto gli altri processi contano
-            for slug, (trees, values) in res.items():
+            for slug, (trees, values, box) in res.items():
                 c = by_slug[slug]
                 sp, ge, fa, missing = tally(values, family)
                 no_family += missing
@@ -201,7 +213,7 @@ def main(argv=None):
                        for name, n in sp.most_common(TOP)]
                 rows.append({k: c[k] for k in ("slug", "name", "name_en", "region")}
                             | {"date": index.get(c["region"], {}).get("updated", "")[:10], "trees": trees, "known": sum(sp.values()),
-                               "sp": top, "ge": [list(x) for x in ge.most_common(TOP)], "fa": [list(x) for x in fa.most_common(TOP)]})
+                               "box": box, "sp": top, "ge": [list(x) for x in ge.most_common(TOP)], "fa": [list(x) for x in fa.most_common(TOP)]})
     rows.sort(key=lambda r: (-r["known"] / (r["trees"] or 1), r["slug"]))
     dump(out / "cities.json", {"updated": datetime.date.today().isoformat(), "min": MIN_SHARE, "rule": RULE,
                                "cities": rows, "no_family": dict(sorted(no_family.items(), key=lambda x: (-x[1], x[0])))})

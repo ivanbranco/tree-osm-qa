@@ -52,8 +52,9 @@ HEADERS = {
 #   al minuto e 2000 al mese.
 # - overpass.ch (https://overpass.ch/docs): con OVERPASS_CH_KEY e OVERPASS_CH_OVERPASS=1 (la stessa chiave serve
 #   anche per le quote, add_elevation: da sola non fa usare overpass.ch per Overpass). La chiave in uso è un piano
-#   Starter concesso dall'autore: 100.000 richieste al mese, query di 3 minuti al massimo (il timeout più lungo
-#   della query viene abbassato; se non basta, la regione si divide in tile), e va usata con UNA richiesta alla
+#   Starter concesso dall'autore: 100.000 richieste al mese, query di 3 minuti e 2 GiB di memoria al massimo (il
+#   timeout più lungo della query viene abbassato; dalla versione 0.5.0 del server nella memoria contano anche i tag
+#   degli elementi trovati; se non bastano, la regione si divide in tile), e va usata con UNA richiesta alla
 #   volta (Overpass e quote), anche se il piano ne ammetterebbe due: lo script non fa mai richieste in parallelo a
 #   overpass.ch, e le due Action che lo usano sono nello stesso gruppo "concurrency". In più, per cortesia, almeno
 #   2,1 s tra due query (il limite di 30 al minuto del piano gratuito). Se ci sono tutte e due le chiavi,

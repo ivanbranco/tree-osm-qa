@@ -504,7 +504,7 @@ def species_all():
 def osm_world():
     """Numeri mondiali per la Dashboard (data/osm_world.json, fetch_osm_world.py): mancano, sono più vecchi di 40
     giorni (li rifà «Update dashboard» il 1° del mese) o l'ultimo mese non ha «specie o genere» (overpass.ch non ha
-    risposto). Legge la copia di data/ sul PC."""
+    dato il conteggio). Legge la copia di data/ sul PC."""
     p = ROOT / "data/osm_world.json"
     d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     snaps = d.get("snapshots") or []
@@ -514,7 +514,7 @@ def osm_world():
         last = snaps[-1]
         lines = [f"fatti più di 40 giorni fa ({last['date']}, {days(last['date'])} g)"] if days(last["date"]) > 40 else []
         if last.get("keys", {}).get("species|genus") is None:
-            lines.append(f"il {last['date']} manca «specie o genere» (overpass.ch non ha risposto)")
+            lines.append(f"il {last['date']} manca «specie o genere» (overpass.ch non ha dato il conteggio)")
     group("Numeri mondiali di OpenStreetMap (Dashboard)", lines,
           "Action «Update dashboard» (poi data_release.py download --parts other)" if lines else None)
 

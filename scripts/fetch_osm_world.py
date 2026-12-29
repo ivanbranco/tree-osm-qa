@@ -11,11 +11,12 @@ Fonti (scelte di Ivan, 18/12/2026):
   18/12/2026). Si salvano una volta alla settimana, contando all'indietro dall'ultimo giorno di Taginfo;
 - Taginfo, combinazioni (alberi con natural=tree che hanno anche la chiave o il tag): i valori esatti di oggi. Per
   height e start_date la cronologia non è usabile (metà dei nodi con height non sono alberi): solo i valori esatti;
-- overpass.ch (OVERPASS_CH_KEY): alberi con species o genus, un'unione che Taginfo non conta.
+- overpass.ch (OVERPASS_CH_KEY): alberi con genus e senza species. Sommati a quelli con species (combinazioni di
+  Taginfo) danno «specie o genere», un'unione che Taginfo non conta.
 
 I valori esatti si aggiungono a "snapshots", uno al mese (se l'Action si rilancia nello stesso mese, sostituisce quello
 del mese): dal primo in poi la Dashboard li usa al posto della stima. Il passato non si rifà: il file è nella copia di
-riserva settimanale («Back up data»). Se Taginfo non risponde il file resta com'era; se non risponde overpass.ch, il
+riserva settimanale («Back up data»). Se Taginfo non risponde il file resta com'era; se overpass.ch non dà il conteggio, il
 mese ha «specie o genere» vuoto. L'aggiornamento si segna in data/news.json, per la scheda «Feed» (news.py), non con --out.
 """
 import datetime
@@ -51,7 +52,10 @@ SERIES = {
 }
 # valori esatti: chiavi insieme a natural=tree (combinazioni di Taginfo)
 KEYS = ["leaf_type", "leaf_cycle", "species", "genus", "height", "circumference", "diameter_crown", "species:wikidata"]
-UNION_QUERY = '[out:json][timeout:170];(node["natural"="tree"]["species"];node["natural"="tree"]["genus"];);out count;'
+# alberi con genus e senza species (circa 360.000 a dicembre 2026). Non l'unione intera, 2,5 milioni di alberi: una query su
+# overpass.ch ha 2 GiB di memoria (piano Starter) e dalla versione 0.5.0 del server (28/12/2026) contano anche i tag degli
+# elementi trovati, quindi l'unione si ferma con «Query run out of memory»
+GENUS_ONLY_QUERY = '[out:json][timeout:170];node["natural"="tree"]["genus"][!"species"];out count;'
 
 
 def warn(msg):
@@ -116,8 +120,11 @@ def combinations():
     return found
 
 
-def union_count():
-    """Alberi con species o genus, da overpass.ch (None senza chiave o se non risponde)."""
+def species_or_genus(species):
+    """Alberi con species o genus: species (quelli con species, da Taginfo) più quelli con genus e senza species, da
+    overpass.ch. None se uno dei due numeri manca (senza chiave, o se overpass.ch non dà il conteggio)."""
+    if species is None:   # l'avviso l'ha già dato combinations
+        return None
     raw = os.environ.get("OVERPASS_CH_KEY", "").strip().strip("\"'")
     m = re.search(r"/v1/([^/?#\s]+)", raw)
     key = m.group(1) if m else (raw.split() or [""])[0]
@@ -126,10 +133,14 @@ def union_count():
         return None
     try:
         j = get_json(f"https://api.overpass.ch/v1/{key}/interpreter",
-                     data=urllib.parse.urlencode({"data": UNION_QUERY}).encode(), tries=2)
-        return int(j["elements"][0]["tags"]["nodes"])
+                     data=urllib.parse.urlencode({"data": GENUS_ONLY_QUERY}).encode(), tries=2)
+        # una query interrotta (memoria, tempo) risponde lo stesso HTTP 200: il motivo è in "remark"
+        remark = j.get("remark", "")
+        if "error" in remark.lower() or not j.get("elements"):
+            raise RuntimeError(remark or "risposta senza il conteggio")
+        return species + int(j["elements"][0]["tags"]["nodes"])
     except Exception as e:
-        warn(f"overpass.ch non ha risposto, «specie o genere» resta vuoto: {str(e).replace(key, '***')}")
+        warn(f"overpass.ch non ha dato il conteggio, «specie o genere» resta vuoto: {str(e).replace(key, '***')}")
         return None
 
 
@@ -157,8 +168,8 @@ def main(argv):
         "monument_nodes": stats("denotation", "natural_monument"),
         "keys": {k: comb.get(k) for k in KEYS},
     }
-    print("overpass.ch: alberi con species o genus", flush=True)
-    snap["keys"]["species|genus"] = union_count()
+    print("overpass.ch: alberi con genus e senza species", flush=True)
+    snap["keys"]["species|genus"] = species_or_genus(comb.get("species"))
 
     snaps = [s for s in old.get("snapshots", []) if s["date"][:7] != until[:7]] + [snap]
     data = {"updated": until, "series": series, "snapshots": sorted(snaps, key=lambda s: s["date"])}

@@ -2715,9 +2715,10 @@ def news_failures():
 def cities_failures():
     """Regola 10-20-30 delle città (fetch_cities.py). tally: un sinonimo, un ibrido scritto con x, una cultivar e un nome
     in minuscolo contano come la loro specie; il solo genere no; un genere senza famiglia resta fuori dalle tre somme.
-    Area: dentro, fuori, in un buco, nella seconda parte di un confine diviso in due. boundaries: chiede a Nominatim solo
-    i confini che mancano, e se non risponde tiene quelli salvati. Poi i file veri: ogni città di cities.json ha una
-    regione di regions.json, uno slug e una relation suoi; ogni genere di families.json sta in una sola famiglia."""
+    Area: dentro, fuori, in un buco, nella seconda parte di un confine diviso in due. tree_box: un albero su cento lontano
+    dagli altri non conta, con pochi alberi contano tutti. boundaries: chiede a Nominatim solo i confini che mancano, e se
+    non risponde tiene quelli salvati. Poi i file veri: ogni città di cities.json ha una regione di regions.json, uno slug
+    e una relation suoi; ogni genere di families.json sta in una sola famiglia."""
     failures = []
 
     def check(what, got, exp):
@@ -2734,7 +2735,10 @@ def cities_failures():
     a = fc.Area({"type": "MultiPolygon", "coordinates": [[ring(0, 0, 10), ring(4, 4, 2)], [ring(20, 0, 5)]]})
     check("punti nel confine", [a.has(*p) for p in ((1, 1), (9.9, 9.9), (5, 5), (15, 2), (22, 2), (22, 8), (-1, 5))],
           [True, True, False, False, True, False, False])
-    square = lambda x: {"type": "Polygon", "coordinates": [ring(x, 0, 1)]}
+    grid = [(10 + x, 40 + y) for x in range(10) for y in range(10)]
+    check("riquadro degli alberi", [fc.tree_box(p) for p in ([*grid, (-150, 80)], [*grid[:50], (-150, 80)], [])],
+          [[10, 40, 19, 49], [-150, 40, 14, 80], None])
+    square =lambda x: {"type": "Polygon", "coordinates": [ring(x, 0, 1)]}
     feat = lambda rel, x: {"type": "Feature", "properties": {"rel": rel}, "geometry": square(x)}
     two, asked = [{"slug": "a", "rel": 1}, {"slug": "b", "rel": 2}], []
 

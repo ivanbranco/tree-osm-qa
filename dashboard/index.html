@@ -128,8 +128,6 @@
   .ctb{position:relative;height:8px;margin-top:2px}
   .ctb i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
   .ctb b{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px #fff}
-  .lsq{display:inline-block;width:14px;height:8px;border-radius:0 3px 3px 0}
-  .llim{display:inline-block;width:2px;height:12px;background:var(--ink)}
   footer{max-width:1140px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muted)}
   @media (max-width:899px){ .grid{grid-template-columns:1fr} }
   @media (max-width:600px){
@@ -202,7 +200,7 @@ const I18N = {
     exact: n => `${n}, valore esatto`,
     keySub: (ex, d, note) => `Le linee sono una stima: contano tutti i nodi con la chiave (${art("al", d, fmtDM(d))}: al massimo +${ex}% rispetto agli alberi che la hanno). I punti sono i valori esatti, salvati una volta al mese. ${note} Le percentuali partono da quando gli alberi su OSM erano almeno il 5% di oggi.`,
     spT: "Alberi con specie, genere e Wikidata della specie", sp: "Specie", ge: "Genere", wd: "Wikidata della specie", wdShort: "Wikidata", spge: "Specie o genere",
-    spNote: "«Specie o genere» ha solo i valori esatti (da overpass.ch): Taginfo non conta le unioni. Conta ogni valore del tag: Completeness non conta i nomi con un errore.",
+    spNote: "«Specie o genere» ha solo i valori esatti (da Taginfo e overpass.ch): la storia di Taginfo non conta le unioni. Conta ogni valore del tag: Completeness non conta i nomi con un errore.",
     leafT: "Alberi con tipo e ciclo della foglia", lt: "Tipo di foglia", lc: "Ciclo fogliare",
     leafNote: "Conta solo il tag scritto su OSM: Completeness conta anche il tipo e il ciclo ricavati dalla specie.",
     sizeT: "Alberi con altezza, circonferenza e diametro della chioma", ci: "Circonferenza", dc: "Diametro della chioma", dcShort: "Chioma", he: "Altezza",
@@ -229,8 +227,7 @@ const I18N = {
     orderBtn: (cur, next) => `Ordine: ${cur}. Tocca per «${next}»`,
     smSmall: n => n === 1 ? "La zona con meno di 10.000 alberi è solo nella tabella." : `Le ${n} zone con meno di 10.000 alberi sono solo nella tabella.`,
     // tab 10-20-30
-    cityT: "Regola 10-20-30", fa: "Famiglia", cityIn: "entro il limite", cityOver: "oltre il limite",
-    cityLims: (a, b, c) => `limite: ${a}% per la specie, ${b}% per il genere, ${c}% per la famiglia`,
+    cityT: "Regola 10-20-30", fa: "Famiglia",
     cityKnown: p => `${p} con la specie`, cityLim: v => `Limite: ${v}%`,
     cityTop: { sp: "specie più comuni", ge: "generi più comuni", fa: "famiglie più comuni" },
     cityCols: ["Città", "Alberi", "Con la specie", "Specie più comune", "Quota", "Genere più comune", "Quota", "Famiglia più comune", "Quota", "Dati del"],
@@ -238,6 +235,7 @@ const I18N = {
     cityIntro: (a, b, c, min) => [`La regola (Santamour, 1990): tra gli alberi di una città al massimo il ${a}% della stessa specie, il ${b}% dello stesso genere e il ${c}% della stessa famiglia.`,
       `Le quote sono sugli alberi mappati con la specie, non su tutti gli alberi della città. Si vedono solo le città dove almeno il ${min}% degli alberi mappati ha la specie, da quella che rispetta meglio la regola a quella che la rispetta peggio: prima chi supera meno limiti, poi chi ha le quote più basse rispetto ai limiti.`],
     cityNone: "Nessuna città ha abbastanza alberi con la specie.", cityMissing: "I dati delle città non ci sono ancora.",
+    cityMap: "Apri la città sulla mappa",
     // tab iNaturalist
     inatT: "Osservazioni collegate a OpenStreetMap", inatObs: "Osservazioni", inatObj: "Oggetti OSM collegati",
     inatSub: "Nel mondo. Osservazioni di iNaturalist con il campo «OpenStreetMap (OSM)», anche non di piante.",
@@ -275,7 +273,7 @@ const I18N = {
     exact: n => `${n}, exact value`,
     keySub: (ex, d, note) => `The lines are an estimate: they count all the nodes with the key (on ${fmtDM(d)}: at most +${ex}% compared with the trees that have it). The dots are the exact values, saved once a month. ${note} The percentages start when the trees on OSM were at least 5% of today.`,
     spT: "Trees with species, genus and species Wikidata", sp: "Species", ge: "Genus", wd: "Species Wikidata", wdShort: "Wikidata", spge: "Species or genus",
-    spNote: '"Species or genus" only has the exact values (from overpass.ch): Taginfo does not count unions. Every value of the tag counts: Completeness does not count names with an error.',
+    spNote: '"Species or genus" only has the exact values (from Taginfo and overpass.ch): the Taginfo history does not count unions. Every value of the tag counts: Completeness does not count names with an error.',
     leafT: "Trees with leaf type and leaf cycle", lt: "Leaf type", lc: "Leaf cycle",
     leafNote: "Only the tag written on OSM counts: Completeness also counts the type and the cycle derived from the species.",
     sizeT: "Trees with height, circumference and crown diameter", ci: "Circumference", dc: "Crown diameter", dcShort: "Crown", he: "Height",
@@ -300,14 +298,14 @@ const I18N = {
     orders: { value: "Value", up: "Increase", down: "Decrease" },
     orderBtn: (cur, next) => `Sort by: ${cur}. Tap for "${next}"`,
     smSmall: n => n === 1 ? "The area with fewer than 10,000 trees is only in the table." : `The ${n} areas with fewer than 10,000 trees are only in the table.`,
-    cityT: "10-20-30 rule", fa: "Family", cityIn: "within the limit", cityOver: "over the limit",
-    cityLims: (a, b, c) => `limit: ${a}% for the species, ${b}% for the genus, ${c}% for the family`,
+    cityT: "10-20-30 rule", fa: "Family",
     cityKnown: p => `${p} with species`, cityLim: v => `Limit: ${v}%`,
     cityTop: { sp: "most common species", ge: "most common genera", fa: "most common families" },
     cityCols: ["City", "Trees", "With species", "Most common species", "Share", "Most common genus", "Share", "Most common family", "Share", "Data of"],
     cityIntro: (a, b, c, min) => [`The rule (Santamour, 1990): among the trees of a city, at most ${a}% of the same species, ${b}% of the same genus and ${c}% of the same family.`,
       `The shares are out of the trees mapped with a species, not out of all the trees of the city. Only the cities where at least ${min}% of the mapped trees have a species are shown, from the one that follows the rule best to the one that follows it worst: first those that exceed fewer limits, then those with the lowest shares compared with the limits.`],
     cityNone: "No city has enough trees with a species.", cityMissing: "The data of the cities is not there yet.",
+    cityMap: "Open the city on the map",
     inatT: "Observations linked to OpenStreetMap", inatObs: "Observations", inatObj: "Linked OSM objects",
     inatSub: 'Worldwide. iNaturalist observations with the "OpenStreetMap (OSM)" field, also of non-plants.',
     inatSeed: d => ` Dates up to ${fmtDate(d)}: `, inatSeedBy: "sylvain-m's log",
@@ -918,6 +916,19 @@ function cmpSmall(el, o) {
 // dei suoi alberi (soglia scelta con Ivan, 28/12; le altre restano nel file, e si vedono quando ci arrivano)
 let CITY = null;
 const cityName = c => LANG === "it" ? c.name : c.name_en;
+// il nome della città apre la mappa della sua regione sul riquadro degli alberi (box), grande quanto la finestra con 30 px
+// di margine, come le regioni nella mappa; mai sotto zoom 10 (ALL_Z di index.html), da cui si vedono tutti gli alberi e
+// non solo quelli con errori. Senza box (dati fino a dicembre 2026) si apre la regione intera
+const cityUrl = c => {
+  let map = "";
+  if (c.box) {
+    const [w, s, e, n] = c.box, lat = (s + n) / 2;
+    const z = Math.log2(360 / 512 * Math.min((innerWidth - 60) / (e - w), (innerHeight - 60) * Math.cos(lat * Math.PI / 180) / (n - s)));
+    map = `&map=${Math.max(10, z).toFixed(2)}/${lat.toFixed(5)}/${((w + e) / 2).toFixed(5)}`;
+  }
+  return `../index.html#region=${c.region}${map}${HASH_LANG ? "&lang=" + LANG : ""}`;
+};
+const cityLink = c => H("a", { href: cityUrl(c), title: T.cityMap, text: cityName(c) });
 const cityLevels = () => [["sp", T.sp], ["ge", T.ge], ["fa", T.fa]].map(([k, name], n) => ({ k, name, lim: CITY.rule[n] }));
 const knownPct = c => c.trees ? 100 * c.known / c.trees : 0;
 // quota della voce n di un livello, arrotondata come il testo: una che si scrive «10,0%» non è oltre il 10%
@@ -938,7 +949,7 @@ function ruleBoxes(el, cs) {
   if (!cs.length) { el.replaceChildren(H("p", { class: "empty", text: T.cityNone })); return; }
   const lv = cityLevels(), top = 1.02 * Math.max(lv[2].lim, ...cs.flatMap(c => lv.map(l => cityPct(c, l.k))));
   el.replaceChildren(H("div", { class: "ct" }, ...cs.map(c => H("div", { class: "ctc" },
-    H("div", { class: "cth" }, H("b", { text: cityName(c) }), H("span", { text: T.cityKnown(pctKnown(knownPct(c))) })),
+    H("div", { class: "cth" }, H("b", {}, cityLink(c)), H("span", { text: T.cityKnown(pctKnown(knownPct(c))) })),
     ...lv.map(l => {
       const v = cityPct(c, l.k), tip = cityTip(c, l);
       return H("div", { class: "ctr", onpointermove: tip, onpointerdown: tip, onpointerleave: tipHide },
@@ -1098,8 +1109,7 @@ function buildSpecs() {
     const cs = cityOrder(CITY.cities.filter(c => c.known && Math.round(knownPct(c)) >= CITY.min));   // la quota come è scritta
     rule.push({ id: "rule", part: "rule", kind: "rule", title: T.cityT, intro: T.cityIntro(...CITY.rule, CITY.min),
       draw: el => ruleBoxes(el, cs),
-      legend: () => cs.length ? [["sq", C.bar, T.cityIn], ["sq", C.hl, T.cityOver], ["lim", null, T.cityLims(...CITY.rule)]] : null,
-      table: () => ({ cols: T.cityCols, rows: cs.map(c => [cityName(c), fmtInt(c.trees), `${fmtInt(c.known)} (${pctKnown(knownPct(c))})`,
+      table: () => ({ cols: T.cityCols, rows: cs.map(c => [cityLink(c), fmtInt(c.trees), `${fmtInt(c.known)} (${pctKnown(knownPct(c))})`,
         ...lv.flatMap(l => [c[l.k][0][0], pct1(cityPct(c, l.k))]), day(c)]) }),
       sub: () => "" });
   } else rule.push({ id: "rule", part: "rule", kind: "msg", title: T.cityT, draw: el => el.replaceChildren(H("p", { class: "empty", text: T.cityMissing })), sub: () => "" });
@@ -1221,8 +1231,7 @@ function renderCard(st) {
   const lg = sp.legend ? sp.legend(win) : null;
   st.legend.hidden = !lg;
   if (lg) st.legend.replaceChildren(...lg.map(([t, c, l]) => H("span", {},
-    t === "line" ? H("i", { class: "lk", style: `background:${c}` }) : t === "dot" ? H("i", { class: "ld", style: `background:${c}` }) : t === "jn" || t === "jnr" ? H("i", { class: t === "jnr" ? "ljn rem" : "ljn" })
-      : t === "sq" ? H("i", { class: "lsq", style: `background:${c}` }) : t === "lim" ? H("i", { class: "llim" }) : null, l)));
+    t === "line" ? H("i", { class: "lk", style: `background:${c}` }) : t === "dot" ? H("i", { class: "ld", style: `background:${c}` }) : t === "jn" || t === "jnr" ? H("i", { class: t === "jnr" ? "ljn rem" : "ljn" }) : null, l)));
   sp.draw(st.body, win, st.h);
   const sub = sp.sub(win);
   st.sub.replaceChildren(...[].concat(sub));
@@ -1232,7 +1241,7 @@ function renderCard(st) {
   if (st.tableOpen) {
     const t = sp.table(win);
     st.tbl.replaceChildren(H("table", {}, H("thead", {}, H("tr", {}, ...t.cols.map(c => H("th", { text: c })))),
-      H("tbody", {}, ...t.rows.map(r => H("tr", {}, ...r.map(v => H("td", { text: v })))))));
+      H("tbody", {}, ...t.rows.map(r => H("tr", {}, ...r.map(v => H("td", {}, v)))))));   // testo o link (città)
   }
 }
 
