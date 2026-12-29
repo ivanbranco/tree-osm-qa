@@ -277,6 +277,21 @@ YOUNG_H_SKIP = {"height", "height_species", "min_height", "too_slender", "too_sl
 NO_MASAF_HINT = {"too_slender", "too_slender_species", "too_stocky", "circumference", "circumference_species"}
 # errori sul nome che tolgono i consigli hint_nl e hint_hx, oltre a quelli che iniziano con "species" (to_feature)
 SPECIES_NAME_ISSUES = {"not_a_tree", "tag_in_value", "not_latin", "underscore", "multiple_values"}
+# consiglio hint_wd_val (wikidata_value_gaps): con questi errori è in dubbio che l'elemento di wikidata=* sia quello
+# dell'albero, e il consiglio non c'è
+WD_LINK_ISSUES = {"wikidata_far", "wikidata_photo_far", "wikidata_other_node", "wikidata_links_node",
+                  "wikidata_tree_species", "wikidata_masaf", "wikidata_ended"}
+# e con questi è in dubbio il valore (quelli di WD_VALUE_PROPS): va prima corretto su OSM, e il consiglio non lo elenca.
+# Per la specie e il genere anche tutti i codici che iniziano con "species" e "genus"
+WD_VALUE_ISSUES = {
+    "taxon": SPECIES_NAME_ISSUES | {"placeholder_value", "stump_taxon", "taxon_mismatch", "name_taxon_mismatch",
+                                    "wikidata_mismatch", "wikidata_name_mismatch", "inat_species"},
+    "sex": {"inat_sex"},
+    "trunk": NO_MASAF_HINT | YOUNG_C_SKIP | {"small_monument", "date_too_recent"},
+    "height": YOUNG_H_SKIP | {"too_stocky", "small_monument", "date_too_recent"},
+    "crown": {"crown", "comma", "unit_format"},
+    "date": {"start_date_invalid", "date_mismatch", "date_too_recent"},
+}
 # Albero monumentale molto piccolo (check small_monument, issue #34): soglie basse di proposito, misure di una piccola
 # pianta o di una canna di bambù, per non segnalare alberi monumentali veri; le eccezioni vanno in whitelist.json.
 # Provato a novembre 2026 su 58.855 alberi con denotation=natural_monument: 14 sotto 1,5 m, 28 sotto 0,2 m
@@ -646,7 +661,8 @@ def access_class(v):
 #   (P9704), "mon": true se è istanza diretta (P31) di "pianta monumentale" (Q811534), "tree": true se è un albero
 #   (TREE_CLASSES; le voci scritte prima non lo hanno), "osm": [id dei nodi di P11693 «OpenStreetMap node ID»; le voci
 #   scritte prima dell'8/12/2026 non lo hanno], "sphere": file dell'immagine sferica (P4640, "" se manca), "cats":
-#   ["Category:…" di P373 e del collegamento a Commons] (le voci scritte prima dell'11/12/2026 non hanno questi due)}}
+#   ["Category:…" di P373 e del collegamento a Commons] (le voci scritte prima dell'11/12/2026 non hanno questi due),
+#   "vals": [valori che l'elemento ha già, vedi WD_VALUE_PROPS] (le voci scritte prima del 29/12/2026 non lo hanno)}}
 # data/wikidata_taxa.json, elementi di species:wikidata, genus:wikidata e delle specie di P10241: {"Q…": {"taxon": bool,
 #   "names": [P225 nome scientifico], "ranks": [QID di P105 rango], "it": etichetta, "en": etichetta (e le altre
 #   lingue di NAME_LANGS), "alias": {"it": [alias nell'ordine di Wikidata], "en": […], …}}}; ci sono anche le specie di species_list.json usate
@@ -675,6 +691,13 @@ RANK_SPECIES_OR_BELOW = {"Q7432", "Q68947", "Q767728", "Q279749"}
 # l'albero stesso), o di un taxon (la specie usata come classe). Solo la tutela (P1435) di un albero è una fonte di
 # monument_denotation (wikidata_heritage): non quella di un'opera d'arte o di un edificio collegati all'albero
 TREE_CLASSES = ("Q10884", "Q811534", "Q23790")
+# Valori di un albero che un elemento di Wikidata può avere (consiglio hint_wd_val, wikidata_value_gaps): proprietà ->
+# valore. Basta una delle proprietà del valore: la data è di solito in P571, in P569 per quasi tutti gli alberi bulgari, e
+# vale anche l'età stimata (P7584); un diametro (P2386) senza la parte (P518) è quello del tronco. group = elemento di un
+# gruppo di alberi (P2670 «has part(s) of the class»): i valori di un solo albero non sono i suoi, niente consiglio
+WD_VALUE_PROPS = {"P10241": "taxon", "P21": "sex", "P2547": "trunk", "P2386": "trunk", "P2048": "height",
+                  "P2049": "crown", "P571": "date", "P569": "date", "P580": "date", "P7584": "date", "P2670": "group"}
+WD_CROWN = "Q2138208"   # chioma: P2386 e P2049 con P518 «si applica a» = chioma sono la larghezza della chioma
 # data/wikidata_osm_nodes.json: {"<id del nodo>": ["Q…"]}, gli elementi di Wikidata che sono istanza diretta (P31) di
 # TREE_CLASSES o di una loro sottoclasse e indicano il nodo con P11693 «OpenStreetMap node ID» (check wikidata_links_node).
 # Si scaricano tutti insieme una volta per esecuzione (update_wd_nodes; 8/12/2026: 1166 elementi, 1528 nodi, 3 s);
@@ -795,8 +818,10 @@ def add(lst, v):
 
 
 def store_items(batch, rows):
+    # "vals" si tiene: lo riscrive store_item_values, con una query a parte (la mappa dei monumentali non la fa)
     found = {q: {"taxon": False, "coords": [], "image": "", "taxa": [], "heritage": [], "wp": {}, "tree": False,
-                 "osm": [], "sphere": "", "cats": []} for q in batch}
+                 "osm": [], "sphere": "", "cats": [],
+                 **({"vals": WD_ITEMS[q]["vals"]} if "vals" in WD_ITEMS.get(q, {}) else {})} for q in batch}
     for b in rows:
         e = found[qid_of(b, "item")]
         e["taxon"] = e["taxon"] or "name" in b
@@ -834,6 +859,30 @@ def store_items(batch, rows):
             if "end" not in e or (y and (not e["end"] or y < e["end"])):   # con più date, la più vecchia
                 e["end"] = y
     WD_ITEMS.update(found)
+
+
+def item_values_query(v):
+    """SPARQL dei valori (WD_VALUE_PROPS) che gli elementi di v ("wd:Q1 wd:Q2…") hanno: solo se ci sono, non quali. È una
+    query a parte perché alcuni elementi hanno decine di misure (una per anno): insieme agli altri dati (store_items) le
+    righe si moltiplicherebbero. Si guardano le dichiarazioni (p:), anche con «valore sconosciuto». La specie vale anche
+    se l'elemento è istanza (P31) di un taxon."""
+    return ("SELECT DISTINCT ?item ?p ?crown WHERE { VALUES ?item { " + v + " } { VALUES ?p { "
+            + " ".join("p:" + p for p in WD_VALUE_PROPS) + " } ?item ?p ?st . "
+            f"OPTIONAL {{ ?st pq:P518 ?crown FILTER(?crown = wd:{WD_CROWN}) }} }} "
+            "UNION { ?item wdt:P31 ?c . ?c wdt:P225 [] . BIND(p:P10241 AS ?p) } }")
+
+
+def store_item_values(batch, rows):
+    """"vals" degli elementi del blocco, da item_values_query."""
+    found = {q: set() for q in batch}
+    for b in rows:
+        p = qid_of(b, "p")
+        if "crown" not in b:
+            found[qid_of(b, "item")].add(WD_VALUE_PROPS[p])
+        elif p in ("P2386", "P2049"):   # le altre misure della chioma (altezza, perimetro) non sono dell'albero intero
+            found[qid_of(b, "item")].add("crown")
+    for q, vals in found.items():
+        WD_ITEMS[q]["vals"] = sorted(vals)
 
 
 def store_taxa_info(batch, rows):
@@ -1108,10 +1157,11 @@ def wait_wd_prefetch():
         print(f" Wikidata: attese {waited:.0f} s per le query iniziali")
 
 
-def update_wikidata_cache(elements):
+def update_wikidata_cache(elements, values=True):
     """Chiede a Wikidata i dati dei QID usati dalla regione: per wikidata=* (alberi) se è un taxon,
     coordinate, immagine, specie (P10241), tutela (P1435), voci di Wikipedia, id di monumentaltrees.com (P9704) e se è
-    una pianta monumentale (P31 = Q811534) o un albero (TREE_CLASSES); per species:wikidata, genus:wikidata e
+    una pianta monumentale (P31 = Q811534) o un albero (TREE_CLASSES), e con values quali valori ha già (item_values_query:
+    serve solo al consiglio hint_wd_val del tool QA, fetch_world.py non lo chiede); per species:wikidata, genus:wikidata e
     le specie di P10241 nome scientifico, rango ed etichette. Aggiorna e salva le due cache.
     I QID si rileggono a ogni aggiornamento, anche se sono già in cache: così le correzioni fatte su Wikidata
     arrivano nei check (le cache sono piccole, poche richieste). Le specie si chiedono una volta sola per esecuzione
@@ -1150,6 +1200,9 @@ def update_wikidata_cache(elements):
                  "OPTIONAL { ?wpit schema:about ?item ; schema:isPartOf <" + WP_SITES["it"] + "> } "
                  "OPTIONAL { ?wpen schema:about ?item ; schema:isPartOf <" + WP_SITES["en"] + "> } }",
                  store_items, "alberi")
+    if values:   # solo degli elementi che sono un albero: gli altri non hanno il consiglio
+        ask_wikidata([q for q in todo_items if WD_ITEMS.get(q, {}).get("tree")], item_values_query, store_item_values,
+                     "valori degli alberi")
     # specie: quelle dei tag, quelle indicate da P10241 degli alberi e quelle della lista wiki per i valori di species
     # (per il nome comune)
     listed = {q for t in tags if (q := list_qid(t.get("species")))}
@@ -1374,9 +1427,10 @@ def species_name(n):
     return n if len(n.replace("×", " ").split()) >= 2 else None
 
 
-def hint_props(t, osm_id=None, pos=None):
+def hint_props(t, osm_id=None, pos=None, issues=()):
     """Dati per i consigli della scheda (ⓘ: informazioni, non errori; index.html li mostra e non li segnala sulla
-    mappa). Solo quelli che la pagina non può ricavare da sola:
+    mappa). issues: i codici degli errori dell'albero (checks), per hint_wd_val. Solo quelli che la pagina non può
+    ricavare da sola:
     hint_sp: nessun species né genus, ma l'elemento di wikidata=* indica la specie (P10241, non un genere o più su)
     -> nome scientifico; non se un altro consiglio propone già una species (hint_sn, hint_wn, hint_la, hint_tx, hint_nm).
     Con l'errore wikidata_tree_species (senza species) nessuno di questi consigli propone una species;
@@ -1446,8 +1500,12 @@ def hint_props(t, osm_id=None, pos=None):
     wikidata_other_node;
     hint_wd_img, hint_wd_win, hint_wd_sph: l'elemento di wikidata=* è un albero e non ha l'immagine (P18), la veduta
     invernale (P5252) o l'immagine sferica (P4640), e l'albero ha una foto adatta (wikidata_photo_hints);
-    hint_pa: senza panoramax=*, ma con foto di Panoramax annotate sul nodo (PANO_NODE) e scattate in primavera
-    (pano_spring) -> la foto da proporre per panoramax (pano_pick); tutte le annotate sono in pano_a."""
+    hint_wd_val: all'elemento di wikidata=* manca un valore che i tag danno (wikidata_value_gaps) -> righe
+    "QID|species,sex,circumference…" separate da "\n", con le chiavi dei tag. Su Wikidata si può aggiungere con una fonte
+    compatibile con la sua licenza (i dati di OSM non lo sono);
+    hint_pa: senza panoramax=* né chiavi numerate (panoramax:0…), ma con foto di Panoramax annotate sul nodo (PANO_NODE)
+    e scattate in primavera (pano_spring) -> la foto da proporre per panoramax (pano_pick); tutte le annotate sono in
+    pano_a."""
     out = {}
     if infra := species_infra(str(t.get("species") or "").strip(), str(t.get("genus") or "").strip()):
         only_genus = len(name_words(infra[0])) == 1
@@ -1535,9 +1593,13 @@ def hint_props(t, osm_id=None, pos=None):
         out["hint_wd_nb"] = ";".join(nb)
     # l'elemento di wikidata=* non ha P18, P5252 o P4640 e l'albero ha una foto adatta: la modifica è su Wikidata
     out.update(wikidata_photo_hints(t, osm_id, pos))
-    # foto di Panoramax annotate sul nodo, e il nodo non ha panoramax=*: la correzione lo aggiunge con una di quelle,
-    # solo se è scattata in primavera (pano_spring: panoramax=* ha di solito una foto, che rappresenti bene l'albero)
-    if "panoramax" not in t and (ann := pano_spring(panoramax_photo_ids(t, osm_id), pos)):
+    # l'elemento di wikidata=* non ha la specie, una misura… che i tag danno: la modifica è su Wikidata
+    if gaps := wikidata_value_gaps(t, issues):
+        out["hint_wd_val"] = "\n".join(f"{q}|{','.join(ks)}" for q, ks in gaps)
+    # foto di Panoramax annotate sul nodo, e il nodo non ha panoramax=* né chiavi numerate: la correzione aggiunge
+    # panoramax=* con una di quelle, solo se è scattata in primavera (pano_spring: panoramax=* ha di solito una foto, che
+    # rappresenti bene l'albero)
+    if not panoramax_keys(t) and (ann := pano_spring(panoramax_photo_ids(t, osm_id), pos)):
         out["hint_pa"] = pano_pick(ann)
     # elemento Wikidata della voce di species:wikipedia, se è una specie (un taxon non di rango genere o superiore)
     wq = wikipedia_qid(t) if t.get("species:wikipedia") else None
@@ -1941,7 +2003,8 @@ def update_fotoshi_cache(elements):
         print(f" Fotoshi: autore, licenza e giorno di scatto letti per {done} foto")
 
 
-# Foto di Panoramax (panoramax=*): giorno di scatto, per le foto recenti del feed (save_feed), e foto a 360°, che la
+# Foto di Panoramax (panoramax=* e le chiavi numerate, panoramax_ids): giorno di scatto, per le foto recenti del feed
+# (save_feed), e foto a 360°, che la
 # scheda mostra solo se l'albero non ha altre foto (issue #138; pano360 in to_feature). Dalla ricerca dell'API
 # (properties.datetimetz, l'ora del luogo, o datetime; 360° = pers:interior_orientation.field_of_view 360), fino a
 # PANORAMAX_BATCH foto per richiesta. Resta in data/panoramax.json ({"<uuid>": {"d": "AAAA-MM-GG" o "" se l'API non la
@@ -2058,7 +2121,7 @@ OSM_NODE_REF = re.compile(r"^node/(\d+)$")
 
 
 def panoramax_photo_ids(t, osm_id=None):
-    """Foto di Panoramax dell'albero: quelle di panoramax=* e quelle annotate sul nodo osm_id (PANO_NODE)."""
+    """Foto di Panoramax dell'albero: quelle dei tag (panoramax_ids) e quelle annotate sul nodo osm_id (PANO_NODE)."""
     out = panoramax_ids(t)
     return out + [i for i in PANO_NODE.get(osm_id, []) if i not in out] if osm_id is not None else out
 
@@ -2923,6 +2986,31 @@ def wikidata_node_links(t, osm_id):
     return nb, [q for q in WD_NODES.get(nid, []) if q not in mine]
 
 
+def wikidata_value_gaps(t, issues=()):
+    """[(QID, [chiavi])] degli elementi di wikidata=* a cui manca un valore che i tag dell'albero danno (consiglio
+    hint_wd_val: la modifica è su Wikidata). Chiavi: species (o genus, senza species), sex, circumference (o diameter),
+    height, diameter_crown, start_date (o planted_date). Solo elementi che sono un albero, non un taxon né un gruppo di
+    alberi, e che nella regione solo questo nodo ha (WD_USES). Mai sui ceppi, né con un errore (issues) che mette in
+    dubbio il collegamento (WD_LINK_ISSUES); i valori che non si leggono o con un errore (WD_VALUE_ISSUES) non contano.
+    Le voci della cache scritte prima, senza "vals", non contano."""
+    if "wikidata" not in t or t.get("natural") == "tree_stump" or (iss := set(issues)) & WD_LINK_ISSUES:
+        return []
+    items = [(q, e["vals"]) for q in qids(t, "wikidata") if (e := WD_ITEMS.get(q, {})).get("tree") and "vals" in e
+             and "group" not in e["vals"] and taxon_status(q) is not True and WD_USES.get(q, 1) == 1]
+    if not items:
+        return []
+    positive = lambda x: x is not None and x > 0
+    sp = "species" if str(t.get("species") or "").strip() else "genus"
+    tags = {"taxon": sp if str(t.get(sp) or "").strip() and not any(i.startswith(("species", "genus")) for i in iss) else None,
+            "sex": "sex" if t.get("sex") in ("male", "female") else None,
+            "trunk": ("circumference" if "circumference" in t else "diameter") if positive(circ_value(t)[0]) else None,
+            "height": "height" if positive(tree_height(t)) else None,
+            "crown": "diameter_crown" if positive(num(t.get("diameter_crown"))) else None,
+            "date": tree_date_key(t) if start_date_key(tree_date(t)) is not None else None}
+    keys = {v: k for v, k in tags.items() if k and not iss & WD_VALUE_ISSUES[v]}
+    return [(q, ks) for q, vals in items if (ks := [k for v, k in keys.items() if v not in vals])]
+
+
 TROPIC_LAT = 23.44   # gradi: tra i tropici niente inverno (come GAL_TROPIC in index.html)
 
 
@@ -3548,12 +3636,21 @@ def num(v):
 UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
+# Più foto di Panoramax sullo stesso nodo: chiavi numerate (panoramax:0, panoramax:1…), con o senza panoramax=*. La wiki
+# non dice da che numero si parte (https://wiki.openstreetmap.org/wiki/Key:panoramax)
+PANORAMAX_KEY = re.compile(r"panoramax(?::\d+)?")
+
+
+def panoramax_keys(t):
+    """Chiavi dell'albero con le foto di Panoramax: panoramax, poi quelle numerate in ordine di numero."""
+    keys = [k for k in t if k.startswith("panoramax") and PANORAMAX_KEY.fullmatch(k)]
+    return sorted(keys, key=lambda k: int(k[10:] or -1)) if len(keys) > 1 else keys   # k[10:]: il numero
+
+
 def panoramax_ids(t):
-    """UUID da panoramax=* (anche separati da ';'; ignora parametri tipo &xyz=)."""
-    if "panoramax" not in t:
-        return []
-    ids = [x.lower() for x in UUID.findall(t["panoramax"])]
-    return list(dict.fromkeys(ids))
+    """UUID da panoramax=* e dalle chiavi numerate (panoramax_keys), senza doppioni (anche separati da ';'; ignora
+    parametri tipo &xyz=)."""
+    return list(dict.fromkeys(x.lower() for k in panoramax_keys(t) for x in UUID.findall(t[k])))
 
 
 NUMERIC_TAGS = ("circumference", "height", "diameter_crown", "diameter")
@@ -3736,10 +3833,9 @@ def bad_link_tags(t):
         parts = [x.strip() for x in t["wikimedia_commons"].split(";")]
         if not all(commons_value_ok(x) for x in parts):
             bad.append("wikimedia_commons")
-    if "panoramax" in t:
-        parts = [x.strip() for x in t["panoramax"].split(";")]
-        if not all(UUID_START.match(x) for x in parts):
-            bad.append("panoramax")
+    for k in panoramax_keys(t):   # anche le chiavi numerate (panoramax:0)
+        if not all(UUID_START.match(x.strip()) for x in t[k].split(";")):
+            bad.append(k)
     # image: un solo indirizzo o un solo file di Commons (File:…, che dà il consiglio di spostarlo in wikimedia_commons:
     # index.html); più indirizzi separati da ";" (con o senza spazi) sono segnalati
     if "image" in t and not COMMONS_IMAGE_NAME.match(t["image"]) and (
@@ -5935,8 +6031,8 @@ def to_feature(el, fast=True):
     pano = panoramax_ids(t)
     if pano:
         p["panoramax"] = ";".join(pano)
-    # foto di Panoramax annotate sul nodo e non in panoramax=* (update_panoramax_osm): per la scheda valgono come quelle
-    # del tag; pano_a e non panoramax, che è il tag com'è scritto
+    # foto di Panoramax annotate sul nodo e non nei tag (update_panoramax_osm): per la scheda valgono come quelle dei tag;
+    # pano_a e non panoramax, che ha solo le foto dei tag (panoramax=* e le chiavi numerate)
     if ann := panoramax_photo_ids(t, el["id"])[len(pano):]:
         p["pano_a"] = ";".join(ann)
     # foto a 360° (issue #138): per la scheda vengono dopo tutte le altre foto (imageInfo in index.html)
@@ -6038,7 +6134,7 @@ def to_feature(el, fast=True):
     # access=* sull'albero l'area compare solo se i due sono in contrasto, access_conflict)
     if "access" not in t and (ar := area_access(el["id"])):
         p["ar_el"], p["ar_k"], p["ar_v"] = ar
-    p.update(hint_props(t, el["id"], [el["lon"], el["lat"]]))     # consigli della scheda (non errori)
+    p.update(hint_props(t, el["id"], [el["lon"], el["lat"]], iss))     # consigli della scheda (non errori)
     if NO_MASAF_HINT & set(iss):     # circonferenza o rapporto già segnalati: niente consiglio sulla soglia MASAF
         p.pop("hint_ms", None)
     # nome della specie già segnalato (che propone una sua correzione): niente consigli sulla forma della lista
@@ -6218,8 +6314,10 @@ PHOTO_SHARED_LIST = 10   # altri alberi scritti nella scheda per ogni foto (i pi
 def photo_keys(t):
     """[(chiave di confronto, tag dell'albero)] delle foto collegate: file di Commons (gli stessi di
     commons_photo_files; trattini bassi e prima lettera del nome non contano), altri indirizzi in image=* (senza http(s)://, www. e la / finale), foto di Mapillary
-    (mapillary=*, o la pagina della foto in image=*), Panoramax (panoramax_ids) e Fotoshi (fotoshi:photo=*, image:fotoshi=* o fotoshi=*)."""
-    if not ({"image", "wikimedia_commons", "mapillary", "panoramax", *FOTOSHI_KEYS} & t.keys()):
+    (mapillary=*, o la pagina della foto in image=*), Panoramax (panoramax=* e le chiavi numerate, panoramax_keys) e
+    Fotoshi (fotoshi:photo=*, image:fotoshi=* o fotoshi=*)."""
+    pano = panoramax_keys(t)
+    if not pano and not ({"image", "wikimedia_commons", "mapillary", *FOTOSHI_KEYS} & t.keys()):
         return []
     cm = lambda name: "c:" + (n := name.replace("_", " ").strip())[:1].upper() + n[1:]   # come in commons_photo_files
     out = [(cm(f[5:]), "wikimedia_commons=" + f) for f in commons_files(t)]
@@ -6238,7 +6336,7 @@ def photo_keys(t):
         if v:
             m = MAPILLARY_PAGE.match(v)
             out.append(("m:" + ((m.group(1) or m.group(2)) if m else v), "mapillary=" + v))
-    out += [("p:" + i, "panoramax=" + i) for i in panoramax_ids(t)]
+    out += [("p:" + i.lower(), f"{k}={i.lower()}") for k in pano for i in UUID.findall(t[k])]
     for k in FOTOSHI_KEYS:
         if fs := str(t.get(k, "")).strip():
             out.append(("f:" + fs, f"{k}={fs}"))
@@ -7255,7 +7353,7 @@ def utc_today():
 def tree_photos(t, osm_id=None):
     """Foto dell'albero con il giorno di scatto noto: [(giorno, fonte, foto, altro)], fonti come in FEED_FILE.
     iNaturalist: le osservazioni di ref:inaturalist.org e quelle collegate al nodo con il campo (solo piante, come in
-    inat_props), con il giorno dell'osservazione. Panoramax: panoramax=* e le foto annotate sul nodo (PANO_NODE)."""
+    inat_props), con il giorno dell'osservazione. Panoramax: le foto dei tag e quelle annotate sul nodo (PANO_NODE)."""
     out = []
     for f in commons_photo_files(t):
         out.append(((URL_STATUS.get("geo:" + f) or {}).get("t") or "", "c", f[5:], []))

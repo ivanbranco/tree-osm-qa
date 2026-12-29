@@ -949,7 +949,8 @@ def update_map(key, index):
     if prev and nodes < prev * ft.MIN_KEEP_RATIO:
         ft.warn(f"{key}: solo {nodes} alberi contro {prev} dell'ultimo aggiornamento: mantengo i dati precedenti")
         return False
-    ft.update_wikidata_cache(data["elements"])   # check su Wikidata, foto e voci di Wikipedia nella scheda
+    # check su Wikidata, foto e voci di Wikipedia nella scheda; niente valori: servono solo ai consigli del tool QA
+    ft.update_wikidata_cache(data["elements"], values=False)
     ft.update_fotoshi_cache(data["elements"])
     ft.update_panoramax_cache(data["elements"])   # foto a 360° di Panoramax e di Commons, che la scheda mostra
     ft.pano_world(data["elements"])             # foto di Panoramax annotate sugli alberi (al massimo una volta a settimana)

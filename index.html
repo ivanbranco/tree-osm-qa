@@ -1433,6 +1433,11 @@ const I18N = {
       wdPhotoCat: (c, n) => n > 1 ? `lì si potrebbe aggiungere una delle ${n} foto della categoria ${c} di Commons.` : `lì si potrebbe aggiungere la foto della categoria ${c} di Commons.`,
       wdPhotoUpload: (f, src) => `la foto ${f} di ${src} ha una licenza che Commons accetta: si potrebbe caricare su Commons e poi aggiungere lì.`,
       wdPhotoTaken: d => ` (scattata il ${d})`,
+      // hint_wd_val (fetch_trees.py): q = link all'elemento, v = elenco dei valori già scritto (nomi delle righe della
+      // scheda e proprietà di Wikidata), k = quanti sono; wdPart = la parte dell'albero da indicare insieme a P2386
+      wdNoValue: (q, v, k) => k > 1 ? `Su Wikidata all'elemento ${q} mancano valori che su OSM ci sono: ${v}. Lì si potrebbero aggiungere, citando una fonte compatibile con la licenza di Wikidata: quelli di OSM non si possono copiare.`
+        : `Su Wikidata all'elemento ${q} manca un valore che su OSM c'è: ${v}. Lì si potrebbe aggiungere, citando una fonte compatibile con la licenza di Wikidata: quello di OSM non si può copiare.`,
+      wdPart: { diameter: "con P518 = tronco", diameter_crown: "con P518 = chioma" },
       // osservazioni di iNaturalist (hint_inat_*, fetch_trees.py): HTML, o = link all'osservazione, n = nome già escapato
       // os: i numeri delle osservazioni (link), k: quante sono (inatObs)
       inatAg: (ag, k) => k > 1 ? ` (identificazioni concordi: fino a ${ag})` : ` (identificazioni concordi: ${ag})`,
@@ -2458,6 +2463,9 @@ const I18N = {
       wdPhotoCat: (c, n) => n > 1 ? `one of the ${n} photos in the Commons category ${c} could be added there.` : `the photo in the Commons category ${c} could be added there.`,
       wdPhotoUpload: (f, src) => `the ${src} photo ${f} has a licence that Commons accepts: it could be uploaded to Commons and then added there.`,
       wdPhotoTaken: d => ` (taken on ${d})`,
+      wdNoValue: (q, v, k) => k > 1 ? `On Wikidata the item ${q} lacks values that OSM has: ${v}. They could be added there, citing a source compatible with the Wikidata licence: those on OSM cannot be copied.`
+        : `On Wikidata the item ${q} lacks a value that OSM has: ${v}. It could be added there, citing a source compatible with the Wikidata licence: the one on OSM cannot be copied.`,
+      wdPart: { diameter: "with P518 = trunk", diameter_crown: "with P518 = tree crown" },
       inatAg: (ag, k) => k > 1 ? ` (agreeing identifications: up to ${ag})` : ` (agreeing identifications: ${ag})`,
       inatMore: n => ` and ${n} more`,
       inatCheck: "To be checked on the spot: the licence of iNaturalist data does not allow copying them to OSM.",
@@ -9627,7 +9635,8 @@ function recognitions(p) {
   return r;
 }
 
-// foto di Panoramax dell'albero: panoramax=* e, dopo, quelle annotate sul nodo e non nel tag (pano_a, da fetch_trees.py)
+// foto di Panoramax dell'albero: quelle dei tag (p.panoramax: panoramax=* e le chiavi numerate, panoramax:0…) e, dopo,
+// quelle annotate sul nodo e non nei tag (pano_a); da fetch_trees.py
 const panoramaxIds = p => [...new Set([p.panoramax, p.pano_a].flatMap(v => String(v || "").split(";")))]
   .filter(x => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x));
 
@@ -10573,7 +10582,7 @@ const HINT_FIXES = [
     return f ? [["wikimedia_commons", f], ["image", REMOVE]] : []; }, "replace image with wikimedia_commons"],
   // pagina di una foto di Mapillary in image (hint_mly, solo senza mapillary=*: fetch_trees.py)
   [p => p.hint_mly && p.image ? [["mapillary", p.hint_mly], ["image", REMOVE]] : [], "Mapillary photo in mapillary instead of image"],
-  // foto di Panoramax annotate sul nodo (hint_pa, solo senza panoramax=*: fetch_trees.py)
+  // foto di Panoramax annotate sul nodo (hint_pa, solo senza panoramax=* né chiavi numerate: fetch_trees.py)
   [p => p.hint_pa && !p.panoramax ? [["panoramax", p.hint_pa]] : [], "add panoramax, from a Panoramax photo with a box linked to this tree"]
 ];
 // species corretta da species_author o species_typo (sp_fix, sp_clean: fetch_trees.py) e i tag che ne derivano e che
@@ -11056,7 +11065,6 @@ function card(p, pos) {
   // source=* (src) dopo le fonti delle righe, come «generale»: fetch_trees.py (source_props) toglie già il valore del
   // consiglio sull'import (hint_imp_u, hint_imp_d)
   const srcAll = String(p.src || "").split(";").map(s => s.trim()).filter(Boolean);
-  const lowRow = s => LANG === "de" ? s : s.toLocaleLowerCase(LANG);   // «Altezza e chioma» (in tedesco i nomi restano maiuscoli)
   const srcParts = [...srcMap].map(([s, ls]) => `${esc(new Intl.ListFormat(LANG, { type: "conjunction" }).format(ls.map((l, i) => i ? lowRow(l) : l)))}: ${esc(s)}`);
   if (srcAll.length) srcParts.push(`${esc(L.sourceAll)}: ${esc(srcAll.join("; "))}`);
   const issues = p.issues.split("|").filter(Boolean).map(i => [i, issueText(i, p)]);
@@ -11887,10 +11895,16 @@ function inatHints(p) {
   ];
 }
 const INAT_SHOW = 5;   // osservazioni elencate nei messaggi e nei consigli su iNaturalist; le altre solo contate
+// proprietà di Wikidata da indicare per ogni tag di hint_wd_val (WD_VALUE_PROPS in fetch_trees.py: lì contano anche le
+// altre proprietà che danno lo stesso valore, per esempio P569 per la data)
+const WD_VALUES = { species: "P10241", genus: "P10241", sex: "P21", circumference: "P2547", diameter: "P2386",
+  height: "P2048", diameter_crown: "P2386", start_date: "P571", planted_date: "P571" };
 // numeri in lettere fino a dieci (messaggio inat_species) e iniziale maiuscola
 const NUM_IT = ["zero", "una", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"];
 const NUM_EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// nome di una riga della scheda dentro una frase («Altezza e chioma»); in tedesco i nomi restano maiuscoli
+const lowRow = s => LANG === "de" ? s : s.toLocaleLowerCase(LANG);
 const ELEV_HINT = 1800;   // m: da qui in su, consiglio sugli alberi senza species=* (highNoSpecies)
 const SEQUOIA_NOTE = new Set(["IT", "FR", "BE", "LU", "CH", "MC", "GB", "IE", "US", "CA", "AU", "NZ"]);
 function hints(p, pos) {
@@ -11906,8 +11920,8 @@ function hints(p, pos) {
   if (cf) out.push(H.commonsImage(cf));
   // image=* è una pagina web (hint_ip, hint_mly: fetch_trees.py)
   if (p.hint_ip) out.push(H.imagePage(p.hint_ip, p.hint_mly));
-  // foto di Panoramax annotate sul nodo e niente panoramax=* (hint_pa: la foto da proporre, scattata in primavera fuori
-  // dai tropici; pano_a: tutte, fetch_trees.py)
+  // foto di Panoramax annotate sul nodo e niente panoramax=* né chiavi numerate (hint_pa: la foto da proporre, scattata
+  // in primavera fuori dai tropici; pano_a: tutte, fetch_trees.py)
   { const ids = String(p.pano_a || "").split(";").filter(x => /^[0-9a-f-]{36}$/.test(x));
     const spring = Math.abs(Number(pos?.[1]) || 0) >= GAL_TROPIC;
     if (p.hint_pa && !p.panoramax && ids.length)
@@ -11960,6 +11974,14 @@ function hints(p, pos) {
         : src ? H.wdPhotoUpload(link(src[1], src[2]) + at, src[0]) : null;
       if (q && rest) out.push({ html: H.wdNoPhoto(link(`https://www.wikidata.org/wiki/${q}`, q), esc(H.wdPhotoWhat[w]), rest) });
     }
+  // all'elemento di wikidata=* manca un valore che i tag danno (hint_wd_val: righe "QID|species,sex,circumference…", con
+  // le chiavi dei tag, fetch_trees.py, wikidata_value_gaps): la modifica è su Wikidata, e va citata una fonte perché la
+  // licenza di OSM non permette di copiarne i dati lì. I nomi sono quelli delle righe della scheda
+  for (const row of String(p.hint_wd_val || "").split("\n").filter(Boolean)) {
+    const [q, ks] = row.split("|"), vals = String(ks || "").split(",").filter(k => WD_VALUES[k]).map(k =>
+      `${lowRow(k === "sex" ? L.cp.sex : L.rows[k])} (${[WD_VALUES[k], H.wdPart[k]].filter(Boolean).join(" ")})`);
+    if (q && vals.length) out.push({ html: H.wdNoValue(link(`https://www.wikidata.org/wiki/${q}`, q), esc(vals.join(", ")), vals.length) });
+  }
   // osservazioni di iNaturalist (hint_inat_sp, hint_inat_ifr, hint_inat_dead, hint_inat_sex: righe, fetch_trees.py).
   // Solo da leggere, senza correzione: la licenza di iNaturalist non permette di copiarne i dati su OSM
   for (const h of inatHints(p)) out.push({ html: `${h} ${esc(H.inatCheck)}` });

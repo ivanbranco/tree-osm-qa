@@ -253,6 +253,15 @@ FIXTURES = {
         "Q910051": {"taxon": False, "tree": True, "end": "1923"},
         "Q910052": {"taxon": False, "tree": True, "end": ""},
         "Q910053": {"taxon": False, "tree": False, "end": "1890"},
+        # valori che l'elemento ha già (hint_wd_val, WD_VALUE_PROPS): albero senza valori; con specie, tronco e altezza;
+        # gruppo di alberi; elemento che non è un albero; albero usato da due nodi (WD_USES); albero lontano. Q910031 è una
+        # voce scritta prima di "vals"
+        "Q910061": {"taxon": False, "tree": True, "vals": []},
+        "Q910062": {"taxon": False, "tree": True, "vals": ["height", "taxon", "trunk"]},
+        "Q910063": {"taxon": False, "tree": True, "vals": ["group"]},
+        "Q910064": {"taxon": False, "tree": False, "vals": []},
+        "Q910065": {"taxon": False, "tree": True, "vals": []},
+        "Q910066": {"taxon": False, "tree": True, "vals": [], "coords": [FAR]},
     },
     # foto sferiche di Commons, categorie di Commons, Panoramax (360°, licenza) e Fotoshi (licenza), per hint_wd_*
     "COMMONS360": {"File:Oak 360.jpg": 1, "File:Oak winter.jpg": 0},
@@ -271,7 +280,7 @@ FIXTURES = {
                 "fotoshiNC0001": {"author": "B", "license": "CC BY-NC 4.0", "c": "2020-01-10"}},
     # elementi-albero con P11693 per nodo (wikidata_links_node) e QID di wikidata=* usati da più nodi della regione
     "WD_NODES": {"9052": ["Q910032"], "9054": ["Q910032"]},
-    "WD_USES": {"Q910035": 2, "Q910036": 2},
+    "WD_USES": {"Q910035": 2, "Q910036": 2, "Q910065": 2},
     # elementi di species:wikidata e genus:wikidata
     "WD_TAXA": {
         "Q920001": {"taxon": True, "names": ["Quercus robur"], "ranks": ["Q7432"]},
@@ -303,6 +312,8 @@ FIXTURES = {
 
 OAK = {"natural": "tree", "species": "Quercus robur"}
 MON = {"natural": "tree", "denotation": "natural_monument"}
+# i valori di un albero che Wikidata può avere, oltre alla specie (hint_wd_val)
+WD_ALL = {"sex": "male", "circumference": "3", "height": "20", "diameter_crown": "15", "start_date": "1850"}
 
 # (nome del caso, tag, codici attesi[, id del nodo[, nazione della regione]]). L'ordine dei codici non conta; la
 # nazione (codice ISO, "" = non nota) è COUNTRY se il caso non la indica.
@@ -906,6 +917,10 @@ CASES = [
     ("link_format: non per File:… con l'estensione in maiuscolo",
      {"natural": "tree", "wikimedia_commons": "File:Big tree.JPEG"}, []),
     ("link_format: panoramax", {"natural": "tree", "panoramax": "12345"}, ["link_format"]),
+    ("link_format: chiave numerata di panoramax", {"natural": "tree", "panoramax": PANO_APR, "panoramax:0": "12345"},
+     ["link_format"]),
+    ("link_format: non per le chiavi numerate di panoramax con un UUID",
+     {"natural": "tree", "panoramax:0": PANO_APR, "panoramax:12": PANO_OCT}, []),
     ("broken_link: image", {"natural": "tree", "image": "https://example.org/gone.jpg"}, ["broken_link"]),
     ("website_wikipedia: website", {"natural": "tree", "website": "https://en.wikipedia.org/wiki/Kett%27s_Oak"},
      ["website_wikipedia"]),
@@ -1264,7 +1279,8 @@ CASES = [
 
 # Consigli di hint_props: (nome, tag, id del nodo, proprietà, atteso: True = c'è, False = non c'è, o il valore).
 # hint_ms: soglia MASAF di circonferenza, solo nelle regioni italiane; hint_mf: coordinate dell'elenco MASAF lontane
-# dall'albero; hint_wg: l'elemento Wikidata dell'albero ha solo il genere della specie
+# dall'albero; hint_wg: l'elemento Wikidata dell'albero ha solo il genere della specie; hint_wd_val: all'elemento manca un
+# valore che i tag danno
 HINT_CASES = [
     ("hint_ms: circonferenza oltre la soglia", {**OAK, "circumference": "5"}, None, "hint_ms", True),
     ("hint_ms: non con natural_monument", {**MON, **OAK, "circumference": "5"}, None, "hint_ms", False),
@@ -1375,9 +1391,32 @@ HINT_CASES = [
     ("hint_wd_img: non con Panoramax non commerciale", {**OAK, "wikidata": "Q910041", "panoramax": PANO_NC}, 9051, "hint_wd_img", False),
     ("hint_wd_sph: Panoramax a 360°", {**OAK, "wikidata": "Q910041", "panoramax": PANO_360}, 9051, "hint_wd_sph",
      f"Q910041|p|{PANO_360}"),
+    ("hint_wd_sph: Panoramax a 360° in una chiave numerata", {**OAK, "wikidata": "Q910041", "panoramax": PANO_WIN,
+                                                              "panoramax:0": PANO_360}, 9051, "hint_wd_sph", f"Q910041|p|{PANO_360}"),
     ("hint_wd_sph: Panoramax a 360° annotata sul nodo", {**OAK, "wikidata": "Q910041"}, 9061, "hint_wd_sph",
      f"Q910041|p|{PANO_360}"),
     ("hint_wd_sph: non con una foto annotata su un altro nodo", {**OAK, "wikidata": "Q910041"}, 9051, "hint_wd_sph", False),
+    # valori che i tag danno e che all'elemento di wikidata=* mancano (FIXTURES["WD_ITEMS"] Q910061-Q910065; con un errore
+    # sull'albero: feature_failures)
+    ("hint_wd_val: tutti i valori", {**OAK, **WD_ALL, "wikidata": "Q910061"}, None, "hint_wd_val",
+     "Q910061|species,sex,circumference,height,diameter_crown,start_date"),
+    ("hint_wd_val: solo quelli che mancano", {**OAK, **WD_ALL, "wikidata": "Q910062"}, None, "hint_wd_val",
+     "Q910062|sex,diameter_crown,start_date"),
+    ("hint_wd_val: genere, diametro del tronco e planted_date", {"natural": "tree", "genus": "Quercus", "diameter": "950",
+     "planted_date": "1850", "wikidata": "Q910061"}, None, "hint_wd_val", "Q910061|genus,diameter,planted_date"),
+    ("hint_wd_val: una riga per elemento", {**OAK, "diameter_crown": "15", "wikidata": "Q910061;Q910062"}, None, "hint_wd_val",
+     "Q910061|species,diameter_crown\nQ910062|diameter_crown"),
+    ("hint_wd_val: non se l'elemento ha già tutto", {**OAK, "height": "20", "diameter": "950", "wikidata": "Q910062"}, None,
+     "hint_wd_val", False),
+    ("hint_wd_val: non per valori che non si leggono", {"natural": "tree", "sex": "yes", "circumference": "big",
+     "diameter": "950", "height": "0", "diameter_crown": "10-12", "start_date": "old", "wikidata": "Q910061"}, None,
+     "hint_wd_val", False),
+    ("hint_wd_val: non per un gruppo di alberi", {**OAK, **WD_ALL, "wikidata": "Q910063"}, None, "hint_wd_val", False),
+    ("hint_wd_val: non se l'elemento non è un albero", {**OAK, **WD_ALL, "wikidata": "Q910064"}, None, "hint_wd_val", False),
+    ("hint_wd_val: non se più nodi della regione hanno il QID", {**OAK, **WD_ALL, "wikidata": "Q910065"}, None, "hint_wd_val",
+     False),
+    ("hint_wd_val: non con la cache scritta prima", {**OAK, **WD_ALL, "wikidata": "Q910031"}, None, "hint_wd_val", False),
+    ("hint_wd_val: non su un ceppo", {**WD_ALL, "natural": "tree_stump", "wikidata": "Q910061"}, None, "hint_wd_val", False),
     # foto di Panoramax annotate sul nodo, senza panoramax=* (hint_pa): solo le primaverili (tra i tropici tutte),
     # prima quelle non a 360°, poi la più recente. Sesto elemento: posizione, se non è POS
     ("hint_pa: foto primaverile annotata e niente panoramax=*", OAK, 9063, "hint_pa", PANO_APR),
@@ -1388,6 +1427,7 @@ HINT_CASES = [
     ("hint_pa: tra i tropici tutte le foto", OAK, 9061, "hint_pa", PANO_360, TROPICS),
     ("hint_pa: tra i tropici prima la foto non a 360°", OAK, 9062, "hint_pa", PANO_WIN, TROPICS),
     ("hint_pa: non con panoramax=*", {**OAK, "panoramax": PANO_APR}, 9063, "hint_pa", False),
+    ("hint_pa: non con la sola chiave numerata panoramax:0", {**OAK, "panoramax:0": PANO_APR}, 9063, "hint_pa", False),
     ("hint_pa: non senza foto annotate", OAK, 9051, "hint_pa", False),
     ("hint_wd_img: Fotoshi CC BY", {**OAK, "wikidata": "Q910041", "fotoshi:photo": "fotoshiOpen01"}, 9051, "hint_wd_img",
      "Q910041|f|fotoshiOpen01"),
@@ -2200,11 +2240,36 @@ def feature_failures():
                "species": "Agave americana"}))["properties"]),
               ("sp_key: ibrido senza × contato con la specie della lista", ft.to_feature(node(9015, {"natural": "tree",
                "species": "Platanus acerifolia"}))["properties"].get("sp_key") == "Platanus × acerifolia"),
+              # valori che mancano su Wikidata (hint_wd_val): non quelli con un errore sull'albero (circonferenza oltre il
+              # limite, rapporto con l'altezza, specie scritta male, data che non esiste), e nessuno se il collegamento con
+              # l'elemento è in dubbio (elemento lontano)
+              *((f"hint_wd_val nella feature: {what}", ft.to_feature(node(9016, {**OAK, **WD_ALL, "wikidata": "Q910061", **ch}))
+                 ["properties"].get("hint_wd_val") == want) for what, ch, want in (
+                  ("senza errori", {}, "Q910061|species,sex,circumference,height,diameter_crown,start_date"),
+                  ("circonferenza segnalata", {"circumference": "50"}, "Q910061|species,sex,height,diameter_crown,start_date"),
+                  ("albero troppo tozzo", {"circumference": "10", "height": "3"}, "Q910061|species,sex,diameter_crown,start_date"),
+                  ("specie segnalata", {"species": "quercus robur"}, "Q910061|sex,circumference,height,diameter_crown,start_date"),
+                  ("data segnalata", {"start_date": "2020-02-30"}, "Q910061|species,sex,circumference,height,diameter_crown"),
+                  ("elemento lontano", {"wikidata": "Q910066"}, None))),
               # foto di Panoramax annotate sul nodo (PANO_NODE): pano_a, anche con il solo natural=tree (niente uscita rapida)
               ("Panoramax annotata: pano_a e pano360", (lambda q: q.get("pano_a") == PANO_360 and q.get("pano360") == PANO_360
                and "panoramax" not in q)(ft.to_feature(node(9061, {"natural": "tree"}))["properties"])),
               ("Panoramax annotata e già nel tag: niente pano_a", "pano_a" not in ft.to_feature(node(9061, {"natural": "tree",
                "panoramax": PANO_360}))["properties"]),
+              # chiavi numerate di Panoramax (panoramax:0…): nella proprietà panoramax, dopo la foto di panoramax=*
+              ("Panoramax: prima panoramax=*, poi le chiavi numerate in ordine di numero, senza doppioni",
+               (lambda q: q.get("panoramax") == ";".join((PANO_APR, PANO_OCT, PANO_MAY360, PANO_WIN)) and q.get("pano360") == PANO_MAY360)(
+                   ft.to_feature(node(9065, {"natural": "tree", "panoramax:10": PANO_WIN, "panoramax:2": PANO_MAY360.upper(),
+                                             "panoramax:0": PANO_OCT, "panoramax": PANO_APR, "panoramax:1": PANO_APR}))["properties"])),
+              ("Panoramax: la sola chiave numerata, con il giorno di scatto", (lambda q: q.get("panoramax") == PANO_APR
+               and q.get("pq1") == "2021-04-20")(ft.to_feature(node(9065, {"natural": "tree", "panoramax:0": PANO_APR}))["properties"])),
+              ("Panoramax annotata e già in una chiave numerata: niente pano_a", "pano_a" not in ft.to_feature(node(9061, {
+                  "natural": "tree", "panoramax:0": PANO_360}))["properties"]),
+              ("Panoramax: bad_links con la chiave numerata", ft.bad_link_tags({"panoramax": PANO_APR, "panoramax:0": "12345"})
+               == ["panoramax:0"]),
+              ("Panoramax: non le altre sottochiavi", ft.panoramax_ids({"panoramax:note": PANO_APR, "panoramax:0:note": PANO_OCT}) == []),
+              ("Panoramax: le foto delle chiavi numerate nel Feed", ft.tree_photos({"panoramax:0": PANO_OCT, "panoramax": PANO_APR})
+               == [("2021-04-20", "x", PANO_APR, []), ("2022-10-15", "x", PANO_OCT, [])]),
               # ref=* per il titolo della scheda (issue #89)
               ("ref nella feature", ft.to_feature(node(9008, {**tags, "ref": "1543"}))["properties"].get("ref") == "1543"),
               # TROBI e champion trees: tag per la riga ★ della scheda
@@ -2384,7 +2449,7 @@ def photo_shared_cases(build, has):
     Con PHOTO_SHARED_LIST = 1, 9209 ha due alberi lontani (9210 a 1112 m, 9211 a 2780 m) e ne scrive uno."""
     at = lambda i, dlat, tags: {"type": "node", "id": i, "lat": POS[1] + dlat, "lon": POS[0], "tags": tags}
     tree = lambda **kw: {"natural": "tree", **{k.replace("__", ":"): v for k, v in kw.items()}}
-    pano = "0f0e0d0c-0b0a-4909-8807-060504030201"
+    pano, pano_n = "0f0e0d0c-0b0a-4909-8807-060504030201", "0f0e0d0c-0b0a-4909-8807-060504030202"
     fb = build([at(9201, 0, tree(image="https://example.org/p.jpg")),
                 at(9202, 0.01, tree(image="http://www.example.org/p.jpg/")),
                 at(9203, 0, tree(wikimedia_commons="File:Shared_tree.jpg")),
@@ -2393,6 +2458,8 @@ def photo_shared_cases(build, has):
                 at(9206, 0.01, tree(image="https://www.mapillary.com/app/?pKey=123456")),
                 at(9207, 0, {"natural": "tree_stump", "panoramax": pano}),
                 at(9208, 0.01, tree(panoramax=pano.upper())),
+                at(9218, 0, tree(panoramax__0=pano_n)),
+                at(9219, 0.01, tree(panoramax=PANO_APR, panoramax__1=pano_n.upper())),
                 at(9212, 0, tree(image="https://example.org/row.jpg")),
                 at(9213, 0.003, tree(image="https://example.org/row.jpg"))])
     # stesso elemento Wikidata (Q920001 è un taxon nelle tabelle finte) e stessa osservazione di iNaturalist
@@ -2418,6 +2485,8 @@ def photo_shared_cases(build, has):
             ("photo_shared: mapillary=* e la pagina della stessa foto in image",
              has(fb[9205], "photo_shared") and fb[9206].get("phs") == "1|9205:1112|image=https://www.mapillary.com/app/?pKey=123456"),
             ("photo_shared: panoramax, anche su un ceppo", has(fb[9207], "photo_shared") and has(fb[9208], "photo_shared")),
+            ("photo_shared: chiavi numerate di panoramax", fb[9218].get("phs") == f"1|9219:1112|panoramax:0={pano_n}"
+             and fb[9219].get("phs") == f"1|9218:1112|panoramax:1={pano_n}"),
             ("photo_shared: non entro 500 m (filare)", not has(fb[9212], "photo_shared") and not has(fb[9213], "photo_shared")),
             ("photo_shared: elenco limitato ai più lontani, gli altri contati",
              fb_cap[9209].get("phs") == "2|9211:2780|image:fotoshi=abc" and fb_cap[9210].get("phs") == "2|9211:1668|image:fotoshi=abc"),
@@ -2652,6 +2721,25 @@ def world_failures():
     return failures
 
 
+def item_values_failures():
+    """Valori che un elemento di Wikidata ha già ("vals", consiglio hint_wd_val): store_item_values dalle righe di
+    item_values_query. Un diametro con P518 = chioma è la larghezza della chioma, l'altezza della chioma non conta; un
+    elemento senza righe ha la lista vuota, anche se prima aveva un valore. store_items tiene i valori già letti."""
+    url = lambda x: {"value": f"http://www.wikidata.org/{x}"}
+    row = lambda q, p, **part: {"item": url(f"entity/{q}"), "p": url(f"prop/{p}"), **part}
+    crown = {"crown": url(f"entity/{ft.WD_CROWN}")}
+    with patch.object(ft, "WD_ITEMS", {"Q1": {}, "Q2": {}, "Q3": {"vals": ["sex"]}}):
+        ft.store_item_values(["Q1", "Q2", "Q3"], [
+            row("Q1", "P10241"), row("Q1", "P569"), row("Q1", "P2386", **crown), row("Q1", "P2048", **crown),
+            row("Q2", "P2386"), row("Q2", "P2049"), row("Q2", "P2670")])
+        got = {q: e["vals"] for q, e in ft.WD_ITEMS.items()}
+        ft.store_items(["Q1", "Q4"], [])
+        kept = {q: ft.WD_ITEMS[q].get("vals") for q in ("Q1", "Q4")}
+    return [f"FALLITO: valori degli elementi di Wikidata, {what}\n  atteso:  {want}\n  uscito:  {res}" for what, res, want in (
+        ("store_item_values", got, {"Q1": ["crown", "date", "taxon"], "Q2": ["crown", "group", "trunk"], "Q3": []}),
+        ("store_items", kept, {"Q1": ["crown", "date", "taxon"], "Q4": None})) if res != want]
+
+
 def inat_history_failures():
     """Storico iNat delle regioni non ancora contate (fill_inat_history): la prima riga di r-uno (due osservazioni su
     due alberi) e di r-zero (nessuna); r-due, già contata, resta com'era; r-rotta (file illeggibile) e r-senza (senza
@@ -2830,6 +2918,7 @@ def main():
     failures += fotoshi_failures()
     failures += fotoshi_metadata_failures()
     failures += world_failures()
+    failures += item_values_failures()
     failures += inat_history_failures()
     failures += news_failures()
     failures += cities_failures()
@@ -2870,6 +2959,12 @@ def main():
     if unknown := sorted(covered - codes):
         failures.append("CODICI SCONOSCIUTI: " + ", ".join(unknown)
                         + "\n  sono attesi da un caso di CASES, ma checks() non li segnala più")
+    # errori che tolgono un valore, o tutto, dal consiglio hint_wd_val: un codice rinominato non varrebbe più
+    if unknown := sorted(ft.WD_LINK_ISSUES.union(*ft.WD_VALUE_ISSUES.values()) - codes):
+        failures.append("CODICI SCONOSCIUTI: " + ", ".join(unknown)
+                        + "\n  sono in WD_LINK_ISSUES o WD_VALUE_ISSUES, ma checks() non li segnala più")
+    if set(ft.WD_VALUE_ISSUES) != (want := set(ft.WD_VALUE_PROPS.values()) - {"group"}):
+        failures.append(f"FALLITO: valori di WD_VALUE_ISSUES\n  atteso:  {sorted(want)}\n  uscito:  {sorted(ft.WD_VALUE_ISSUES)}")
     if failures:
         print("\n\n".join(failures))
         print(f"\nTest dei check: {len(failures)} problemi su {len(CASES)} casi e {len(codes)} check")

@@ -74,6 +74,16 @@
   .ljn{display:inline-block;width:0;height:12px;border-left:1px dashed #8d988f}
   .jn.rem{stroke:#b00020}
   .ljn.rem{border-left-color:#b00020}
+  /* anni da aprire: la colonna e il nome dell'anno sotto il puntatore; sotto il grafico di un solo anno, quello prima e
+     quello dopo */
+  .yb{fill:#1b6b2c14}
+  .ax.on{fill:var(--ink);text-decoration:underline}
+  .hint{display:block}
+  .yrs{display:grid;grid-template-columns:1fr auto 1fr;margin:6px 0 10px}
+  .yrs .ib{padding:6px 10px;font-size:13px;border-color:var(--line);color:var(--ink)}
+  .yrs>:nth-child(1){justify-self:start}
+  .yrs>:nth-child(2){grid-column:2}
+  .yrs>:nth-child(3){grid-column:3;justify-self:end}
   .tbl{margin-top:8px;max-height:260px;overflow:auto;border-top:1px solid var(--line)}
   .tbl table{border-collapse:collapse;width:100%;font-size:12.5px}
   .tbl th,.tbl td{padding:4px 8px;border-bottom:1px solid #eef1ee;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -137,6 +147,7 @@
     .tabs{gap:0}
     .tabs button{padding:9px 6px;font-size:14.5px}   /* le quattro parti in una riga anche a 360 px */
     .ot{display:none}   /* ordine: solo l'icona, il testo toglierebbe spazio al titolo */
+    .yrs .ib{padding:9px 12px}
   }
 </style>
 </head>
@@ -192,6 +203,8 @@ const I18N = {
     treesT: "Alberi su OpenStreetMap", treesS: "Alberi",
     treesSub: d => `Nodi con natural=tree. Fonte: Taginfo, dati ${art("del", d, fmtDate(d))}. Import e rimozioni: controllati sui changeset di OSM, a partire dall'`,
     imports: "import e aggiunte in blocco", removals: "rimozioni", importsBy: "elenco nella wiki di OSM", importHead: "Import di alberi:", bulkHead: "Alberi aggiunti in blocco:", removalHead: "Alberi rimossi:", importTrees: n => `~${n} alberi`,
+    yearHint: n => `Tocca un anno per vedere solo quello, con tutte le sue righe tratteggiate: qui ci sono solo quelle da ${n} alberi in su.`,
+    tapYear: y => `Tocca per aprire il ${y}`, openYear: y => `Apri il ${y}`, allYears: "Tutti gli anni",
     monT: "Alberi monumentali", monLine: "Stima: nodi con denotation=natural_monument", monDot: "Alberi monumentali, valore esatto",
     monSub: (pct, d) => `Alberi (natural=tree) con denotation=natural_monument. La linea è una stima: conta tutti i nodi con denotation=natural_monument (${art("al", d, fmtDM(d))}: +${pct} rispetto agli alberi). I punti sono i valori esatti, salvati una volta al mese. Fonte: Taginfo.`,
     estNote: "linea: stima · punti: valori esatti, uno al mese",
@@ -265,6 +278,8 @@ const I18N = {
     treesT: "Trees on OpenStreetMap", treesS: "Trees",
     treesSub: d => `Nodes with natural=tree. Source: Taginfo, data of ${fmtDate(d)}. Imports and removals: checked on the OSM changesets, starting from the `,
     imports: "imports and bulk additions", removals: "removals", importsBy: "list on the OSM wiki", importHead: "Tree imports:", bulkHead: "Trees added in bulk:", removalHead: "Trees removed:", importTrees: n => `~${n} trees`,
+    yearHint: n => `Tap a year to see only that one, with all its dashed lines: here there are only those of ${n} trees or more.`,
+    tapYear: y => `Tap to open ${y}`, openYear: y => `Open ${y}`, allYears: "All years",
     monT: "Monumental trees", monLine: "Estimate: nodes with denotation=natural_monument", monDot: "Monumental trees, exact value",
     monSub: (pct, d) => `Trees (natural=tree) with denotation=natural_monument. The line is an estimate: it counts all the nodes with denotation=natural_monument (on ${fmtDM(d)}: +${pct} compared with the trees). The dots are the exact values, saved once a month. Source: Taginfo.`,
     estNote: "line: estimate · dots: exact values, one a month",
@@ -319,6 +334,7 @@ const DAY = 864e5, EPOCH = Date.UTC(2007, 9, 7);
 const idx = s => Math.round((Date.parse(s + "T00:00:00Z") - EPOCH) / DAY);
 const idxUTC = (y, m, d) => Math.round((Date.UTC(y, m, d) - EPOCH) / DAY);
 const dOf = i => new Date(EPOCH + i * DAY);
+const yOf = i => dOf(i).getUTCFullYear();
 let TODAY = 0;
 const DFc = {};
 const DF = o => DFc[LOC + JSON.stringify(o)] ||= new Intl.DateTimeFormat(LOC, { ...o, timeZone: "UTC" });
@@ -464,6 +480,13 @@ function tiAt(k, i) {
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (a[m][0] <= i) lo = m; else hi = m; }
   return a[lo][1] + (a[hi][1] - a[lo][1]) * (i - a[lo][0]) / (a[hi][0] - a[lo][0]);
 }
+// la curva con un punto in più il 31 dicembre di ogni anno (i suoi punti sono uno alla settimana): un anno aperto da solo
+// comincia e finisce proprio sui bordi del grafico
+function tiYears(k) {
+  const p = tiPts(k), b = p[p.length - 1][0], m = new Map(p);
+  for (let y = yOf(p[0][0]), i; (i = idxUTC(y, 11, 31)) < b; y++) m.set(i, tiAt(k, i));
+  return [...m].sort((p, q) => p[0] - q[0]);
+}
 let LEVEL = { g: null, r: null };
 const sortedSlugs = () => [...SLUGS].sort((a, b) => regName(a).localeCompare(regName(b), LOC));
 const levelSlugs = L => L.r ? [L.r] : L.g ? GROUPS[L.g].slugs : SLUGS;
@@ -543,10 +566,16 @@ function importText(items) {
   return [...part(T.importHead, items.filter(x => !x.kind)), ...part(T.bulkHead, items.filter(x => x.kind === "bulk")),
     ...part(T.removalHead, items.filter(isRem))].join("\n");
 }
+// con più di un anno in vista solo i salti più grandi, da BIG_JUMP alberi in su (Ivan, 29/12: 71 righe erano troppe): sotto
+// quel numero il gradino nella curva intera è più basso di un pixel. Fino a un anno (un anno aperto con un clic, «Ultimo
+// anno», «Ultimo mese») ci sono tutti
+const BIG_JUMP = 150000;
+const manyYears = ([a, b]) => b - a > 366;
+const importsIn = win => manyYears(win) ? IMPORTS.filter(x => x[1].reduce((n, e) => n + (e.trees || 0), 0) >= BIG_JUMP) : IMPORTS;
 // legenda: le voci solo se nel periodo c'è almeno una riga di quel tipo
 function importLegend(win) {
-  const rem = jnLegend(IMPORTS.filter(x => isRem(x[1][0])), win, T.removals);
-  const l = [...(jnLegend(IMPORTS.filter(x => !isRem(x[1][0])), win, T.imports) || []), ...(rem ? [["jnr", null, T.removals]] : [])];
+  const xs = importsIn(win), rem = jnLegend(xs.filter(x => isRem(x[1][0])), win, T.removals);
+  const l = [...(jnLegend(xs.filter(x => !isRem(x[1][0])), win, T.imports) || []), ...(rem ? [["jnr", null, T.removals]] : [])];
   return l.length ? l : null;
 }
 // zone da confrontare: nazioni (o regioni che sono una nazione intera), oppure le regioni di una nazione
@@ -606,7 +635,9 @@ function xLabel(svg, x, y, text, L, W) {
   const w = tw(text, 11);
   let anchor = "middle";
   if (x - w / 2 < L - 6) anchor = "start"; else if (x + w / 2 > W - 2) anchor = "end";
-  svg.append(S("text", { x, y, "text-anchor": anchor, class: "ax" }, text));
+  const e = S("text", { x, y, "text-anchor": anchor, class: "ax" }, text);
+  svg.append(e);
+  return e;
 }
 // etichette in colonna: ognuna il più vicino possibile alla sua altezza, a distanza minima gap, tra lo e hi
 function dodge(labs, gap, lo, hi) {
@@ -616,8 +647,9 @@ function dodge(labs, gap, lo, hi) {
 }
 
 // linee nel tempo: o = {series:[{name,short,color,pts,noEnd}], dots:[{idx,v,color,label,end}], joins, joinText, win:[a,b],
-// height, axis:"count"|"pct", fmtVal, fmtEnd, end:"value"|"name"|null, area}. Etichette in fondo: per nome le linee
-// e i punti con end (la loro etichetta), per valore le linee che finiscono con un punto e i punti con end
+// height, axis:"count"|"pct", fmtVal, fmtEnd, end:"value"|"name"|null, area, onYear}. Etichette in fondo: per nome le
+// linee e i punti con end (la loro etichetta), per valore le linee che finiscono con un punto e i punti con end. Con
+// onYear un clic su un anno lo apre
 function lineChart(el, o) {
   const W = Math.max(240, el.clientWidth), Hh = o.height;
   const [a, b] = o.win;
@@ -644,10 +676,19 @@ function lineChart(el, o) {
     svg.append(S("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", class: "ax" }, yl[k]));
   });
   svg.append(S("line", { x1: L, x2: W - R, y1: Hh - B, y2: Hh - B, class: "bl" }));
-  for (const t of xTicks(a, b, W - L - R)) {
-    svg.append(S("line", { x1: X(t.i), x2: X(t.i), y1: Hh - B, y2: Hh - B + 4, class: "bl" }));
-    xLabel(svg, X(t.i), Hh - 6, t.label, L, W);
-  }
+  const tick = x => svg.append(S("line", { x1: x, x2: x, y1: Hh - B, y2: Hh - B + 4, class: "bl" }));
+  // un anno da aprire è la colonna tra due tacche, con il nome in mezzo e non sotto il 1° gennaio. I nomi non si scrivono
+  // sotto un anno con meno di sei mesi di dati e, se non ci stanno tutti, sono uno ogni tanti a partire dall'ultimo
+  const cols = o.onYear ? yearsOf(o.win) : [];
+  let named = [];
+  if (cols.length) {
+    const step = Math.ceil((tw("2000") + 9) / (X(365) - X(0)));
+    for (const c of cols) tick(X(c.a));
+    named = cols.filter(c => c.b - c.a > 182).reverse().filter((c, k) => k % step === 0);
+    for (const c of named) { c.x = (X(c.a) + X(c.b)) / 2; c.el = xLabel(svg, c.x, Hh - 6, String(c.y), L, W); }
+  } else for (const t of xTicks(a, b, W - L - R)) { tick(X(t.i)); xLabel(svg, X(t.i), Hh - 6, t.label, L, W); }
+  const band = S("rect", { y: T0, height: Hh - T0 - B, class: "yb", visibility: "hidden" });
+  if (cols.length) svg.append(band);
   const joins = (o.joins || []).filter(([i]) => i > a && i <= b);
   for (const [i, , c] of joins) svg.append(S("line", { x1: X(i), x2: X(i), y1: T0, y2: Hh - B, class: c || "jn" }));
   for (const s of ser) {
@@ -676,11 +717,19 @@ function lineChart(el, o) {
   svg.append(cross, ...hd, hit);
   const snapIdx = [...new Set(ser.flatMap(s => s.vis.length < 400 ? s.vis.map(p => p[0]) : []))].sort((p, q) => p - q);
   const tol = (b - a) / Math.max(1, W - L - R) * 7;
+  const few = snapIdx.length && ser.every(s => s.vis.length < 400);   // pochi punti: vale quello più vicino
+  const snap = i => few ? snapIdx.reduce((p, q) => Math.abs(q - i) < Math.abs(p - i) ? q : p) : i;
+  const px = ev => ev.clientX - svg.getBoundingClientRect().left;
+  const dayAt = ev => Math.max(a, Math.min(b, Math.round(a + (px(ev) - L) / (W - L - R) * (b - a))));
+  // l'anno di un giorno; mark ne colora la colonna e sottolinea il nome
+  const colAt = day => cols.find(c => day < c.b) || cols[cols.length - 1];
+  const mark = c => {
+    for (const q of named) q.el.classList.toggle("on", q === c);
+    if (c) { band.setAttribute("x", X(c.a)); band.setAttribute("width", X(c.b) - X(c.a)); }
+    band.setAttribute("visibility", c ? "visible" : "hidden");
+  };
   const move = ev => {
-    const r = svg.getBoundingClientRect();
-    let i = Math.round(a + (ev.clientX - r.left - L) / (W - L - R) * (b - a));
-    i = Math.max(a, Math.min(b, i));
-    if (snapIdx.length && ser.every(s => s.vis.length < 400)) i = snapIdx.reduce((p, q) => Math.abs(q - i) < Math.abs(p - i) ? q : p);
+    const day = dayAt(ev), i = snap(day);
     cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
     const rows = [];
     ser.forEach((s, k) => {
@@ -689,13 +738,29 @@ function lineChart(el, o) {
       hd[k].setAttribute("cx", X(i)); hd[k].setAttribute("cy", Y(v)); hd[k].setAttribute("visibility", "visible");
       rows.push({ color: s.color, value: o.fmtVal(v), label: s.name });
     });
-    for (const d of dots) if (Math.abs(d.idx - i) <= tol) rows.push({ color: d.color, dot: true, value: o.fmtVal(d.v), label: d.label });
-    const jn = joins.filter(([j]) => Math.abs(j - i) <= tol);
-    tipShow(ev, fmtDate(i), rows, jn.length ? (o.joinText || joinText)(jn.flatMap(x => x[1])) : null);
+    // con un punto alla settimana i può essere a tre giorni da un punto esatto o da una riga: il punto esatto si legge dal
+    // giorno più vicino al suo, la riga (che ha le date nel testo) anche da vicino al puntatore
+    for (const d of dots) if (Math.abs(d.idx - i) <= tol || snap(d.idx) === i) rows.push({ color: d.color, dot: true, value: o.fmtVal(d.v), label: d.label });
+    const jn = joins.filter(([j]) => Math.min(Math.abs(j - i), Math.abs(j - day)) <= tol);
+    const notes = jn.length ? [(o.joinText || joinText)(jn.flatMap(x => x[1]))] : [];
+    if (cols.length) { const c = colAt(day); mark(c); notes.push(T.tapYear(c.y)); }
+    tipShow(ev, fmtDate(i), rows, notes.join("\n"));
   };
   hit.addEventListener("pointermove", move);
   hit.addEventListener("pointerdown", move);
-  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hd.forEach(h => h.setAttribute("visibility", "hidden")); tipHide(); });
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hd.forEach(h => h.setAttribute("visibility", "hidden")); mark(null); tipHide(); });
+  if (cols.length) {
+    // un anno si apre dalla sua colonna o dal suo nome, che sul telefono è più largo della colonna: lì vale il nome più vicino
+    const hitN = S("rect", { x: L - 12, y: Hh - B, width: W - L - R + 24, height: B, fill: "transparent" });
+    const nameAt = ev => { const x = px(ev); return named.reduce((p, q) => Math.abs(q.x - x) < Math.abs(p.x - x) ? q : p); };
+    for (const [h, at] of [[hit, ev => colAt(dayAt(ev))], [hitN, nameAt]]) {
+      h.style.cursor = "pointer";
+      h.addEventListener("click", ev => { tipHide(); o.onYear(at(ev).y); });
+    }
+    for (const t of ["pointermove", "pointerdown"]) hitN.addEventListener(t, ev => mark(nameAt(ev)));
+    hitN.addEventListener("pointerleave", () => mark(null));
+    svg.append(hitN);
+  }
   el.replaceChildren(svg);
 }
 
@@ -961,7 +1026,14 @@ function ruleBoxes(el, cs) {
 
 // ======================================================================= i grafici della Dashboard
 const periodsFor = span => ["all", ...(span[1] - span[0] > 365 ? ["year"] : []), ...(span[1] - span[0] > 30 ? ["month"] : [])];
-const winOf = (p, span) => p === "all" ? span : [Math.max(span[0], TODAY - (p === "year" ? 365 : 30)), Math.max(span[1], TODAY)];
+// un periodo che è un numero è un anno solo (lineSpec con years): dal 31 dicembre prima, cioè dal totale con cui comincia
+const winOf = (p, span) => p === "all" ? span : typeof p === "number" ? [Math.max(span[0], idxUTC(p - 1, 11, 31)), Math.min(span[1], idxUTC(p, 11, 31))]
+  : [Math.max(span[0], TODAY - (p === "year" ? 365 : 30)), Math.max(span[1], TODAY)];
+// gli anni da aprire in un periodo: [{y, a, b}], dal primo giorno al 1° gennaio dopo (o alla fine). L'ultimo solo se ha
+// almeno due settimane di dati, cioè due punti della curva
+const yearsOf = ([a, b]) => { const out = [];
+  for (let y = yOf(a); y <= yOf(b - 14); y++) out.push({ y, a: Math.max(a, idxUTC(y, 0, 1)), b: Math.min(b, idxUTC(y + 1, 0, 1)) });
+  return out; };
 const endCnt = v => Math.abs(v) >= 1e6 ? fmtCompact(v, 2) : fmtInt(v), endPct = v => fmtPct(v, Math.abs(v) < 10 ? 2 : 1);
 
 function lineSpec(o) {
@@ -972,10 +1044,10 @@ function lineSpec(o) {
       for (const d of o.dots ? o.dots() : []) { f = Math.min(f, d.idx); l = Math.max(l, d.idx); }
       return f <= l ? [f, l] : null;
     },
-    draw(el, win, h) {
-      lineChart(el, { series: o.series(), dots: o.dots ? o.dots() : [], joins: o.joins ? o.joins() : [], joinText: o.joinText, win, height: h,
+    draw(el, win, h, onYear) {
+      lineChart(el, { series: o.series(), dots: o.dots ? o.dots() : [], joins: o.joins ? o.joins(win) : [], joinText: o.joinText, win, height: h,
         axis: o.axis, fmtVal: o.axis === "pct" ? v => fmtPct(v) : fmtInt, fmtEnd: o.axis === "pct" ? endPct : endCnt,
-        end: o.end, area: o.axis !== "pct" });
+        end: o.end, area: o.axis !== "pct", onYear });
     },
     // una riga per anno, per mese o per giorno secondo il periodo, più l'ultimo giorno; i valori esatti (punti) in
     // colonne a parte, nei loro giorni
@@ -1041,10 +1113,12 @@ function buildSpecs() {
         } });
     };
     osm.push(
-      lineSpec({ id: "trees", part: "osm", title: T.treesT, axis: "count", end: "value",
-        series: () => [{ name: T.treesS, color: C.trees, pts: tiPts("trees") }],
-        joins: () => IMPORTS, joinText: importText, legend: importLegend,
-        sub: () => [T.treesSub(OW.until), H("a", { href: "https://wiki.openstreetmap.org/wiki/City_tree_registers", text: T.importsBy }), "."] }),
+      // years: un clic su un anno lo apre da solo (idea di Ivan, 29/12)
+      lineSpec({ id: "trees", part: "osm", title: T.treesT, axis: "count", end: "value", years: true,
+        series: () => [{ name: T.treesS, color: C.trees, pts: tiYears("trees") }],
+        joins: importsIn, joinText: importText, legend: importLegend,
+        sub: win => [manyYears(win) ? H("span", { class: "hint", text: T.yearHint(fmtInt(BIG_JUMP)) }) : "",
+          T.treesSub(OW.until), H("a", { href: "https://wiki.openstreetmap.org/wiki/City_tree_registers", text: T.importsBy }), "."] }),
       lineSpec({ id: "mon", part: "osm", title: T.monT, axis: "count", end: "value",
         // la linea (stima) finisce senza punto: il punto in fondo è il valore esatto, con l'etichetta
         series: () => [{ name: T.monLine, color: C.mon, pts: tiPts("monument"), noEnd: true }],
@@ -1169,7 +1243,10 @@ function buildSpecs() {
 
 // ======================================================================= riquadri dei grafici
 const CARDS = [];
-const PERIOD = {};          // periodo scelto per ogni grafico (riparte da «Sempre» a ogni apertura della pagina)
+// periodo scelto per ogni grafico (riparte da «Sempre» a ogni apertura della pagina): una chiave di T.periods o un anno
+const PERIOD = {};
+const setPeriod = (st, p) => { PERIOD[st.spec.id] = st.period = p; renderCard(st); };
+const periodName = p => T.periods[p] || String(p);
 const ORDER = {};           // lo stesso per l'ordine dei due confronti tra le zone (riparte da «Valore»)
 const orderOf = id => ORDER[id] || "value", nextOrder = k => ORDERS[(ORDERS.indexOf(k) + 1) % ORDERS.length];
 const ICON_CLOCK = () => { const s = S("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" });
@@ -1191,15 +1268,19 @@ function makeCard(spec, h) {
   st.tblBtn = H("button", { type: "button", class: "ib", title: T.tableTitle, "aria-label": T.tableAria, "aria-pressed": "false", hidden: !spec.table }, ICON_TABLE());
   st.legend = H("div", { class: "legend", hidden: true });
   st.body = H("div", { class: "chart" });
+  // sotto il grafico di un solo anno: quello prima, tutti, quello dopo. Sul telefono una colonna è larga una decina di
+  // pixel ed è facile aprire l'anno accanto
+  const yb = p => H("button", { type: "button", class: "ib", onclick: () => setPeriod(st, p()) });
+  st.yPrev = yb(() => st.period - 1); st.yAll = yb(() => "all"); st.yNext = yb(() => st.period + 1);
+  st.years = H("div", { class: "yrs", hidden: true }, st.yPrev, st.yAll, st.yNext);
   st.sub = H("p", { class: "sub" });
   st.tbl = H("div", { class: "tbl", hidden: true });
   st.el = H("div", { class: "card" + (spec.wide ? " wide" : ""), id: "c-" + spec.id }, H("div", { class: "card-h" }, st.h3, H("div", { class: "icons" }, st.ord, st.clock, st.tblBtn)),
-    spec.intro ? H("div", { class: "intro" }, ...spec.intro.map(t => H("p", { text: t }))) : null, st.legend, st.body, st.sub, st.tbl);
+    spec.intro ? H("div", { class: "intro" }, ...spec.intro.map(t => H("p", { text: t }))) : null, st.legend, st.body, st.years, st.sub, st.tbl);
   st.ord.addEventListener("click", () => { ORDER[spec.id] = nextOrder(orderOf(spec.id)); renderCard(st); });
   st.clock.addEventListener("click", () => {
     const ps = st.periods || ["all"], k = ps.indexOf(st.period);
-    st.period = ps[(k + 1) % ps.length]; PERIOD[spec.id] = st.period;
-    renderCard(st);
+    setPeriod(st, ps[(k + 1) % ps.length]);   // da un anno solo (k = -1) si torna a «Sempre»
   });
   st.tblBtn.addEventListener("click", () => { st.tableOpen = !st.tableOpen; renderCard(st); });
   CARDS.push(st);
@@ -1210,15 +1291,24 @@ function renderCard(st) {
   const sp = st.spec;
   const span = sp.span ? sp.span() : null;
   st.periods = span ? periodsFor(span) : null;
-  if (st.periods && !st.periods.includes(st.period)) st.period = "all";
+  const one = typeof st.period === "number";   // un anno solo
+  if (st.periods && !one && !st.periods.includes(st.period)) st.period = "all";
   const win = span ? winOf(st.period, span) : null;
   // orologio: il periodo scritto alla sua sinistra (Ivan, 19/12; prima era all'inizio del testo sotto il grafico)
   st.clock.hidden = !st.periods || st.periods.length < 2;
   if (!st.clock.hidden) {
-    st.clockTxt.textContent = T.periods[st.period];
+    st.clockTxt.textContent = periodName(st.period);
     const next = st.periods[(st.periods.indexOf(st.period) + 1) % st.periods.length];
-    st.clock.title = T.clock(T.periods[st.period], T.periods[next]);
+    st.clock.title = T.clock(periodName(st.period), periodName(next));
     st.clock.setAttribute("aria-label", st.clock.title);
+  }
+  st.years.hidden = !one;
+  if (one) {
+    const ys = yearsOf(span).map(c => c.y);
+    st.yAll.textContent = T.allYears;
+    for (const [btn, y, txt] of [[st.yPrev, st.period - 1, `‹ ${st.period - 1}`], [st.yNext, st.period + 1, `${st.period + 1} ›`]]) {
+      btn.hidden = !ys.includes(y); btn.textContent = txt; btn.setAttribute("aria-label", T.openYear(y));
+    }
   }
   // ordine: come l'orologio, a ogni tocco quello dopo (Ivan, 28/12, tra tre aspetti provati)
   if (sp.orders) {
@@ -1232,7 +1322,7 @@ function renderCard(st) {
   st.legend.hidden = !lg;
   if (lg) st.legend.replaceChildren(...lg.map(([t, c, l]) => H("span", {},
     t === "line" ? H("i", { class: "lk", style: `background:${c}` }) : t === "dot" ? H("i", { class: "ld", style: `background:${c}` }) : t === "jn" || t === "jnr" ? H("i", { class: t === "jnr" ? "ljn rem" : "ljn" }) : null, l)));
-  sp.draw(st.body, win, st.h);
+  sp.draw(st.body, win, st.h, sp.years && st.period === "all" ? y => setPeriod(st, y) : null);
   const sub = sp.sub(win);
   st.sub.replaceChildren(...[].concat(sub));
   st.sub.hidden = !sub;

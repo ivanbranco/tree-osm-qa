@@ -1425,4 +1425,13 @@ window.DENDROSM_I18N = {
     "fd/news/ruleSub": "The most common species, genera and families, city by city",
     // TODO translate
     "measErr": (lo, hi, avg) => `Estimated error of the measurement: between ${lo} and ${hi}` + (avg ? `. Average error: ${avg}` : ""),
+
+    // ---- Added in English on 2026-12-29 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "hint/wdNoValue": (q, v, k) => k > 1 ? `On Wikidata the item ${q} lacks values that OSM has: ${v}. They could be added there, citing a source compatible with the Wikidata licence: those on OSM cannot be copied.`
+        : `On Wikidata the item ${q} lacks a value that OSM has: ${v}. It could be added there, citing a source compatible with the Wikidata licence: the one on OSM cannot be copied.`,
+    // TODO translate
+    "hint/wdPart/diameter": "with P518 = trunk",
+    // TODO translate
+    "hint/wdPart/diameter_crown": "with P518 = tree crown",
 };
