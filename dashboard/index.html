@@ -464,10 +464,12 @@ function setData(regions, hist, inat, seed) {
   SEED_END = sr.length ? idx(sr[sr.length - 1][0]) : null;
 }
 // numeri mondiali (data/osm_world.json): curve di Taginfo, un punto ogni step giorni fino a end, e i valori esatti di
-// ogni mese (snapshots)
+// ogni mese (snapshots). Gli alberi giorno per giorno (days: il primo numero è il totale, gli altri le differenze dal
+// giorno prima); un file di prima del 30/12/2026 non li ha, e restano i punti di series
 function setOW(j) {
   const end = idx(j.series.end), step = j.series.step, arr = {};
   for (const [k, v] of Object.entries(j.series)) if (Array.isArray(v)) arr[k] = v.map((x, n) => [end - step * (v.length - 1 - n), x]);
+  if (j.days) { const t = j.days.trees, a = idx(j.days.end) - t.length + 1; let tot = 0; arr.trees = t.map((d, n) => [a + n, tot += d]); }
   OW = { until: end, arr, snaps: (j.snapshots || []).map(s => ({ ...s, i: idx(s.date) })) };
 }
 const tiPts = (k, from = -Infinity) => OW.arr[k].filter(p => p[0] >= from);
@@ -480,8 +482,8 @@ function tiAt(k, i) {
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (a[m][0] <= i) lo = m; else hi = m; }
   return a[lo][1] + (a[hi][1] - a[lo][1]) * (i - a[lo][0]) / (a[hi][0] - a[lo][0]);
 }
-// la curva con un punto in più il 31 dicembre di ogni anno (i suoi punti sono uno alla settimana): un anno aperto da solo
-// comincia e finisce proprio sui bordi del grafico
+// la curva con un punto il 31 dicembre di ogni anno anche quando i suoi punti sono uno alla settimana: un anno aperto da
+// solo comincia e finisce proprio sui bordi del grafico
 function tiYears(k) {
   const p = tiPts(k), b = p[p.length - 1][0], m = new Map(p);
   for (let y = yOf(p[0][0]), i; (i = idxUTC(y, 11, 31)) < b; y++) m.set(i, tiAt(k, i));
@@ -1030,7 +1032,7 @@ const periodsFor = span => ["all", ...(span[1] - span[0] > 365 ? ["year"] : []),
 const winOf = (p, span) => p === "all" ? span : typeof p === "number" ? [Math.max(span[0], idxUTC(p - 1, 11, 31)), Math.min(span[1], idxUTC(p, 11, 31))]
   : [Math.max(span[0], TODAY - (p === "year" ? 365 : 30)), Math.max(span[1], TODAY)];
 // gli anni da aprire in un periodo: [{y, a, b}], dal primo giorno al 1° gennaio dopo (o alla fine). L'ultimo solo se ha
-// almeno due settimane di dati, cioè due punti della curva
+// almeno due settimane di dati
 const yearsOf = ([a, b]) => { const out = [];
   for (let y = yOf(a); y <= yOf(b - 14); y++) out.push({ y, a: Math.max(a, idxUTC(y, 0, 1)), b: Math.min(b, idxUTC(y + 1, 0, 1)) });
   return out; };

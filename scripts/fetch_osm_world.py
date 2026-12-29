@@ -8,7 +8,9 @@ manca solo «specie o genere»):
 Fonti (scelte di Ivan, 18/12/2026):
 - Taginfo, cronologie (variazioni giornaliere dal 2007, contate sui soli nodi): le curve del passato. Per le chiavi sono
   i nodi con la chiave, non solo gli alberi: una stima, un po' più alta del vero (fino a +1,6% per species:wikidata il
-  18/12/2026). Si salvano una volta alla settimana, contando all'indietro dall'ultimo giorno di Taginfo;
+  18/12/2026). Si salvano una volta alla settimana, contando all'indietro dall'ultimo giorno di Taginfo ("series"). Gli
+  alberi anche giorno per giorno ("days", 30/12/2026), perché nel grafico di un solo anno i salti cadano sulle righe
+  degli import: il primo numero è il totale, gli altri le differenze dal giorno prima, che pesano meno dei totali;
 - Taginfo, combinazioni (alberi con natural=tree che hanno anche la chiave o il tag): i valori esatti di oggi. Per
   height e start_date la cronologia non è usabile (metà dei nodi con height non sono alberi): solo i valori esatti;
 - overpass.ch (OVERPASS_CH_KEY): alberi con genus e senza species. Sommati a quelli con species (combinazioni di
@@ -86,19 +88,18 @@ def chronology(kind, key, value):
     return {e["date"]: e["nodes"] for e in j["data"]}, j["data_until"][:10]
 
 
-def sample(changes, first, last):
-    """Totali cumulati ogni STEP giorni, all'indietro da last fino a first."""
+def totals(changes, first, last):
+    """Totali cumulati di ogni giorno, da first a last (il primo comprende anche i giorni prima)."""
     days = sorted(changes)
-    day, k, tot, by_day = first, 0, 0, {}
+    day, k, tot, out = first, 0, 0, []
     while day <= last:
         ds = day.isoformat()
         while k < len(days) and days[k] <= ds:
             tot += changes[days[k]]
             k += 1
-        by_day[day] = tot
+        out.append(tot)
         day += datetime.timedelta(days=1)
-    n = (last - first).days // STEP
-    return [by_day[last - datetime.timedelta(days=STEP * i)] for i in range(n, -1, -1)]
+    return out
 
 
 def combinations():
@@ -156,7 +157,12 @@ def main(argv):
     last = datetime.date.fromisoformat(until)
     first = min(datetime.date.fromisoformat(min(c)) for c in chron.values() if c)
     first = last - datetime.timedelta(days=STEP * ((last - first).days // STEP))   # così l'ultimo punto è last
-    series = {"end": until, "step": STEP, **{n: sample(c, first, last) for n, c in chron.items()}}
+    daily = {n: totals(c, first, last) for n, c in chron.items()}
+    series = {"end": until, "step": STEP, **{n: t[::STEP] for n, t in daily.items()}}
+    # gli alberi anche giorno per giorno, fino all'ultimo giorno intero: Taginfo si ferma poco dopo la mezzanotte, e il
+    # giorno appena cominciato sembrerebbe un giorno senza alberi nuovi
+    t = daily["trees"][:-1]
+    days = {"end": (last - datetime.timedelta(days=1)).isoformat(), "trees": t[:1] + [b - a for a, b in zip(t, t[1:])]}
 
     print("Taginfo: combinazioni e totali", flush=True)
     comb = combinations()
@@ -172,13 +178,13 @@ def main(argv):
     snap["keys"]["species|genus"] = species_or_genus(comb.get("species"))
 
     snaps = [s for s in old.get("snapshots", []) if s["date"][:7] != until[:7]] + [snap]
-    data = {"updated": until, "series": series, "snapshots": sorted(snaps, key=lambda s: s["date"])}
+    data = {"updated": until, "series": series, "days": days, "snapshots": sorted(snaps, key=lambda s: s["date"])}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     if out == OUT:
         news.add(news.DATA, dash=1)
-    print(f"{out}: {out.stat().st_size // 1024} kB, curve fino al {until} ({len(series['trees'])} punti), "
-          f"{len(data['snapshots'])} mesi di valori esatti; alberi {snap['trees']}, specie o genere "
+    print(f"{out}: {out.stat().st_size // 1024} kB, curve fino al {until} ({len(series['trees'])} punti, alberi anche "
+          f"giorno per giorno: {len(t)}), {len(data['snapshots'])} mesi di valori esatti; alberi {snap['trees']}, specie o genere "
           f"{snap['keys']['species|genus']}")
 
 
