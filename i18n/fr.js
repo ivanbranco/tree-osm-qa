@@ -1434,4 +1434,29 @@ window.DENDROSM_I18N = {
     "hint/wdPart/diameter": "with P518 = trunk",
     // TODO translate
     "hint/wdPart/diameter_crown": "with P518 = tree crown",
+
+    // ---- Added in English on 2026-12-30 by scripts/i18n_missing.py: replace the English text with the translation ----
+    // TODO translate
+    "fd/byMonth": m => `${m} photographers`,
+    // TODO translate
+    "fd/byHow": "How many trees each person photographed this month, by date taken. The photos linked to trees on OSM count. The name is the author given with the photo.",
+    // TODO translate
+    "fd/byTrees": n => n === 1 ? "1 tree" : `${fmtN(n)} trees`,
+    // TODO translate
+    "fd/byMore": n => `${fmtN(n)} more`,
+    // TODO translate
+    "fd/byLess": "close",
+    // TODO translate
+    "fd/byNone": "No photos yet",
+    // TODO translate
+    "fd/byOnly": s => `Only photos by ${s}`,
+    // TODO translate
+    "hint/taxonInfra": (v, what, add, has, b, check, keys) => {
+        const list = a => a.join(", ").replace(/, ([^,]*)$/, " and $1");
+        return `taxon=${v} includes ${list([...what].map(c => ({ s: "the subspecies", v: "the variety", c: "the cultivar" })[c]))}: `
+          + (add.length ? `it could be written as ${add.join(" + ")} instead of taxon${has.length ? ` (${list(has)} ${has.length > 1 ? "are" : "is"} already there)` : ""}`
+            : `${list(has)} are already there, taxon could be removed`)
+          + (b ? ". The species is not in the wiki list: check the name (synonyms, hybrid sign ×)" : "")
+          + (check ? ". Check that it is a variety and not a cultivar, which goes in taxon:cultivar" : "")
+          + (keys.length ? `. Without taxon, ${list(keys)} would be left on ${keys.length > 1 ? "their" : "its"} own` : ""); },
 };

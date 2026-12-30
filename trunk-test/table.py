@@ -4,8 +4,9 @@
     python.exe -I trunk-test\\table.py risultati.txt --by nome            aggiunge i risultati e la riscrive
     opzioni: --phone "Pixel 8"  --arcore 1.50
 
-risultati.txt è il testo di «Condividi i risultati». I dati completi vanno in measurements.json (una misura per riga: note
-e nodi si correggono lì a mano), la tabella in measurements.md. I calcoli sono gli stessi di index.html (parte «calcolo»):
+risultati.txt è il testo di «Condividi i risultati»; le note generali della pagina si aggiungono alla nota di ogni misura. I
+dati completi vanno in measurements.json (una misura per riga: note e nodi si correggono lì a mano), la tabella in
+measurements.md. I calcoli sono gli stessi di index.html (parte «calcolo»):
 se cambiano là vanno cambiati anche qui, e la tabella si ricalcola tutta dalle letture. Gli orari non si salvano."""
 import argparse
 import json
@@ -112,7 +113,7 @@ def read_results(text, by, phone, arcore):
     chrome = re.search(r"Chrome/(\d+)", data.get("ua", ""))
     common = {"by": by, "phone": phone or data.get("phone"), "os": data.get("os"), "arcore": arcore,
               "browser": data.get("browser") or (f"Chrome {chrome[1]}" if chrome else None)}
-    out = []
+    general, out = " ".join(str(data.get("note") or "").split()), []       # note generali: valgono per tutti gli alberi
     for t in data["trees"]:
         tape, readings = parse_tape(t.get("tape")), clean(t["readings"])
         if not tape or not readings:
@@ -123,7 +124,7 @@ def read_results(text, by, phone, arcore):
         note = re.sub(r"\(?\s*node/\d+\s*\)?", " ", note)
         # la versione è quella dell'albero, non di chi invia: nel telefono restano anche le misure fatte con la 1, che non la salvava
         out.append({"day": readings[0].get("day"), **common, "version": t.get("v", 1), "node": int(node[1]) if node else None,
-                    "note": " ".join(note.split()), "tape": tape, "readings": readings})
+                    "note": ", ".join(filter(None, (" ".join(note.split()), general))), "tape": tape, "readings": readings})
     return out
 
 
@@ -145,18 +146,18 @@ def summary(version, name, errs):
 
 
 def table(items):
-    rows, errs = [], {}                      # errori per versione della pagina: dalle posizioni, prima del ritocco, dalla distanza
+    rows, errs = [], {}                      # errori per versione della pagina: risultato, prima del ritocco
     zoom = any(before_zoom(x["readings"]) for x in items)                  # senza ritocchi la colonna sarebbe tutta vuota
     for i, x in enumerate(items, 1):
         pos, dist = from_positions(x["readings"])
-        before, far = before_zoom(x["readings"]), statistics.mean(r["c"] for r in x["readings"])
-        e = [c and c / x["tape"] - 1 for c in (pos, before, far)]
-        for k in range(3):
-            errs.setdefault(x["version"], ([], [], []))[k].append(e[k])
+        before = before_zoom(x["readings"])
+        e = [c and c / x["tape"] - 1 for c in (pos, before)]
+        for k in range(2):
+            errs.setdefault(x["version"], ([], []))[k].append(e[k])
         node = f"[{x['node']}](https://www.openstreetmap.org/node/{x['node']})" if x["node"] else ""
         rows.append(f"| {i} | {x['day'] or ''} | {cell(x['by'])} | {cell(x['phone'])} | {cell(x['browser'])} | {cell(x['arcore'])} | {x['version']} | {node} "
                     f"| {f'{min(dist):.1f}–{max(dist):.1f}' if dist else ''} | {x['tape']:.2f} | {f'{pos:.2f}' if pos else '–'} | {pct(e[0])} "
-                    f"|{f' {pct(e[1])} |' if zoom else ''} {far:.2f} | {pct(e[2])} | {cell(x['note'])} |")
+                    f"|{f' {pct(e[1])} |' if zoom else ''} {cell(x['note'])} |")
     return "\n".join([
         "# Trunk circumference: phone and tape",
         "",
@@ -165,14 +166,13 @@ def table(items):
         "To add yours, use [this form](https://github.com/ivanbranco/tree-osm-qa/issues/new?template=trunk-measurements.yml).",
         "The [report](report.md) explains in words what came out; the complete readings are in [measurements.json](measurements.json).",
         "",
-        "| Tool version | Method | Measurements | Typical error | Mean error | Over 10% |",
+        "| Tool version | | Measurements | Typical error | Mean error | Over 10% |",
         "|--:|---|--:|--:|--:|--:|",
-        *(summary(v, name, errs[v][k]) for v in sorted(errs) for k, name in enumerate(("From positions", "From positions, before the photos", "From distance"))
+        *(summary(v, name, errs[v][k]) for v in sorted(errs) for k, name in enumerate(("Result", "Before the photos"))
           if k != 1 or any(errs[v][k])),
         "",
-        "- **From positions**: from how far the phone moved between readings taken from different sides.",
+        "- **Phone**: worked out from how far the phone moved between readings taken from different sides.",
         *(["- **Before the photos**: error of the same readings before the tips of the arrow were adjusted on the photos, the last step since version 3."] if zoom else []),
-        "- **From distance**: from the distance to the trunk estimated by the phone, average of the readings.",
         "- **Error**: difference from the tape; in bold if over 10%. The typical error is the median, ignoring the sign.",
         "- **Phone to bark**: nearest and farthest reading, worked out from the positions.",
         "- **ARCore**: version of Google Play Services for AR on the phone. The page cannot read it, so it is there only if whoever measured wrote it.",
@@ -182,8 +182,8 @@ def table(items):
         "in version 4 on one photo per reading, which shows the whole trunk; "
         "in version 5 a small map, with the trunk seen from above, shows where to take the next reading, instead of written advice.",
         "",
-        f"| # | Date | By | Phone | Browser | ARCore | Tool version | OSM node | Phone to bark (m) | Tape (m) | From positions (m) | Error |{' Before the photos |' if zoom else ''} From distance (m) | Error | Notes |",
-        f"|--:|---|---|---|---|---|--:|---|--:|--:|--:|--:|{'--:|' if zoom else ''}--:|--:|---|",
+        f"| # | Date | By | Phone | Browser | ARCore | Tool version | OSM node | Phone to bark (m) | Tape (m) | Phone (m) | Error |{' Before the photos |' if zoom else ''} Notes |",
+        f"|--:|---|---|---|---|---|--:|---|--:|--:|--:|--:|{'--:|' if zoom else ''}---|",
         *rows, ""])
 
 
@@ -197,7 +197,7 @@ def main():
     items = json.loads(DATA.read_text(encoding="utf-8")) if DATA.exists() else []
     if a.results:
         # le stesse letture si riconoscono dalle posizioni: chi non cancella tutto le rimanda ogni volta
-        key = lambda x: json.dumps([[r["c"], r["w"], r.get("m")] for r in x["readings"]])
+        key = lambda x: json.dumps([[r["w"], r.get("m")] for r in x["readings"]])
         known, new = {key(x) for x in items}, read_results(Path(a.results).read_text(encoding="utf-8-sig"), a.by, a.phone, a.arcore)
         fresh = [x for x in new if key(x) not in known]
         items += fresh

@@ -16,7 +16,8 @@ HINT_CASES prova i consigli di hint_props (hint_ms, hint_mf, hint_wg, hint_hx, h
 (insiemi omogenei, issue #9) e i loro membri nelle feature. fotoshi_failures prova update_fotoshi_candidates.py con un
 elenco di Fotoshi finto (candidati già collegati da un albero OSM, foto e crediti), senza rete né file;
 fotoshi_metadata_failures la lettura di autore, licenza e giorno di scatto delle foto degli alberi OSM dallo stesso
-elenco (update_fotoshi_cache), con una risposta finta e la cache in una cartella temporanea. world_failures prova
+elenco (update_fotoshi_cache), con una risposta finta e la cache in una cartella temporanea. photo_authors_failures
+prova l'autore delle foto del Feed (feed_authors), con risposte finte delle fonti. world_failures prova
 l'aggiornamento della mappa dei monumentali dai file delle regioni (fetch_world.py --from-regions), con file finti in una
 cartella temporanea. news_failures prova le novità del sito per il Feed (news.py), con un archivio di Every Door finto.
 cities_failures prova il calcolo della regola 10-20-30 delle città (fetch_cities.py) e controlla cities.json e families.json.
@@ -36,7 +37,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_cities as fc   # noqa: E402
@@ -291,6 +292,7 @@ FIXTURES = {
         "Q920006": {"taxon": True, "names": ["Acer campestre"], "ranks": ["Q7432"]},   # specie non in lista
         "Q920007": {"taxon": True, "names": ["Agave americana"], "ranks": ["Q7432"]},  # non è un albero (NOT_TREES)
         "Q920010": {"taxon": True, "names": ["Pinus pinea var. fragilis"], "ranks": ["Q767728"]},   # varietà (sp_var_ok)
+        "Q920018": {"taxon": True, "names": ["Pinus pinea subsp. pinea var. fragilis"], "ranks": ["Q767728"]},   # tx_var_ok
         # redirect a Quercus robur: le query seguono il redirect, i dati sono quelli della destinazione
         "Q920015": {"taxon": True, "names": ["Quercus robur"], "ranks": ["Q7432"]},
         "Q920016": {"taxon": False},                                  # elemento cancellato (WD_REDIR)
@@ -1503,6 +1505,52 @@ HINT_CASES = [
     ("hint_tx: non per due parole in maiuscolo", {"natural": "tree", "taxon": "Quercus Petraea"}, None, "hint_tx", False),
     ("hint_tx: genere ed epiteto, non con un genus diverso", {"natural": "tree", "taxon": "Quercus petraea", "genus": "Pinus"},
      None, "hint_tx", False),
+    # sottospecie in taxon (tx_base, tx_ssp, tx_var, tx_cv, come sp_* per species; tx_keys: i tag che accompagnano taxon)
+    ("tx_base: sottospecie", {"natural": "tree", "taxon": "Quercus robur subsp. brutia"}, None, "tx_base", "Quercus robur"),
+    ("tx_ssp: ssp senza punto, genere minuscolo", {"natural": "tree", "taxon": "quercus robur ssp brutia"}, None, "tx_ssp",
+     "Quercus robur subsp. brutia"),
+    ("tx_ssp: con gli autori", {"natural": "tree", "taxon": "Quercus robur L. subsp. brutia (Ten.) O.Schwarz"}, None,
+     "tx_ssp", "Quercus robur subsp. brutia"),
+    ("tx_base: species uguale", {**OAK, "taxon": "Quercus robur subsp. brutia"}, None, "tx_base", "Quercus robur"),
+    ("tx_base: species con la stessa sottospecie", {"natural": "tree", "species": "Quercus robur ssp. brutia",
+     "taxon": "Quercus robur subsp. brutia"}, None, "tx_base", "Quercus robur"),
+    ("tx_base: non con un'altra sottospecie in species", {"natural": "tree", "species": "Quercus robur subsp. robur",
+     "taxon": "Quercus robur subsp. brutia"}, None, "tx_base", False),
+    ("tx_base: non con un'altra species", {"natural": "tree", "species": "Quercus suber",
+     "taxon": "Quercus robur subsp. brutia"}, None, "tx_base", False),
+    ("tx_base: non con un altro genus", {"natural": "tree", "genus": "Pinus", "taxon": "Quercus robur subsp. brutia"}, None,
+     "tx_base", False),
+    ("tx_base: non se Wikidata indica un'altra specie", {"natural": "tree", "wikidata": "Q910003",
+     "taxon": "Quercus robur subsp. brutia"}, None, "tx_base", False),
+    ("tx_base: non per un sinonimo di una sottospecie", {"natural": "tree", "taxon": "Quercus pedunculiflora subsp. brutia"},
+     None, "tx_base", False),
+    ("tx_base: non senza l'epiteto", {"natural": "tree", "taxon": "Quercus robur ssp."}, None, "tx_base", False),
+    ("tx_base: non senza la specie", {"natural": "tree", "taxon": "subsp. brutia"}, None, "tx_base", False),
+    ("tx_base: non per la sola varietà", {"natural": "tree", "taxon": "Quercus robur var. fastigiata"}, None, "tx_base", False),
+    ("tx_base_b: genere noto ed epiteto, non nella lista", {"natural": "tree", "taxon": "Quercus petraea subsp. huguetiana"},
+     None, "tx_base_b", 1),
+    ("tx_base_b: non per una specie della lista", {"natural": "tree", "taxon": "Quercus robur subsp. brutia"}, None,
+     "tx_base_b", False),
+    ("tx_cv: sottospecie e cultivar", {"natural": "tree", "taxon": "Quercus robur subsp. brutia 'Fastigiata'"}, None,
+     "tx_cv", "Fastigiata"),
+    ("tx_base: non con altro dopo la sottospecie, senza virgolette", {"natural": "tree",
+     "taxon": "Quercus robur subsp. brutia Maire"}, None, "tx_base", False),
+    ("tx_var: sottospecie e varietà, il nome intero", {"natural": "tree",
+     "taxon": "Quercus robur ssp. brutia var. fastigiata"}, None, "tx_var", "Quercus robur subsp. brutia var. fastigiata"),
+    ("tx_var_ok: non per una varietà non nota", {"natural": "tree", "taxon": "Quercus robur ssp. brutia var. fastigiata"},
+     None, "tx_var_ok", False),
+    ("tx_var_ok: varietà nota", {"natural": "tree", "taxon": "Pinus pinea ssp. pinea var. fragilis"}, None, "tx_var_ok", 1),
+    ("tx_keys: i tag che accompagnano taxon", {**OAK, "taxon": "Quercus robur subsp. brutia", "taxon:wikidata": "Q1",
+     "taxon:de": "Eiche", "taxon:cultivar": "Fastigiata"}, None, "tx_keys", "taxon:de;taxon:wikidata"),
+    ("tx_keys: niente senza", {**OAK, "taxon": "Quercus robur subsp. brutia", "taxon:cultivar": "Fastigiata"}, None,
+     "tx_keys", False),
+    ("hint_tx: non per una sottospecie", {"natural": "tree", "taxon": "Quercus robur subsp. brutia"}, None, "hint_tx", False),
+    ("hint_sp: non con una sottospecie in taxon", {"natural": "tree", "wikidata": "Q910003",
+     "taxon": "Pinus pinea subsp. pinea"}, None, "hint_sp", False),
+    ("hint_ts: non se taxon ha una sottospecie di un'altra specie", {"natural": "tree", "taxon": "Quercus robur subsp. brutia",
+     "taxon:species": "Pinus pinea"}, None, "hint_ts", False),
+    ("hint_ts: sì se taxon ha una sottospecie di quella specie", {"natural": "tree", "taxon": "Quercus robur subsp. brutia",
+     "taxon:species": "Quercus robur"}, None, "hint_ts", "Quercus robur"),
     ("hint_ts: taxon:species è una specie della lista", {"natural": "tree", "taxon:species": "Quercus robur"}, None,
      "hint_ts", "Quercus robur"),
     ("hint_tsl: taxon:species da togliere", {"natural": "tree", "taxon:species": "Quercus robur"}, None, "hint_tsl",
@@ -2637,6 +2685,71 @@ def fotoshi_metadata_failures():
     return failures
 
 
+def photo_authors_failures():
+    """Autore delle foto del Feed (feed_authors di fetch_trees.py e di fetch_world.py), da risposte finte: una richiesta
+    per fonte con le foto di tutte le regioni, anche delle righe scritte prima che ci fosse l'autore. Panoramax: l'autore
+    scritto nella foto, altrimenti l'account; Commons: il primo link, o il testo senza le parti nascoste; iNaturalist: il
+    nome utente; Fotoshi: la cache. Una foto che la fonte non ha resta senza nome (""). Poi: una seconda volta non si
+    chiede niente; una fonte che non risponde lascia null, non si richiede per la regione dopo, e la volta dopo si
+    chiedono solo le foto rimaste. Mappa dei monumentali: solo le righe degli ultimi 30 giorni."""
+    artist = lambda s: [{"extmetadata": {"Artist": {"value": s}}}]
+    answers = {
+        ft.PANORAMAX_API: {"features": [
+            {"id": PANO_APR, "providers": [{"name": "mapcomplete", "id": "9"}, {"name": "Anna B"}]},
+            {"id": PANO_OCT, "providers": [{"name": "Carlo", "id": "7"}]}]},
+        ft.COMMONS_API: {"query": {"normalized": [{"from": "File:uno.jpg", "to": "File:Uno.jpg"}], "pages": [
+            {"title": "File:Uno.jpg", "imageinfo": artist('Foto di <a href="//x.org/U"><b>Dario</b> &amp;\n Co</a>, <a href="//x.org">sito</a>')},
+            {"title": "File:Due.jpg", "imageinfo": artist('Unknown author<span style="display: none;">Unknown author</span>')},
+            {"title": "File:Tre.jpg", "missing": True}]}},
+        ft.INAT_API: {"results": [{"id": 41, "user": {"login": "elena", "name": "Elena F."}}]}}
+    asked, down, warned, failures = [], set(), [], []
+
+    def get(url, params, **_):
+        asked.append((url, params.get("ids") or params.get("titles") or params.get("id")))
+        if url in down:
+            raise OSError("niente rete")
+        return Mock(**{"json.return_value": answers[url]})
+
+    def check(what, got, exp):
+        if got != exp:
+            failures.append(f"FALLITO: autore delle foto del Feed, {what}\n  atteso:  {exp}\n  uscito:  {got}")
+    row = lambda kind, pid, *more: ["2026-12-20", 1, 12.0, 42.0, kind, pid, *more]
+    rows = lambda: {"r-uno": {"p": [row("x", PANO_APR), row("i", "5.jpg", 41), row("c", "uno.jpg")]}, "r-tre": {"fc": []},
+                    "r-due": {"e": [], "p": [row("x", PANO_OCT), row("x", PANO_NODAY), row("c", "Due.jpg"), row("c", "Tre.jpg"),
+                                             row("f", "PhotoAaaa111"), row("f", "PhotoBbbb222")]}}
+    ends = lambda feed: [p[6:] for s in ("r-uno", "r-due") for p in feed[s]["p"]]
+    known = lambda feed: {(p[4], p[5]): p[7] for v in feed.values() for p in v.get("p", []) if p[7] is not None}
+    want = [[0, "Anna B"], [41, "elena"], [0, "Dario & Co"], [0, "Carlo"], [0, ""], [0, "Unknown author"], [0, ""], [0, "@fede"], [0, None]]
+    pano, commons, inat = ((ft.PANORAMAX_API, f"{PANO_NODAY},{PANO_APR},{PANO_OCT}"),
+                           (ft.COMMONS_API, "File:Due.jpg|File:Tre.jpg|File:uno.jpg"), (ft.INAT_API, "41"))
+    day = lambda n: (ft.utc_today() - datetime.timedelta(days=n)).isoformat()
+    with contextlib.redirect_stdout(io.StringIO()), patch.object(ft.requests, "get", side_effect=get), patch.multiple(
+            ft, URL_PAUSE=0, INAT_PAUSE=0, AUTHORS_DOWN=set(), warn=warned.append, FOTOSHI={"PhotoAaaa111": {"author": "@fede"}},
+            INAT={"obs": {"40": {"o": ["4.jpg", "cc-by", "Elena F."]}, "41": {"n": ["5.jpg", "cc-by-nc", "Elena F."]}}}):
+        feed = rows()
+        ft.feed_authors(feed, {})
+        check("righe", ends(feed), want)
+        check("richieste", sorted(asked), sorted([pano, commons, inat]))
+        asked.clear()
+        ft.feed_authors(feed, known(feed))
+        check("seconda volta", (ends(feed), asked), (want, []))
+        down.add(ft.PANORAMAX_API)
+        feed = rows()
+        for _ in range(2):   # due regioni nella stessa esecuzione
+            ft.feed_authors(feed, known(feed) if len(feed["r-uno"]["p"][0]) > 7 else {})
+        check("Panoramax non risponde", (ends(feed), sorted(asked), len(warned)),
+              ([[o, None if i in (0, 3, 4) else n] for i, (o, n) in enumerate(want)], sorted([pano, commons, inat]), 1))
+        asked.clear(), down.clear(), ft.AUTHORS_DOWN.clear()
+        ft.feed_authors(feed, known(feed))
+        check("la volta dopo", (ends(feed), asked), (want, [pano]))
+        asked.clear()
+        world = [[day(0), 1, "x", PANO_APR], [day(3), 2, "x", PANO_OCT], [day(30), 3, "i", "5.jpg"], [day(31), 4, "x", PANO_NODAY]]
+        fw.feed_authors(world, [[day(3), 2, "x", PANO_OCT, "Carlo"], [day(31), 4, "x", PANO_NODAY]])
+        check("mappa dei monumentali", ([r[4:] for r in world], sorted(asked)),
+              ([["Anna B"], ["Carlo"], ["elena"], []], sorted([(ft.PANORAMAX_API, PANO_APR), inat])))
+    return failures
+
+
 def world_failures():
     """Mappa dei monumentali aggiornata dai file delle regioni (update_from_regions di fetch_world.py). Regioni finte:
     r-uno cambiata dopo la mappa, r-due (accanto) no, r-tre scaricata dopo ma senza modifiche. Dal file di r-uno
@@ -2917,6 +3030,7 @@ def main():
     failures += feature_failures()
     failures += fotoshi_failures()
     failures += fotoshi_metadata_failures()
+    failures += photo_authors_failures()
     failures += world_failures()
     failures += item_values_failures()
     failures += inat_history_failures()

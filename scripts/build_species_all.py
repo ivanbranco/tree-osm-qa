@@ -251,9 +251,16 @@ def classify_taxon(value, pos):
     delle liste, o ha la forma del nome di una specie (taxon_precise, consiglio hint_tx), la correzione lo sposta in
     species o genus e toglie taxon: sotto-voce di quel nome. Gli altri dove andrebbero in species=*, ma solo sotto
     un genere noto; il resto in fondo."""
-    tp = ft.taxon_precise({"natural": "tree", "taxon": value})
-    # "tx": con la correzione (sposta il nome e toglie taxon), "tx0": solo il consiglio, senza una proposta
-    info = {"k": ["tx"], "p": f"{tp[0]}={tp[1]}"} if tp else {"k": ["tx0"]}
+    t = {"natural": "tree", "taxon": value}
+    tp, ti = ft.taxon_precise(t), ft.taxon_infra(t)
+    # "tx": con la correzione (sposta il nome e toglie taxon), "txs": sottospecie, che va in species e taxon:subspecies
+    # (consiglio tx_base), "tx0": solo il consiglio, senza una proposta
+    if tp:
+        info = {"k": ["tx"], "p": f"{tp[0]}={tp[1]}"}
+    elif ti:
+        info = {"k": ["txs"], "p": infra_fix({"sp_base": ti[0], "sp_ssp": ti[2], "sp_var": ti[3], "sp_cv": ti[4]})}
+    else:
+        info = {"k": ["tx0"]}
     if tp and len(tp) == 2:      # una specie o un genere delle liste
         return "i", ("s" if tp[0] == "species" else "g"), tp[1], info
     # gli altri valori dove andrebbero in species=* (un nome scritto male sotto quello proposto, una cultivar sotto la

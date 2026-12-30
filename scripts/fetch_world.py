@@ -795,7 +795,8 @@ def photo_counts(features, ask=None):
 # i tropici, e per ogni mese la foto scattata più di recente, come riga [giorno, id dell'albero, fonte, foto]: fonti
 # come in data/feed.json ("c" file di Commons, "x" Panoramax, "f" Fotoshi, "i" iNaturalist con il file della prima
 # foto dell'osservazione con una licenza che la pagina mostra, INAT_SHOWN); stesso giorno: la fonte che viene prima in
-# FEED_KINDS. Righe dalla più recente. Le foto delle categorie senza "tm" (lette prima che ci fosse) mancano finché la
+# FEED_KINDS. Le righe degli ultimi ft.FEED_DAYS giorni hanno anche l'autore della foto (feed_authors), per «Fotografi
+# di <mese>». Righe dalla più recente. Le foto delle categorie senza "tm" (lette prima che ci fosse) mancano finché la
 # categoria non si rilegge.
 SEASON_REQ_MAX = 1200
 SEASON_KEYS = ("pq0", "pq1", "pq2", "pq3")
@@ -915,6 +916,18 @@ def photo_seasons(features, trees, asked, static, cats_of, cache, get, ids):
     return rows
 
 
+def feed_authors(rows, old):
+    """Aggiunge l'autore (ft.photo_authors) alle righe del Feed degli ultimi FEED_DAYS giorni; old: le righe del file di
+    prima, con gli autori già letti. L'osservazione di una foto di iNaturalist è quella che ce l'ha nella cache."""
+    cut = (ft.utc_today() - datetime.timedelta(days=ft.FEED_DAYS)).isoformat()
+    recent = [r for r in rows if r[0] >= cut]
+    known = {(r[2], r[3]): r[4] for r in old if len(r) > 4 and r[4] is not None}
+    obs = {rec[k][0]: i for i, rec in ft.INAT.get("obs", {}).items() for k in ("o", "n") if rec.get(k)}
+    names = ft.photo_authors([(k, pid, obs.get(pid)) for _, _, k, pid in recent], known)
+    for r in recent:
+        r.append(names.get((r[2], r[3])))
+
+
 def write_map(key, fc, feed, day):
     """Scrive i file della mappa: tutti gli alberi, i file ridotti e il Feed (day: il suo "d"); dà lo sha1 dei dati."""
     n_low = add_min_zoom(fc)
@@ -930,6 +943,7 @@ def write_map(key, fc, feed, day):
     print(f"{key}: {n_low} alberi in almeno un file ridotto")
     # Feed della scheda Feed (vedi FEED_KINDS): "d" = giorno dell'aggiornamento («foto fino al» della pagina)
     feed_path = WORLD_DIR / f"{key}.feed.json"
+    feed_authors(feed, ft.load_json(feed_path).get("p") or [])
     feed_path.write_text(json.dumps({"d": day, "p": feed}, separators=(",", ":"), ensure_ascii=False) + "\n",
                          encoding="utf-8")
     print(f"{key}: {len(feed)} foto nel Feed -> {feed_path} ({feed_path.stat().st_size / 1e3:.0f} KB)")

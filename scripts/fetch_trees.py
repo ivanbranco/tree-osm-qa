@@ -5,7 +5,7 @@ calcola i check QA e scrive data/regions/<regione>.geojson.gz e data/index.json.
 Uso: python scripts/fetch_trees.py [all | gruppo | regione ...]   (es. "liguria veneto", "italia", "liguria,bulgaria")
 Le regioni (nome, codice ISO, bbox) sono in scripts/regions.json.
 """
-import calendar, collections, concurrent.futures, datetime, functools, gzip, hashlib, itertools, json, math, os, re, sys, time, unicodedata
+import calendar, collections, concurrent.futures, datetime, functools, gzip, hashlib, html, itertools, json, math, os, re, sys, time, unicodedata
 from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
 
@@ -1449,6 +1449,11 @@ def hint_props(t, osm_id=None, pos=None, issues=()):
     con JOSM lo sposta in species o genus (il consiglio su taxon=* c'è comunque, index.html);
     hint_txl: con hint_tx, i taxon:xx dell'albero ("taxon:en=Rowan" separati da "\n"): la correzione li sposta in
     species:xx o genus:xx. Se quel tag c'è già con un altro valore, né hint_tx né hint_txl;
+    tx_base, tx_ssp, tx_var, tx_cv, tx_var_ok: taxon=* con il nome di una sottospecie (taxon_infra) -> come sp_base,
+    sp_ssp, sp_var, sp_cv e sp_var_ok per species=*, qui sotto: la scheda propone species e taxon:subspecies (con
+    taxon:variety e taxon:cultivar) al posto di taxon. tx_base_b: 1 se la specie non è nella lista wiki; tx_keys: i tag
+    dell'albero che senza taxon resterebbero da soli (taxon:xx, TAXON_LINKED), separati da ";": con questi la correzione
+    con JOSM non c'è;
     hint_ts: taxon:species (con il solo epiteto, il genere da taxon:genus o genus) che è una specie (taxon_species) ->
     "nome" o "nome|b" come hint_tx; hint_tsl: "taxon:genus=Pinus\ntaxon:species=nigra", i tag che la correzione con JOSM
     toglie (scrive species se manca). Non se hint_tx propone un'altra specie;
@@ -1566,9 +1571,17 @@ def hint_props(t, osm_id=None, pos=None, issues=()):
             out["hint_tx"] = "|".join(tp)
             if lang:
                 out["hint_txl"] = "\n".join(f"{k}={v}" for k, v in sorted(lang))
+    # sottospecie in taxon=*: la specie va in species e la sottospecie in taxon:subspecies. Non se la specie dell'albero
+    # su Wikidata è un'altra (come per hint_tx, in fondo)
+    if (ti := taxon_infra(t)) and (str(t.get("species") or "").strip() or not (
+            wikidata_tree_species(t) or wikidata_tree_species({**t, "taxon": ti[0]}))):
+        out.update({k: v for k, v in (
+            ("tx_base", ti[0]), ("tx_base_b", int(ti[1])), ("tx_ssp", ti[2]), ("tx_var", ti[3]), ("tx_cv", ti[4]),
+            ("tx_var_ok", int(bool(ti[3]) and known_variety(ti[2], ti[3].split()[-1]))),
+            ("tx_keys", ";".join(sorted(k for k in t if k in TAXON_LINKED or lang_key(TAXON_LANG, k))))) if v})
     # taxon:species (con taxon:genus): la specie va in species, i due tag si tolgono. Non se taxon=* propone un'altra specie
-    if (ts := taxon_species(t)) and not (str(out.get("hint_tx", "")).startswith("species|")
-                                         and out["hint_tx"].split("|")[1] != ts[0]):
+    if ((ts := taxon_species(t)) and out.get("tx_base", ts[0]) == ts[0]
+            and not (str(out.get("hint_tx", "")).startswith("species|") and out["hint_tx"].split("|")[1] != ts[0])):
         out["hint_ts"] = ts[0] + (f"|{ts[1]}" if ts[1] else "")
         out["hint_tsl"] = "\n".join(f"{k}={v}" for k, v in ts[2])
     sp = (t.get("species") or "").strip()
@@ -1631,7 +1644,7 @@ def hint_props(t, osm_id=None, pos=None, issues=()):
             out["hint_wn"] = names[0]
     # la specie dall'elemento Wikidata dell'albero solo se nessun tag dell'albero ne propone una (species:wikidata,
     # species:wikipedia, species:la, taxon, name): uguale sarebbe un doppione, diversa un consiglio in conflitto
-    if "hint_sp" in out and (any(k in out for k in ("hint_sn", "hint_wn", "hint_la", "hint_ts"))
+    if "hint_sp" in out and (any(k in out for k in ("hint_sn", "hint_wn", "hint_la", "hint_ts", "tx_base"))
                              or any(str(out.get(k, "")).startswith("species|") for k in ("hint_tx", "hint_nm"))):
         del out["hint_sp"]
     # la specie dell'albero su Wikidata è diversa da quella dei tag (errore wikidata_tree_species): nessun consiglio
@@ -4792,6 +4805,30 @@ def taxon_precise(t, tx=None):
     return None
 
 
+# tag che accompagnano taxon=*, oltre a taxon:<codice lingua>: senza taxon resterebbero da soli
+TAXON_LINKED = {"taxon:wikidata", "taxon:wikipedia"}
+
+
+def taxon_infra(t):
+    """Sottospecie scritta in taxon=* ("Acer negundo subsp. californicum"), come species_infra per species=*: (specie,
+    vero se non è nella lista wiki, sottospecie, varietà, cultivar), le ultime tre come sp_ssp, sp_var e sp_cv di
+    hint_props (varietà e cultivar "" se non ci sono). La specie è quella che taxon_precise dà per il nome senza la
+    sottospecie: con il nome della lista, e niente se species o genus dicono un'altra cosa. L'autore non conta
+    (without_author). None anche se species ha un'altra sottospecie o se il nome è un sinonimo di una sottospecie
+    (hint_sy ne propone già una), e con una cultivar senza virgolette, che dopo la sottospecie può essere un autore
+    ("Pinus nigra subsp. laricio Maire")."""
+    tx = without_author(" ".join(str(t.get("taxon") or "").split()))
+    infra = species_infra(tx, str(t.get("genus") or "").strip())
+    if not infra or not infra[4] or (infra[2] and not CV_QUOTED.search(tx)):
+        return None
+    tp, sp, epithet = taxon_precise(t, infra[0]), str(t.get("species") or "").strip(), infra[4].split()[-1]
+    if (not tp or tp[0] != "species" or set(SSP_EPITHET.findall(sp)) - {epithet}
+            or SYNONYM_SSP.keys() & {norm_species(sp), norm_species(tp[1])}):
+        return None
+    ssp = f"{tp[1]} subsp. {epithet}"
+    return tp[1], len(tp) > 2, ssp, f"{ssp} var. {infra[1]}" if infra[1] else "", infra[2]
+
+
 def taxon_species(t):
     """Specie di taxon:species=* (taxon:species=Pinus pinea; con il solo epiteto, il genere da taxon:genus o genus:
     taxon:species=nigra con taxon:genus=Pinus), come taxon_precise per taxon=*: (nome, "b" se non è nella lista ma ha
@@ -7280,9 +7317,10 @@ def write_records(rec, path=None):
 # modificati in 30 giorni nel test del 5/12/2026, 96 000 in Occitania):
 # - FEED_FILE (data/feed.json, una regione per riga come records.json), per la vista senza regione e per le foto:
 #   {"<regione>": {"d": giorno dell'aggiornamento, "e": [[giorno, utente, 1 se di DendrOSM o 0, alberi, alberi con
-#   errori, [ovest, sud, est, nord], [changeset]]], "p": [[giorno di scatto, id del nodo, lon, lat, fonte, foto, …]]}};
+#   errori, [ovest, sud, est, nord], [changeset]]], "p": [[giorno di scatto, id del nodo, lon, lat, fonte, foto, id
+#   dell'osservazione di iNaturalist o 0, autore (photo_authors)]]}};
 #   fonte "c" = Commons (foto = nome del file senza «File:»), "x" = Panoramax (uuid), "f" = Fotoshi (id), "i" =
-#   iNaturalist (foto = "<id>.<estensione>", poi l'id dell'osservazione; da ref:inaturalist.org e, solo piante, dal
+#   iNaturalist (foto = "<id>.<estensione>"; da ref:inaturalist.org e, solo piante, dal
 #   campo «OpenStreetMap (OSM)»; giorno = giorno dell'osservazione); "t": gli alberi modificati con almeno un
 #   errore, uno per riga (la voce «Alberi» del feed senza regione), [giorno, utente, 1 o 0, id del nodo, lon, lat,
 #   "codice|codice", species, name, 1 se ceppo o 0], i FEED_ERRORS_MAX più recenti; "fc": i candidati di Fotoshi (alberi
@@ -7296,7 +7334,7 @@ def write_records(rec, path=None):
 FEED_FILE = DATA / "feed.json"
 FEED_DIR = DATA / "feed"
 FEED_DAYS = 30
-FEED_PHOTOS_MAX = 200
+FEED_PHOTOS_MAX = 1000  # tutte, per i conteggi di «Fotografi di <mese>» (il massimo a novembre 2026: 165 in Alta Francia)
 FEED_ERRORS_MAX = 500   # 1142 alberi modificati con errori in 30 giorni in 40 regioni (6/12/2026), 284 in Occitania
 
 # Changeset «di DendrOSM»: con l'hashtag #DendrOSM (hashtags=*, o nel commento) o con la fonte del sito (source con
@@ -7372,6 +7410,91 @@ def tree_photos(t, osm_id=None):
     return [x for x in out if x[0]]
 
 
+# Autore delle foto del Feed, per «Fotografi di <mese>» (scheda Feed, pulsante «Foto», nelle due mappe): il nome scritto
+# nei dati della foto, non quello di chi l'ha collegata su OSM. Si chiede solo per le foto delle righe del Feed (gli
+# ultimi FEED_DAYS giorni), una volta sola, e resta nella riga: "" se la foto non lo dice, null se la fonte non ha
+# risposto (si richiede all'aggiornamento dopo). Da dove viene:
+# - "c" Commons: il campo autore (Artist); se ha dei link, il testo del primo (come creditName in index.html);
+# - "x" Panoramax: l'autore scritto nella foto, altrimenti l'account che l'ha caricata (come panoCredit in index.html);
+# - "i" iNaturalist: il nome utente (login) di chi ha fatto l'osservazione; il nome mostrato non è unico;
+# - "f" Fotoshi: la cache FOTOSHI, letta insieme al giorno di scatto.
+# I nomi diversi della stessa persona li unisce la pagina, con scripts/photo_authors.json
+AUTHOR_SOURCES = {"c": "Commons", "x": "Panoramax", "i": "iNaturalist"}
+AUTHORS_DOWN = set()   # fonti che non hanno risposto in questa esecuzione: non si richiedono a ogni regione
+
+
+def commons_author(artist):
+    """Nome dell'autore dal campo Artist di un file di Commons (HTML), senza le parti nascoste dai template."""
+    text = re.sub(r'<(\w+)\b[^>]*\bstyle="[^"]*display:\s*none[^>]*>.*?</\1>', "", str(artist or ""), flags=re.S | re.I)
+    plain = lambda s: " ".join(html.unescape(re.sub(r"<[^>]*>", "", s)).split())
+    links = [plain(x) for x in re.findall(r"<a\b[^>]*>(.*?)</a>", text, flags=re.S | re.I)]
+    return next((x for x in links if x), "") or plain(text)
+
+
+def pano_author(f):
+    """Nome dell'autore di una foto di Panoramax (f: una feature dell'API di ricerca). providers: l'account che l'ha
+    caricata (con id, es. "mapcomplete") e, se la foto lo indica, l'autore (senza id, dai dati EXIF)."""
+    who = [(str(x.get("name") or "").strip(), x.get("id")) for x in f.get("providers") or []]
+    return next((n for n, i in who if n and not i), "") or next((n for n, _ in who if n), "")
+
+
+def ask_authors(kind, ids):
+    """Autori di un blocco di foto dalla fonte kind (AUTHOR_SOURCES): {id: nome}. ids: titoli "File:…" di Commons, id
+    delle foto di Panoramax o delle osservazioni di iNaturalist. Un errore passa a chi chiama."""
+    if kind == "i":
+        return {str(o["id"]): str((o.get("user") or {}).get("login") or "") for o in inat_get({"id": ",".join(ids)})}
+    url, params = (PANORAMAX_API, {"ids": ",".join(ids), "limit": len(ids)}) if kind == "x" else (COMMONS_API, {
+        "action": "query", "format": "json", "formatversion": 2, "prop": "imageinfo", "iiprop": "extmetadata",
+        "iiextmetadatafilter": "Artist", "uselang": "en", "titles": "|".join(ids)})
+    r = requests.get(url, headers=HEADERS, timeout=60, params=params)
+    time.sleep(URL_PAUSE)
+    r.raise_for_status()
+    if kind == "x":
+        return {str(f.get("id") or "").lower(): pano_author(f) for f in r.json().get("features") or []}
+    q = r.json().get("query") or {}
+    back = {n["to"]: n["from"] for n in q.get("normalized") or []}
+    meta = lambda pg: (pg.get("imageinfo") or [{}])[0].get("extmetadata") or {}
+    return {back.get(pg["title"], pg["title"]): commons_author((meta(pg).get("Artist") or {}).get("value"))
+            for pg in q.get("pages") or []}
+
+
+def photo_authors(photos, known):
+    """Autori delle foto del Feed (vedi sopra): {(fonte, foto): nome}. photos: [(fonte, foto, id dell'osservazione di
+    iNaturalist)]; known: gli autori già letti, che non si richiedono. Mancano le foto di una fonte che non risponde."""
+    out, ask = {}, {}
+    for kind, pid, obs in photos:
+        name = ((FOTOSHI.get(pid) or {}).get("author") if kind == "f" else None) or known.get((kind, pid))
+        if name is not None:
+            out[kind, pid] = name
+        elif kind in AUTHOR_SOURCES and kind not in AUTHORS_DOWN:
+            ask.setdefault(kind, {})["File:" + pid if kind == "c" else str(obs) if kind == "i" else pid] = pid
+    for kind, ids in ask.items():
+        done = 0
+        for batch in title_batches(sorted(ids)):   # 50 per richiesta: il massimo di Commons e di Panoramax
+            try:
+                got = ask_authors(kind, batch)
+            except Exception as e:
+                AUTHORS_DOWN.add(kind)
+                warn(f"{AUTHOR_SOURCES[kind]} non risponde ({str(e)[:120]}): resta da chiedere l'autore di "
+                     f"{len(ids) - done} foto del Feed")
+                break
+            out.update({(kind, ids[i]): got.get(i, "") for i in batch})
+            done += len(batch)
+        if done:
+            print(f" feed: letto l'autore di {done} foto di {AUTHOR_SOURCES[kind]}")
+    return out
+
+
+def feed_authors(feed, known):
+    """Mette l'autore nelle righe "p" di tutte le regioni di feed (FEED_FILE), anche in quelle scritte prima che ci
+    fosse, che finivano con la foto o con l'osservazione."""
+    rows = [p for v in feed.values() for p in v.get("p") or []]
+    obs = lambda p: p[6] if len(p) > 6 else 0
+    names = photo_authors([(p[4], p[5], obs(p)) for p in rows], known)
+    for p in rows:
+        p[6:] = [obs(p), names.get((p[4], p[5]))]
+
+
 def save_feed(slug, els, feats):
     """Scrive le righe della regione in FEED_FILE e FEED_DIR/<regione>.json (vedi FEED_FILE)."""
     today = utc_today()
@@ -7421,7 +7544,9 @@ def save_feed(slug, els, feats):
             if k in v:
                 v[k] = [x for x in v[k] if x[0] >= cut]
     fc = (feed.get(slug) or {}).get("fc")   # candidati di Fotoshi: li scrive update_fotoshi_candidates.py
+    known = {(p[4], p[5]): p[7] for v in feed.values() for p in v.get("p") or [] if len(p) > 7 and p[7] is not None}
     feed[slug] = {"d": today.isoformat(), "e": rows, "p": photos, "t": errs, **({"fc": fc} if fc else {})}
+    feed_authors(feed, known)
     write_records(feed, FEED_FILE)
     FEED_DIR.mkdir(parents=True, exist_ok=True)
     (FEED_DIR / f"{slug}.json").write_text(json.dumps({"d": today.isoformat(), "e": full}, separators=(",", ":"),

@@ -26,6 +26,7 @@ quando c'è, il planet di QLever e i tag dei changeset del feed dall'API di OSM.
 - liste di riferimento (Action «Update reference lists») aggiornate da molto;
 - dati che si rifanno una volta al mese, vecchi o mancanti: elenco completo delle specie, numeri mondiali e città della
   Dashboard;
+- fotografi del mese (Feed): lo stesso nome scritto in modi diversi e non unito in scripts/photo_authors.json;
 - ± delle circonferenze prese con il telefono diverso dalle prove con il metro (trunk-test/);
 - plugin Every Door non allineato alle liste di riferimento.
 
@@ -37,6 +38,7 @@ import io
 import json
 import re
 import sys
+import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -544,6 +546,27 @@ def cities():
           "Action «Update dashboard» (poi data_release.py download --parts other)" if lines else None)
 
 
+# ---------------------------------------------------------------- fotografi del mese
+def photo_names():
+    """«Fotografi di <mese>» (scheda Feed): autori delle foto degli ultimi 30 giorni con lo stesso nome a parte spazi,
+    trattini, punti e accenti, che la pagina conta come persone diverse e scripts/photo_authors.json non unisce. Legge
+    la copia di data/ sul PC."""
+    load = lambda p: json.loads((ROOT / p).read_text(encoding="utf-8")) if (ROOT / p).exists() else {}
+    # come cleanName e nameKey in index.html
+    clean = lambda s: re.sub(r"\s+", " ", re.sub("^@", "", unicodedata.normalize("NFC", s or "").strip()))
+    joined = {clean(a).lower(): b for a, b in load("scripts/photo_authors.json").items()}
+    names = [p[7] for v in load("data/feed.json").values() for p in v.get("p") or [] if len(p) > 7]
+    names += [p[4] for p in load("data/world/monumental.feed.json").get("p") or [] if len(p) > 4]
+    same = {}
+    for n in map(clean, names):
+        n = clean(joined.get(n.lower(), n))
+        if k := re.sub(r"[\W_]", "", unicodedata.normalize("NFKD", n)).lower():
+            same.setdefault(k, {}).setdefault(n.lower(), n)
+    lines = sorted(" / ".join(sorted(v.values())) for v in same.values() if len(v) > 1)
+    group("Fotografi del mese (Feed): nomi scritti in modi diversi", lines,
+          "se sono la stessa persona, scrivere in scripts/photo_authors.json \"nome nella foto\": \"nome da mostrare\"")
+
+
 # ---------------------------------------------------------------- ± del telefono
 def phone_error():
     """± delle circonferenze prese con il telefono (MEAS_ERR in index.html, le fasce con pct): devono andare dal tronco più
@@ -601,7 +624,7 @@ def main():
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
     for f in (local_data, inat, pages, year_events, seedthree, translations, regions, edited, qlever_local, panoramax,
-              reference_lists, species_all, osm_world, cities, phone_error, everydoor):
+              reference_lists, species_all, osm_world, cities, photo_names, phone_error, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri

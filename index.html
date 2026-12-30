@@ -323,6 +323,43 @@
   .fd-ph img.fs{outline:3px dashed #f05b24;outline-offset:-3px}   /* candidato di Fotoshi: l'anello della mappa */
   .fd-ph img.fs:hover{outline-style:solid}
   .fd-ph span{display:flex;align-items:center;justify-content:center;color:#555;font-size:12px}
+  /* «Fotografi di <mese>» (photoBoard): tre foto uguali con nome e numero di alberi, sotto una riga per ognuno degli altri (chi
+     ha lo stesso numero, da tre persone in su, in una riga sola); la persona scelta è in arancio */
+  .fd-it.fd-by{margin:6px 0 4px;padding-right:2px}
+  /* la spiegazione del titolo copre le foto: con il mouse si chiude appena si lascia il titolo, e non prende i clic */
+  @media (hover:hover){.fd-by .tip{pointer-events:none}}
+  .fd-by button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
+  .fd-by [data-who]:focus-visible,.fd-by .fd-oth:focus-visible{outline:2px solid #1a5fb4;outline-offset:-2px}
+  .fd-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:start;margin:5px 0 3px}
+  .fd-top button{min-width:0;border-radius:4px;text-align:center}
+  .fd-top img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:#eee}
+  .fd-nm,.fd-ct{display:block}
+  .fd-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fd-ct{font-weight:600;font-variant-numeric:tabular-nums}
+  .fd-ct small{font-weight:400;font-size:12px;color:#666}
+  .fd-top .fd-nm{margin-top:3px;font-size:11.5px;line-height:14px}
+  .fd-top .fd-ct{line-height:16px}
+  .fd-top button:hover .fd-nm{color:#1a5fb4}
+  .fd-top [aria-pressed=true] img{outline:2.5px solid var(--c);outline-offset:-1px}
+  .fd-by [aria-pressed=true],.fd-top [aria-pressed=true]:hover .fd-nm{color:var(--c)}
+  .fd-by [aria-pressed=true]:not(button),.fd-by [aria-pressed=true] .fd-nm{font-weight:600}
+  .fd-by .fd-pr{display:flex;align-items:center;gap:7px;width:100%;min-height:22px;padding:2px 6px 2px 4px;border-radius:4px;box-sizing:border-box}
+  .fd-by button.fd-pr:hover{background:#f6efe9}
+  .fd-pr .fd-nm,.fd-gr{flex:1;min-width:0}
+  .fd-pr:has(.fd-gr){align-items:baseline}
+  .fd-gr{color:#555;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+  .fd-gr [data-who]{border-radius:3px;cursor:pointer}
+  .fd-gr [data-who]:hover{color:#1a5fb4;text-decoration:underline}
+  .fd-by .fd-oth{display:flex;align-items:center;gap:4px;margin:3px 0 0 -2px;padding:2px 6px 2px 4px;border-radius:3px;color:#777;font-size:12px}
+  .fd-by .fd-oth:hover{background:#f2f2f2;color:#1a5fb4}
+  .fd-oth svg{width:9px;height:9px;fill:currentColor;transition:transform .12s}
+  .fd-oth[aria-expanded=true] svg{transform:rotate(90deg)}
+  @media (pointer:coarse){.fd-by .fd-pr{min-height:30px}.fd-gr{line-height:1.9}.fd-by .fd-oth{padding-top:6px;padding-bottom:6px}}   /* per il dito */
+  /* «Solo le foto di X»: un tocco rimette quelle di tutti */
+  .fd-only{display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;margin:6px 0 2px;padding:4px 8px;border:0;border-radius:4px;
+    background:#c2571a;color:#fff;font:600 12px system-ui,sans-serif;text-align:left;cursor:pointer}
+  .fd-only span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fd-only b{margin-left:auto;font-size:15px;line-height:1}
   .fd-obs{display:flex;gap:5px;align-items:center}
   .fd-obs img{flex:none;width:26px;height:26px;object-fit:cover;border-radius:3px;background:#eee}
   .fd-more{display:block;width:100%;margin-top:6px;padding:4px;border:1px solid #ccc;border-radius:4px;background:#fff;color:#555;font:12px system-ui,sans-serif;cursor:pointer}
@@ -1140,6 +1177,10 @@ const I18N = {
       nPosts: n => n === 1 ? "1 post" : `${fmtN(n)} post`, photosUntil: d => `foto fino al ${d}`,
       olderMonths: "Mostra i mesi precedenti", noPhotos: "Nessuna foto con la data di scatto.",
       photosFail: "foto non disponibili", onlyTaxon: s => `solo ${s}`,
+      // «Fotografi di <mese>», sopra le foto
+      byMonth: m => `Fotografi di ${m}`, byHow: "Quanti alberi ha fotografato ognuno questo mese, secondo la data di scatto. Contano le foto collegate agli alberi su OSM. Il nome è quello dell'autore scritto nella foto.",
+      byTrees: n => n === 1 ? "1 albero" : `${fmtN(n)} alberi`, byMore: n => n === 1 ? "1 altro" : `altri ${fmtN(n)}`, byLess: "chiudi",
+      byNone: "Nessuna foto", byOnly: s => `Solo le foto di ${s}`,
       toLink: n => n === 1 ? "1 nuova osservazione da collegare" : `${fmtN(n)} nuove osservazioni da collegare`,
       obsMax: n => `Solo le ${n} osservazioni caricate più di recente.` },
     allOfGroup: g => `Tutti gli errori di «${g}»`,
@@ -1471,6 +1512,17 @@ const I18N = {
           : `si potrebbe scrivere species=${n} al posto di taxon${ep ? ` e di species=${ep} (solo l'epiteto)` : ""}. Il nome è da controllare (sinonimi, segno di ibrido ×)`}`
         : has ? `è ${k === "species" ? "una specie" : "un genere"} della lista della wiki, già in ${k}=*: taxon si potrebbe togliere`
         : `è ${k === "species" ? "una specie" : "un genere"} della lista della wiki, si potrebbe scrivere ${k}=${n} al posto di taxon${ep ? ` e di species=${ep} (solo l'epiteto)` : ""}`}`,
+      // sottospecie in taxon=* (taxonInfra), al posto del testo sopra. what e check come per infra; add: i tag da scrivere,
+      // "species=…"; has: le chiavi di quelli che ci sono già; b: la specie non è nella lista della wiki; keys: i tag che
+      // senza taxon resterebbero da soli (taxon:de, taxon:wikidata), con cui non c'è la correzione
+      taxonInfra: (v, what, add, has, b, check, keys) => {
+        const list = a => a.join(", ").replace(/, ([^,]*)$/, " e $1");
+        return `taxon=${v} comprende ${list([...what].map(c => ({ s: "la sottospecie", v: "la varietà", c: "la cultivar" })[c]))}: `
+          + (add.length ? `si potrebbe scrivere ${add.join(" + ")} al posto di taxon${has.length ? ` (${list(has)} ${has.length > 1 ? "ci sono" : "c'è"} già)` : ""}`
+            : `${list(has)} ci sono già, taxon si potrebbe togliere`)
+          + (b ? ". La specie non è nella lista della wiki: il nome è da controllare (sinonimi, segno di ibrido ×)" : "")
+          + (check ? ". Controllare che sia una varietà e non una cultivar, che va in taxon:cultivar" : "")
+          + (keys.length ? `. Senza taxon, ${list(keys)} ${keys.length > 1 ? "resterebbero da soli" : "resterebbe da solo"}` : ""); },
       // taxon:species (hint_ts, fetch_trees.py): kv "taxon:genus=Pinus; taxon:species=nigra", keys ["taxon:genus",
       // "taxon:species"], n la specie; has: già in species=*; b: non nella lista della wiki
       taxonSpecies: (kv, keys, n, has, b) => `${kv}: la specie si scrive in species=*, ${has ? `il nome è già in species=${n}: ${keys.join(" e ")} ${keys.length > 1 ? "si potrebbero" : "si potrebbe"} togliere`
@@ -2201,6 +2253,9 @@ const I18N = {
       nPosts: n => n === 1 ? "1 post" : `${fmtN(n)} posts`, photosUntil: d => `photos up to ${d}`,
       olderMonths: "Show earlier months", noPhotos: "No photos with a date taken.",
       photosFail: "photos not available", onlyTaxon: s => `${s} only`,
+      byMonth: m => `${m} photographers`, byHow: "How many trees each person photographed this month, by date taken. The photos linked to trees on OSM count. The name is the author given with the photo.",
+      byTrees: n => n === 1 ? "1 tree" : `${fmtN(n)} trees`, byMore: n => `${fmtN(n)} more`, byLess: "close",
+      byNone: "No photos yet", byOnly: s => `Only photos by ${s}`,
       toLink: n => n === 1 ? "1 new observation to link" : `${fmtN(n)} new observations to link`,
       obsMax: n => `Only the ${n} most recently uploaded observations.` },
     allOfGroup: g => `All "${g}" errors`,
@@ -2493,6 +2548,14 @@ const I18N = {
           : `it could be written as species=${n} instead of taxon${ep ? ` and of species=${ep} (the epithet only)` : ""}. Check the name (synonyms, hybrid sign ×)`}`
         : has ? `it is a ${k} in the wiki list, already in ${k}=*: taxon could be removed`
         : `it is a ${k} in the wiki list, it could be written as ${k}=${n} instead of taxon${ep ? ` and of species=${ep} (the epithet only)` : ""}`}`,
+      taxonInfra: (v, what, add, has, b, check, keys) => {
+        const list = a => a.join(", ").replace(/, ([^,]*)$/, " and $1");
+        return `taxon=${v} includes ${list([...what].map(c => ({ s: "the subspecies", v: "the variety", c: "the cultivar" })[c]))}: `
+          + (add.length ? `it could be written as ${add.join(" + ")} instead of taxon${has.length ? ` (${list(has)} ${has.length > 1 ? "are" : "is"} already there)` : ""}`
+            : `${list(has)} are already there, taxon could be removed`)
+          + (b ? ". The species is not in the wiki list: check the name (synonyms, hybrid sign ×)" : "")
+          + (check ? ". Check that it is a variety and not a cultivar, which goes in taxon:cultivar" : "")
+          + (keys.length ? `. Without taxon, ${list(keys)} would be left on ${keys.length > 1 ? "their" : "its"} own` : ""); },
       taxonSpecies: (kv, keys, n, has, b) => `${kv}: the species is written in species=*, ${has ? `the name is already in species=${n}: ${keys.join(" and ")} could be removed`
         : `species=${n} could be written instead of ${keys.join(" and ")}${b ? ". A genus and an epithet are the form of a species name (not in the wiki list): check the name (synonyms, hybrid sign ×)" : ""}`}`,
       infra: (sp, what, main, tags, gen, check) => `species=${sp} includes ${[...what].map(c => ({ s: "the subspecies", v: "the variety", c: "the cultivar" })[c])
@@ -6018,7 +6081,7 @@ map.on("load", async () => {
   const recPlaceTip = e => {
     const h = e.target.closest?.(".rc-tip");
     if (!h) return;
-    const t = h.querySelector(".tip"), box = recBox.getBoundingClientRect(), b = h.getBoundingClientRect();
+    const t = h.querySelector(".tip"), box = h.closest("details").getBoundingClientRect(), b = h.getBoundingClientRect();   // anche il Feed
     t.style.left = box.left + "px"; t.style.width = box.width + "px"; t.style.top = b.bottom + "px";
     requestAnimationFrame(() => { if (b.bottom + t.offsetHeight > innerHeight) t.style.top = (b.top - t.offsetHeight) + "px"; });
   };
@@ -7672,7 +7735,8 @@ map.on("load", async () => {
   // modificati con almeno un errore, uno per riga, con utente e changeset di DendrOSM o no (dai file di save_feed in
   // fetch_trees.py, scritti a ogni aggiornamento di una regione: data/feed.json per tutte le regioni, data/feed/<regione>.json con
   // gli id degli alberi per quella caricata; le modifiche di DendrOSM già nei changeset di OSMCha contano anche lì
-  // quanti alberi hanno toccato); foto degli alberi per giorno di scatto (data/feed.json); osservazioni di iNaturalist da collegare
+  // quanti alberi hanno toccato); foto degli alberi per giorno di scatto (data/feed.json), con il loro pulsante sotto «Fotografi
+  // di <mese>» (photoBoard); osservazioni di iNaturalist da collegare
   // della regione caricata (dal vivo, caricate su iNaturalist negli
   // ultimi FEED_DAYS giorni, tutte, anche senza alberi vicini e le nere, con il segno della modalità iNat: obsMark; un
   // clic le apre lì, inatFeed). Le osservazioni nel tool QA, in «Tutto», sono una riga per giorno; con il pulsante delle
@@ -8052,10 +8116,10 @@ map.on("load", async () => {
         const days = new Map();
         for (const [slug, v] of Object.entries(F)) {
           if (current ? slug !== current : !idx[slug] || !inOpen(slug)) continue;
-          for (const [date, id, lon, lat, kind, pid, obs] of v.p || []) {
+          for (const [date, id, lon, lat, kind, pid, , by] of v.p || []) {
             if (date < cut) continue;
             if (!days.has(date)) days.set(date, []);
-            days.get(date).push({ slug, id, c: [lon, lat], kind, pid, obs });
+            days.get(date).push({ date, slug, id, c: [lon, lat], kind, pid, by });
           }
           // candidati di Fotoshi (alberi non su OSM, da update_fotoshi_candidates.py): stessa riga del giorno di scatto,
           // con la cornice tratteggiata dell'anello della mappa; aprono il riquadro del candidato
@@ -8142,11 +8206,12 @@ map.on("load", async () => {
       cardPopup = new maplibregl.Popup({ maxWidth: "280px", focusAfterOpen: false })
         .setLngLat(f.geometry.coordinates).setHTML(fotoshiCard(f.properties)).addTo(map);
     };
-    // miniatura di una foto di data/feed.json (fonti come in save_feed: Commons, Panoramax, Fotoshi, iNaturalist)
-    const thumb = x => x.kind === "c" ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(x.pid)}?width=120`
+    // miniatura di una foto di data/feed.json (fonti come in save_feed: Commons, Panoramax, Fotoshi, iNaturalist); big: per
+    // le foto di photoBoard, più grandi delle altre (Panoramax e Fotoshi hanno una misura sola)
+    const thumb = (x, big) => x.kind === "c" ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(x.pid)}?width=${big ? 250 : 120}`
       : x.kind === "x" ? `https://api.panoramax.xyz/api/pictures/${x.pid}/thumb.jpg`
       : x.kind === "f" ? `https://cdn.fotoshi.com/thumbnails/${x.pid}.jpeg`
-      : `https://inaturalist-open-data.s3.amazonaws.com/photos/${String(x.pid).replace(".", "/square.")}`;
+      : `https://inaturalist-open-data.s3.amazonaws.com/photos/${String(x.pid).replace(".", big ? "/small." : "/square.")}`;
     const userLink = u => `<a href="https://www.openstreetmap.org/user/${encodeURIComponent(u)}/history" target="_blank" rel="noopener">${esc(u)}</a>`;
     // utente di una riga degli alberi e lo strumento del changeset (dos, da save_feed): 1 il logo di DendrOSM, 2 quello
     // di MapComplete (scelta D del 17/12/2026: loghi a 16 px, la forma si riconosce)
@@ -8157,11 +8222,12 @@ map.on("load", async () => {
     const slugOf = t => Object.keys(INAT_TAXA).find(k => INAT_TAXA[k] === t);
     // ico: un'icona diversa da quella del tipo (il logo di MapComplete o di StreetComplete nelle modifiche);
     // day: i giorni della voce a destra dell'etichetta (mappa monumentale, dove le voci non stanno sotto il giorno);
-    // label: un'etichetta diversa da quella del tipo («Nuove regioni»)
-    const row = (type, html, act, ico, day, label) => {
+    // label: un'etichetta diversa da quella del tipo («Nuove regioni»); tip: la sua spiegazione (recPlaceTip)
+    const row = (type, html, act, ico, day, label, tip) => {
       const d = document.createElement("div");
       d.className = "fd-it"; d.style.setProperty("--c", FEED_COL[type]);
-      d.innerHTML = `<div class="fd-k">${ico || icon(type)}${esc(label || L.fd.kind[type])}${day ? `<span class="fd-day">${esc(day)}</span>` : ""}</div>${html}`;
+      const name = esc(label || L.fd.kind[type]);
+      d.innerHTML = `<div class="fd-k">${ico || icon(type)}${tip ? `<span class="rc-tip rc-how" tabindex="0">${name}<span class="tip">${esc(tip)}</span></span>` : name}${day ? `<span class="fd-day">${esc(day)}</span>` : ""}</div>${html}`;
       if (!act) { d.classList.add("fd-st"); return d; }   // senza azione (foto): la riga non si tocca
       d.tabIndex = 0;
       d.onclick = e => { if (!e.target.closest("a")) act(); };
@@ -8328,9 +8394,83 @@ map.on("load", async () => {
         }
       }
     };
+    // ---- «Fotografi di <mese>» (scelte di Ivan, 30/12/2026): con il pulsante «Foto», sopra le foto, quanti alberi ha
+    // fotografato ognuno nel mese in corso, per giorno di scatto. Nel tool QA conta le foto dell'elenco (quindi solo
+    // quelle della regione o della nazione aperta), nella mappa monumentale quelle dei suoi alberi e del filtro
+    // genus/specie; mai le foto degli alberi non su OSM (fid). La persona è l'autore scritto nella foto (by,
+    // photo_authors in fetch_trees.py), non chi l'ha collegata su OSM: i nomi si confrontano senza maiuscole, spazi doppi e
+    // «@» davanti, e scripts/photo_authors.json, scritto a mano, unisce i nomi diversi della stessa persona ({"nome nella
+    // foto": "nome da mostrare"}) e toglie quelli che non sono una persona (""). Niente posizioni, medaglie o gradini:
+    // tre foto uguali (l'ultima scattata da ognuna delle tre persone con più alberi), poi chi ne ha quanti la terza e, con
+    // «altri N», tutti. A pari numero viene prima chi ha fotografato in più giorni. Un tocco su un nome lascia sotto solo
+    // le sue foto del mese. Gli autori arrivano con l'aggiornamento dei dati: finché nessuna foto del mese ne ha uno, il
+    // riquadro non c'è
+    let pick = { zone: "", who: "", more: false };   // persona scelta e «altri N» aperto, finché non cambiano filtro o zona
+    const loadNames = () => getJSON(BASE + "scripts/photo_authors.json").catch(() => ({}));
+    const cleanName = s => String(s || "").normalize("NFC").trim().replace(/^@/, "").replace(/\s+/g, " ");
+    const nameKey = s => cleanName(s).toLowerCase();
+    // le persone di un elenco di foto {date, id, by, …}: {k: chiave, name, n: alberi, photos}, da chi ha più alberi
+    const photographers = (photos, file) => {
+      const alias = new Map(Object.entries(file).map(([a, b]) => [nameKey(a), b])), by = new Map();
+      for (const x of photos) {
+        const name = cleanName(alias.has(nameKey(x.by)) ? alias.get(nameKey(x.by)) : x.by), k = nameKey(name);
+        if (!/[\p{L}\p{N}]/u.test(k)) continue;   // senza autore, o un nome di soli simboli
+        if (!by.has(k)) by.set(k, { k, trees: new Set(), days: new Set(), names: new Map(), photos: [] });
+        const b = by.get(k);
+        b.trees.add(x.id); b.days.add(x.date); b.names.set(name, (b.names.get(name) || 0) + 1); b.photos.push(x);
+      }
+      return [...by.values()].map(b => ({ ...b, n: b.trees.size, name: [...b.names].sort((x, y) => y[1] - x[1])[0][0] }))   // la grafia più usata
+        .sort((a, b) => b.n - a.n || b.days.size - a.days.size || a.name.localeCompare(b.name, LOC));
+    };
+    // {els: gli elementi da mettere sopra le foto, mine: le foto della persona scelta o null}; zone: quello che, cambiando,
+    // toglie la scelta. null se non c'è niente da mostrare
+    const photoBoard = (photos, zone) => {
+      const file = live("names", loadNames).data;
+      if (!file) return null;
+      if (pick.zone !== zone) pick = { zone, who: "", more: false };
+      const now = localDay(Date.now()).slice(0, 7), month = photos.filter(x => !x.fid && x.date.startsWith(now));
+      const list = photographers(month, file), mine = list.find(b => b.k === pick.who);
+      if (month.length && !list.length) return null;
+      const at = b => `data-who="${esc(b.k)}" aria-pressed="${b === mine}"`, tip = b => `title="${esc(`${b.name} · ${L.fd.byTrees(b.n)}`)}"`;
+      const trees = n => { const s = L.fd.byTrees(n), k = s.indexOf(" "); return `${esc(s.slice(0, k))} <small>${esc(s.slice(k + 1))}</small>`; };
+      // solo il primo numero ha «alberi»
+      const three = [0, 1, 2].map(i => { const b = list[i]; return !b ? "<span></span>" : `<button type="button" ${at(b)} ${tip(b)}>`
+        + `<img src="${esc(thumb(b.photos.reduce((x, y) => y.date > x.date ? y : x), true))}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+        + `<span class="fd-nm">${esc(b.name)}</span><span class="fd-ct">${i ? fmtN(b.n) : trees(b.n)}</span></button>`; }).join("");
+      // tre o più persone con lo stesso numero in una riga sola, con i nomi separati da virgole
+      const lines = bs => {
+        const g = [];
+        for (const b of bs) if (g.length && g[g.length - 1][0].n === b.n) g[g.length - 1].push(b); else g.push([b]);
+        return g.flatMap(x => x.length > 2 ? [x] : x.map(b => [b])).map(x => x.length > 1
+          ? `<div class="fd-pr"><span class="fd-gr">${x.map(b => `<span role="button" tabindex="0" ${at(b)}>${esc(b.name)}</span>`).join(", ")}</span><span class="fd-ct">${fmtN(x[0].n)}</span></div>`
+          : `<button type="button" class="fd-pr" ${at(x[0])} ${tip(x[0])}><span class="fd-nm">${esc(x[0].name)}</span><span class="fd-ct">${fmtN(x[0].n)}</span></button>`).join("");
+      };
+      const same = list.slice(3).filter(b => b.n === list[2].n), rest = list.slice(3 + same.length);
+      const d = row("photo", !list.length ? `<div class="fd-e">${esc(L.fd.byNone)}</div>` : `<div class="fd-top">${three}</div>${lines(same)}${pick.more ? lines(rest) : ""}`
+        + (rest.length ? `<button type="button" class="fd-oth" aria-expanded="${pick.more}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1l6 4-6 4z"/></svg>${esc(pick.more ? L.fd.byLess : L.fd.byMore(rest.length))}</button>` : ""),
+        null, null, null, L.fd.byMonth(dayDate(now + "-01").toLocaleDateString(LOC, { month: "long" })), L.fd.byHow);
+      d.classList.add("fd-by");
+      d.onclick = e => {
+        const who = e.target.closest("[data-who]")?.dataset.who;
+        if (who) { pick.who = pick.who === who ? "" : who; photoOpen.clear(); el.scrollTop = 0; }
+        else if (e.target.closest(".fd-oth")) pick.more = !pick.more;
+        else return;
+        render();
+        el.querySelector(who ? `[data-who="${CSS.escape(who)}"]` : ".fd-oth")?.focus({ preventScroll: true });
+      };
+      d.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("span[data-who]")) { e.preventDefault(); e.target.click(); } };
+      if (!mine) return { els: [d], mine: null };
+      const only = Object.assign(document.createElement("button"), { type: "button", className: "fd-only",
+        innerHTML: `<span>${esc(L.fd.byOnly(mine.name))}</span><b aria-hidden="true">×</b>` });
+      only.onclick = () => { pick.who = ""; photoOpen.clear(); render(); };
+      return { els: [d, only], mine: new Set(mine.photos) };
+    };
+    // i nomi sotto le tre foto più lunghi del posto si rimpiccioliscono un po' prima di essere tagliati
+    const fitNames = () => { for (const n of el.querySelectorAll(".fd-top .fd-nm")) for (let z = 11.5; n.scrollWidth > n.clientWidth && z > 9.5;) n.style.fontSize = (z -= .5) + "px"; };
+    for (const ev of ["mouseover", "focusin", "pointerdown"]) el.addEventListener(ev, recPlaceTip);   // spiegazione del titolo
     // ---- Mappa monumentale (WORLD, scelte di Ivan del 20/12/2026): post di @DendrOSM e foto degli alberi della mappa,
     // per mese, dal più recente. Foto da data/world/<mappa>.feed.json (fetch_world.py: per albero e mese la foto
-    // scattata più di recente, righe [giorno, id, fonte, foto] dalla più recente, fonti come in data/feed.json; "d" =
+    // scattata più di recente, righe [giorno, id, fonte, foto, autore solo se recente] dalla più recente, fonti come in data/feed.json; "d" =
     // giorno dell'ultimo aggiornamento completo, «foto fino al» nel primo mese), solo degli alberi caricati (ALL) e del filtro
     // genus/specie (matchTaxon). Si mostrano i WF_MONTHS mesi più recenti che hanno qualcosa; «Mostra i mesi precedenti»
     // ne aggiunge altrettanti. I post dei mesi mostrati ci sono tutti: se i caricati non arrivano al primo giorno del
@@ -8391,9 +8531,9 @@ map.on("load", async () => {
       const PA = postsAll(), tx = taxSel.value;
       if (wAll !== ALL) { wAll = ALL; wById = new Map(ALL.map(f => [f.properties.id, f])); }
       const photos = [];
-      for (const [date, id, kind, pid] of W.data?.p || []) {
+      for (const [date, id, kind, pid, by] of W.data?.p || []) {
         const f = wById.get(id);
-        if (f && matchTaxon(tx, f.properties)) photos.push({ date, id, kind, pid, f });
+        if (f && matchTaxon(tx, f.properties)) photos.push({ date, id, kind, pid, by, f });
       }
       const posts = PA.list.map(x => ({ type: "post", ...x })).sort((a, b) => b.date.localeCompare(a.date));
       // le voci di un filtro nei suoi mesi mostrati
@@ -8410,7 +8550,7 @@ map.on("load", async () => {
       if (showPo && oldest && PA.more && !postOld.busy && !src.post?.err && posts[posts.length - 1].date >= oldest + "-01") postsBefore(oldest + "-01");
       bar.innerHTML = want.map(t => { const w = views[t];
         return `<button type="button" data-f="${t}" class="${t === filter ? "on" : ""}" title="${esc(t === "photo" ? L.fd.photoWorld : L.fd.btn[t])}" aria-pressed="${t === filter}">${icon(t)}${fmtN(w.ph.length + w.po.length)}${w.more || (t !== "photo" && PA.more) ? "+" : ""}</button>`; }).join("");
-      bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; wMonths = WF_MONTHS; photoOpen.clear(); el.scrollTop = 0; render(); });
+      bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; wMonths = WF_MONTHS; photoOpen.clear(); pick.zone = null; el.scrollTop = 0; render(); });
       const frag = document.createDocumentFragment();
       const waiting = (showPh && !W.done) || (showPo && (!src.post?.done || postOld.busy));
       // il nome del filtro senza il numero di alberi in vista che il menu ha tra parentesi
@@ -8418,13 +8558,18 @@ map.on("load", async () => {
       const notes = [showPh && tx ? L.fd.onlyTaxon(txName()) : "", showPh && W.err ? L.fd.photosFail : "",
         showPo && src.post?.err ? L.fd.fail(L.fd.src.post) : "", waiting ? L.fd.loading : ""].filter(Boolean);
       if (notes.length) frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: notes.join(" · ") }));
-      const now = localDay(Date.now()), upTo = W.data?.d;
-      for (const [k, m] of v.months.entries()) {
-        const ph = v.ph.filter(x => x.date.startsWith(m)), po = v.po.filter(x => x.date.startsWith(m));
-        frag.append(Object.assign(document.createElement("h4"), { textContent: monthName(m) + (m === now.slice(0, 7) ? " · " + L.fd.soFar : "") }));
+      const now = localDay(Date.now()), upTo = W.data?.d, nowM = now.slice(0, 7);
+      // con il pulsante «Foto», «Fotografi di <mese>» sotto il titolo del mese in corso, che c'è anche se non ha ancora
+      // foto; con una persona scelta resta solo quel mese, con le sue foto
+      const board = filter === "photo" && photos.length ? photoBoard(photos, tx) : null;
+      const months = !board ? v.months : board.mine ? [nowM] : [...new Set([nowM, ...v.months])];
+      for (const [k, m] of months.entries()) {
+        const ph = v.ph.filter(x => x.date.startsWith(m) && (!board?.mine || board.mine.has(x))), po = v.po.filter(x => x.date.startsWith(m));
+        frag.append(Object.assign(document.createElement("h4"), { textContent: monthName(m) + (m === nowM ? " · " + L.fd.soFar : "") }));
         const sum = [ph.length ? L.fd.treesPh(ph.length) : "", po.length ? L.fd.nPosts(po.length) : "",
           k === 0 && showPh && upTo && upTo < now ? L.fd.photosUntil(dayShort(upTo)) : ""].filter(Boolean).join(" · ");
         frag.append(Object.assign(document.createElement("div"), { className: "fd-sum", textContent: sum }));
+        if (board && m === nowM) frag.append(...board.els);
         let rest = ph;   // già dalla più recente (file); i post dal più recente
         for (const p of po) {
           const before = rest.filter(x => x.date > p.date);
@@ -8435,7 +8580,7 @@ map.on("load", async () => {
         if (rest.length) frag.append(photoBlock(m, rest));
       }
       if (!v.months.length && !waiting) frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: filter === "post" ? L.fd.noPosts : L.fd.noPhotos }));
-      if (v.more || (showPo && PA.more && !src.post?.err)) {
+      if (!board?.mine && (v.more || (showPo && PA.more && !src.post?.err))) {
         const b = Object.assign(document.createElement("button"), { type: "button", className: "fd-more",
           textContent: postOld.busy ? L.fd.loading : L.fd.olderMonths, disabled: postOld.busy });
         b.onclick = () => { wMonths += WF_MONTHS; render(); };
@@ -8444,7 +8589,7 @@ map.on("load", async () => {
       const top = el.scrollTop;
       el.replaceChildren(frag);
       el.scrollTop = top;
-      fitSideLists();
+      fitNames(); fitSideLists();
     }
     function render() {
       nameEl.textContent = box.open ? L.fd.title(L.fd.f[filter]) : L.feed;
@@ -8465,8 +8610,8 @@ map.on("load", async () => {
       const count = t => t === "all" ? sum.length : t === "obs" ? items(true).filter(i => i.type === "obs").length
         : t === "post" ? PA.list.length : all.filter(i => i.type === t).length;
       bar.innerHTML = want.map(t => `<button type="button" data-f="${t}" class="${t === filter ? "on" : ""}" title="${esc(L.fd.btn[t])}" aria-pressed="${t === filter}">${icon(t)}${fmtN(count(t))}${t === "post" && PA.more ? "+" : ""}</button>`).join("");
-      bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; shown = FEED_PAGE; photoOpen.clear(); render(); });
-      const list = filter === "all" ? (base === all ? sum : groupTrees(all)) : all.filter(i => i.type === filter);
+      bar.querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; shown = FEED_PAGE; photoOpen.clear(); pick.zone = null; render(); });
+      let list = filter === "all" ? (base === all ? sum : groupTrees(all)) : all.filter(i => i.type === filter);
       const frag = document.createDocumentFragment();
       // stato: dove, quanti giorni, data dei dati della regione, fonti che non rispondono o in arrivo
       const failed = Object.entries(src).filter(([k, s]) => s.err && (k !== "cs" || want.includes("cs"))).map(([k]) => L.fd.src[k.split(":")[0]]);
@@ -8482,6 +8627,10 @@ map.on("load", async () => {
         inFile >= 0 && inFile < own.length && ["all", "tree", "photo"].includes(filter) ? L.fd.regionsIn(fmtN(inFile), fmtN(own.length)) : "",
         failed.length ? L.fd.fail(failed.join(", ")) : "", waiting || (current && partial) ? L.fd.loading : ""].filter(Boolean).join(" · ");
       frag.append(note);
+      // «Fotografi di <mese>»; con una persona scelta, nei giorni solo le sue foto
+      const board = filter === "photo" && list.length ? photoBoard(list.flatMap(i => i.list), `${current}|${openGroup}`) : null;
+      if (board) frag.append(...board.els);
+      if (board?.mine) list = list.map(i => ({ ...i, list: i.list.filter(x => board.mine.has(x)) })).filter(i => i.list.length);
       const obsLive = src["obs:" + current + ":" + (INAT_PAGE || "")];
       if (current && obsLive?.data && obsLive.data.total > FEED_INAT_MAX && filter === "obs")
         frag.append(Object.assign(document.createElement("div"), { className: "note", textContent: L.fd.obsMax(FEED_INAT_MAX) }));
@@ -8504,7 +8653,7 @@ map.on("load", async () => {
       const top = el.scrollTop;
       el.replaceChildren(frag);
       el.scrollTop = top;
-      fitSideLists();
+      fitNames(); fitSideLists();
       // dopo toTrees: la prima riga del gruppo in cima alla lista, con il titolo del giorno se è la prima del giorno
       if (goKey) {
         const r = el.querySelector(`[data-k="${CSS.escape(goKey)}"]`);
@@ -10464,20 +10613,34 @@ const infraMove = p => {
   // il genere abbreviato (species_genus_abbr) non blocca: sp_base ha già il genere per esteso
   if (!(p.sp_base || p.sp_gen) || !p.species || p.stump || HYBRID_SKIP.species.test(String(p.issues || "").replace("|species_genus_abbr|", "|"))
       || hybridX(p).some(([k]) => k === "species")) return null;
-  const norm = v => String(v).trim().replace(/^['‘`"“]|['’`"”]$/g, "").toLowerCase(), tags = [];
   const gn = v => String(v).replace(/^\s*×\s*/, "").trim().toLowerCase();
   if (p.sp_gen && p.genus && gn(p.genus) !== gn(p.sp_gen)) return null;
-  // sottospecie e varietà (sp_ssp, spVar: il nome intero, "Pinus nigra subsp. laricio", "Quercus robur var.
-  // fastigiata"): vale anche il tag con il solo epiteto ("laricio", "fastigiata") o con "ssp."
+  const tags = infraTags(p, p.sp_ssp, spVar(p), p.sp_cv);
+  return tags && tags.add;
+};
+// Per una sottospecie, una varietà (il nome intero, "Pinus nigra subsp. laricio", "Quercus robur var. fastigiata") e una
+// cultivar: { add: i tag taxon:* da aggiungere, [[chiave, valore]], has: le chiavi che le hanno già (anche variety o
+// cultivar) }, o null se una di quelle chiavi ha un altro valore. Vale anche il tag con il solo epiteto ("laricio",
+// "fastigiata") o con "ssp."
+const infraTags = (p, subspecies, variety, cultivar) => {
+  const norm = v => String(v).trim().replace(/^['‘`"“]|['’`"”]$/g, "").toLowerCase(), add = [], has = [];
   const ssp = v => norm(v).replace(/(^|\s)ssp\.?(?=\s)/g, "$1subsp.");
   const same = (k, cur, v) => k === "taxon:cultivar" ? norm(cur) === norm(v)
     : ssp(cur) === ssp(v) || ssp(cur) === ssp(v).split(" ").pop();
-  for (const [k, plain, v] of [["taxon:subspecies", null, p.sp_ssp], ["taxon:variety", "variety", spVar(p)], ["taxon:cultivar", "cultivar", p.sp_cv]]) {
+  for (const [k, plain, v] of [["taxon:subspecies", null, subspecies], ["taxon:variety", "variety", variety], ["taxon:cultivar", "cultivar", cultivar]]) {
     if (!v) continue;
     const cur = p[k] ?? (plain && p[plain]);
-    if (cur == null) tags.push([k, v]);
-    else if (!same(k, cur, v)) return null;
+    if (cur == null) add.push([k, v]);
+    else if (same(k, cur, v)) has.push(p[k] == null ? plain : k);
+    else return null;
   }
+  return { add, has };
+};
+// Sottospecie scritta in taxon=* (tx_base, tx_ssp, tx_var, tx_cv: fetch_trees.py, solo se species manca o è la stessa):
+// come infraTags, con species per prima. null se non c'è niente da proporre
+const taxonInfra = p => {
+  const tags = p.taxon && p.tx_base ? infraTags(p, p.tx_ssp, p.tx_var, p.tx_cv) : null;
+  if (tags) p.species ? tags.has.unshift("species") : tags.add.unshift(["species", p.tx_base]);
   return tags;
 };
 // commento della correzione: "subspecies and cultivar moved from species to their own tags"
@@ -10530,6 +10693,12 @@ const HINT_FIXES = [
       return [[`${k}:${kv.slice(6, i)}`, v], [kv.slice(0, i), REMOVE, undefined, false, v]]; });
     return [...p[k] && (k !== "species" || sameSpName(p[k], n)) ? [] : [[k, n]], ["taxon", REMOVE], ...langs]; },
     "more precise tag instead of taxon"],
+  // sottospecie in taxon=* (taxonInfra): species e taxon:subspecies (con taxon:variety e taxon:cultivar) al posto di taxon.
+  // Non con tag che senza taxon resterebbero da soli (tx_keys), con una varietà da controllare (senza tx_var_ok, come per
+  // species, più sotto) o se un altro consiglio propone una species diversa
+  [p => { const tx = taxonInfra(p), other = !p.species && speciesToAdd(p);
+    return !tx || p.stump || p.tx_keys || (p.tx_var && !p.tx_var_ok) || (other && other !== p.tx_base) ? []
+      : [...tx.add, ["taxon", REMOVE]]; }, "species and subspecies in their own tags instead of taxon"],
   // taxon:species, con taxon:genus (hint_ts, hint_tsl: fetch_trees.py): species se manca, i due tag si tolgono. Non se un
   // altro consiglio propone una species diversa. taxon:genus e taxon:species non sono tra le proprietà della feature: il
   // vecchio valore (quinto elemento) viene da hint_tsl, altrimenti fixList scarterebbe la rimozione
@@ -10873,6 +11042,10 @@ function fixList(p) {
   if (WORLD) return [[], []];
   String(p.issues || "").split("|").filter(i => FIXES[i]).forEach(i => add(FIXES[i][0](p), FIXES[i][1], "bad"));
   HINT_FIXES.forEach(([f, w]) => add(f(p), typeof w === "function" ? w(p) : w, "hint"));
+  // taxon=* non si toglie se il tag in cui va il suo nome è stato scartato (due proposte diverse): il nome si perderebbe.
+  // Se è la species che manca, non si scrivono nemmeno la sottospecie, la varietà e la cultivar lette da taxon (taxonInfra)
+  if (["species", "genus", "taxon:subspecies"].some(k => by.get(k) === null)) by.delete("taxon");
+  if (!p.species && by.get("species") === null) ["taxon:subspecies", "taxon:variety", "taxon:cultivar"].forEach(k => by.delete(k));
   const out = [...by].filter(([, n]) => n != null).map(([k, n]) => [k, old.get(k), n, kind.get(k)]);
   return [out, [...new Set(out.flatMap(([k]) => why.get(k)))]];
 }
@@ -10973,8 +11146,8 @@ function lidarPick(k, pos, txt) {
 // Vale la prima fascia che contiene la misura; fuori dalle misure provate non c'è nessun ±
 const PHONE_SRC = "DendrOSM ARCore";
 const MEAS_ERR = new Map([
-  // tronchi misurati anche con il metro (trunk-test/measurements.md, dalla versione 2): da 50 cm in su 32 misure su 33
-  // entro il 5%, sotto 5 su 6 entro il 10%. Da ricontrollare, from e to compresi, quando arrivano misure nuove
+  // tronchi misurati anche con il metro (trunk-test/measurements.md, dalla versione 2): da 50 cm in su 38 misure su 39
+  // entro il 5%, sotto 7 su 8 entro il 10%. Da ricontrollare, from e to compresi, quando arrivano misure nuove
   [`circumference=${PHONE_SRC}`, [{ from: 0.5, to: 3.93, pct: 5 }, { from: 0.32, to: 0.5, pct: 10 }]],
   // tolleranza dell'inventario forestale USA (almeno il 95% delle misure): 0,1 pollici di diametro ogni 20, cioè 0,8 cm di
   // circonferenza ogni 1,6 m, qui al centimetro superiore. Dal minimo della guida (1 pollice di diametro) alla fascia del suo
@@ -11998,8 +12171,12 @@ function hints(p, pos) {
   { const [kv, g] = String(p.hint_gl || "").split("|"); if (g && !p.genus && !p.species) out.push(H.genusLang(kv, g, kv.includes("; "),
     glCaps(p).map(([k, , c]) => `${k}=${c}`).join("; "))); }
   // taxon=* non dice il rango; hint_tx: "species|nome" o "genus|nome" se è nelle liste wiki (fetch_trees.py)
-  // ep: species=* con solo l'epiteto (hint_tx "species|…" anche se species c'è e non è lo stesso nome, epithet_only)
-  if (p.taxon) { const [k, n, b] = String(p.hint_tx || "").split("|");
+  // ep: species=* con solo l'epiteto (hint_tx "species|…" anche se species c'è e non è lo stesso nome, epithet_only).
+  // Con il nome di una sottospecie (taxonInfra) un altro testo, al posto di quello
+  const txi = taxonInfra(p);
+  if (txi) out.push(H.taxonInfra(p.taxon, "s" + (p.tx_var ? "v" : "") + (p.tx_cv ? "c" : ""), txi.add.map(([k, v]) => `${k}=${v}`),
+    txi.has, !!p.tx_base_b, !!p.tx_var && !p.tx_var_ok, String(p.tx_keys || "").split(";").filter(Boolean)));
+  else if (p.taxon) { const [k, n, b] = String(p.hint_tx || "").split("|");
     const ep = n && k === "species" && p.species && !sameSpName(p.species, n) ? p.species : "";
     out.push(H.taxon(p.taxon, n ? k : "", n, !!(n && p[k] && !ep), b === "b", ep)); }
   // taxon:species (hint_ts: "nome" o "nome|b"; hint_tsl: "taxon:genus=Pinus\ntaxon:species=nigra", fetch_trees.py)
