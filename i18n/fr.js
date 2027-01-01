@@ -1035,10 +1035,6 @@ window.DENDROSM_I18N = {
     // TODO translate
     "fd/changesets": n => `${fmtN(n)} ${n === 1 ? "changeset" : "changesets"}`,
     // TODO translate
-    "fd/trees": n => n === 1 ? "1 edited tree" : `${fmtN(n)} edited trees`,
-    // TODO translate
-    "fd/withErr": n => `${fmtN(n)} with errors`,
-    // TODO translate
     "fd/toLink": n => n === 1 ? "1 new observation to link" : `${fmtN(n)} new observations to link`,
     // TODO translate
     "fd/obsMax": n => `Only the ${n} most recently uploaded observations.`,

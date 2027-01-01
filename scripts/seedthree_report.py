@@ -12,9 +12,11 @@ python scripts/seedthree_report.py species
     l'elenco dei preset e i loro file (pochi KB), niente texture né altri file pesanti.
 
 Gli alberi sono quelli che legge seedthree/bake.mjs: le regioni (data/regions) e la mappa dei monumentali
-(data/world/monumental.geojson.gz), ognuno una volta sola. Classi e limiti sono quelli della pagina (stSideOf in
-js/drawing.js) e di bake.mjs: passi, limiti e tronco del modello si leggono da seedthree/img/manifest.json, che scrive
-bake.mjs e legge la pagina. Il riepilogo va nel log e, nell'Action, in GITHUB_STEP_SUMMARY.
+(data/world/monumental.geojson.gz), ognuno una volta sola. Vanno scaricati prima dalla release «data»
+(scripts/data_release.py download; nelle Action lo fa un passo prima di questo): se mancano lo script si ferma. Classi e
+limiti sono quelli della pagina (stSideOf in js/drawing.js) e di bake.mjs: passi, limiti e tronco del modello si leggono
+da seedthree/img/manifest.json, che scrive bake.mjs e legge la pagina. Il riepilogo va nel log e, nell'Action, in
+GITHUB_STEP_SUMMARY.
 """
 import gzip
 import json
@@ -52,6 +54,8 @@ def read_trees(names):
     want = {norm(n) for n in names}
     out = {n: [] for n in want}
     files = sorted(f for f in (ROOT / "data" / "regions").glob("*.geojson.gz") if not f.name.endswith(".min.geojson.gz"))
+    if not files:   # senza i dati il conto sarebbe zero, e il riepilogo direbbe che non c'è nessuna specie da aggiungere
+        sys.exit("Mancano gli alberi (data/regions): prima va lanciato scripts/data_release.py download")
     world = ROOT / "data" / "world" / "monumental.geojson.gz"
     if world.exists():
         files.append(world)
@@ -168,6 +172,16 @@ def presets(sha):
     return out
 
 
+def commits_ahead(used, latest):
+    """Di quanti commit latest è più avanti di used, oppure None se GitHub non dà il confronto (risponde 422 quando le
+    differenze tra le due versioni sono troppo grandi). È solo un'informazione: il riepilogo si scrive lo stesso."""
+    try:
+        return gh(f"compare/{used}...{latest}").get("ahead_by")
+    except requests.RequestException as e:
+        print(f"SeedThree: confronto tra le due versioni non disponibile ({e})")
+        return None
+
+
 def report_species():
     cfg = json.loads(SPECIES_CFG.read_text(encoding="utf-8"))
     used = cfg["commit"]
@@ -194,10 +208,10 @@ def report_species():
     if latest == used:
         text += f"\n\nThe version of SeedThree in use (`{used[:7]}`, {day}) is the latest."
     else:
-        cmp = gh(f"compare/{used}...{latest}")
-        text += (f"\n\nFor information: SeedThree has a newer version, `{latest[:7]}` of {day}, "
-                 f"{cmp.get('ahead_by', '?')} commits after the one in use (`{used[:7]}`). The drawings stay at the "
-                 "version in `seedthree/species.json` until it is changed by hand.")
+        n = commits_ahead(used, latest)
+        ahead = f", {n} commits after the one in use (`{used[:7]}`)" if n is not None else f" (in use: `{used[:7]}`)"
+        text += (f"\n\nFor information: SeedThree has a newer version, `{latest[:7]}` of {day}{ahead}. The drawings "
+                 "stay at the version in `seedthree/species.json` until it is changed by hand.")
     summary(text)
 
 

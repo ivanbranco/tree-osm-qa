@@ -9837,9 +9837,20 @@ const panoInfo = pid => ({ src: `https://api.panoramax.xyz/api/pictures/${pid}/s
 // come un rettangolo deformato, quindi vengono dopo tutte le altre foto, anche il primo file di una categoria di
 // Commons (issue #138)
 const pano360Ids = p => String(p.pano360 || "").split(";").filter(Boolean);
+// foto di Panoramax della scheda, tra quelle non a 360°: la più vicina alla stagione in corso dove si trova l'albero (prima
+// la stessa stagione, poi quella prima o dopo, poi l'opposta), poi la più recente; quelle senza data in fondo. pano_d:
+// giorni di scatto nell'ordine di panoramaxIds (fetch_trees.py), solo con più foto e fuori dai tropici; se manca, o a
+// parità, vale l'ordine dei tag. I trimestri sono gli stessi nei due emisferi: conta solo quanto sono lontani tra loro
+function panoPick(p) {
+  const s360 = pano360Ids(p), days = String(p.pano_d || "").split(";"), quarter = m => Math.floor(m % 12 / 3);
+  const now = quarter(new Date().getMonth() + 1);
+  const far = d => { if (!d) return 3; const n = Math.abs(quarter(+d.slice(5, 7)) - now); return Math.min(n, 4 - n); };
+  return panoramaxIds(p).map((id, i) => ({ id, d: days[i] || "" })).filter(x => !s360.includes(x.id))
+    .sort((a, b) => far(a.d) - far(b.d) || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))[0]?.id;
+}
 // imageInfo con all = true: anche con wikimedia_commons=Category:… dà la foto a 360°, se c'è (per pano360Fallback)
 function imageInfo(p, pos, all) {
-  const c = p.wikimedia_commons, s360 = pano360Ids(p), c360 = String(p.c360 || "").split(";").map(commonsName).filter(Boolean);
+  const c = p.wikimedia_commons, c360 = String(p.c360 || "").split(";").map(commonsName).filter(Boolean);
   const later = [];   // foto a 360°, nell'ordine delle fonti
   const commons = name => {
     const i = { src: commonsFile(name), commons: name };
@@ -9849,7 +9860,7 @@ function imageInfo(p, pos, all) {
   };
   let r;
   if (c && /^File:/.test(c) && (r = commons(c.slice(5)))) return r;
-  const pid = panoramaxIds(p).find(x => !s360.includes(x));
+  const pid = panoPick(p);
   if (pid) return panoInfo(pid);
   later.push(...panoramaxIds(p).map(panoInfo));
   const fid = fotoshiId(p);

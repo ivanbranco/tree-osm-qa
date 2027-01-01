@@ -49,8 +49,17 @@ jobs:
       # specie dei modelli di SeedThree (versione più recente su GitHub) con alberi nei dati ma senza disegni
       # dettagliati, e se c'è una versione più recente di quella usata: solo nel riepilogo, non cambia nulla
       # a mano solo con la casella «seedthree»; da sola (schedule) sempre
-      - name: Check the SeedThree species
+      # gli alberi sono nella release «data»: le regioni e, in «other», la mappa dei monumentali. Si leggono soltanto,
+      # quindi questa Action resta fuori dalla coda di quelle che cambiano i dati (gruppo «data»), come «Publish site»
+      - name: Get the current data from the release
+        id: download
         if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.seedthree) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/data_release.py download --parts regions,other
+      - name: Check the SeedThree species
+        if: ${{ !cancelled() && steps.download.outcome == 'success' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PYTHONUNBUFFERED: "1"

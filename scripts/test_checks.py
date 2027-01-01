@@ -2313,6 +2313,13 @@ def feature_failures():
                and q.get("pq1") == "2021-04-20")(ft.to_feature(node(9065, {"natural": "tree", "panoramax:0": PANO_APR}))["properties"])),
               ("Panoramax annotata e già in una chiave numerata: niente pano_a", "pano_a" not in ft.to_feature(node(9061, {
                   "natural": "tree", "panoramax:0": PANO_360}))["properties"]),
+              # pano_d: giorni di scatto per la foto della stagione in corso, solo con più foto non a 360° e fuori dai tropici
+              ("Panoramax: pano_d nell'ordine dei tag e poi delle annotate", ft.to_feature(node(9064, {"natural": "tree",
+               "panoramax": PANO_APR, "panoramax:0": PANO_360}))["properties"].get("pano_d") == "2021-04-20;2022-12-10;2022-10-15;"),
+              ("Panoramax: niente pano_d con una sola foto non a 360°", "pano_d" not in ft.to_feature(node(9065, {"natural": "tree",
+               "panoramax": PANO_APR, "panoramax:0": PANO_360}))["properties"]),
+              ("Panoramax: niente pano_d tra i tropici", "pano_d" not in ft.to_feature({**node(9065, {"natural": "tree",
+               "panoramax": PANO_APR, "panoramax:0": PANO_OCT}), "lat": 1.3})["properties"]),
               ("Panoramax: bad_links con la chiave numerata", ft.bad_link_tags({"panoramax": PANO_APR, "panoramax:0": "12345"})
                == ["panoramax:0"]),
               ("Panoramax: non le altre sottochiavi", ft.panoramax_ids({"panoramax:note": PANO_APR, "panoramax:0:note": PANO_OCT}) == []),

@@ -6075,6 +6075,10 @@ def to_feature(el, fast=True):
     # foto a 360° (issue #138): per la scheda vengono dopo tutte le altre foto (imageInfo in index.html)
     if s := [i for i in pano + ann if panoramax_360(i)]:
         p["pano360"] = ";".join(s)
+    # più foto non a 360°: i giorni di scatto, nell'ordine di panoramax e poi pano_a (vuoto se non si conosce). La scheda
+    # sceglie la foto più vicina alla stagione in corso (panoPick in index.html); tra i tropici resta l'ordine dei tag
+    if len(pano + ann) - len(s) > 1 and abs(el["lat"]) >= TROPIC_LAT and any(days := [panoramax_day(i)[:10] for i in pano + ann]):
+        p["pano_d"] = ";".join(days)
     if t.get("natural") == "tree_stump":
         # ceppo: una X grande quanto la circonferenza (se manca, raggio di default e X più chiara)
         c, from_d = circ_value(t)
@@ -7019,16 +7023,43 @@ def qlever_retry(e):
     return not (QLEVER_OFF or isinstance(e, requests.Timeout) or qlever_oversized(e))
 
 
+# Limite di QLever per chi fa le query (visto il 31/12/2026, ?cmd=get-settings): 30 s di calcolo ogni 60 s e 600 s ogni
+# ora. Oltre risponde HTTP 429 con i secondi da aspettare in Retry-After (429 anche quando la sua coda è piena): si
+# aspetta quel tempo e si rifà la stessa query, senza contarlo come tentativo, per QLEVER_MAX_WAIT secondi in tutto.
+QLEVER_MAX_WAIT = 2 * 3600
+
+
+def qlever_wait(r):
+    """Secondi da aspettare dopo una risposta 429: Retry-After o «Please retry in 60s» nel testo, se no 60; uno in più
+    di margine."""
+    m = re.fullmatch(r"\s*(\d+)\s*", r.headers.get("Retry-After") or "") or re.search(r"retry in (\d+)\s*s", r.text)
+    return (int(m[1]) if m else 60) + 1
+
+
+def qlever_post(q, timeout):
+    """Risposta di QLever alla query q; se è un 429 aspetta e la rifà (vedi QLEVER_MAX_WAIT)."""
+    waited = 0
+    while True:
+        r = requests.post(QLEVER_URL, data={"query": QL_PREFIX + q}, timeout=timeout,
+                          headers={**HEADERS, "Accept": "application/sparql-results+json"})
+        if r.status_code != 429 or waited + (s := qlever_wait(r)) > QLEVER_MAX_WAIT:
+            return r
+        if s > 90:    # il limite orario: le attese brevi sono normali e non si scrivono
+            print(f"  limite orario di QLever raggiunto: riprendo da solo alle "
+                  f"{time.strftime('%H:%M', time.localtime(time.time() + s))}", flush=True)
+        time.sleep(s)
+        waited += s
+
+
 def qlever(q, timeout=300):
     """Righe di una query a QLever ({variabile: valore}); un secondo tentativo dopo 30 s se qlever_retry lo consiglia,
-    poi solleva l'eccezione. timeout: secondi di attesa della risposta."""
+    poi solleva l'eccezione. timeout: secondi di attesa della risposta (senza le attese per il limite, qlever_post)."""
     global QLEVER_OFF
     if QLEVER_OFF:
         raise RuntimeError(QLEVER_OFF)
     for attempt in range(2):
         try:
-            r = requests.post(QLEVER_URL, data={"query": QL_PREFIX + q}, timeout=timeout,
-                              headers={**HEADERS, "Accept": "application/sparql-results+json"})
+            r = qlever_post(q, timeout)
             if r.status_code == 403:
                 QLEVER_OFF = "HTTP 403: QLever rifiuta le richieste da qui"
                 raise RuntimeError(QLEVER_OFF)

@@ -355,8 +355,10 @@ def translations():
 # ---------------------------------------------------------------- regioni
 def regions():
     idx = json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"]
-    old = sorted(((s, days(r["updated"])) for s, r in idx.items() if r.get("updated") and days(r["updated"]) > OLD_DAYS),
-                 key=lambda x: -x[1])
+    # come dataDate di index.html: data dell'ultimo scaricamento (osm_base), non dell'ultima volta che gli alberi sono
+    # cambiati ("updated", che resta indietro nelle regioni riscaricate senza modifiche); "updated" solo se manca
+    dates = {s: r.get("osm_base") or r.get("updated") for s, r in idx.items()}
+    old = sorted(((s, days(d)) for s, d in dates.items() if d and days(d) > OLD_DAYS), key=lambda x: -x[1])
     lines = [f"{len(old)} regioni aggiornate più di {OLD_DAYS} giorni fa: " + short(f"{s} ({n} g)" for s, n in old)] if old else []
     group("Dati delle regioni", lines, "Action «Update tree data», campo regions: " + " ".join(s for s, _ in old[:10]) if old else None)
 
@@ -391,7 +393,8 @@ def qlever_todo(planet=None):
     regioni calcolate su un planet più vecchio di quello di QLever)], data del planet di QLever) per i tre calcoli che
     le Action non possono fare (QLever risponde 403), in qlever/: «Più isolato» (isolated.json), «Dentro un edificio»
     (buildings.json), «Accesso dell'area» (access_areas.json). Se il planet di QLever non si legge vale il più
-    recente tra quelli dei calcoli ("p")."""
+    recente tra quelli dei calcoli ("p"). Le regioni già calcolate vanno dalla più vecchia alla più recente (planet,
+    poi giorno del calcolo): è l'ordine in cui la voce 6 di Strumenti.bat le rifà."""
     have = sorted(json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))["regions"])
     load = lambda name: json.loads(p.read_text(encoding="utf-8")) if (p := ROOT / "qlever" / name).exists() else {}
     rec, bld, acc = load("isolated.json"), load("buildings.json"), load("access_areas.json")
@@ -402,7 +405,7 @@ def qlever_todo(planet=None):
         planet = qlever_planet() or max((row(s).get("p", "") for _, _, row in calcs for s in have), default="")
     out = []
     for label, opt, row in calcs:
-        done = [s for s in have if row(s).get("d")]
+        done = sorted((s for s in have if row(s).get("d")), key=lambda s: (row(s).get("p", ""), row(s)["d"]))
         out.append((label, opt, [s for s in have if s not in done],
                     [s for s in done if days(row(s)["d"]) > OLD_DAYS],
                     [s for s in done if planet and row(s).get("p", "") < planet]))
@@ -617,10 +620,11 @@ def main():
         for page in dict.fromkeys([*partial, *old]):
             print(" ".join([page, *sorted({*partial.get(page, []), *old.get(page, [])})]))
         return
-    if len(sys.argv) == 3 and sys.argv[1] == "--todo":
+    # --todo <opzione> new: solo quelle mai calcolate (Strumenti.bat le fa per prime, per tutti e tre i calcoli)
+    if len(sys.argv) in (3, 4) and sys.argv[1] == "--todo":
         for _, opt, never, old, behind in qlever_todo()[0]:
             if opt == sys.argv[2]:
-                print(" ".join(dict.fromkeys(never + behind + old)))
+                print(" ".join(never if sys.argv[3:] == ["new"] else dict.fromkeys(never + behind + old)))
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
     for f in (local_data, inat, pages, year_events, seedthree, translations, regions, edited, qlever_local, panoramax,
