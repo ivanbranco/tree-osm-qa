@@ -1,5 +1,5 @@
 {
-"count": 1340,
+"count": 1344,
 "license": "CC BY-SA 2.0 (OpenStreetMap Wiki)",
 "source": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/List_of_Species",
 "species": {
@@ -6038,11 +6038,6 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q2060469"
 },
-"Salix fragilis": {
-"leaf_cycle": "deciduous",
-"leaf_type": "broadleaved",
-"wikidata": "Q157518"
-},
 "Salix hookeriana": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -6072,6 +6067,11 @@
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q158590"
+},
+"Salix × fragilis": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q97198288"
 },
 "Salix × pendulina": {
 "leaf_cycle": "deciduous",
@@ -6198,6 +6198,11 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q1037212"
 },
+"Sorbus × arnoldiana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q133698944"
+},
 "Stewartia pseudocamellia": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
@@ -6234,7 +6239,7 @@
 "wikidata": "Q910419"
 },
 "Styrax obassia": {
-"leaf_cycle": null,
+"leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q845222"
 },
@@ -6653,15 +6658,30 @@
 "leaf_type": "broadleaved",
 "wikidata": "Q167881"
 },
+"Zelkova abelicea": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q499409"
+},
 "Zelkova carpinifolia": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q1737093"
 },
+"Zelkova schneideriana": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q10933982"
+},
 "Zelkova serrata": {
 "leaf_cycle": "deciduous",
 "leaf_type": "broadleaved",
 "wikidata": "Q920344"
+},
+"Zelkova sicula": {
+"leaf_cycle": "deciduous",
+"leaf_type": "broadleaved",
+"wikidata": "Q963979"
 },
 "Zelkova sinica": {
 "leaf_cycle": "deciduous",
