@@ -160,6 +160,16 @@ The page `species/all.html`, linked from the "Full list" box of the list of the 
 * The common names (Italian or English, as the page) are those of `data/species-names/`, from the `species:wikidata` of the list or, for the other species, the most common QID of their trees
 * On screens wider than 640 px an index on the left stays in view while scrolling: the letters A–Z, then "Other values" and every genus (in grey those that are not in the wiki lists); a click jumps to it, and the genus in view is highlighted
 
+## Photos of the species pages
+
+The "Photos" section of the species pages ([Tree card](scheda.md)) reads `data/species-photos/<species page>.json`, written by `scripts/species_photos.py` and drawn by `js/species-photos.js`. The "Update raw species list" Action makes the lists after the raw list of species, once a month and by hand (for example after a new species page). The pages have only the code: new photos arrive without making the pages again. If Panoramax does not answer, nothing is written and the lists made before stay.
+
+* One photo per tree, among the trees of the species in the regions and on the monumental trees map: the one shown in the card of the tree ([Photo](scheda.md#photo)); for a tree with several Panoramax photos, the first upright one
+* Left out: tree stumps, trees with only a Commons category or 360° photos, trees with a check on the species or on the photo (species of the iNaturalist observation or of the Wikidata item, Commons photo taken far away, photo shared by several trees, link that does not work), a photo already used for another tree of the page, photos that Panoramax does not find
+* Order: trees with a name or `denotation=natural_monument`, then Commons, then iNaturalist, Fotoshi and the upright photos of Panoramax, last the horizontal ones of Panoramax. Within this order regions and seasons alternate
+* The season is that of the hemisphere of the tree, from the date the photo was taken; photos without a date, or between the tropics, have none
+* Each photo has the tree, its region (or country, outside the regions), the source, the date and the season; for iNaturalist and Fotoshi also author and licence, which the page asks Commons and Panoramax for when the photos are shown. A species without photos has an empty list and no section in its page
+
 ## Worldwide OpenStreetMap numbers
 
 `data/osm_world.json` holds the worldwide numbers of the trees on OpenStreetMap, for the [Dashboard](dashboard.md). It is written by `scripts/fetch_osm_world.py`, run by the "Update dashboard" Action (`.github/workflows/update-dashboard.yml`) on the 1st of every month and by hand; a second run in the same month replaces the values of that month.
@@ -294,6 +304,7 @@ Median error of the estimate (same measure as for the general bands), with the s
 * **Regions** with old data
 * **Reference lists** (wiki species and genus lists, Taginfo values) last updated by "Update reference lists" more than 30 days ago, or with no recorded date
 * **Every Door plugin** no longer matching the reference lists or the common names
+* **[Photos of the species pages](#photos-of-the-species-pages)**: species pages without their list, lists older than 40 days
 * **Worldwide OpenStreetMap numbers** (`data/osm_world.json`) missing or older than 40 days, or a last month without "species or genus"
 * **10-20-30 rule in the cities** (`data/cities.json`) missing or older than 40 days, without a city whose region already has its data, or with a genus of at least 100 trees that is not in `scripts/families.json`
 * **[Photographers of the month](pannello.md#photographers-of-the-month)**: authors whose names differ only by spaces, hyphens, dots or accents and are not joined in `scripts/photo_authors.json`
@@ -329,6 +340,7 @@ Median error of the estimate (same measure as for the general bands), with the s
 * `.github/workflows/update-species-list.yml` – "Update reference lists" Action: species, genera and `denotation` values (manual only); on the 1st of every month it also runs by itself, only for the [check of the SeedThree species](seedthree.md#checks-in-the-actions), which a manual run does only with the "Also check the SeedThree species" box ticked
 * `.github/workflows/update-world.yml` – "Update monumental map" Action: the whole world, from Overpass (manual only)
 * `scripts/build_species_all.py` and `.github/workflows/update-species-all.yml` – "Update raw species list" Action: the [raw list of species](#raw-list-of-species) (`data/species_all.json`), after "Update reference lists" and by hand
+* `scripts/species_photos.py` and `js/species-photos.js` – the [photos of the species pages](#photos-of-the-species-pages): the lists (`data/species-photos/`), made by the same Action, and the section of the pages
 * `scripts/fetch_osm_world.py`, `scripts/fetch_cities.py` and `.github/workflows/update-dashboard.yml` – "Update dashboard" Action: the [worldwide OpenStreetMap numbers](#worldwide-openstreetmap-numbers) (`data/osm_world.json`) and the [cities](#cities-of-the-dashboard) (`data/cities.json`), on the 1st of every month and by hand
 * `scripts/make_families.py` – writes `scripts/families.json`, the family of each genus, from the WCVP file (by hand)
 * `seedthree/bake.mjs` – makes the images of the [detailed drawings](seedthree.md) (`seedthree/img/`) from the SeedThree models of the species in `seedthree/species.json`, for the trees of `data/regions` and `data/world`; run locally (`npm run bake`), not by an Action. `scripts/seedthree_report.py` writes the lines on the detailed drawings in the summaries of "Update tree data" (`variants`) and "Update reference lists" (`species`), without changing any file

@@ -160,6 +160,7 @@ const SpeciesPhotos = (() => {
         document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
         P = fetch(`../data/species-photos/${encodeURIComponent(D.slug)}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
       }
+      if (data) { draw(); return; }   // pagina ridisegnata (lingua, menu accanto al nome): subito, così non si sposta
       const el = box();
       P.then(d => { if (d?.photos?.length && el === box()) { data = d; draw(); } });
     }

@@ -185,6 +185,8 @@
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <!-- disegni in scala (tronco, riferimenti, SeedThree), gli stessi delle finestre di confronto della mappa -->
 <script src="../js/drawing.js"></script>
+<!-- sezione «Foto»: SpeciesPhotos.html() e .fill() in render() -->
+<script src="../js/species-photos.js"></script>
 <script>
 "use strict";
 const D = JSON.parse(document.getElementById("data").textContent);
@@ -1005,9 +1007,9 @@ function render() {
   if (FROM) { const b = document.querySelector("header.top .brand"); b.href = treeLink(FROM); b.title = T.back; }
   const view = map ? { c: map.getCenter(), z: map.getZoom() } : null;
   if (map) { map.remove(); map = null; BOUNDS = null; }
-  document.getElementById("main").innerHTML = hero() + looks() + sexes() + records() + sizes() + elevation() + mapSection() + inatSection();
+  document.getElementById("main").innerHTML = hero() + SpeciesPhotos.html() + looks() + sexes() + records() + sizes() + elevation() + mapSection() + inatSection();
   document.getElementById("foot").innerHTML = T.foot(new Date(D.updated).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }), reqLink());
-  initMap(); bindMap(); bindSub(); bindLooks(); bindEvents(); fillCredit(); typUpgrade(); fillInat();
+  initMap(); bindMap(); bindSub(); bindLooks(); bindEvents(); fillCredit(); typUpgrade(); fillInat(); SpeciesPhotos.fill();
   if (view) map.once("load", () => map.jumpTo({ center: view.c, zoom: view.z }));
 }
 document.getElementById("lang").addEventListener("click", () => {

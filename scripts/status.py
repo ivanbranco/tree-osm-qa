@@ -24,8 +24,8 @@ quando c'è, il planet di QLever e i tag dei changeset del feed dall'API di OSM.
 - calcoli locali con QLever (Più isolato, Dentro un edificio, Accesso dell'area) mai fatti, vecchi o fatti su un
   planet di QLever più vecchio di quello di adesso, file di qlever/ diversi da quelli allegati alla release «data»;
 - liste di riferimento (Action «Update reference lists») aggiornate da molto;
-- dati che si rifanno una volta al mese, vecchi o mancanti: elenco completo delle specie, numeri mondiali e città della
-  Dashboard;
+- dati che si rifanno una volta al mese, vecchi o mancanti: elenco completo delle specie, foto nelle schede delle specie,
+  numeri mondiali e città della Dashboard;
 - fotografi del mese (Feed): lo stesso nome scritto in modi diversi e non unito in scripts/photo_authors.json;
 - ± delle circonferenze prese con il telefono diverso dalle prove con il metro (trunk-test/);
 - plugin Every Door non allineato alle liste di riferimento.
@@ -506,6 +506,22 @@ def species_all():
           "Action «Update raw species list» (poi data_release.py download --parts other)" if lines else None)
 
 
+# ---------------------------------------------------------------- foto nelle schede delle specie
+def species_photos():
+    """Elenchi della sezione «Foto» delle schede (data/species-photos/<scheda>.json, species_photos.py): una scheda è senza
+    il suo (una senza foto ha l'elenco vuoto) o sono più vecchi di 40 giorni. Legge la copia di data/ sul PC."""
+    slugs = sorted(set(json.loads((ROOT / "species/index.json").read_text(encoding="utf-8"))["pages"].values()))
+    files = {s: p for s in slugs if (p := ROOT / "data/species-photos" / f"{s}.json").exists()}
+    missing = [s for s in slugs if s not in files]
+    lines = [f"{len(missing)} schede senza l'elenco delle foto: {short(missing)}"] if missing else []
+    if files:
+        d = min(json.loads(p.read_text(encoding="utf-8"))["updated"] for p in files.values())
+        if days(d) > 40:
+            lines.append(f"elenchi fatti più di 40 giorni fa ({d}, {days(d)} g)")
+    group("Foto nelle schede delle specie", lines,
+          "Action «Update raw species list» (poi data_release.py download --parts other)" if lines else None)
+
+
 # ---------------------------------------------------------------- numeri mondiali di OSM
 def osm_world():
     """Numeri mondiali per la Dashboard (data/osm_world.json, fetch_osm_world.py): mancano, sono più vecchi di 40
@@ -629,7 +645,7 @@ def main():
         return
     print(f"DendrOSM: cose da allineare ({TODAY.isoformat()})\n")
     for f in (local_data, inat, pages, year_events, seedthree, translations, regions, edited, qlever_local, panoramax,
-              reference_lists, species_all, osm_world, cities, photo_names, phone_error, everydoor):
+              reference_lists, species_all, species_photos, osm_world, cities, photo_names, phone_error, everydoor):
         try:
             f()
         except Exception as e:   # un gruppo che non si riesce a controllare non ferma gli altri
