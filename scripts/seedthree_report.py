@@ -48,11 +48,21 @@ def length(v, default=1.0):
     return parse_length(v, default)[0] if v is not None else None
 
 
-def read_trees(names):
+def tree_names(p):
+    """Nomi di un albero per i disegni, dal più preciso: la varietà (taxon:variety, variety o scritta in species),
+    species=* com'è scritto e sp_key, il nome con cui il sito raggruppa; come stKey di index.html."""
+    v, sp = str(p.get("taxon:variety") or p.get("variety") or p.get("sp_var") or "").strip(), p.get("sp_key") or p.get("species")
+    m = re.match(r"(.*?)\s*\bvar\.?\s+(\S+)", v, re.I)
+    full = f"{m and m[1] or sp} var. {m[2] if m else v.split()[-1]}" if v and sp else None
+    return [n for n in (full, p.get("species"), p.get("sp_key")) if n]
+
+
+def read_trees(names, synonyms=None):
     """{nome normalizzato: [proprietà degli alberi]} per le specie richieste, come readTrees di bake.mjs: niente ceppi,
-    la specie è sp_key (il nome con cui il sito raggruppa) o species=*, ogni albero una volta sola."""
-    want = {norm(n) for n in names}
-    out = {n: [] for n in want}
+    la specie è la prima richiesta tra i nomi dell'albero (tree_names), ogni albero una volta sola. synonyms: altri nomi
+    di una specie richiesta (synonyms di species.json)."""
+    want = {norm(a): norm(n) for n in names for a in (n, *(synonyms or {}).get(n, []))}
+    out = {n: [] for n in want.values()}
     files = sorted(f for f in (ROOT / "data" / "regions").glob("*.geojson.gz") if not f.name.endswith(".min.geojson.gz"))
     if not files:   # senza i dati il conto sarebbe zero, e il riepilogo direbbe che non c'è nessuna specie da aggiungere
         sys.exit("Mancano gli alberi (data/regions): prima va lanciato scripts/data_release.py download")
@@ -67,8 +77,8 @@ def read_trees(names):
             p = ft.get("properties") or {}
             if p.get("stump") or not p.get("species"):
                 continue
-            k = norm(p.get("sp_key") or p.get("species"))
-            if k not in want or p.get("id") in seen:
+            k = next((want[n] for n in map(norm, tree_names(p)) if n in want), None)
+            if k is None or p.get("id") in seen:
                 continue
             seen.add(p.get("id"))
             out[k].append(p)
@@ -113,14 +123,15 @@ def variant_key(M, S, p):
     if wh and not lim["wh"][0] <= wh <= lim["wh"][1]:
         return None
     cls = lambda x, s: math.floor(math.log(x) / math.log(s) + 0.5)   # come Math.round (round di Python arrotonda al pari)
-    return f"{cls(h, steps['h'])}_{cls(wh, steps['wh']) if wh else S['wk0']}"
+    lo, hi = S.get("hk") or (-math.inf, math.inf)   # classi di altezza del modello: fuori, la più vicina
+    return f"{min(max(cls(h, steps['h']), lo), hi)}_{cls(wh, steps['wh']) if wh else S['wk0']}"
 
 
 def report_variants():
     M = json.loads(MANIFEST.read_text(encoding="utf-8"))
     cfg = json.loads(SPECIES_CFG.read_text(encoding="utf-8"))
     latins = [l for l in cfg["species"] if l in M["species"]]
-    trees = read_trees(latins)
+    trees = read_trees(latins, cfg.get("synonyms"))
     parts, total, variants = [], 0, 0
     for latin in latins:
         S = M["species"][latin]
@@ -188,8 +199,10 @@ def report_species():
     head = gh("commits/HEAD")
     latest, day = head["sha"], head["commit"]["committer"]["date"][:10]
     P = presets(latest)
-    have = {norm(l) for l in cfg["species"]}
-    skip = set(cfg.get("skip", {}))   # preset che il bake non sa adattare (ceppaia, arbusto, palma)
+    # i nomi di ogni specie, anche quelli di synonyms: SeedThree può usarne un altro (Washingtonia robusta è la varietà)
+    names = {l: {norm(n) for n in (l, *cfg.get("synonyms", {}).get(l, []))} for l in cfg["species"]}
+    have = set().union(*names.values())
+    skip = set(cfg.get("skip", {}))   # preset che il bake non sa adattare (ceppaia, arbusto, rampicante, cactus)
     new = [(k, l) for k, l in P if norm(l) not in have and k not in skip]
     trees = read_trees([l for _, l in new])
     rows = sorted(((l, k, trees[norm(l)]) for k, l in new if trees[norm(l)]), key=lambda x: -len(x[2]))
@@ -202,7 +215,7 @@ def report_species():
     else:
         text += "No new SeedThree species with trees on the site."
     # specie di species.json che la versione più recente non ha più (o ha con un altro nome)
-    gone = [l for l in cfg["species"] if norm(l) not in {norm(x) for _, x in P}]
+    gone = [l for l in cfg["species"] if not names[l] & {norm(x) for _, x in P}]
     if gone:
         text += f"\n\nNot in the latest version of SeedThree any more: {', '.join(f'*{l}*' for l in gone)}."
     if latest == used:

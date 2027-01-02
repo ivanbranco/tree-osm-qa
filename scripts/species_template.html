@@ -36,6 +36,14 @@
   .photo figcaption{font-size:11.5px;color:var(--muted);padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .photo figcaption a{color:inherit}
   .hero h1{margin:0;font-size:32px;font-style:italic;font-weight:650;letter-spacing:-.01em}
+  /* menu con sottospecie, varietà e cultivar accanto al nome: verde quando non si contano tutti gli alberi */
+  .h1-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  #sub-sel{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;max-width:100%}
+  #sub-sel.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+  #sub-sel option,#sub-sel optgroup{background:#fff;color:var(--ink);font-weight:400}
+  #sub-sel:disabled{opacity:.6;cursor:progress}
+  .sub-err{font-size:13px;color:var(--warn)}
+  .hsub{display:inline-block;margin-left:9px;padding:2px 9px;border-radius:10px;background:var(--green);color:#fff;font-size:12.5px;font-weight:500;vertical-align:3px}
   .hero .common{font-size:19px;color:var(--muted);margin-top:2px}
   .hero .syn{font-size:13px;color:var(--muted);margin-top:6px}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -197,6 +205,9 @@ const I18N = {
     issues: "alberi con almeno una segnalazione",
     syn: "Sinonimi contati come questa specie in tutta la pagina", synN: n => `${n} ${n === 1 ? "albero" : "alberi"} nelle regioni di DendrOSM`,
     infra: { ssp: "Sottospecie", var: "Varietà", cv: "Cultivar" }, infraTag: k => `degli alberi di questa specie (${k})`,
+    subLab: "Alberi contati in tutta la pagina", subAll: "Tutti", subGrp: { ssp: "Sottospecie", var: "Varietà", cv: "Cultivar" },
+    subNo: { ssp: "Senza sottospecie", var: "Senza varietà", cv: "Senza cultivar", mix: "Senza sotto-taxon" },
+    subErr: "Dati non disponibili: riprova più tardi.",
     infraMore: (n, k) => `e altr${n === 1 ? "a" : "e"} ${n} (${k} ${k === "1" ? "albero" : "alberi"})`,
     lt: { broadleaved: "latifoglia", needleleaved: "aghifoglia", palm: "palma" },
     lc: { deciduous: "caducifoglia", semi_deciduous: "semi-caducifoglia", evergreen: "sempreverde", semi_evergreen: "semi-sempreverde" },
@@ -230,6 +241,7 @@ const I18N = {
     scOver: n => `${n} alberi oltre il 99° percentile non sono nel grafico.`,
     wikiAvg: v => `sulla wiki: ${v}`,
     typTitle: "Albero tipico", typLead: "Un albero con le misure tipiche della specie, ricavate dalle mediane qui sopra in modo che vadano d'accordo tra loro.",
+    typLeadSub: "Un albero con le misure tipiche degli alberi scelti nel menu, ricavate dalle mediane qui sopra in modo che vadano d'accordo tra loro.",
     typTree: "albero tipico", typPerson: "persona", typHouse: "casa",
     typDesc: (h, c, d, r) => `Alto ${h} m, la mediana dell'altezza. Il tronco ha la circonferenza tipica per quell'altezza: ${c} m (diametro ${d} m), l'altezza divisa per ${r}, la mediana di altezza/circonferenza.`,
     typCrown: (w, rc) => `La chioma ha il diametro tipico per quel tronco: ${w} m, la circonferenza moltiplicata per ${rc}, la mediana di chioma/circonferenza.`,
@@ -245,6 +257,7 @@ const I18N = {
     mShare: "Quota", mCount: "Numero", mDens: "Per km²", gReg: "Regioni", gNat: "Nazioni",
     heat: "Densità degli alberi", monL: "Monumentali",
     shareInfo: "alberi di questa specie su 100 alberi con la specie mappata", countInfo: "alberi di questa specie", densInfo: "alberi di questa specie per km²",
+    shareSub: "alberi scelti nel menu su 100 alberi con la specie mappata", countSub: "alberi scelti nel menu", densSub: "alberi scelti nel menu per km²",
     absent: "nessuno", topShare: "Regioni con la quota più alta", topCount: "Regioni con più alberi",
     region: "Regione", treesCol: "Alberi", shareCol: "Quota", densCol: "Per km²",
     lookTitle: "Sulla mappa", lookLead: "Come DendrOSM disegna questa specie nel corso dell'anno (emisfero nord; a sud dell'equatore i mesi si spostano di 6).",
@@ -275,6 +288,9 @@ const I18N = {
     issues: "trees with at least one warning",
     syn: "Synonyms counted as this species throughout the page", synN: n => `${n} ${n === 1 ? "tree" : "trees"} in the DendrOSM regions`,
     infra: { ssp: "Subspecies", var: "Varieties", cv: "Cultivars" }, infraTag: k => `of the trees of this species (${k})`,
+    subLab: "Trees counted throughout the page", subAll: "All", subGrp: { ssp: "Subspecies", var: "Varieties", cv: "Cultivars" },
+    subNo: { ssp: "Without a subspecies", var: "Without a variety", cv: "Without a cultivar", mix: "Without a sub-taxon" },
+    subErr: "Data not available: try again later.",
     infraMore: (n, k) => `and ${n} more (${k} ${k === "1" ? "tree" : "trees"})`,
     lt: { broadleaved: "broadleaved", needleleaved: "needleleaved", palm: "palm" },
     lc: { deciduous: "deciduous", semi_deciduous: "semi-deciduous", evergreen: "evergreen", semi_evergreen: "semi-evergreen" },
@@ -308,6 +324,7 @@ const I18N = {
     scOver: n => `${n} trees above the 99th percentile are not in the chart.`,
     wikiAvg: v => `on the wiki: ${v}`,
     typTitle: "Typical tree", typLead: "A tree with the typical sizes of the species, derived from the medians above so that they fit together.",
+    typLeadSub: "A tree with the typical sizes of the trees chosen in the menu, derived from the medians above so that they fit together.",
     typTree: "typical tree", typPerson: "person", typHouse: "house",
     typDesc: (h, c, d, r) => `${h} m tall, the median height. The trunk has the typical circumference for that height: ${c} m (diameter ${d} m), the height divided by ${r}, the median height/circumference.`,
     typCrown: (w, rc) => `The crown has the typical diameter for that trunk: ${w} m, the circumference multiplied by ${rc}, the median crown/circumference.`,
@@ -323,6 +340,7 @@ const I18N = {
     mShare: "Share", mCount: "Count", mDens: "Per km²", gReg: "Regions", gNat: "Countries",
     heat: "Tree density", monL: "Monumental trees",
     shareInfo: "trees of this species per 100 trees with a mapped species", countInfo: "trees of this species", densInfo: "trees of this species per km²",
+    shareSub: "trees chosen in the menu per 100 trees with a mapped species", countSub: "trees chosen in the menu", densSub: "trees chosen in the menu per km²",
     absent: "none", topShare: "Regions with the highest share", topCount: "Regions with the most trees",
     region: "Region", treesCol: "Trees", shareCol: "Share", densCol: "Per km²",
     lookTitle: "On the map", lookLead: "How DendrOSM draws this species through the year (northern hemisphere; south of the equator the months shift by 6).",
@@ -353,6 +371,61 @@ const regName =slug => slug && D.regions[slug] ? (LANG === "it" ? D.regions[slug
 const treeLink = t => t.r ? `../index.html#region=${t.r}&node=${t.id}` : `../monumental-trees/index.html#node=${t.id}`;
 const WIKI = "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree/Tree_species_records";
 
+// ---------- menu accanto al nome: tutti gli alberi, quelli senza sottospecie, varietà o cultivar, o una di queste ----------
+// D.subs (build_species.py, sub_views) c'è solo se una ha almeno 100 alberi: "none" e "list" [[chiave "rango|nome", nome,
+// alberi, nome in species se ha una voce sua nella lista wiki]]. I numeri di ogni voce sono in <slug>.sub.json, scaricato
+// quando si usa il menu: sostituiscono quelli di D e la pagina si ridisegna. La voce resta nell'indirizzo (?sub=)
+const VIEW_KEYS = ["total", "issues", "n_regions", "mon_n", "records", "wiki", "stats", "grid"];
+const SUBS = D.subs ? D.subs.list.map(([key, name, n, sp]) => ({ key, rank: key.split("|")[0], name, n, sp })) : [];
+const ALL = D.subs && { ...Object.fromEntries(VIEW_KEYS.map(k => [k, D[k]])), regions: nOf(D.regions), nations: nOf(D.nations) };
+let VIEW = "all", viewMon = null, subsP = null, subErr = false;     // viewMon: id dei monumentali della voce (null: tutti)
+function nOf(o) { return Object.fromEntries(Object.entries(o).map(([k, r]) => [k, r.n])); }
+const subOf = () => SUBS.find(s => s.key === VIEW);
+const subRank = () => { const r = [...new Set(SUBS.map(s => s.rank))]; return r.length === 1 && !D.subs.small[0] ? r[0] : Object.keys(D.infra || {}).length === 1 && r.length === 1 && r[0] in D.infra ? r[0] : "mix"; };
+// 'Globosum', var. robusta, subsp. laricio (il nome della sottospecie nei dati è intero)
+const subName = s => s.rank === "cv" ? `'${s.name}'` : s.rank === "var" ? `var. ${s.name}` : s.name.startsWith(D.name + " ") ? s.name.slice(D.name.length + 1) : s.name;
+const viewName = () => VIEW === "none" ? T.subNo[subRank()] : subName(subOf());
+function subMenu() {
+  if (!D.subs) return "";
+  const opt = (k, l, n) => `<option value="${esc(k)}"${k === VIEW ? " selected" : ""}>${esc(l)} (${fmt(n)})</option>`;
+  return `<select id="sub-sel"${VIEW === "all" ? "" : ' class="on"'} aria-label="${esc(T.subLab)}" title="${esc(T.subLab)}">${opt("all", T.subAll, ALL.total)}${opt("none", T.subNo[subRank()], D.subs.none)}${
+    ["ssp", "var", "cv"].map(r => [r, SUBS.filter(s => s.rank === r)]).filter(([, l]) => l.length).map(([r, l]) =>
+      `<optgroup label="${T.subGrp[r]}">${l.map(s => opt(s.key, subName(s), s.n)).join("")}</optgroup>`).join("")}</select>${subErr ? `<span class="sub-err">${esc(T.subErr)}</span>` : ""}`;
+}
+// accanto ai titoli delle sezioni che cambiano con il menu: in fondo alla pagina il menu non si vede più
+const subTag = () => VIEW === "all" ? "" : `<span class="hsub">${esc(viewName())}</span>`;
+const loadSubs = () => subsP = subsP || fetch(`${D.slug}.sub.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .catch(e => { subsP = null; throw e; });
+async function chooseSub(key) {
+  let d = ALL;
+  const sel = document.getElementById("sub-sel");       // manca all'apertura con ?sub=: la pagina non è ancora disegnata
+  subErr = false;
+  if (key !== "all") {
+    if (sel) sel.disabled = true;
+    try { d = (await loadSubs())[key]; } catch (e) { d = null; }
+    if (!d) { subErr = true; key = VIEW; }
+  }
+  if (d) {
+    for (const k of VIEW_KEYS) D[k] = d[k];
+    for (const x of ["regions", "nations"]) for (const k in D[x]) D[x][k].n = d[x][k] || 0;
+    viewMon = d.mon ? new Set(d.mon) : null;
+    VIEW = key; typSt = null; evOpen = null;
+    const u = new URL(location.href);
+    if (key === "all") u.searchParams.delete("sub"); else u.searchParams.set("sub", key);
+    try { history.replaceState(null, "", u); } catch (e) {}
+  }
+  const y = scrollY;
+  render();
+  scrollTo(0, y);
+  if (sel) document.getElementById("sub-sel").focus({ preventScroll: true });
+}
+function bindSub() {
+  const s = document.getElementById("sub-sel");
+  if (!s) return;
+  for (const e of ["pointerdown", "focus"]) s.addEventListener(e, () => loadSubs().catch(() => {}), { once: true });
+  s.addEventListener("change", () => chooseSub(s.value));
+}
+
 // ---------- intestazione e numeri ----------
 function hero() {
   const n = D.names, common = LANG === "it" ? n.it || n.en : n.en || n.it;
@@ -382,11 +455,11 @@ function hero() {
     return `<div class="syn">${T.infra[k]} ${esc(T.infraTag(TAGS[k]))}: ${shown.map(item).join(", ")}${rest.length
       ? " " + esc(T.infraMore(rest.length, fmt(rest.reduce((a, r) => a + r[1], 0)))) : ""}</div>`;
   }).join("");
-  return `<div class="hero"><div class="txt"><h1>${esc(D.name)}</h1>${common ? `<div class="common">${esc(common)}</div>` : ""}
+  return `<div class="hero"><div class="txt"><div class="h1-row"><h1>${esc(D.name)}</h1>${subMenu()}</div>${common ? `<div class="common">${esc(common)}</div>` : ""}
     ${syn}${infra}<div class="tags">${tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
 </div>${photo}</div>
     <div class="kpis">${kpi(fmt(D.total), T.trees)}${kpi(fmt(D.n_regions), T.regions(D.n_regions, fmt(nReg)))}
-    ${kpi(fmt(D.mon_n), T.mon)}${D.masaf && LANG === "it" ? kpi(fmt(D.masaf), T.masaf) : ""}
+    ${kpi(fmt(D.mon_n), T.mon)}${D.masaf && LANG === "it" && VIEW === "all" ? kpi(fmt(D.masaf), T.masaf) : ""}
     ${kpi(fmt(D.issues), T.issues + ` (${fmt(100 * D.issues / Math.max(1, D.total), 1)}%)`)}</div>`;
 }
 
@@ -400,10 +473,11 @@ function creditName(md) {
   return a || doc.body.textContent.replace(/\s+/g, " ").trim();
 }
 function fillCredit() { document.querySelectorAll(".photo figcaption[data-file]").forEach(fillCap); }
+const capP = {};     // una domanda a Commons per foto, anche quando la pagina si ridisegna
 async function fillCap(cap) {
   try {
-    const r = await fetch("https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&prop=imageinfo&iiprop=extmetadata&titles="
-      + encodeURIComponent("File:" + cap.dataset.file)).then(r => r.json());
+    const r = await (capP[cap.dataset.file] ??= fetch("https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&prop=imageinfo&iiprop=extmetadata&titles="
+      + encodeURIComponent("File:" + cap.dataset.file)).then(r => r.json()));
     const md = r.query.pages[0].imageinfo?.[0]?.extmetadata || {};
     const author = creditName(md), lic = plain(md.LicenseShortName?.value);
     const txt = [author, lic && (author ? `(${lic})` : lic)].filter(Boolean).join(" ");
@@ -447,7 +521,8 @@ function bindEvents() {
 function records() {
   const wiki = { height: D.wiki.height, trunk: D.wiki.circumference };
   // in grande il primo della classifica, anche se segnalato (con ⚠); nell'elenco richiudibile gli altri, dal secondo
-  const cards = REC.map(k => {
+  // il più isolato si calcola solo per tutti gli alberi della scheda (species_isolated)
+  const cards = REC.filter(k => k !== "isolated" || VIEW === "all").map(k => {
     const list = D.records[k] || [], t = list[0];
     if (!t) return `<div class="card rec"><h3>${T.rc[k]}</h3><div class="none">${T.noRec}</div></div>`;
     const nWarn = list.filter(x => x.w).length;
@@ -463,7 +538,7 @@ function records() {
       ${rest.length ? `<details><summary>${T.others(list.length)}${nWarn ? ` · ${T.nWarn(nWarn)}` : ""}</summary><ol>${rest.join("")}</ol></details>` : ""}</div>`;
   }).join("");
   // in fondo alla frase il link al confronto dei record di tutte le specie (species/records.html)
-  return `<section><h2>${T.recTitle}</h2><p class="lead">${T.recLead} <a href="records.html">${T.recCmp}</a></p><div class="grid3">${cards}</div></section>`;
+  return `<section><h2>${T.recTitle}${subTag()}</h2><p class="lead">${T.recLead} <a href="records.html">${T.recCmp}</a></p><div class="grid3">${cards}</div></section>`;
 }
 
 // ---------- misure tipiche ----------
@@ -538,7 +613,7 @@ function sizes() {
     ? `<div class="none">${T.few}</div>` : `<div><span class="big">${fmt(s.med, 2)}</span> <span class="n">${T.median}, ${T.on(fmt(s.n))}${wiki ? " · " + T.wikiAvg(fmt(wiki, 2)) : ""}</span></div>`}
     <div class="n" style="margin-top:4px">${info}</div>
     ${s.med != null && s.sc ? scatterSvg(s.sc, s.med, yLabel) : ""}</div>`;
-  return `<section><h2>${T.sizeTitle}</h2><p class="lead">${T.sizeLead}</p>
+  return `<section><h2>${T.sizeTitle}${subTag()}</h2><p class="lead">${T.sizeLead}</p>
     <div class="grid3">${box(T.height, S.height, "m", D.wiki.height)}${box(T.trunkM, S.trunk, "m", D.wiki.circumference)}${box(T.crownM, S.crown, "m")}</div>
     <div class="ratios">${ratio(T.hc, S.h_c, T.hcInfo, D.wiki.height_circ_ratio, T.axH)}${ratio(T.crc, S.cr_c, T.crcInfo, D.wiki.crown_circ_ratio, T.axCr)}</div>
     ${typical()}</section>`;
@@ -555,8 +630,9 @@ function sizes() {
 function typTree() {
   const S = D.stats, h = S.height?.med, r = S.h_c?.med, rc = S.cr_c?.med;
   if (!(h > 0 && r > 0)) return null;
-  const c = h / r;
-  return { k: D.name, h, c, r, rc: rc > 0 ? rc : 0, w: rc > 0 ? c * rc : 0 };
+  const c = h / r, s = subOf();
+  // varietà e sottospecie: prima il loro modello, se SeedThree ce l'ha (seedthree/species.json), poi quello della specie
+  return { k: s && s.rank !== "cv" ? [`${D.name} ${subName(s)}`, D.name] : D.name, h, c, r, rc: rc > 0 ? rc : 0, w: rc > 0 ? c * rc : 0 };
 }
 let typSt = null;   // disegno dettagliato pronto (stSideOf, immagini caricate); null: schematico
 // disegno: persona, casa (oltre CMP_HOUSE_FROM) e albero sullo stesso terreno, alla scala più grande con cui entrano
@@ -594,7 +670,7 @@ function typSvg(t, st) {
     + `<text class="m" x="${f(bx + 5)}" y="${by + 3.5}">${esc(fmt(bar) + " m")}</text></svg>`;
 }
 function typBody(t) {
-  const st = typSt, notes = [st ? T.typSt(D.name) : T.typSch, st && !t.w && T.typStCrown, T.typRefs(t.h > CMP_HOUSE_FROM)].filter(Boolean);
+  const st = typSt, notes = [st ? T.typSt(st.S.latin) : T.typSch, st && !t.w && T.typStCrown, T.typRefs(t.h > CMP_HOUSE_FROM)].filter(Boolean);
   return `<div class="typ-svg">${typSvg(t, st)}</div><div class="typ-txt">
     <p>${esc(T.typDesc(fmt(t.h, 1), fmt(t.c, 2), fmt(t.c / Math.PI, 2), fmt(t.r, 2)))}</p>
     ${t.w ? `<p>${esc(T.typCrown(fmt(t.w, 1), fmt(t.rc, 2)))}</p>` : ""}
@@ -602,18 +678,19 @@ function typBody(t) {
 }
 function typical() {
   const t = typTree();
-  return t ? `<div class="card typ"><h3 style="margin:0;font-size:14px">${T.typTitle}</h3><div class="n" style="margin-top:2px">${T.typLead}</div>
+  return t ? `<div class="card typ"><h3 style="margin:0;font-size:14px">${T.typTitle}</h3><div class="n" style="margin-top:2px">${VIEW === "all" ? T.typLead : T.typLeadSub}</div>
     <div class="typ-in" id="typ">${typBody(t)}</div></div>` : "";
 }
 // disegno dettagliato: se la specie ha il modello e le misure tipiche le sa fare, carica le immagini e ridisegna
 // (una volta sola: al cambio di lingua typSt c'è già)
 function typUpgrade() {
-  const t = typTree();
+  const t = typTree(), view = VIEW;
   if (!t || typSt) return;
   stManifest().then(M => {
     const st = M && stSideOf(M, t);
     if (!st) return;
     return stLoad([stSideImg(st), stImg(st.S, "bark")]).then(() => {
+      if (view !== VIEW) return;     // nel frattempo si è scelta un'altra voce del menu
       typSt = st;
       const el = document.getElementById("typ");
       if (el) el.innerHTML = typBody(t);
@@ -631,7 +708,7 @@ function elevation() {
   const missing = (D.stats.elev_of || 0) - e.n;
   // la spiegazione (fonte delle quote, come leggere il grafico) nel (?) accanto al titolo, aperto al passaggio del mouse o toccandolo
   const tip = `<span class="tip inl" tabindex="0" role="button" aria-label="${esc(T.scHelp)}">?<span class="tipbox" role="tooltip">${T.elevLead}</span></span>`;
-  return `<section><h2>${T.elevTitle}${tip}</h2>
+  return `<section><h2>${T.elevTitle}${tip}${subTag()}</h2>
     <div class="card stat" style="max-width:560px;margin-top:8px"><div><span class="big">${r10(e.p5)}–${r10(e.p95)} m</span>
     <span class="n">${T.median} ${r10(e.med)} m, ${T.on(fmt(e.n))}</span></div>
     <div style="font-size:14px;margin-top:2px">${T.elevBand(r10(e.p5), r10(e.p95))}</div>
@@ -648,7 +725,7 @@ const vis = on => on ? "visible" : "none";
 // monumentali della specie ([lon, lat, id, nome]): un file a parte (<slug>.mon.json), scaricato la prima volta che
 // si accende la casella; resta in memoria se la pagina viene ridisegnata (cambio di lingua)
 let MON = null;
-const monData = () => ({ type: "FeatureCollection", features: (MON || []).map(([x, y, id, name]) => ({ type: "Feature", properties: { id, name }, geometry: { type: "Point", coordinates: [x, y] } })) });
+const monData = () => ({ type: "FeatureCollection", features: (MON || []).filter(m => !viewMon || viewMon.has(m[2])).map(([x, y, id, name]) => ({ type: "Feature", properties: { id, name }, geometry: { type: "Point", coordinates: [x, y] } })) });
 async function loadMon() {
   if (MON) return;
   try { MON = await fetch(D.slug + ".mon.json").then(r => r.json()); } catch (e) { return; }
@@ -668,10 +745,12 @@ function mapSection() {
   // per la quota solo le regioni con almeno 500 alberi con una specie qualunque (sp), senza nota nella pagina
   const byShare = rows.filter(([, s]) => s.sp >= 500).sort((a, b) => b[1].n / b[1].sp - a[1].n / a[1].sp).slice(0, 10);
   const byCount = rows.sort((a, b) => b[1].n - a[1].n).slice(0, 10);
-  // il nome della regione porta alla sua mappa (index.html#region=<slug>)
+  // il nome della regione porta alla sua mappa, filtrata sulla specie (index.html#region=<slug>&taxon=<specie>); sulla mappa
+  // non c'è un filtro per varietà e cultivar, tranne per quelle che in species hanno un nome loro (sp)
+  const taxon = subOf()?.sp || D.name;
   const table = list => `<table><thead><tr><th>${T.region}</th><th class="num">${T.treesCol}</th><th class="num">${T.shareCol}</th><th class="num">${T.densCol}</th></tr></thead><tbody>${list.map(([k, s]) =>
-    `<tr><td><a href="../index.html#region=${encodeURIComponent(k)}">${esc(regName(k))}</a></td><td class="num">${fmt(s.n)}</td><td class="num">${fmt(100 * s.n / s.sp, 1)}%</td><td class="num">${s.km2 ? sig(s.n / s.km2) : "–"}</td></tr>`).join("")}</tbody></table>`;
-  return `<section><h2>${T.mapTitle}</h2><p class="lead">${T.mapLead}</p>
+    `<tr><td><a href="../index.html#region=${encodeURIComponent(k)}&taxon=${encodeURIComponent(taxon)}">${esc(regName(k))}</a></td><td class="num">${fmt(s.n)}</td><td class="num">${fmt(100 * s.n / s.sp, 1)}%</td><td class="num">${s.km2 ? sig(s.n / s.km2) : "–"}</td></tr>`).join("")}</tbody></table>`;
+  return `<section><h2>${T.mapTitle}${subTag()}</h2><p class="lead">${T.mapLead}</p>
     <div class="controls">${seg("mode", [["share", T.mShare], ["count", T.mCount], ["dens", T.mDens]], mapMode)}
       ${seg("group", [["nat", T.gNat], ["reg", T.gReg]], mapGroup)}
       <label><input type="checkbox" id="heat"${heatOn ? " checked" : ""}> ${T.heat}</label>
@@ -693,7 +772,7 @@ function choropleth() {
   map.setPaintProperty("reg-fill", "fill-color", expr);
   const shown = ["in", ["get", "key"], ["literal", keys]];
   map.setFilter("reg-fill", shown); map.setFilter("reg-line", shown);
-  const info = { share: T.shareInfo, count: T.countInfo, dens: T.densInfo }[mapMode];
+  const info = (VIEW === "all" ? { share: T.shareInfo, count: T.countInfo, dens: T.densInfo } : { share: T.shareSub, count: T.countSub, dens: T.densSub })[mapMode];
   const edges = [0, ...br];
   const f = v => mapMode === "count" ? fmt(v) : sig(v);
   const lab = i => i < br.length ? `${i ? "> " + f(edges[i]) + " – " : "≤ "}${f(br[i])}` : `> ${f(br[br.length - 1] ?? 0)}`;
@@ -926,7 +1005,7 @@ function render() {
   if (map) { map.remove(); map = null; BOUNDS = null; }
   document.getElementById("main").innerHTML = hero() + looks() + sexes() + records() + sizes() + elevation() + mapSection() + inatSection();
   document.getElementById("foot").innerHTML = T.foot(new Date(D.updated).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }), reqLink());
-  initMap(); bindMap(); bindLooks(); bindEvents(); fillCredit(); typUpgrade(); fillInat();
+  initMap(); bindMap(); bindSub(); bindLooks(); bindEvents(); fillCredit(); typUpgrade(); fillInat();
   if (view) map.once("load", () => map.jumpTo({ center: view.c, zoom: view.z }));
 }
 document.getElementById("lang").addEventListener("click", () => {
@@ -934,7 +1013,9 @@ document.getElementById("lang").addEventListener("click", () => {
   try { localStorage.setItem("lang", LANG); } catch (e) {}
   render();
 });
-render();
+// voce del menu nell'indirizzo (?sub=): la pagina si disegna quando sono arrivati i suoi numeri
+const SUB0 = qp.get("sub");
+if (D.subs && (SUB0 === "none" || SUBS.some(s => s.key === SUB0))) chooseSub(SUB0); else render();
 </script>
 </body>
 </html>

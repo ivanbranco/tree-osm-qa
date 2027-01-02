@@ -983,7 +983,16 @@ const INAT_TAXA = {
   "prunus-domestica": { "name": "Prunus domestica", "genus": "Prunus", "taxon": 63735 },
   "ulmus-minor": { "name": "Ulmus minor", "genus": "Ulmus", "taxon": 79461 },
   "quercus-petraea": { "name": "Quercus petraea", "genus": "Quercus", "taxon": 200942 },
-  "crataegus-monogyna": { "name": "Crataegus monogyna", "genus": "Crataegus", "taxon": 51147 }
+  "crataegus-monogyna": { "name": "Crataegus monogyna", "genus": "Crataegus", "taxon": 51147 },
+  "phoenix-canariensis": { "name": "Phoenix canariensis", "genus": "Phoenix", "taxon": 78554 },
+  "trachycarpus-fortunei": { "name": "Trachycarpus fortunei", "genus": "Trachycarpus", "taxon": 64323 },
+  "juglans-nigra": { "name": "Juglans nigra", "genus": "Juglans", "taxon": 54504 },
+  "washingtonia-filifera": { "name": "Washingtonia filifera", "genus": "Washingtonia", "taxon": 50184 },
+  "paulownia-tomentosa": { "name": "Paulownia tomentosa", "genus": "Paulownia", "taxon": 119792 },
+  "cercis-canadensis": { "name": "Cercis canadensis", "genus": "Cercis", "taxon": 48502 },
+  "prunus-serotina": { "name": "Prunus serotina", "genus": "Prunus", "taxon": 54834 },
+  "juniperus-virginiana": { "name": "Juniperus virginiana", "genus": "Juniperus", "taxon": 49399 },
+  "diospyros-virginiana": { "name": "Diospyros virginiana", "genus": "Diospyros", "taxon": 83435 }
 };
 const INAT_PAGE = new URLSearchParams(location.search).get("inat");
 // ?inat=all: le osservazioni di tutte le specie di INAT_TAXA insieme (INAT_SP.all; il nome lo dà L.inat.allName)
@@ -3913,10 +3922,12 @@ const historyP = WORLD ? Promise.resolve(null) : getJSON("data/history.json").ca
 const inatHistP = INAT_SP ? getJSON("data/inat_history.json").catch(() => null) : Promise.resolve(null);
 // pagine delle specie (species/, scripts/build_species.py): {nome in minuscolo: slug}. Finché l'elenco non è arrivato
 // (o se manca) nelle schede degli alberi la specie non è un link. SPECIES_LIST: {slug: voce dell'elenco, con nome e nomi
-// comuni}, per le novità del Feed (loadNews aspetta speciesP)
-let SPECIES_PAGES = {}, SPECIES_LIST = {};
+// comuni}, per le novità del Feed (loadNews aspetta speciesP). SPECIES_SUBS: nomi che sono una varietà di un'altra specie e
+// stanno nella sua scheda (Washingtonia robusta) -> la loro voce nel menu accanto al nome
+let SPECIES_PAGES = {}, SPECIES_LIST = {}, SPECIES_SUBS = {};
 const speciesP = getJSON(BASE + "species/index.json").then(d => {
   SPECIES_PAGES = d.pages || {};
+  SPECIES_SUBS = d.subs || {};
   SPECIES_LIST = Object.fromEntries((d.list || []).map(x => [x.slug, x]));
 }).catch(() => {});
 // nomi comuni delle specie nella lingua del sito: data/species-names/<lingua>.json = { QID: nome } (save_species_names
@@ -3932,8 +3943,9 @@ const spCommon = p => (p.sp_q && SP_NAMES[p.sp_q]) || p["sp_" + LANG];
 // nella pagina della specie «DendrOSM» in alto riporta lì (FROM in scripts/species_template.html)
 const speciesPage = p => { const n = String(p.sp_key || p.species || "").split(/\s+/).filter(Boolean).join(" ").toLowerCase();
   if (!n || n.includes(";") || !SPECIES_PAGES[n]) return null;
-  const from = p.id && (WORLD || hashSlug) ? "?" + new URLSearchParams(WORLD ? { node: p.id } : { region: hashSlug, node: p.id }) : "";
-  return `${BASE}species/${SPECIES_PAGES[n]}.html${from}`; };
+  const q = new URLSearchParams(p.id && (WORLD || hashSlug) ? WORLD ? { node: p.id } : { region: hashSlug, node: p.id } : {});
+  if (SPECIES_SUBS[n]) q.set("sub", SPECIES_SUBS[n]);
+  return `${BASE}species/${SPECIES_PAGES[n]}.html${String(q) && "?" + q}`; };
 // Piante dioiche (fiori maschili e femminili su alberi diversi), generi interi o singole specie: per la voce «Sesso»
 // di Completezza (issue #58) e per il simbolo del sesso sconosciuto nella scheda. Ci devono essere tutte le chiavi di
 // L.sexTraits. Un albero è dioico se genus=* o la prima parola di species=* è uno dei generi, o se species=* è una
@@ -4310,9 +4322,10 @@ map.on("load", async () => {
   // Chiome dettagliate (prova, tasto S, non nella finestra dei tasti): da ST_Z le chiome delle specie di
   // seedthree/species.json diventano l'immagine vista dall'alto di SeedThree (seedthree/img, js/drawing.js), larga
   // quanto la chioma e ruotata a caso (sempre uguale per albero). La variante è quella con chioma e altezza più vicine
-  // all'albero (l'altezza solo se mappata). Le caducifoglie spoglie (fase "b", stagioni accese) hanno l'immagine senza
-  // foglie; senza quell'immagine restano schematiche. Sotto l'immagine la sagoma resta trasparente, per i clic, con il
-  // contorno (errori, monumentale, sacro, landmark). La scelta resta salvata nel browser
+  // all'albero (senza height, l'altezza che viene dalla chioma tipica della specie). Le caducifoglie spoglie (fase "b",
+  // stagioni accese) hanno l'immagine senza foglie; senza quell'immagine restano schematiche. Sotto l'immagine la sagoma
+  // resta trasparente, per i clic, con il contorno (errori, monumentale, sacro, landmark). La scelta resta salvata nel
+  // browser
   const ST_Z = 17, ST_CAP = 4000;
   let stOn = false, stM = null, stShown = false;
   try { stOn = localStorage.getItem("stCrowns") === "on"; } catch (e) {}
@@ -4334,15 +4347,19 @@ map.on("load", async () => {
   };
   // variante per l'albero: { id dell'immagine, v } o null
   const stPick = p => {
-    const S = stM?.byName[stNorm(p.sp_key || p.species)];
+    const S = stOf(stM, stKey(p));
     if (!S || !(p.cr > 0)) return null;
     const bare = seasonsOn && p.ph === "b";
     if (bare && !S.bare) return null;
     S.list ??= Object.entries(S.v).filter(([, v]) => v.topv && v.Wx > 0).map(([k, v]) => [k, v, (v.Wx + v.Wz) / 2]);
-    const w = 2 * p.cr, h = lenM(p.height);
+    if (!S.list.length) return null;
+    S.hr ??= [Math.min(...S.list.map(([, v]) => v.H)), Math.max(...S.list.map(([, v]) => v.H))];
+    // albero più basso o più alto dei modelli: altezza e chioma si portano nelle loro altezze, in proporzione
+    const w0 = 2 * p.cr, hm = lenM(p.height), h0 = hm > 0 ? hm : w0 / stM.steps.wh ** S.wk0;
+    const h = Math.min(Math.max(h0, S.hr[0]), S.hr[1]), w = w0 * h / h0;
     let best = null, err = Infinity;
     for (const [k, v, W] of S.list) {
-      const e = Math.abs(Math.log(W / w)) + (h > 0 ? Math.abs(Math.log(v.H / h)) : 0);
+      const e = Math.abs(Math.log(W / w)) + Math.abs(Math.log(v.H / h));
       if (e < err) { err = e; best = [k, v, W]; }
     }
     return best && { id: `st:${S.key}/${best[0]}_${bare ? "bare" : "top"}`, v: best[1], W: best[2] };
@@ -11451,8 +11468,14 @@ const cmpSwatch = kind => { const P = CMP_PAINT[kind];
 // ---- Disegno dettagliato (SeedThree): le immagini, il manifest e i disegni (stSideOf, stSide, stCut, stTop…) sono in
 // js/drawing.js, comune con le schede delle specie. Qui l'icona della finestra e la scelta degli alberi da disegnare.
 // La scelta non si ricorda: ogni finestra si apre con il disegno dettagliato, se c'è
-// specie di un albero per i disegni: il nome che il sito usa per raggruppare (sp_key) o species=*
-const stKey = p => p.sp_key || p.species || "";
+// nomi di un albero per i disegni, dal più preciso (stOf in js/drawing.js prende il primo che ha un modello): la varietà
+// (taxon:variety o variety, con il nome intero o il solo epiteto, oppure scritta in species: spVar), che può avere un modello
+// suo ("Washingtonia filifera var. robusta"); poi species=* com'è scritto e il nome con cui il sito lo raggruppa (sp_key).
+// La stessa regola è in seedthree/bake.mjs (namesOf) e in scripts/seedthree_report.py (tree_names)
+const stKey = p => {
+  const v = String(p["taxon:variety"] || p.variety || spVar(p)).trim(), sp = p.sp_key || p.species, m = /^(.*?)\s*\bvar\.?\s+(\S+)/i.exec(v);
+  return [...new Set([v && sp && `${m?.[1] || sp} var. ${m?.[2] || v.split(/\s+/).pop()}`, p.species, p.sp_key].filter(Boolean))];
+};
 // Icona della finestra. setup(draw, det): disegna subito lo schematico (draw(null)); quando il manifest è arrivato,
 // det(M) dice se c'è qualcosa da disegnare in dettaglio ({ urls, ... } o null) e, se sì, mostra l'icona, carica le
 // immagini e ridisegna con draw(D) (icona premuta). Premuta di nuovo: torna schematico; ancora: dettagliato

@@ -1,6 +1,6 @@
 {
   "_comment": "Specie con il disegno dettagliato: nome latino (come species=* sul sito) -> chiave del modello in SeedThree. commit: la versione di SeedThree usata (si cambia solo dopo aver controllato le immagini)",
-  "commit": "27638ed0e13d2f72ce2e4e807db2710020ae2c14",
+  "commit": "0ad89c251fd2c0fc4d23c4479f18274356e7a5a3",
   "species": {
     "Prunus avium": "cherry",
     "Pseudotsuga menziesii": "douglasFir",
@@ -29,15 +29,54 @@
     "Quercus alba": "whiteOak",
     "Fagus grandifolia": "americanBeech",
     "Populus tremuloides": "quakingAspen",
-    "Phoenix dactylifera": "datePalm"
+    "Phoenix dactylifera": "datePalm",
+    "Robinia pseudoacacia": "blackLocust",
+    "Quercus rubra": "northernRedOak",
+    "Acer negundo": "boxElder",
+    "Acer saccharinum": "silverMaple",
+    "Juglans nigra": "blackWalnut",
+    "Paulownia tomentosa": "princessTree",
+    "Prunus serotina": "blackCherry",
+    "Cercis canadensis": "easternRedbud",
+    "Juniperus virginiana": "easternRedCedar",
+    "Diospyros virginiana": "americanPersimmon",
+    "Carya ovata": "shagbarkHickory",
+    "Sassafras albidum": "sassafras",
+    "Asimina triloba": "pawpaw",
+    "Ilex opaca": "americanHolly",
+    "Pinus longaeva": "bristleconePine",
+    "Phoenix canariensis": "canaryIslandDatePalm",
+    "Trachycarpus fortunei": "windmillPalm",
+    "Washingtonia filifera var. robusta": "mexicanFanPalm",
+    "Washingtonia filifera": "californiaFanPalm",
+    "Cocos nucifera": "coconutPalm",
+    "Syagrus romanzoffiana": "queenPalm",
+    "Roystonea regia": "royalPalm",
+    "Sabal palmetto": "cabbagePalmetto"
   },
-  "_skip": "Preset di SeedThree che non sono un albero a un tronco (ceppaia, arbusto, cactus): il bake non li sa portare alle misure (le palme sì, con fitPalm di bake/bake.js). Non li segnalano come mancanti bake.mjs, scripts/status.py e scripts/seedthree_report.py",
+  "_synonyms": "Altri nomi della stessa pianta: il disegno vale anche per loro. Servono per una varietà con un modello suo (il nome accettato sta in species, qui tutti quelli che la lista di Kew, WCVP, dà come suoi sinonimi); i sinonimi delle specie li unisce già il sito (sp_key). Una varietà si riconosce anche dal suo tag, taxon:variety=* o variety=*, con la specie in species=*",
+  "synonyms": {
+    "Washingtonia filifera var. robusta": ["Washingtonia robusta", "Washingtonia robusta var. gracilis", "Washingtonia filifera var. gracilis", "Washingtonia gracilis",
+      "Neowashingtonia robusta", "Pritchardia robusta", "Brahea robusta"]
+  },
+  "_skip": "Preset di SeedThree che non sono un albero a un tronco (ceppaia, arbusto, rampicante, cactus): il bake non li sa portare alle misure (le palme sì, con fitPalm di bake/bake.js). Non li segnalano come mancanti bake.mjs, scripts/status.py e scripts/seedthree_report.py",
   "skip": {
     "commonHornbeam": "Carpinus betulus: ceppaia governata a ceduo (shrub)",
     "commonJuniper": "Juniperus communis: arbusto (shrub)",
+    "lilac": "Syringa vulgaris: arbusto",
+    "oleander": "Nerium oleander: arbusto",
+    "boxwood": "Buxus sempervirens: arbusto",
+    "hibiscus": "Hibiscus rosa-sinensis: arbusto",
+    "rhododendron": "Rhododendron ponticum: arbusto",
+    "hydrangea": "Hydrangea macrophylla: arbusto",
+    "bilberry": "Vaccinium myrtillus: arbusto",
     "raspberry": "Rubus idaeus: arbusto",
-    "saguaro": "Carnegiea gigantea: cactus"
+    "virginiaCreeper": "Parthenocissus quinquefolia: rampicante",
+    "orientalBittersweet": "Celastrus orbiculatus: rampicante",
+    "saguaro": "Carnegiea gigantea: cactus",
+    "organPipeCactus": "Stenocereus thurberi: cactus"
   },
   "_evergreen": "Specie sempreverdi (chiavi di SeedThree): niente immagine spoglia per le chiome dettagliate della mappa",
-  "evergreen": ["douglasFir", "olive", "pine", "loblolly", "datePalm"]
+  "evergreen": ["douglasFir", "olive", "pine", "loblolly", "easternRedCedar", "americanHolly", "bristleconePine", "datePalm", "canaryIslandDatePalm",
+    "windmillPalm", "mexicanFanPalm", "californiaFanPalm", "coconutPalm", "queenPalm", "royalPalm", "cabbagePalmetto"]
 }

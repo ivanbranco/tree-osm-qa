@@ -30,6 +30,7 @@ jobs:
       - run: pip install requests
       # le regioni da leggere e «other», dove va il file nuovo (e dove sono i nomi comuni e le cache che i check usano)
       - name: Get the current data from the release
+        id: download
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PYTHONUNBUFFERED: "1"
@@ -38,8 +39,16 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python scripts/build_species_all.py
+      # foto degli alberi per le schede delle specie (data/species-photos/). I due elenchi non dipendono l'uno dall'altro:
+      # se uno non riesce, l'altro si salva lo stesso
+      - name: List the photos for the species pages
+        if: ${{ !cancelled() && steps.download.outcome == 'success' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/species_photos.py
       - name: Save the data in the release
         id: upload
+        if: ${{ !cancelled() && steps.download.outcome == 'success' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PYTHONUNBUFFERED: "1"

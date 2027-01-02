@@ -15,17 +15,21 @@ Legge data/regions/*.geojson.gz (gli alberi delle regioni), data/world/monumenta
 il mondo, anche fuori dalle regioni), scripts/masaf_trees.json (l'elenco MASAF), scripts/year_events.json (le frasi
 sull'anno di «Più vecchio», copiate nella pagina), data/regions_boundaries.geojson e data/index.json; scrive species/<slug>.html dal modello scripts/species_template.html, con i dati della specie dentro
 la pagina, e species/<slug>.mon.json con i monumentali della specie ([lon, lat, id, nome]), che la pagina scarica
-solo quando si accende la casella «Monumentali». I contorni delle regioni li carica la pagina da
+solo quando si accende la casella «Monumentali». Se la specie ha sottospecie, varietà o cultivar con almeno SUB_MIN alberi,
+anche species/<slug>.sub.json (sub_views): i numeri della pagina per ogni voce del menu accanto al nome, che la pagina scarica
+quando si usa il menu. I contorni delle regioni li carica la pagina da
 data/regions_boundaries.geojson. Alla fine riscrive species/index.json e species/records.json (write_index) con tutte le
 schede della cartella: records.json lo legge species/records.html, il confronto dei record di tutte le specie (pagina
 scritta a mano, collegata dall'elenco delle specie e dalla sezione «Alberi da record» delle schede). Le schede nuove e
 quelle con dati nuovi le segna in news.json (news.py), per la scheda «Feed» del sito: va committato con le schede.
 """
 import collections
+import datetime
 import gzip
 import html
 import json
 import math
+import multiprocessing
 import re
 import statistics
 import sys
@@ -43,6 +47,8 @@ TEMPLATE = HERE / "species_template.html"
 GRID = 0.1            # lato in gradi delle celle della mappa di densità
 TOP = 5               # alberi per primato
 MIN_SAMPLE = 20       # alberi minimi per mostrare una mediana
+SUB_MIN = 100         # alberi minimi nelle regioni perché una sottospecie, varietà o cultivar abbia la sua voce nel menu
+READERS = 4           # regioni lette insieme (processi)
 GROUP_EN = {"Italia": "Italy", "Austria": "Austria", "Francia": "France", "Spagna": "Spain", "Irlanda": "Ireland",
             "Polonia": "Poland", "Germania": "Germany", "Regno Unito": "United Kingdom", "Stati Uniti": "United States"}
 
@@ -51,6 +57,11 @@ RAW_NAMES = {" ".join(k.split()).lower(): k for k in ft._RAW_LIMITS if not k.sta
 BY_OBJ = {id(v): k for k, v in ft.SPECIES_LIMITS.items()}
 # nomi comuni per il QID sp_q degli alberi (fetch_trees.save_species_names), in italiano e inglese come le schede
 SP_NAMES = {k: ft.load_json(ft.SPECIES_NAMES_DIR / f"{k}.json") for k in ("it", "en")}
+
+
+# Nomi della lista wiki che sono una varietà di un'altra specie della lista: niente scheda propria, i loro alberi si contano
+# in quella della specie, con la loro voce nel menu. nome: (specie, rango come in INFRA_KEYS, epiteto)
+MERGED = {"Washingtonia robusta": ("Washingtonia filifera", "var", "robusta")}
 
 
 def wiki_name(props):
@@ -225,11 +236,12 @@ def sex_info(n, counts):
 
 
 def synonyms_of(n, counts):
-    """Sinonimi di whitelist.json che valgono come la specie n, contati con lei in tutte le statistiche della pagina:
+    """Sinonimi di whitelist.json (e nomi di MERGED) che valgono come la specie n, contati con lei in tutta la pagina:
     [[nome come in whitelist.json, alberi nelle regioni con quel nome]], dal più usato. Vuoto se non ne ha."""
     target = ft.norm_species(n)
     out = [[alt, counts.get(ft.norm_species(alt), 0)] for alt, name in ft._WL.get("synonyms", {}).items()
            if ft.norm_species(ft.syn_base(name)) == target]
+    out += [[m, counts.get(m, 0)] for m, x in MERGED.items() if x[0] == n]
     return sorted(out, key=lambda r: (-r[1], r[0]))
 
 
@@ -266,6 +278,154 @@ def infra_of(counts):
         rows = [[f.most_common(1)[0][0], sum(f.values())] for f in by.values()]
         if rows:
             out[k] = sorted(rows, key=lambda r: (-r[1], r[0]))
+    return out
+
+
+def subs_of(n, pr):
+    """Sottospecie, varietà e cultivar dell'albero pr della specie n: {(rango, nome)}, dai tag (INFRA_KEYS) e dal nome in
+    species se è un sinonimo di una sottospecie o varietà (ft.SYNONYM_SSP) o un nome di MERGED. Non legge la cultivar o la
+    varietà scritta per esteso in species: quegli alberi non sono nella scheda (wiki_name)."""
+    out = {(k, v) for k, keys in INFRA_KEYS.items()
+           for v in {infra_value(n, k, x) for x in str(next((pr[t] for t in keys if pr.get(t)), "")).split(";")} - {""}}
+    if full := ft.SYNONYM_SSP.get(ft.norm_species(pr.get("species") or "")):
+        k = "var" if " var. " in full else "ssp"
+        out.add((k, infra_value(n, k, full)))
+    if m := MERGED.get(wiki_name(pr)):
+        out.add(m[1:])
+    return out
+
+
+def new_stats():
+    """Conteggi vuoti degli alberi di una scheda, o di una voce del suo menu (add_tree, build_data)."""
+    c = collections.Counter
+    return {"feats": [], "per_region": c(), "grid": c(), "ids": set(), "lt": c(), "lc": c(), "fruit": c(), "it": c(), "en": c(),
+            "qid": c(), "sex": c(), "syn": c(), "issues": 0, "sample": None, "sp_q": c(), "infra": {k: c() for k in INFRA_KEYS},
+            "trees": [], "mon": [], "masaf": 0}
+
+
+def add_tree(s, slug, f, count):
+    """Aggiunge ai conteggi s l'albero f della regione slug; count: alberi della regione (per l'albero d'esempio)."""
+    pr, (lon, lat) = f["properties"], f["geometry"]["coordinates"]
+    s["per_region"][slug] += 1
+    s["ids"].add(pr["id"])
+    s["grid"][(round(math.floor(lon / GRID) * GRID + GRID / 2, 3), round(math.floor(lat / GRID) * GRID + GRID / 2, 3))] += 1
+    if pr.get("issues", "|") != "|":   # segnalati: ceppi compresi, come il totale (per_region)
+        s["issues"] += 1
+    if pr.get("stump"):
+        return
+    s["feats"].append((slug, f))
+    # come leafOf di index.html: lt (palm per le palme, anche con un altro leaf_type) prima del tag
+    s["lt"][pr.get("lt") or pr.get("leaf_type")] += 1
+    s["lc"][pr.get("leaf_cycle") if pr.get("leaf_cycle") in ft.LEAF_CYCLE else pr.get("lc")] += 1
+    if pr.get("fruit"):
+        s["fruit"][(pr["fruit"], pr.get("fm") or "")] += 1
+    if pr.get("sex"):
+        s["sex"][pr["sex"]] += 1
+    if wiki_name(pr) in MERGED:        # nomi comuni, elemento Wikidata ed esempio sono quelli della specie
+        return
+    for k in ("it", "en"):   # dalla tabella dei nomi (sp_q) o, nei file scritti prima, sp_it / sp_en
+        if nm := pr.get("sp_" + k) or SP_NAMES[k].get(pr.get("sp_q")):
+            s[k][nm] += 1
+    if pr.get("hint_sw"):
+        s["qid"][pr["hint_sw"]] += 1
+    if pr.get("sp_q"):
+        s["sp_q"][pr["sp_q"]] += 1
+    # albero d'esempio per «vedi sulla mappa»: nella regione più piccola, senza errori, con la chioma mappata
+    if pr.get("issues", "|") == "|" and pr.get("diameter_crown"):
+        key = (count, pr["id"])
+        if s["sample"] is None or key < s["sample"][0]:
+            s["sample"] = (key, slug, pr["id"])
+
+
+FEATURE = '{"type":"Feature",'      # inizio di ogni albero nei file delle regioni
+
+
+def read_region(job):
+    """(slug, alberi con species=*, alberi dei nomi della lista wiki wanted), in un processo a parte. Legge un albero alla
+    volta, senza tenere in memoria tutta la regione. None al posto dei numeri se la regione non c'è."""
+    slug, wanted = job
+    p = ROOT / "data" / "regions" / f"{slug}.geojson.gz"
+    if not p.exists():
+        return slug, None, []
+    with gzip.open(p, "rt", encoding="utf-8") as fh:
+        text = fh.read()
+    if FEATURE in text:
+        dec = json.JSONDecoder()
+
+        def trees():
+            i = text.find(FEATURE)
+            while i >= 0:
+                f, end = dec.raw_decode(text, i)
+                yield f
+                i = text.find(FEATURE, end)
+    else:
+        def trees():
+            yield from json.loads(text)["features"]
+    n_sp, out = 0, []
+    for f in trees():
+        if not f["properties"].get("species"):
+            continue
+        n_sp += 1
+        if wiki_name(f["properties"]) in wanted:
+            fresh_limits(f)
+            out.append(f)
+    return slug, n_sp, out
+
+
+def sub_views(n, s, mon, build):
+    """Menu accanto al nome della scheda n: (voci, dati), (None, None) se nessuna sottospecie, varietà o cultivar ha almeno
+    SUB_MIN alberi nelle regioni. voci, nella pagina: {"none": alberi senza nessuna, "list": [[chiave "rango|nome", nome,
+    alberi, nome in species se è di MERGED]], "small": [quante sotto SUB_MIN, alberi]}. dati, in <slug>.sub.json:
+    {chiave o "none": i numeri della pagina per quegli alberi}, con i monumentali come id (i punti sono in .mon.json).
+    mon: [(monumentale, sue sottospecie…)]; build: build_data già pronta, che vuole solo i conteggi."""
+    names = {}
+    for _, _, subs in s["trees"]:
+        for (k, low), v in {(k, v.casefold()): v for k, v in subs}.items():
+            names.setdefault((k, low), collections.Counter())[v] += 1
+    order = sorted(names, key=lambda x: (-sum(names[x].values()), x))
+    keys = [x for x in order if sum(names[x].values()) >= SUB_MIN]
+    if not keys:
+        return None, None
+    small, out, menu = [x for x in order if x not in keys], {}, []
+    for key in [None, *keys]:
+        # None: gli alberi senza nessuna sottospecie, varietà o cultivar, anche tra quelle con pochi alberi
+        ok = (lambda subs: not subs) if key is None else (lambda subs: key in {(k, v.casefold()) for k, v in subs})
+        w = new_stats()
+        for slug, f, subs in s["trees"]:
+            if ok(subs):
+                add_tree(w, slug, f, 0)
+        for f, subs in mon:
+            if ok(subs):
+                w["mon"].append(f["properties"]["id"])
+                if f["properties"]["id"] not in s["ids"] and not f["properties"].get("stump"):
+                    w["feats"].append((None, f))
+        name = next((m for m, x in MERGED.items() if key and (x[0], x[1], x[2].casefold()) == (n, *key)), None)
+        d = build(n, w, view=True)
+        d["wiki"] = wiki_of(name or n) if name or key is None else {}     # il record della lista wiki è della specie
+        d["stats"].pop("lat", None)
+        d["regions"], d["nations"] = ({k: r["n"] for k, r in d[x].items() if r["n"]} for x in ("regions", "nations"))
+        d["mon"] = w["mon"]
+        out["none" if key is None else "|".join(key)] = d
+        if key:
+            menu.append(["|".join(key), names[key].most_common(1)[0][0], d["total"], *([name] if name else [])])
+    return {"none": out["none"]["total"], "list": menu, "small": [len(small), sum(sum(names[x].values()) for x in small)]}, out
+
+
+WIKI_KEYS = ("height", "circumference", "height_circ_ratio", "crown_circ_ratio", "height_source", "circumference_source",
+             "height_url", "circumference_url")
+
+
+def wiki_of(n, merged=()):
+    """Record e medie della lista wiki per la scheda; *_source e *_url: fonte del record (se non è monumentaltrees.com) e
+    link alla sua pagina, per species/records.html. Con i nomi di MERGED contati nella scheda, per ogni misura il record più
+    grande tra tutti e nessuna media: sulla wiki le medie sono separate."""
+    lims = [ft._RAW_LIMITS.get(x, {}) for x in (n, *merged)]
+    if not merged:
+        return {k: lims[0][k] for k in WIKI_KEYS if lims[0].get(k)}
+    out = {}
+    for k in ("height", "circumference"):
+        top = max((x for x in lims if x.get(k)), key=lambda x: x[k], default={})
+        out.update({y: top[y] for y in (k, f"{k}_source", f"{k}_url") if top.get(y)})
     return out
 
 
@@ -315,6 +475,21 @@ def wikipedia_info(qid):
     return out
 
 
+LIMIT_CHECKS = {"height_species", "circumference_species", "too_slender_species"}
+
+
+def fresh_limits(f):
+    """Rifà sull'albero f i check che usano la voce della specie in species_limits.json: per una specie aggiunta da poco
+    alla lista wiki la regione non li ha ancora, e nella scheda i primati oltre il record resterebbero senza ⚠ (e
+    conterebbero nelle mediane). Gli altri errori restano quelli della regione."""
+    pr = f["properties"]
+    now = ft.checks({k: v for k, v in pr.items() if isinstance(v, str)}, f["geometry"]["coordinates"], pr["id"])[0]
+    old = [c for c in (pr.get("issues") or "").split("|") if c]
+    codes = [c for c in old if c not in LIMIT_CHECKS] + [c for c in now if c in LIMIT_CHECKS]
+    if set(codes) != set(old):
+        pr["issues"] = "|" + "".join(f"{c}|" for c in codes)
+
+
 def most_common(c):
     return c.most_common(1)[0][0] if c else None
 
@@ -325,7 +500,11 @@ def main(names, keep_isolated=False):
             sys.exit(f"{n}: non è nella lista wiki (species_limits.json)")
     # il nome scritto come nella lista wiki ("quercus robur" -> "Quercus robur"): è quello che dà wiki_name agli alberi
     names = list(dict.fromkeys(RAW_NAMES[" ".join(n.split()).lower()] for n in names))
+    for n in names:
+        if n in MERGED:
+            sys.exit(f"{n}: non ha una scheda, i suoi alberi sono in quella di {MERGED[n][0]}")
     want = {n: slug_of(n) for n in names}
+    page_of = {**{n: n for n in names}, **{m: x[0] for m, x in MERGED.items() if x[0] in names}}   # nome -> scheda
     regions = ft.load_json(HERE / "regions.json")
     rinfo = {r["slug"]: r for r in regions}
     index = ft.load_json(ROOT / "data" / "index.json")["regions"]
@@ -333,85 +512,65 @@ def main(names, keep_isolated=False):
     group_of = {f["properties"]["key"]: f["properties"]["group"] for f in bounds}
     area = {f["properties"]["key"]: round(geom_area(f["geometry"]), 1) for f in bounds}
 
-    S = {n: {"feats": [], "per_region": collections.Counter(), "grid": collections.Counter(), "ids": set(),
-             "lt": collections.Counter(), "lc": collections.Counter(), "fruit": collections.Counter(),
-             "it": collections.Counter(), "en": collections.Counter(), "qid": collections.Counter(),
-             "sex": collections.Counter(), "syn": collections.Counter(), "issues": 0, "sample": None,
-             "infra": {k: collections.Counter() for k in INFRA_KEYS}} for n in names}
+    S = {n: new_stats() for n in names}
     sp_trees = collections.Counter()      # alberi con species=* per regione
-    for r in regions:
-        slug = r["slug"]
-        p = ROOT / "data" / "regions" / f"{slug}.geojson.gz"
-        if not p.exists():
-            continue
-        with gzip.open(p, "rt", encoding="utf-8") as fh:
-            feats = json.load(fh)["features"]
-        for f in feats:
-            pr = f["properties"]
-            if not pr.get("species"):
+    # data dei dati: l'aggiornamento più recente tra le regioni lette. Sul PC data/regions può essere più vecchio di
+    # data/index.json (le parti della release si scaricano separatamente): allora vale l'ora del file della regione
+    updated = ""
+    with multiprocessing.Pool(READERS) as pool:
+        for slug, n_sp, feats in pool.imap(read_region, [(r["slug"], frozenset(page_of)) for r in regions]):
+            if n_sp is None:
                 continue
-            sp_trees[slug] += 1
-            n = wiki_name(pr)
-            if n not in S:
-                continue
-            s = S[n]
-            s["per_region"][slug] += 1
-            s["ids"].add(pr["id"])
-            if (ns := ft.norm_species(pr["species"])) in ft.SYNONYMS:      # contato con il nome di un sinonimo
-                s["syn"][ns] += 1
-            for k, keys in INFRA_KEYS.items():          # sottospecie, varietà e cultivar dei tag (infra_of)
-                for v in {infra_value(n, k, x) for x in str(next((pr[t] for t in keys if pr.get(t)), "")).split(";")} - {""}:
-                    s["infra"][k][v] += 1
-            lon, lat = f["geometry"]["coordinates"]
-            s["grid"][(round(math.floor(lon / GRID) * GRID + GRID / 2, 3), round(math.floor(lat / GRID) * GRID + GRID / 2, 3))] += 1
-            if pr.get("issues", "|") != "|":   # segnalati: ceppi compresi, come il totale (per_region)
-                s["issues"] += 1
-            if pr.get("stump"):
-                continue
-            s["feats"].append((slug, f))
-            s["lt"][pr.get("leaf_type") or pr.get("lt")] += 1
-            s["lc"][pr.get("leaf_cycle") if pr.get("leaf_cycle") in ft.LEAF_CYCLE else pr.get("lc")] += 1
-            if pr.get("fruit"):
-                s["fruit"][(pr["fruit"], pr.get("fm") or "")] += 1
-            for k in ("it", "en"):   # dalla tabella dei nomi (sp_q) o, nei file scritti prima, sp_it / sp_en
-                if nm := pr.get("sp_" + k) or SP_NAMES[k].get(pr.get("sp_q")):
-                    s[k][nm] += 1
-            if pr.get("sex"):
-                s["sex"][pr["sex"]] += 1
-            if pr.get("hint_sw"):
-                s["qid"][pr["hint_sw"]] += 1
-            # albero d'esempio per «vedi sulla mappa»: nella regione più piccola, senza errori, con la chioma mappata
-            if pr.get("issues", "|") == "|" and pr.get("diameter_crown"):
-                key = (index.get(slug, {}).get("count", 1e12), pr["id"])
-                if s["sample"] is None or key < s["sample"][0]:
-                    s["sample"] = (key, slug, pr["id"])
-        print(slug, len(feats), file=sys.stderr)
+            p = ROOT / "data" / "regions" / f"{slug}.geojson.gz"
+            written = datetime.datetime.fromtimestamp(p.stat().st_mtime, datetime.timezone.utc)
+            updated = max(updated, min(index.get(slug, {}).get("updated", ""), written.strftime("%Y-%m-%dT%H:%M:%SZ")))
+            sp_trees[slug] = n_sp
+            for f in feats:
+                pr = f["properties"]
+                name = wiki_name(pr)
+                n = page_of[name]
+                s = S[n]
+                if name in MERGED:
+                    s["syn"][name] += 1
+                elif (ns := ft.norm_species(pr["species"])) in ft.SYNONYMS:      # contato con il nome di un sinonimo
+                    s["syn"][ns] += 1
+                for k, keys in INFRA_KEYS.items():          # sottospecie, varietà e cultivar dei tag (infra_of)
+                    for v in {infra_value(n, k, x) for x in str(next((pr[t] for t in keys if pr.get(t)), "")).split(";")} - {""}:
+                        s["infra"][k][v] += 1
+                s["trees"].append((slug, f, subs_of(n, pr)))
+                add_tree(s, slug, f, index.get(slug, {}).get("count", 1e12))
+            print(slug, n_sp, len(feats), file=sys.stderr)
 
     # monumentali (mappa mondiale): conteggio, punti e, se non sono già nelle regioni, candidati ai primati
     with gzip.open(ROOT / "data" / "world" / "monumental.geojson.gz", "rt", encoding="utf-8") as fh:
         mon = json.load(fh)["features"]
-    for n in names:
-        S[n]["mon"] = []
+    mon_subs = {n: [] for n in names}
     for f in mon:
         pr = f["properties"]
-        n = wiki_name(pr)
-        if n not in S:
+        n = page_of.get(wiki_name(pr))
+        if n is None:
             continue
         lon, lat = f["geometry"]["coordinates"]
         S[n]["mon"].append([round(lon, 5), round(lat, 5), pr["id"], pr.get("name") or ""])
+        mon_subs[n].append((f, subs_of(n, pr)))
         if pr["id"] not in S[n]["ids"] and not pr.get("stump"):
+            fresh_limits(f)
             S[n]["feats"].append((None, f))
     masaf = ft.load_json(HERE / "masaf_trees.json")["trees"]
     for n in names:
-        b = ft.binomial(n)
-        S[n]["masaf"] = sum(1 for t in masaf if ft.binomial(t.get("s") or "") == b)
+        b = {ft.binomial(m) for m, page in page_of.items() if page == n}
+        S[n]["masaf"] = sum(1 for t in masaf if ft.binomial(t.get("s") or "") in b)
 
-    updated = max(v.get("updated", "") for v in index.values())
     template = TEMPLATE.read_text(encoding="utf-8")
     OUT_DIR.mkdir(exist_ok=True)
     rels = [rinfo[slug]["rel"] for slug in index if slug in rinfo and rinfo[slug].get("rel")]
     for n, s in S.items():
-        data = build_data(n, s, rinfo, index, sp_trees, group_of, area, updated)
+        def build(n, s, view=False):
+            return build_data(n, s, rinfo, index, sp_trees, group_of, area, updated, view)
+        data = build(n, s)
+        menu, views = sub_views(n, s, mon_subs[n], build)
+        if menu:
+            data["subs"] = menu
         if data["wp"] is None:      # Wikipedia non risponde: foto e link della pagina generata prima, se c'è
             data["wp"] = prev_wp(want[n])
             print(f"{n}: {'foto e link di Wikipedia dalla pagina precedente' if data['wp'] else 'pagina senza foto né link a Wikipedia'}",
@@ -439,8 +598,14 @@ def main(names, keep_isolated=False):
         out.write_text(page, encoding="utf-8")
         mon = json.dumps(s["mon"], ensure_ascii=False, separators=(",", ":"))
         (OUT_DIR / f"{want[n]}.mon.json").write_text(mon + "\n", encoding="utf-8")
+        sub = OUT_DIR / f"{want[n]}.sub.json"
+        if views:
+            js_sub = json.dumps(views, ensure_ascii=False, separators=(",", ":"))
+            sub.write_text(js_sub + "\n", encoding="utf-8")
+        elif sub.exists():
+            sub.unlink()
         print(f"{out.relative_to(ROOT)}: {data['total']} alberi, {len(js) // 1024} kB di dati, "
-              f"{len(mon) // 1024} kB di monumentali")
+              f"{len(mon) // 1024} kB di monumentali" + (f", {len(views)} voci nel menu, {len(js_sub) // 1024} kB" if views else ""))
     write_index()
 
 
@@ -505,19 +670,23 @@ def page_data(p):
 def write_index():
     """species/index.json, da tutte le schede della cartella (anche quelle generate prima):
     - "pages": {nome in minuscolo: slug}. Lo legge index.html per il link sulla specie nella scheda dell'albero; il
-      nome è quello della lista wiki, come sp_key degli alberi;
+      nome è quello della lista wiki, come sp_key degli alberi. Ci sono anche i nomi di MERGED, con la scheda della specie;
+    - "subs": {nome di MERGED in minuscolo: voce del menu della scheda}, per aprirla già su quella voce (?sub=);
     - "list": una voce per scheda, in ordine di nome, per l'elenco species/index.html (pagina scritta a mano): nome,
       slug, nomi comuni, sinonimi, alberi, monumentali, tipo di foglia e ciclo, foto (quella della scheda in inglese).
     Scrive anche species/records.json (records_index), per la pagina species/records.html, e in news.json le schede nuove
     e quelle con dati nuovi rispetto ai due file di prima (news.page_changes)."""
     old = ft.load_json(OUT_DIR / "index.json", "list")
     old_dates = {r["slug"]: r.get("updated") for r in ft.load_json(OUT_DIR / "records.json", "list")}
-    pages, rows, recs, reg_names = {}, [], [], {}
+    pages, subs, rows, recs, reg_names = {}, {}, [], [], {}
     for p in sorted(OUT_DIR.glob("*.html")):
         d = page_data(p)
         if not d or d.get("slug") != p.stem:
             continue
         pages[" ".join(d["name"].split()).lower()] = p.stem
+        for key, _, _, *name in (d.get("subs") or {}).get("list", []):
+            if name:
+                pages[name[0].lower()], subs[name[0].lower()] = p.stem, key
         wp = d.get("wp") or {}
         img = (wp.get("en") or {}).get("img") or (wp.get("it") or {}).get("img") or wp.get("p18")
         # syn: i sinonimi di whitelist.json contati con la specie, per la ricerca dell'elenco
@@ -529,7 +698,7 @@ def write_index():
         for slug, r in (d.get("regions") or {}).items():
             reg_names[slug] = [r["name"], r.get("name_en") or r["name"]]
     rows.sort(key=lambda r: r["name"].lower())
-    (OUT_DIR / "index.json").write_text(json.dumps({"pages": pages, "list": rows}, ensure_ascii=False, indent=1) + "\n",
+    (OUT_DIR / "index.json").write_text(json.dumps({"pages": pages, "subs": subs, "list": rows}, ensure_ascii=False, indent=1) + "\n",
                                         encoding="utf-8")
     print(f"species/index.json: {len(pages)} pagine")
     records_index(recs, reg_names)
@@ -654,8 +823,8 @@ def year_events(n, oldest, rinfo):
               file=sys.stderr)
 
 
-def build_data(n, s, rinfo, index, sp_trees, group_of, area, updated):
-    lim = ft._RAW_LIMITS.get(n, {})
+def build_data(n, s, rinfo, index, sp_trees, group_of, area, updated, view=False):
+    """Dati della scheda n dai conteggi s. view: solo i numeri che cambiano con il menu accanto al nome (sub_views)."""
     # primati: come il tab «Alberi da record» (record_values, record_order, ⚠ da record_warned)
     cands = collections.defaultdict(list)
     meas = collections.defaultdict(list)       # valori non segnalati, per mediane e istogrammi
@@ -738,11 +907,16 @@ def build_data(n, s, rinfo, index, sp_trees, group_of, area, updated):
         nat["sp"] += regs[slug]["sp"]
         nat["all"] += regs[slug]["all"]
         nat["regions"] += 1 if c else 0
+    nums = {"total": sum(s["per_region"].values()), "issues": s["issues"], "n_regions": sum(1 for v in s["per_region"].values() if v),
+            "mon_n": len(s["mon"]), "records": records, "stats": stats, "regions": regs, "nations": dict(nations),
+            "grid": [[x, y, c] for (x, y), c in sorted(s["grid"].items())]}
+    if view:
+        return nums
     fruit = most_common(s["fruit"])
     sample = s["sample"]
     # QID dai consigli degli alberi; se le regioni non ne hanno ancora (specie aggiunta da poco alla lista wiki),
-    # quello di species_list.json
-    qid = most_common(s["qid"]) or ft.list_qid(n)
+    # quello di species_list.json; per una specie che non è nella lista, quello di species:wikidata degli alberi (sp_q)
+    qid = most_common(s["qid"]) or ft.list_qid(n) or most_common(s["sp_q"])
     return {
         "wp": wikipedia_info(qid),
         "spColor": species_colors().get(n),
@@ -757,17 +931,9 @@ def build_data(n, s, rinfo, index, sp_trees, group_of, area, updated):
         "qid": qid,
         "lt": most_common(s["lt"]), "lc": most_common(s["lc"]),
         "fruit": {"color": fruit[0], "months": [int(m) for m in fruit[1].split(",") if m]} if fruit else None,
-        "total": sum(s["per_region"].values()), "issues": s["issues"],
-        "n_regions": sum(1 for v in s["per_region"].values() if v),
-        "mon_n": len(s["mon"]), "masaf": s["masaf"],      # i punti dei monumentali sono in <slug>.mon.json
-        "records": records, "records_ok": records_ok,
-        # record e medie della wiki; *_source e *_url: fonte del record (se non è monumentaltrees.com) e link alla sua
-        # pagina, per species/records.html
-        "wiki": {k: lim.get(k) for k in ("height", "circumference", "height_circ_ratio", "crown_circ_ratio", "height_source",
-                                         "circumference_source", "height_url", "circumference_url") if lim.get(k)},
-        "stats": stats,
-        "regions": regs, "nations": dict(nations),
-        "grid": [[x, y, c] for (x, y), c in sorted(s["grid"].items())],
+        "masaf": s["masaf"],      # i punti dei monumentali sono in <slug>.mon.json
+        "records_ok": records_ok, **nums,
+        "wiki": wiki_of(n, [m for m, x in MERGED.items() if x[0] == n]),
         "sample": {"r": sample[1], "id": sample[2]} if sample else None,
         "updated": updated,
     }

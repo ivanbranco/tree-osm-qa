@@ -200,9 +200,10 @@ def pages():
         if "elev" not in st or (st["elev"] and "lo" not in st["elev"]) or "lat" not in st:
             old_fields.append(p.stem)
     # specie della lista wiki «Tree species records» (scripts/species_limits.json, nomi con maiuscole in RAW_NAMES)
-    # senza una scheda; solo i nomi di specie (due parole o più), non i generi
+    # senza una scheda; solo i nomi di specie (due parole o più), non i generi. I nomi di MERGED (Washingtonia
+    # robusta) sono varietà di un'altra specie e stanno nella sua scheda
     have = {x["name"].lower() for x in json.loads((ROOT / "species/index.json").read_text(encoding="utf-8"))["list"]}
-    no_page = sorted(n for k, n in b.RAW_NAMES.items() if " " in k and k not in have)
+    no_page = sorted(n for k, n in b.RAW_NAMES.items() if " " in k and k not in have | {m.lower() for m in b.MERGED})
     lines = []
     if no_page:
         lines.append(f"{len(no_page)} specie della lista wiki senza scheda: {', '.join(no_page)}")

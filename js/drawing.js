@@ -87,37 +87,45 @@ const cmpTrunk = (box, w, kind, mode = "") => {
 
 // ---- Disegno dettagliato (SeedThree, https://github.com/SkyeShark/SeedThree, MIT; idea da UrbanEye3D): per le specie
 // di seedthree/species.json un albero generato da SeedThree e portato alle misure. Immagini e misure in seedthree/img
-// (seedthree/bake.mjs): varianti per classe di altezza (passi di ×1,6) e di chioma/altezza (×1,25). La variante si
-// porta all'altezza dell'albero e si allarga o stringe fino al diametro della chioma (entro ST_KX); il tronco lo
-// disegna la pagina, con la circonferenza, la forma del tronco del modello e la corteccia della specie: dietro la
-// chioma, davanti sotto il primo ramo (nelle immagini il tronco del modello è sottile)
+// (seedthree/bake.mjs): varianti per classe di altezza (passi di ×1,6, solo quelle a cui il modello riesce bene) e di
+// chioma/altezza (×1,25). La variante si porta all'altezza dell'albero e si allarga o stringe fino al diametro della
+// chioma (entro ST_KX); il tronco lo disegna la pagina, con la circonferenza, la forma del tronco del modello e la
+// corteccia della specie: dietro la chioma, davanti sotto il primo ramo (nelle immagini il tronco del modello è sottile)
 // cartella delle immagini: accanto a js/, da qualunque pagina (anche la mappa dei monumentali e le schede)
 const ST_DIR = new URL("../seedthree/img/", document.currentScript.src).href;
 const ST_KX = [0.8, 1.25];   // quanto si può allargare o stringere la variante in larghezza
 let stMan = null;            // promessa del manifest (letto la prima volta che serve)
 const stNorm = s => String(s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 const stManifest = () => stMan ??= fetch(ST_DIR + "manifest.json").then(r => r.ok ? r.json() : null).then(M => {
-  if (M) M.byName = Object.fromEntries(Object.entries(M.species).map(([k, v]) => [stNorm(k), { ...v, latin: k }]));
+  // syn: gli altri nomi della stessa pianta (synonyms di seedthree/species.json). latin, per le note sotto il disegno, è
+  // il nome con cui l'albero ha trovato il modello
+  if (M) M.byName = Object.fromEntries(Object.entries(M.species).flatMap(([k, v]) => [k, ...(v.syn || [])].map(n => [stNorm(n), { ...v, latin: n }])));
   return M; }).catch(() => null);
+// modello di un albero: k è il suo nome, o più nomi dal più preciso (stKey di index.html: varietà, poi specie); vale il primo
+// che ha un modello
+const stOf = (M, k) => M && [].concat(k).map(n => M.byName[stNorm(n)]).find(Boolean);
 const stCls = (x, s) => Math.round(Math.log(x) / Math.log(s));
-// albero { k specie, h, c circonferenza (0: nessuna), w diametro della chioma (0: non mappato) } -> null se non si può
+// albero { k nome o nomi, h, c circonferenza (0: nessuna), w diametro della chioma (0: non mappato) } -> null se non si può
 // disegnare (specie senza modello, misure fuori dai limiti, variante che il modello non sa fare) oppure { S specie,
 // v variante, u scala, kx allargamento, noW chioma non mappata }
 function stSideOf(M, t) {
-  const S = M?.byName[stNorm(t.k)];
+  const S = stOf(M, t.k);
   if (!S || !(t.h >= M.limits.h[0] && t.h <= M.limits.h[1])) return null;
   // altezza/circonferenza: da stocky (tronchi più tozzi: schematico) al tronco del modello (thin). Passi e limiti sono
   // nel manifest perché li usano anche bake.mjs e scripts/seedthree_report.py (riepilogo di «Update tree data»)
   if (t.c > 0 && !(t.h / t.c >= M.stocky && t.h / t.c <= M.thin)) return null;
   const wh = t.w > 0 ? t.w / t.h : 0;
   if (wh && !(wh >= M.limits.wh[0] && wh <= M.limits.wh[1])) return null;
-  const key = `${stCls(t.h, M.steps.h)}_${wh ? stCls(wh, M.steps.wh) : S.wk0}`, v = S.v[key];
+  // hk: le classi di altezza in cui il modello riesce bene; un albero più basso o più alto usa la più vicina, con la stessa
+  // proporzione della chioma (la variante si porta comunque alla sua altezza)
+  const hk = Math.min(Math.max(stCls(t.h, M.steps.h), S.hk?.[0] ?? -Infinity), S.hk?.[1] ?? Infinity);
+  const key = `${hk}_${wh ? stCls(wh, M.steps.wh) : S.wk0}`, v = S.v[key];
   if (!v?.ok) return null;
   const u = t.h / v.H, kx = wh ? t.w / (v.Wx * u) : 1;
   return kx >= ST_KX[0] && kx <= ST_KX[1] ? { S, v, key, u, kx, noW: !wh } : null;
 }
 // tronco tagliato a 1,3 m: basta la specie e la circonferenza
-const stCutOf = (M, t) => { const S = M?.byName[stNorm(t.k)]; return S && t.c > 0 && S.cut ? { S } : null; };
+const stCutOf = (M, t) => { const S = stOf(M, t.k); return S && t.c > 0 && S.cut ? { S } : null; };
 const stImg = (S, f) => `${ST_DIR}${S.key}/${f}.webp`;
 const stSideImg = st => stImg(st.S, `${st.key}_side`);
 const stTopImg = st => stImg(st.S, `${st.key}_top`);
